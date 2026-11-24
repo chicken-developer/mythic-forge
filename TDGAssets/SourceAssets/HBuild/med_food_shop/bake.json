@@ -1,0 +1,162 @@
+{
+ "asset": "med_food_shop",
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_food_shop.hip",
+ "hip_sha256": "11b419f26c7956593b93e4e078120ebaf89598b38b6759a76f5ff667d1c4369e",
+ "houdini": "22.0.368",
+ "hda": "E:/Repos/mythic-forge/Assets/hda/bldg_building_generator.hda",
+ "type": "bldg::building_generator::1.0",
+ "low": {
+  "points": 1872,
+  "triangles": 2988,
+  "fixed_nonfinite_vertices": 0,
+  "high_fixed_points": 0,
+  "pieces": 189,
+  "piece0_points": 8,
+  "bounds_m": [
+   7.0,
+   6.7499,
+   6.95
+  ],
+  "bbox_min_m": [
+   -3.5,
+   -0.15,
+   -2.95
+  ],
+  "materials": {
+   "wall": 378,
+   "frame": 468,
+   "glass": 72,
+   "trim": 120,
+   "door": 12,
+   "stone": 108,
+   "timber": 1314,
+   "roof": 48,
+   "fabric": 260,
+   "fabric2": 208
+  },
+  "uv_sets": [
+   "uv",
+   "uv2"
+  ]
+ },
+ "high": {
+  "points": 8648,
+  "triangles": 16540,
+  "fixed_nonfinite_vertices": 0,
+  "high_fixed_points": 0,
+  "pieces": 189,
+  "piece0_points": 8,
+  "bounds_m": [
+   7.0,
+   6.7499,
+   6.95
+  ],
+  "bbox_min_m": [
+   -3.5,
+   -0.15,
+   -2.95
+  ],
+  "materials": {
+   "wall": 378,
+   "frame": 4212,
+   "glass": 72,
+   "trim": 1080,
+   "door": 108,
+   "stone": 972,
+   "timber": 9202,
+   "roof": 48,
+   "fabric": 260,
+   "fabric2": 208
+  },
+  "uv_sets": [
+   "uv",
+   "uv2"
+  ]
+ },
+ "colors_linear": {
+  "wall": [
+   0.982,
+   0.807,
+   0.558
+  ],
+  "frame": [
+   0.195,
+   0.078,
+   0.027
+  ],
+  "glass": [
+   0.888,
+   0.527,
+   0.125
+  ],
+  "trim": [
+   0.687,
+   0.597,
+   0.462
+  ],
+  "door": [
+   0.195,
+   0.078,
+   0.027
+  ],
+  "stone": [
+   0.687,
+   0.597,
+   0.462
+  ],
+  "timber": [
+   0.402,
+   0.171,
+   0.063
+  ],
+  "roof": [
+   0.753,
+   0.223,
+   0.091
+  ],
+  "fabric": [
+   0.753,
+   0.223,
+   0.091
+  ],
+  "fabric2": [
+   0.871,
+   0.665,
+   0.445
+  ]
+ },
+ "bake": {
+  "backend": "Copernicus bakegeometrytextures::2.0",
+  "resolution": 4096,
+  "normal_space": "tangent, DirectX (green down), MikkT, linear",
+  "uv": "UV0 (unique packed)",
+  "ray_length_m": 0.075,
+  "isolation": "connected pieces (generator i@piece, kept through the bevel) translated apart, same offsets low/high"
+ },
+ "fbx_units": "cm (positions x100)",
+ "material_slots": [
+  "M_door",
+  "M_fabric",
+  "M_fabric2",
+  "M_frame",
+  "M_glass",
+  "M_roof",
+  "M_stone",
+  "M_timber",
+  "M_trim",
+  "M_wall"
+ ],
+ "files": {
+  "low": "E:/Repos/mythic-forge/TDGAssets/SourceAssets/HBuild/med_food_shop/SM_med_food_shop_LOW.fbx",
+  "high": "E:/Repos/mythic-forge/TDGAssets/SourceAssets/HBuild/med_food_shop/SM_med_food_shop_HIGH.fbx",
+  "normal": "E:/Repos/mythic-forge/TDGAssets/SourceAssets/HBuild/med_food_shop/T_med_food_shop_N.png",
+  "hits": "E:/Repos/mythic-forge/TDGAssets/SourceAssets/HBuild/med_food_shop/T_med_food_shop_hits.png"
+ },
+ "sha256": {
+  "low": "ce845d1a8e8e2900acc63863f4ed3585cd3bdf1fb171126d6d8cecb67d026b0a",
+  "high": "070dcab1cf3681bf1804cd00f04f71e86479fe09953142ae4b629a6e3fa0230b",
+  "normal": "5ce9735637c6cdfc17c10e8a910cb240d430e9e85ac2b48c792de310cf736651",
+  "hits": "51faf547a9854850c193f33ca46b03642c895ee7a143a6e026a2b1df3306fcc7"
+ },
+ "seconds": 18.4
+}

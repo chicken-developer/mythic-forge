@@ -4,8 +4,11 @@ Game development and procedural asset authoring workspace.
 
 - [ThreeDreamGolems](ThreeDreamGolems/README.md): main Unreal game project,
   Three Dream Golems (renamed from ThreeDreamingKnights on 2026-11-12).
-- [Assets](Assets/README.md): Houdini, Substance and asset review projects.
-- [Project memory](MEMORY.md): current paths and workflow for future sessions.
+- `Assets/`: the 3D workspace. Houdini scenes (`hip/`), the building generator
+  HDA (`hda/`), presets, previews (`renders/`), ZBrush sculpts and Substance
+  materials. Open, review and fix by hand here.
+- `TDGAssets/`: Unreal asset review project (`TDKProps.uproject`).
+- [AIAssistent](AIAssistent/README.md): the assistant's tools, documents,
+  specs, skills and project memory.
 
-Check source paths with `python tools/audit_paths.py` (Python 3.10+).
-Check saved HIP/HDA file references with `hython tools/audit_houdini_paths.py`.
+Check source paths with `python AIAssistent/repo_tools/audit_paths.py` (Python 3.10+).

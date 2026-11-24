@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.log
+# scratch data of the scale audit (measurement sheets, snapshots); the scripts are tracked
+diagnostics/*.png
+diagnostics/after/
+diagnostics/iso/

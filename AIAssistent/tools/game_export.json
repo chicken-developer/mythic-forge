@@ -1,0 +1,22 @@
+{
+  "_doc": "Game mesh export (tools/game_export.py). The game mesh is output 2 of the generator (the bevelled, welded shell) cooked with these overrides; nothing here is saved into the hip or the preset.",
+  "overrides": {
+    "gameready": 1,
+    "roof_tiles": 0,
+    "bevel_div": 1,
+    "export_mode": 1
+  },
+  "_overrides_doc": {
+    "roof_tiles": "0: the roof is one slab; shingles come from the tiling roof material (normal / height)",
+    "bevel_div": "1: one chamfer per edge instead of a 2-step round bevel; with the authored vertex normals it shades as a soft edge at half the triangles",
+    "export_mode": "1: vertex colour masks R edge, G recess, B ground dirt, A random per piece"
+  },
+  "dest": "SourceAssets/HBuildGame",
+  "triangle_budget": 30000,
+  "remove_hidden": {
+    "rays": 32,
+    "max_dist_m": 80.0,
+    "grow": 1
+  },
+  "_remove_hidden_doc": "Faces that cannot be seen from outside are dropped from the export (rooms, stairs, floors): from 4 points on each triangle `rays` rays go out over the hemisphere of its normal; a face is seen when one of them leaves the building. `grow` rings of neighbours of seen faces are kept too. The interior is NOT switched off with the generator's `interior` parm: that builds the core as solid volumes whose faces lie in the planes of the walls, and the union then leaves open and non-manifold edges (med_tavern: open 0 -> 251). The rooms are not separate shells either (1 connected shell)."
+}

@@ -1,0 +1,257 @@
+{
+ "goth_academy": {
+  "prims": 9756,
+  "points": 19760,
+  "bbox": [
+   -16.85,
+   -0.15,
+   -8.3,
+   16.85,
+   28.5,
+   10.25
+  ],
+  "hash": "f8245d8dee68",
+  "errors": [],
+  "warnings": []
+ },
+ "goth_chapel": {
+  "prims": 2818,
+  "points": 5522,
+  "bbox": [
+   -5.9,
+   -0.15,
+   -10.691,
+   5.9,
+   15.599,
+   10.691
+  ],
+  "hash": "e8907474516e",
+  "errors": [],
+  "warnings": []
+ },
+ "goth_twin_tower_cathedral": {
+  "prims": 5094,
+  "points": 10217,
+  "bbox": [
+   -10.116,
+   -0.15,
+   -12.95,
+   10.116,
+   47.0,
+   13.516
+  ],
+  "hash": "500b9136b7ec",
+  "errors": [],
+  "warnings": []
+ },
+ "med_artisan_house": {
+  "prims": 2739,
+  "points": 3657,
+  "bbox": [
+   -5.5,
+   -0.15,
+   -4.55,
+   4.9,
+   9.408,
+   4.55
+  ],
+  "hash": "0ed8a11ea676",
+  "errors": [],
+  "warnings": []
+ },
+ "med_craft_guild_hall": {
+  "prims": 1514,
+  "points": 3148,
+  "bbox": [
+   -6.512,
+   -0.15,
+   -5.662,
+   6.512,
+   9.543,
+   5.662
+  ],
+  "hash": "c7800210945f",
+  "errors": [],
+  "warnings": []
+ },
+ "med_food_shop": {
+  "prims": 1211,
+  "points": 1733,
+  "bbox": [
+   -3.35,
+   -0.15,
+   -3.195,
+   3.35,
+   6.598,
+   4.0
+  ],
+  "hash": "382a7ac86f2b",
+  "errors": [],
+  "warnings": []
+ },
+ "med_forgehouse": {
+  "prims": 2127,
+  "points": 2902,
+  "bbox": [
+   -6.05,
+   -0.15,
+   -4.701,
+   7.5,
+   10.8,
+   5.6
+  ],
+  "hash": "6dbf3a8257aa",
+  "errors": [],
+  "warnings": []
+ },
+ "med_general_store": {
+  "prims": 1339,
+  "points": 1835,
+  "bbox": [
+   -4.25,
+   -0.15,
+   -3.481,
+   4.25,
+   6.804,
+   4.5
+  ],
+  "hash": "4dbab334bb71",
+  "errors": [],
+  "warnings": []
+ },
+ "med_herbal_store": {
+  "prims": 1077,
+  "points": 1565,
+  "bbox": [
+   -3.55,
+   -0.15,
+   -3.224,
+   3.55,
+   6.55,
+   4.15
+  ],
+  "hash": "433aca13cbe4",
+  "errors": [],
+  "warnings": []
+ },
+ "med_material_storage": {
+  "prims": 822,
+  "points": 1022,
+  "bbox": [
+   -5.3,
+   -0.15,
+   -4.55,
+   3.598,
+   6.731,
+   4.55
+  ],
+  "hash": "5a5e76fd3a65",
+  "errors": [],
+  "warnings": []
+ },
+ "med_merchant_house": {
+  "prims": 3321,
+  "points": 4311,
+  "bbox": [
+   -3.9,
+   -0.15,
+   -3.594,
+   3.9,
+   9.073,
+   3.7
+  ],
+  "hash": "09f319dd0b3a",
+  "errors": [],
+  "warnings": []
+ },
+ "med_mixed_shop": {
+  "prims": 3065,
+  "points": 4151,
+  "bbox": [
+   -5.0,
+   -0.15,
+   -4.55,
+   5.0,
+   9.524,
+   5.45
+  ],
+  "hash": "fcb1ed2b33c2",
+  "errors": [],
+  "warnings": []
+ },
+ "med_normal_house_b": {
+  "prims": 2534,
+  "points": 3384,
+  "bbox": [
+   -4.0,
+   -0.15,
+   -3.496,
+   4.0,
+   9.048,
+   4.05
+  ],
+  "hash": "d6102563390a",
+  "errors": [],
+  "warnings": []
+ },
+ "med_normal_house_c": {
+  "prims": 2159,
+  "points": 2919,
+  "bbox": [
+   -3.832,
+   -0.15,
+   -3.5,
+   4.8,
+   9.897,
+   4.209
+  ],
+  "hash": "9dcb54bd8342",
+  "errors": [],
+  "warnings": []
+ },
+ "med_tavern": {
+  "prims": 4253,
+  "points": 5733,
+  "bbox": [
+   -7.65,
+   -0.15,
+   -4.157,
+   5.75,
+   9.745,
+   5.9
+  ],
+  "hash": "55fdcadee3c8",
+  "errors": [],
+  "warnings": []
+ },
+ "med_toolmaker_workshop": {
+  "prims": 3349,
+  "points": 4379,
+  "bbox": [
+   -6.2,
+   -0.15,
+   -4.452,
+   4.95,
+   10.152,
+   6.2
+  ],
+  "hash": "d1dab195cd2c",
+  "errors": [],
+  "warnings": []
+ },
+ "med_weapon_guild": {
+  "prims": 3510,
+  "points": 5206,
+  "bbox": [
+   -5.25,
+   -0.15,
+   -4.523,
+   5.25,
+   9.197,
+   5.7
+  ],
+  "hash": "92bdfda775c4",
+  "errors": [],
+  "warnings": []
+ }
+}

@@ -1,0 +1,2826 @@
+{
+ "med_artisan_house": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 1,
+    "qa_backtoback": 105,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 9469,
+    "qa_ngon": 24
+   },
+   "errors": 2,
+   "error_faces": 106,
+   "faces": 19489,
+   "tris": 39024,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 2059,
+   "thin": 4,
+   "bevel_m": 1886.79,
+   "unbev_m": 0.0,
+   "thin_m": 0.38,
+   "bevel_share": 1.0,
+   "coarse": 62,
+   "coarse_m": 54.54,
+   "hidden_by_class": {
+    "concave": 2,
+    "zfight": 40,
+    "backtoback": 595,
+    "unbevelled": 1422
+   },
+   "size": [
+    10.4,
+    9.562,
+    9.4
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.5,
+     0.7314
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7314
+    ],
+    "door": [
+     0.5,
+     0.731
+    ],
+    "stone": [
+     0.5,
+     0.7314
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.5
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 2,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 29979,
+    "qa_ngon": 1007
+   },
+   "errors": 1,
+   "error_faces": 2,
+   "faces": 79527,
+   "tris": 152150,
+   "instances": 1091,
+   "creases": 4625,
+   "hidden": 73,
+   "thin": 71,
+   "bevel_m": 1544.26,
+   "unbev_m": 0.15,
+   "thin_m": 3.5,
+   "bevel_share": 0.9999,
+   "coarse": 28,
+   "coarse_m": 1.47,
+   "hidden_by_class": {
+    "nonmanifold": 1,
+    "backtoback": 15,
+    "unbevelled": 57
+   },
+   "size": [
+    10.383,
+    9.563,
+    9.401
+   ],
+   "texel": {
+    "wall": [
+     0.4939,
+     0.5
+    ],
+    "timber": [
+     0.4948,
+     0.5001
+    ],
+    "stone": [
+     0.4991,
+     0.5001
+    ],
+    "frame": [
+     0.4959,
+     0.5001
+    ],
+    "trim": [
+     0.4979,
+     0.5002
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "door": [
+     0.4994,
+     0.5001
+    ],
+    "glass": [
+     0.4997,
+     0.5002
+    ]
+   },
+   "node_errors": [],
+   "seconds": 7.6
+  },
+  "size_change": 0.0016
+ },
+ "med_craft_guild_hall": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 10,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 83,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 13437,
+    "qa_ngon": 88
+   },
+   "errors": 2,
+   "error_faces": 93,
+   "faces": 29548,
+   "tris": 59672,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 2180,
+   "thin": 4,
+   "bevel_m": 1672.06,
+   "unbev_m": 0.0,
+   "thin_m": 1.3,
+   "bevel_share": 1.0,
+   "coarse": 122,
+   "coarse_m": 274.73,
+   "hidden_by_class": {
+    "zfight": 71,
+    "backtoback": 601,
+    "unbevelled": 1508
+   },
+   "size": [
+    13.024,
+    8.892,
+    11.324
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.5,
+     0.7681
+    ],
+    "glass": [
+     0.4999,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7681
+    ],
+    "door": [
+     0.5,
+     0.731
+    ],
+    "stone": [
+     0.5,
+     0.7314
+    ],
+    "timber": [
+     0.5,
+     0.8821
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 4.1
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 36,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 34910,
+    "qa_ngon": 617
+   },
+   "errors": 1,
+   "error_faces": 36,
+   "faces": 98777,
+   "tris": 190502,
+   "instances": 1516,
+   "creases": 4048,
+   "hidden": 377,
+   "thin": 88,
+   "bevel_m": 1105.03,
+   "unbev_m": 8.74,
+   "thin_m": 10.57,
+   "bevel_share": 0.9922,
+   "coarse": 6,
+   "coarse_m": 2.26,
+   "hidden_by_class": {
+    "nonmanifold": 26,
+    "backtoback": 52,
+    "unbevelled": 299
+   },
+   "size": [
+    13.026,
+    8.893,
+    11.326
+   ],
+   "texel": {
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "timber": [
+     0.4977,
+     0.5006
+    ],
+    "wall": [
+     0.4544,
+     0.5001
+    ],
+    "trim": [
+     0.4983,
+     0.5003
+    ],
+    "frame": [
+     0.4951,
+     0.5006
+    ],
+    "stone": [
+     0.4993,
+     0.5002
+    ],
+    "door": [
+     0.4993,
+     0.5
+    ],
+    "glass": [
+     0.4993,
+     0.5002
+    ]
+   },
+   "node_errors": [],
+   "seconds": 8.1
+  },
+  "size_change": 0.0002
+ },
+ "med_food_shop": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 41,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 3179,
+    "qa_ngon": 48
+   },
+   "errors": 1,
+   "error_faces": 41,
+   "faces": 8414,
+   "tris": 16996,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 670,
+   "thin": 4,
+   "bevel_m": 1220.71,
+   "unbev_m": 0.0,
+   "thin_m": 0.38,
+   "bevel_share": 1.0,
+   "coarse": 59,
+   "coarse_m": 23.62,
+   "hidden_by_class": {
+    "zfight": 14,
+    "backtoback": 164,
+    "unbevelled": 492
+   },
+   "size": [
+    7.0,
+    6.75,
+    6.95
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.5,
+     0.7311
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7311
+    ],
+    "door": [
+     0.5,
+     0.7311
+    ],
+    "stone": [
+     0.5,
+     0.7311
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "fabric": [
+     0.5,
+     0.5
+    ],
+    "fabric2": [
+     0.5,
+     0.5001
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.0
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 12,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 12968,
+    "qa_ngon": 396
+   },
+   "errors": 1,
+   "error_faces": 12,
+   "faces": 38010,
+   "tris": 71788,
+   "instances": 519,
+   "creases": 2609,
+   "hidden": 43,
+   "thin": 97,
+   "bevel_m": 957.96,
+   "unbev_m": 7.48,
+   "thin_m": 6.6,
+   "bevel_share": 0.9923,
+   "coarse": 34,
+   "coarse_m": 1.52,
+   "hidden_by_class": {
+    "backtoback": 2,
+    "unbevelled": 41
+   },
+   "size": [
+    7.001,
+    6.751,
+    7.027
+   ],
+   "texel": {
+    "timber": [
+     0.4987,
+     0.5
+    ],
+    "trim": [
+     0.4981,
+     0.5001
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "wall": [
+     0.4945,
+     0.5
+    ],
+    "stone": [
+     0.4948,
+     0.5001
+    ],
+    "frame": [
+     0.4973,
+     0.5
+    ],
+    "fabric": [
+     0.5,
+     0.5001
+    ],
+    "fabric2": [
+     0.4999,
+     0.5001
+    ],
+    "door": [
+     0.4994,
+     0.5
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.9
+  },
+  "size_change": 0.0111
+ },
+ "med_forgehouse": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 59,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 8126,
+    "qa_ngon": 56
+   },
+   "errors": 1,
+   "error_faces": 59,
+   "faces": 15709,
+   "tris": 31578,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 1380,
+   "thin": 12,
+   "bevel_m": 2017.39,
+   "unbev_m": 0.0,
+   "thin_m": 9.51,
+   "bevel_share": 1.0,
+   "coarse": 120,
+   "coarse_m": 129.53,
+   "hidden_by_class": {
+    "zero_area": 4,
+    "zfight": 14,
+    "backtoback": 380,
+    "unbevelled": 982
+   },
+   "size": [
+    13.7,
+    11.09,
+    10.15
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.5,
+     0.7314
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.768
+    ],
+    "door": [
+     0.5,
+     0.731
+    ],
+    "stone": [
+     0.5,
+     0.7314
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "fabric": [
+     0.4999,
+     0.5001
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.8
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 12,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 38024,
+    "qa_ngon": 604
+   },
+   "errors": 1,
+   "error_faces": 12,
+   "faces": 101965,
+   "tris": 198616,
+   "instances": 1650,
+   "creases": 3760,
+   "hidden": 92,
+   "thin": 77,
+   "bevel_m": 1820.49,
+   "unbev_m": 5.02,
+   "thin_m": 11.22,
+   "bevel_share": 0.9973,
+   "coarse": 33,
+   "coarse_m": 1.68,
+   "hidden_by_class": {
+    "zfight": 2,
+    "backtoback": 3,
+    "unbevelled": 87
+   },
+   "size": [
+    13.692,
+    11.072,
+    10.151
+   ],
+   "texel": {
+    "timber": [
+     0.4976,
+     0.5002
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "wall": [
+     0.4905,
+     0.5002
+    ],
+    "stone": [
+     0.4993,
+     0.5
+    ],
+    "frame": [
+     0.4972,
+     0.5
+    ],
+    "trim": [
+     0.4979,
+     0.5005
+    ],
+    "fabric": [
+     0.4997,
+     0.5002
+    ],
+    "door": [
+     0.4994,
+     0.5001
+    ],
+    "glass": [
+     0.4999,
+     0.5001
+    ]
+   },
+   "node_errors": [],
+   "seconds": 7.7
+  },
+  "size_change": 0.0016
+ },
+ "med_general_store": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 1,
+    "qa_backtoback": 40,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 3704,
+    "qa_ngon": 44
+   },
+   "errors": 2,
+   "error_faces": 41,
+   "faces": 9271,
+   "tris": 18672,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 732,
+   "thin": 4,
+   "bevel_m": 1405.28,
+   "unbev_m": 0.0,
+   "thin_m": 0.38,
+   "bevel_share": 1.0,
+   "coarse": 58,
+   "coarse_m": 26.69,
+   "hidden_by_class": {
+    "zfight": 13,
+    "backtoback": 152,
+    "unbevelled": 567
+   },
+   "size": [
+    8.8,
+    6.951,
+    7.75
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.5,
+     0.7311
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7314
+    ],
+    "door": [
+     0.5,
+     0.7311
+    ],
+    "stone": [
+     0.5,
+     0.7311
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "fabric": [
+     0.5,
+     0.5
+    ],
+    "fabric2": [
+     0.5,
+     0.5001
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.3
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 17,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 15612,
+    "qa_ngon": 423
+   },
+   "errors": 1,
+   "error_faces": 17,
+   "faces": 47055,
+   "tris": 89336,
+   "instances": 669,
+   "creases": 2882,
+   "hidden": 84,
+   "thin": 84,
+   "bevel_m": 1106.0,
+   "unbev_m": 8.47,
+   "thin_m": 13.66,
+   "bevel_share": 0.9924,
+   "coarse": 32,
+   "coarse_m": 1.54,
+   "hidden_by_class": {
+    "backtoback": 6,
+    "unbevelled": 78
+   },
+   "size": [
+    8.801,
+    6.952,
+    7.751
+   ],
+   "texel": {
+    "timber": [
+     0.4988,
+     0.5001
+    ],
+    "trim": [
+     0.4981,
+     0.5001
+    ],
+    "stone": [
+     0.4884,
+     0.5001
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.4971,
+     0.5
+    ],
+    "wall": [
+     0.4918,
+     0.5
+    ],
+    "door": [
+     0.4987,
+     0.5009
+    ],
+    "fabric": [
+     0.4999,
+     0.5001
+    ],
+    "fabric2": [
+     0.4999,
+     0.5001
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 4.7
+  },
+  "size_change": 0.0001
+ },
+ "med_herbal_store": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 44,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 2885,
+    "qa_ngon": 42
+   },
+   "errors": 1,
+   "error_faces": 44,
+   "faces": 7661,
+   "tris": 15460,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 682,
+   "thin": 4,
+   "bevel_m": 1139.55,
+   "unbev_m": 0.0,
+   "thin_m": 0.38,
+   "bevel_share": 1.0,
+   "coarse": 46,
+   "coarse_m": 15.48,
+   "hidden_by_class": {
+    "zfight": 19,
+    "backtoback": 153,
+    "unbevelled": 510
+   },
+   "size": [
+    7.4,
+    6.701,
+    7.15
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.5,
+     0.7611
+    ],
+    "door": [
+     0.5,
+     0.7311
+    ],
+    "trim": [
+     0.5,
+     0.7311
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.5,
+     0.7311
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "fabric": [
+     0.5,
+     0.5
+    ],
+    "fabric2": [
+     0.4999,
+     0.5001
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.0
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 16,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 12136,
+    "qa_ngon": 370
+   },
+   "errors": 1,
+   "error_faces": 16,
+   "faces": 35712,
+   "tris": 67516,
+   "instances": 502,
+   "creases": 2373,
+   "hidden": 217,
+   "thin": 63,
+   "bevel_m": 902.46,
+   "unbev_m": 2.16,
+   "thin_m": 5.19,
+   "bevel_share": 0.9976,
+   "coarse": 28,
+   "coarse_m": 1.47,
+   "hidden_by_class": {
+    "nonmanifold": 24,
+    "zfight": 1,
+    "backtoback": 44,
+    "unbevelled": 148
+   },
+   "size": [
+    7.401,
+    6.702,
+    7.163
+   ],
+   "texel": {
+    "timber": [
+     0.4988,
+     0.5001
+    ],
+    "trim": [
+     0.4981,
+     0.5
+    ],
+    "door": [
+     0.4976,
+     0.5002
+    ],
+    "frame": [
+     0.4978,
+     0.5
+    ],
+    "wall": [
+     0.4616,
+     0.5001
+    ],
+    "stone": [
+     0.4948,
+     0.5
+    ],
+    "fabric": [
+     0.4999,
+     0.5
+    ],
+    "fabric2": [
+     0.4999,
+     0.5001
+    ],
+    "glass": [
+     0.4999,
+     0.5008
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 4.1
+  },
+  "size_change": 0.0018
+ },
+ "med_material_storage": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 9,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 2086,
+    "qa_ngon": 58
+   },
+   "errors": 1,
+   "error_faces": 9,
+   "faces": 6080,
+   "tris": 12232,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 449,
+   "thin": 18,
+   "bevel_m": 1130.03,
+   "unbev_m": 0.0,
+   "thin_m": 1.22,
+   "bevel_share": 1.0,
+   "coarse": 74,
+   "coarse_m": 40.09,
+   "hidden_by_class": {
+    "zfight": 10,
+    "backtoback": 113,
+    "unbevelled": 326
+   },
+   "size": [
+    8.65,
+    6.86,
+    9.4
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.5,
+     0.7314
+    ],
+    "door": [
+     0.5,
+     0.7314
+    ],
+    "trim": [
+     0.5,
+     0.7311
+    ],
+    "stone": [
+     0.5,
+     0.7311
+    ],
+    "timber": [
+     0.5,
+     0.8246
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.1
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 2,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 19628,
+    "qa_ngon": 310
+   },
+   "errors": 1,
+   "error_faces": 2,
+   "faces": 59520,
+   "tris": 116548,
+   "instances": 994,
+   "creases": 1894,
+   "hidden": 38,
+   "thin": 61,
+   "bevel_m": 1078.56,
+   "unbev_m": 0.09,
+   "thin_m": 2.62,
+   "bevel_share": 0.9999,
+   "coarse": 39,
+   "coarse_m": 1.84,
+   "hidden_by_class": {
+    "zfight": 1,
+    "backtoback": 1,
+    "unbevelled": 36
+   },
+   "size": [
+    8.721,
+    6.861,
+    9.401
+   ],
+   "texel": {
+    "timber": [
+     0.498,
+     0.5001
+    ],
+    "wall": [
+     0.4883,
+     0.5003
+    ],
+    "stone": [
+     0.4891,
+     0.5004
+    ],
+    "door": [
+     0.4981,
+     0.5002
+    ],
+    "trim": [
+     0.4981,
+     0.5001
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.4903,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 4.1
+  },
+  "size_change": 0.0082
+ },
+ "med_merchant_house": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 4,
+    "qa_backtoback": 142,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 11343,
+    "qa_ngon": 20
+   },
+   "errors": 2,
+   "error_faces": 146,
+   "faces": 22473,
+   "tris": 44972,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 2253,
+   "thin": 4,
+   "bevel_m": 1996.34,
+   "unbev_m": 0.0,
+   "thin_m": 0.38,
+   "bevel_share": 1.0,
+   "coarse": 72,
+   "coarse_m": 37.95,
+   "hidden_by_class": {
+    "concave": 2,
+    "zfight": 37,
+    "backtoback": 685,
+    "unbevelled": 1529
+   },
+   "size": [
+    8.1,
+    9.22,
+    7.05
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.5,
+     0.7314
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7311
+    ],
+    "door": [
+     0.5,
+     0.731
+    ],
+    "stone": [
+     0.5,
+     0.7314
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.6
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 8,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 24292,
+    "qa_ngon": 1231
+   },
+   "errors": 1,
+   "error_faces": 8,
+   "faces": 65252,
+   "tris": 121060,
+   "instances": 727,
+   "creases": 6129,
+   "hidden": 139,
+   "thin": 178,
+   "bevel_m": 1473.84,
+   "unbev_m": 0.25,
+   "thin_m": 60.71,
+   "bevel_share": 0.9998,
+   "coarse": 33,
+   "coarse_m": 1.54,
+   "hidden_by_class": {
+    "backtoback": 36,
+    "unbevelled": 103
+   },
+   "size": [
+    8.101,
+    9.221,
+    7.149
+   ],
+   "texel": {
+    "timber": [
+     0.4984,
+     0.5001
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.4985,
+     0.5
+    ],
+    "wall": [
+     0.4896,
+     0.5
+    ],
+    "door": [
+     0.4988,
+     0.5
+    ],
+    "frame": [
+     0.4969,
+     0.5
+    ],
+    "trim": [
+     0.4981,
+     0.5001
+    ],
+    "glass": [
+     0.4999,
+     0.5001
+    ]
+   },
+   "node_errors": [],
+   "seconds": 8.3
+  },
+  "size_change": 0.014
+ },
+ "med_mixed_shop": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 1,
+    "qa_zfight": 5,
+    "qa_backtoback": 97,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 9363,
+    "qa_ngon": 36
+   },
+   "errors": 3,
+   "error_faces": 103,
+   "faces": 18515,
+   "tris": 37172,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 1850,
+   "thin": 38,
+   "bevel_m": 1990.35,
+   "unbev_m": 0.0,
+   "thin_m": 28.35,
+   "bevel_share": 1.0,
+   "coarse": 82,
+   "coarse_m": 97.61,
+   "hidden_by_class": {
+    "concave": 1,
+    "zfight": 16,
+    "backtoback": 502,
+    "unbevelled": 1331
+   },
+   "size": [
+    10.3,
+    9.668,
+    9.8
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.5,
+     0.7314
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7314
+    ],
+    "door": [
+     0.5,
+     0.7311
+    ],
+    "stone": [
+     0.5,
+     0.7314
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "fabric": [
+     0.4999,
+     0.5001
+    ],
+    "fabric2": [
+     0.4998,
+     0.5001
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.5
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 6,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 33504,
+    "qa_ngon": 1574
+   },
+   "errors": 1,
+   "error_faces": 6,
+   "faces": 85505,
+   "tris": 160154,
+   "instances": 1092,
+   "creases": 6599,
+   "hidden": 58,
+   "thin": 162,
+   "bevel_m": 2026.83,
+   "unbev_m": 1.52,
+   "thin_m": 5.9,
+   "bevel_share": 0.9993,
+   "coarse": 49,
+   "coarse_m": 1.8,
+   "hidden_by_class": {
+    "zfight": 1,
+    "backtoback": 2,
+    "unbevelled": 55
+   },
+   "size": [
+    10.301,
+    9.668,
+    9.861
+   ],
+   "texel": {
+    "timber": [
+     0.4982,
+     0.5001
+    ],
+    "trim": [
+     0.4982,
+     0.5005
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.4947,
+     0.5004
+    ],
+    "wall": [
+     0.4991,
+     0.5002
+    ],
+    "fabric": [
+     0.4999,
+     0.5004
+    ],
+    "fabric2": [
+     0.4983,
+     0.5001
+    ],
+    "frame": [
+     0.4954,
+     0.5001
+    ],
+    "door": [
+     0.4993,
+     0.5002
+    ],
+    "glass": [
+     0.4998,
+     0.5003
+    ]
+   },
+   "node_errors": [],
+   "seconds": 8.6
+  },
+  "size_change": 0.0062
+ },
+ "med_normal_house_b": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 9,
+    "qa_backtoback": 146,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 9487,
+    "qa_ngon": 24
+   },
+   "errors": 2,
+   "error_faces": 155,
+   "faces": 18203,
+   "tris": 36472,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 1734,
+   "thin": 4,
+   "bevel_m": 1679.98,
+   "unbev_m": 0.0,
+   "thin_m": 0.38,
+   "bevel_share": 1.0,
+   "coarse": 47,
+   "coarse_m": 22.43,
+   "hidden_by_class": {
+    "concave": 2,
+    "zfight": 44,
+    "backtoback": 507,
+    "unbevelled": 1181
+   },
+   "size": [
+    8.3,
+    9.199,
+    7.35
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.5,
+     0.7314
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7311
+    ],
+    "door": [
+     0.5,
+     0.7314
+    ],
+    "stone": [
+     0.5,
+     0.7314
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "fabric": [
+     0.4999,
+     0.5001
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.2
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 2,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 21669,
+    "qa_ngon": 991
+   },
+   "errors": 1,
+   "error_faces": 2,
+   "faces": 54724,
+   "tris": 103178,
+   "instances": 652,
+   "creases": 4219,
+   "hidden": 39,
+   "thin": 68,
+   "bevel_m": 1227.99,
+   "unbev_m": 0.1,
+   "thin_m": 3.62,
+   "bevel_share": 0.9999,
+   "coarse": 29,
+   "coarse_m": 1.14,
+   "hidden_by_class": {
+    "nonmanifold": 2,
+    "backtoback": 2,
+    "unbevelled": 35
+   },
+   "size": [
+    8.301,
+    9.201,
+    7.425
+   ],
+   "texel": {
+    "timber": [
+     0.4978,
+     0.5
+    ],
+    "stone": [
+     0.4991,
+     0.5001
+    ],
+    "door": [
+     0.4987,
+     0.5005
+    ],
+    "wall": [
+     0.4945,
+     0.5
+    ],
+    "fabric": [
+     0.4999,
+     0.5001
+    ],
+    "frame": [
+     0.4956,
+     0.5
+    ],
+    "trim": [
+     0.4981,
+     0.5001
+    ],
+    "glass": [
+     0.4999,
+     0.5002
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 6.6
+  },
+  "size_change": 0.0102
+ },
+ "med_normal_house_c": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 130,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 8073,
+    "qa_ngon": 22
+   },
+   "errors": 1,
+   "error_faces": 130,
+   "faces": 17542,
+   "tris": 35136,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 1492,
+   "thin": 12,
+   "bevel_m": 1823.75,
+   "unbev_m": 0.0,
+   "thin_m": 0.54,
+   "bevel_share": 1.0,
+   "coarse": 34,
+   "coarse_m": 14.75,
+   "hidden_by_class": {
+    "concave": 2,
+    "zfight": 50,
+    "backtoback": 408,
+    "unbevelled": 1032
+   },
+   "size": [
+    8.4,
+    10.053,
+    7.857
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "frame": [
+     0.5,
+     0.7314
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7314
+    ],
+    "door": [
+     0.5,
+     0.7311
+    ],
+    "stone": [
+     0.5,
+     0.7314
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "fabric": [
+     0.4999,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.1
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 25,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 16935,
+    "qa_ngon": 1005
+   },
+   "errors": 1,
+   "error_faces": 25,
+   "faces": 50442,
+   "tris": 94620,
+   "instances": 589,
+   "creases": 4869,
+   "hidden": 118,
+   "thin": 74,
+   "bevel_m": 1369.71,
+   "unbev_m": 2.27,
+   "thin_m": 5.82,
+   "bevel_share": 0.9983,
+   "coarse": 28,
+   "coarse_m": 3.79,
+   "hidden_by_class": {
+    "nonmanifold": 2,
+    "backtoback": 21,
+    "unbevelled": 95
+   },
+   "size": [
+    8.401,
+    10.054,
+    7.858
+   ],
+   "texel": {
+    "stone": [
+     0.4993,
+     0.5002
+    ],
+    "timber": [
+     0.4988,
+     0.5001
+    ],
+    "frame": [
+     0.4928,
+     0.5001
+    ],
+    "wall": [
+     0.4932,
+     0.5001
+    ],
+    "fabric": [
+     0.4999,
+     0.5
+    ],
+    "trim": [
+     0.4993,
+     0.5001
+    ],
+    "door": [
+     0.4991,
+     0.5005
+    ],
+    "glass": [
+     0.4998,
+     0.5003
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 6.0
+  },
+  "size_change": 0.0001
+ },
+ "med_tavern": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 12,
+    "qa_backtoback": 67,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 12743,
+    "qa_ngon": 62
+   },
+   "errors": 2,
+   "error_faces": 79,
+   "faces": 24555,
+   "tris": 49296,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 2619,
+   "thin": 10,
+   "bevel_m": 2379.82,
+   "unbev_m": 0.0,
+   "thin_m": 9.86,
+   "bevel_share": 1.0,
+   "coarse": 92,
+   "coarse_m": 129.32,
+   "hidden_by_class": {
+    "zero_area": 2,
+    "concave": 2,
+    "zfight": 23,
+    "backtoback": 695,
+    "unbevelled": 1897
+   },
+   "size": [
+    13.55,
+    9.904,
+    9.85
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.5,
+     0.7311
+    ],
+    "frame": [
+     0.5,
+     0.7314
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7314
+    ],
+    "door": [
+     0.5,
+     0.7311
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "fabric": [
+     0.4999,
+     0.5001
+    ],
+    "fabric2": [
+     0.4999,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.6
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 12,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 34669,
+    "qa_ngon": 957
+   },
+   "errors": 1,
+   "error_faces": 12,
+   "faces": 97607,
+   "tris": 187564,
+   "instances": 1433,
+   "creases": 5272,
+   "hidden": 67,
+   "thin": 80,
+   "bevel_m": 1821.95,
+   "unbev_m": 12.18,
+   "thin_m": 13.35,
+   "bevel_share": 0.9934,
+   "coarse": 32,
+   "coarse_m": 1.52,
+   "hidden_by_class": {
+    "backtoback": 30,
+    "unbevelled": 37
+   },
+   "size": [
+    13.548,
+    9.905,
+    9.914
+   ],
+   "texel": {
+    "timber": [
+     0.4982,
+     0.5001
+    ],
+    "frame": [
+     0.4947,
+     0.5
+    ],
+    "wall": [
+     0.4928,
+     0.5002
+    ],
+    "stone": [
+     0.4884,
+     0.5
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.4979,
+     0.5006
+    ],
+    "fabric": [
+     0.4998,
+     0.5002
+    ],
+    "fabric2": [
+     0.5,
+     0.5
+    ],
+    "door": [
+     0.4993,
+     0.5002
+    ],
+    "glass": [
+     0.4998,
+     0.5003
+    ]
+   },
+   "node_errors": [],
+   "seconds": 8.1
+  },
+  "size_change": 0.0065
+ },
+ "med_toolmaker_workshop": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 9,
+    "qa_backtoback": 68,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 9506,
+    "qa_ngon": 32
+   },
+   "errors": 2,
+   "error_faces": 77,
+   "faces": 19067,
+   "tris": 38192,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 2065,
+   "thin": 7,
+   "bevel_m": 2100.14,
+   "unbev_m": 0.0,
+   "thin_m": 8.26,
+   "bevel_share": 1.0,
+   "coarse": 83,
+   "coarse_m": 85.3,
+   "hidden_by_class": {
+    "concave": 2,
+    "zfight": 21,
+    "backtoback": 618,
+    "unbevelled": 1424
+   },
+   "size": [
+    11.3,
+    10.297,
+    10.45
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.5,
+     0.7314
+    ],
+    "frame": [
+     0.5,
+     0.7314
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7314
+    ],
+    "door": [
+     0.5,
+     0.7311
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "fabric": [
+     0.4998,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.5
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 9,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 31090,
+    "qa_ngon": 994
+   },
+   "errors": 1,
+   "error_faces": 9,
+   "faces": 81139,
+   "tris": 154229,
+   "instances": 1097,
+   "creases": 4976,
+   "hidden": 196,
+   "thin": 58,
+   "bevel_m": 1627.22,
+   "unbev_m": 1.61,
+   "thin_m": 2.38,
+   "bevel_share": 0.999,
+   "coarse": 37,
+   "coarse_m": 1.96,
+   "hidden_by_class": {
+    "open": 84,
+    "nonmanifold": 32,
+    "backtoback": 17,
+    "unbevelled": 63
+   },
+   "size": [
+    11.292,
+    10.299,
+    10.451
+   ],
+   "texel": {
+    "timber": [
+     0.4985,
+     0.5001
+    ],
+    "fabric": [
+     0.4998,
+     0.5001
+    ],
+    "trim": [
+     0.4978,
+     0.5005
+    ],
+    "stone": [
+     0.4941,
+     0.5
+    ],
+    "frame": [
+     0.4948,
+     0.5001
+    ],
+    "wall": [
+     0.4938,
+     0.5
+    ],
+    "door": [
+     0.4989,
+     0.5005
+    ],
+    "glass": [
+     0.4998,
+     0.5003
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 7.4
+  },
+  "size_change": 0.0007
+ },
+ "med_weapon_guild": {
+  "gameready": 1,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 6,
+    "qa_backtoback": 110,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 10412,
+    "qa_ngon": 78
+   },
+   "errors": 2,
+   "error_faces": 116,
+   "faces": 20042,
+   "tris": 40284,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 2333,
+   "thin": 17,
+   "bevel_m": 1936.86,
+   "unbev_m": 0.0,
+   "thin_m": 21.26,
+   "bevel_share": 1.0,
+   "coarse": 87,
+   "coarse_m": 65.78,
+   "hidden_by_class": {
+    "concave": 2,
+    "zfight": 23,
+    "backtoback": 614,
+    "unbevelled": 1693,
+    "zero_uv": 1
+   },
+   "size": [
+    10.8,
+    9.349,
+    10.05
+   ],
+   "texel": {
+    "wall": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.5,
+     0.7314
+    ],
+    "frame": [
+     0.5,
+     0.7401
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7314
+    ],
+    "door": [
+     0.5,
+     0.731
+    ],
+    "timber": [
+     0.5,
+     0.7314
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "fabric": [
+     0.4998,
+     0.5002
+    ],
+    "fabric2": [
+     0.4998,
+     0.5002
+    ]
+   },
+   "node_errors": [],
+   "seconds": 3.5
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 0,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 0,
+    "qa_concave": 0,
+    "qa_zfight": 0,
+    "qa_backtoback": 0,
+    "qa_unbevelled": 31,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 39970,
+    "qa_ngon": 1622
+   },
+   "errors": 1,
+   "error_faces": 31,
+   "faces": 91068,
+   "tris": 169580,
+   "instances": 1179,
+   "creases": 7916,
+   "hidden": 387,
+   "thin": 213,
+   "bevel_m": 1756.62,
+   "unbev_m": 14.11,
+   "thin_m": 23.19,
+   "bevel_share": 0.992,
+   "coarse": 112,
+   "coarse_m": 2.72,
+   "hidden_by_class": {
+    "backtoback": 15,
+    "unbevelled": 372
+   },
+   "size": [
+    10.801,
+    9.35,
+    10.125
+   ],
+   "texel": {
+    "timber": [
+     0.497,
+     0.5003
+    ],
+    "trim": [
+     0.4985,
+     0.5003
+    ],
+    "roof": [
+     0.5,
+     0.5
+    ],
+    "wall": [
+     0.4981,
+     0.5009
+    ],
+    "stone": [
+     0.4958,
+     0.5001
+    ],
+    "frame": [
+     0.4947,
+     0.5002
+    ],
+    "fabric": [
+     0.4996,
+     0.5002
+    ],
+    "door": [
+     0.4992,
+     0.5003
+    ],
+    "glass": [
+     0.4998,
+     0.5002
+    ],
+    "fabric2": [
+     0.4998,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 9.2
+  },
+  "size_change": 0.0075
+ },
+ "goth_academy": {
+  "gameready": 0,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 4134,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 10,
+    "qa_concave": 0,
+    "qa_zfight": 781,
+    "qa_backtoback": 495,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 15158,
+    "qa_ngon": 136
+   },
+   "errors": 4,
+   "error_faces": 5420,
+   "faces": 61884,
+   "tris": 124908,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 9068,
+   "thin": 4,
+   "bevel_m": 6993.77,
+   "unbev_m": 0.0,
+   "thin_m": 3.0,
+   "bevel_share": 1.0,
+   "coarse": 112,
+   "coarse_m": 493.74,
+   "hidden_by_class": {
+    "open": 5106,
+    "concave": 4,
+    "zfight": 1011,
+    "backtoback": 635,
+    "unbevelled": 2312
+   },
+   "size": [
+    33.7,
+    28.65,
+    18.55
+   ],
+   "texel": {
+    "wall": [
+     0.4476,
+     0.728
+    ],
+    "frame": [
+     0.4875,
+     0.735
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.735
+    ],
+    "door": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.5,
+     0.7315
+    ],
+    "timber": [
+     0.5,
+     0.7315
+    ],
+    "roof": [
+     0.4438,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 10.1
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 4134,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 10,
+    "qa_concave": 0,
+    "qa_zfight": 781,
+    "qa_backtoback": 495,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 15158,
+    "qa_ngon": 136
+   },
+   "errors": 4,
+   "error_faces": 5420,
+   "faces": 61884,
+   "tris": 124908,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 9068,
+   "thin": 4,
+   "bevel_m": 6993.77,
+   "unbev_m": 0.0,
+   "thin_m": 3.0,
+   "bevel_share": 1.0,
+   "coarse": 112,
+   "coarse_m": 493.74,
+   "hidden_by_class": {
+    "open": 5106,
+    "concave": 4,
+    "zfight": 1011,
+    "backtoback": 635,
+    "unbevelled": 2312
+   },
+   "size": [
+    33.7,
+    28.65,
+    18.55
+   ],
+   "texel": {
+    "wall": [
+     0.4476,
+     0.728
+    ],
+    "frame": [
+     0.4875,
+     0.735
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.735
+    ],
+    "door": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.5,
+     0.7315
+    ],
+    "timber": [
+     0.5,
+     0.7315
+    ],
+    "roof": [
+     0.4438,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 10.1
+  },
+  "size_change": 0.0
+ },
+ "goth_chapel": {
+  "gameready": 0,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 1110,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 10,
+    "qa_concave": 0,
+    "qa_zfight": 252,
+    "qa_backtoback": 130,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 4245,
+    "qa_ngon": 16
+   },
+   "errors": 4,
+   "error_faces": 1502,
+   "faces": 17458,
+   "tris": 34958,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 2428,
+   "thin": 18,
+   "bevel_m": 3342.99,
+   "unbev_m": 0.0,
+   "thin_m": 44.76,
+   "bevel_share": 1.0,
+   "coarse": 92,
+   "coarse_m": 331.94,
+   "hidden_by_class": {
+    "open": 1228,
+    "zfight": 325,
+    "backtoback": 133,
+    "unbevelled": 742
+   },
+   "size": [
+    11.8,
+    15.577,
+    21.383
+   ],
+   "texel": {
+    "wall": [
+     0.4505,
+     0.5
+    ],
+    "frame": [
+     0.4908,
+     0.7318
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7315
+    ],
+    "door": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.5,
+     0.7315
+    ],
+    "roof": [
+     0.4525,
+     0.5
+    ],
+    "timber": [
+     0.461,
+     0.9607
+    ]
+   },
+   "node_errors": [],
+   "seconds": 5.1
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 1110,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 10,
+    "qa_concave": 0,
+    "qa_zfight": 252,
+    "qa_backtoback": 130,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 4245,
+    "qa_ngon": 16
+   },
+   "errors": 4,
+   "error_faces": 1502,
+   "faces": 17458,
+   "tris": 34958,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 2428,
+   "thin": 18,
+   "bevel_m": 3342.99,
+   "unbev_m": 0.0,
+   "thin_m": 44.76,
+   "bevel_share": 1.0,
+   "coarse": 92,
+   "coarse_m": 331.94,
+   "hidden_by_class": {
+    "open": 1228,
+    "zfight": 325,
+    "backtoback": 133,
+    "unbevelled": 742
+   },
+   "size": [
+    11.8,
+    15.577,
+    21.383
+   ],
+   "texel": {
+    "wall": [
+     0.4505,
+     0.5
+    ],
+    "frame": [
+     0.4908,
+     0.7318
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.7315
+    ],
+    "door": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.5,
+     0.7315
+    ],
+    "roof": [
+     0.4525,
+     0.5
+    ],
+    "timber": [
+     0.461,
+     0.9607
+    ]
+   },
+   "node_errors": [],
+   "seconds": 5.1
+  },
+  "size_change": 0.0
+ },
+ "goth_twin_tower_cathedral": {
+  "gameready": 0,
+  "baseline": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 2046,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 10,
+    "qa_concave": 0,
+    "qa_zfight": 312,
+    "qa_backtoback": 208,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 8596,
+    "qa_ngon": 70
+   },
+   "errors": 4,
+   "error_faces": 2576,
+   "faces": 32502,
+   "tris": 65517,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 4598,
+   "thin": 4,
+   "bevel_m": 5508.84,
+   "unbev_m": 0.0,
+   "thin_m": 53.2,
+   "bevel_share": 1.0,
+   "coarse": 117,
+   "coarse_m": 635.26,
+   "hidden_by_class": {
+    "open": 2483,
+    "concave": 2,
+    "zfight": 531,
+    "backtoback": 375,
+    "unbevelled": 1207
+   },
+   "size": [
+    20.233,
+    47.15,
+    26.466
+   ],
+   "texel": {
+    "wall": [
+     0.4497,
+     0.728
+    ],
+    "frame": [
+     0.4876,
+     0.735
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.735
+    ],
+    "door": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.5,
+     0.735
+    ],
+    "timber": [
+     0.5,
+     0.7315
+    ],
+    "roof": [
+     0.4525,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 7.8
+  },
+  "now": {
+   "stats": {
+    "qa_runaway": 0,
+    "qa_open": 2046,
+    "qa_nonmanifold": 0,
+    "qa_zero_area": 10,
+    "qa_concave": 0,
+    "qa_zfight": 312,
+    "qa_backtoback": 208,
+    "qa_unbevelled": 0,
+    "qa_no_material": 0,
+    "qa_zero_uv": 0,
+    "qa_far": 0,
+    "qa_buried": 8596,
+    "qa_ngon": 70
+   },
+   "errors": 4,
+   "error_faces": 2576,
+   "faces": 32502,
+   "tris": 65517,
+   "instances": 0,
+   "creases": 0,
+   "hidden": 4598,
+   "thin": 4,
+   "bevel_m": 5508.84,
+   "unbev_m": 0.0,
+   "thin_m": 53.2,
+   "bevel_share": 1.0,
+   "coarse": 117,
+   "coarse_m": 635.26,
+   "hidden_by_class": {
+    "open": 2483,
+    "concave": 2,
+    "zfight": 531,
+    "backtoback": 375,
+    "unbevelled": 1207
+   },
+   "size": [
+    20.233,
+    47.15,
+    26.466
+   ],
+   "texel": {
+    "wall": [
+     0.4497,
+     0.728
+    ],
+    "frame": [
+     0.4876,
+     0.735
+    ],
+    "glass": [
+     0.5,
+     0.5
+    ],
+    "trim": [
+     0.5,
+     0.735
+    ],
+    "door": [
+     0.5,
+     0.5
+    ],
+    "stone": [
+     0.5,
+     0.735
+    ],
+    "timber": [
+     0.5,
+     0.7315
+    ],
+    "roof": [
+     0.4525,
+     0.5
+    ]
+   },
+   "node_errors": [],
+   "seconds": 7.8
+  },
+  "size_change": 0.0
+ }
+}
