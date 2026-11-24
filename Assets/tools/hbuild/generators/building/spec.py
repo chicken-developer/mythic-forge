@@ -10,7 +10,8 @@ first version still produce the same building (the type stays ::1.0, see referen
 """
 from ...parms import ParmSpec as P
 
-TYPE_NAME = "bldg::building_generator::1.0"
+TYPE_NAME = "bldg::building_generator::2.0"     # 2.0 = game-ready output (welded, bevelled, tiles, QA); 1.0 = before
+OLD_TYPE_NAMES = ("bldg::building_generator::1.0",)
 LABEL = "Building Generator"
 
 # material ids: one viewport colour (Look) + one Unreal material (Unreal) each
@@ -38,7 +39,7 @@ MODULES = [
 ROOF_TYPES = ("Flat + parapet", "Gable", "Hip")
 SIDES = ("Front", "Right", "Back", "Left")
 DEFAULT_BEVEL_PARTS = ("frame mullion sill header door bulkhead sign plinth band cornice pilaster coping "
-                       "chimney chimney_cap timber_* verge ridge_beam buttress pinnacle tower_band "
+                       "chimney chimney_cap chimney_flue timber_* verge ridge_beam buttress pinnacle tower_band "
                        "arch_frame rose_frame rose_spoke rose_hub beam post rail baluster bracket balcony_deck stair "
                        "dormer_frame dormer_sill")
 
@@ -101,6 +102,9 @@ def _tower(s):
         P(f, "tower_%s_cap" % s, "Tower %s Cap" % s.upper(), "menu", 1, menu=("Flat slab", "Pyramid / spire")),
         P(f, "tower_%s_cap_h" % s, "Tower %s Cap Height" % s.upper(), "float", 4.0, 0.0, 60.0),
         P(f, "tower_%s_cap_over" % s, "Tower %s Cap Overhang" % s.upper(), "float", 0.3, 0.0, 3.0),
+        P(f, "tower_%s_flue" % s, "Tower %s Flue (of width)" % s.upper(), "float", 0.0, 0.0, 0.9,
+          help="flat-capped tower used as a stack (forge chimney): width of its flue as a share of the tower width, "
+               "Chimney Flue Depth deep; the cap slab becomes a ring. 0 = solid tower"),
         P(f, "tower_%s_pinnacles" % s, "Tower %s Corner Pinnacles" % s.upper(), "toggle", 0),
         P(f, "tower_%s_mat" % s, "Tower %s Material" % s.upper(), "menu", 1, menu=("Wall", "Stone")),
     ]
@@ -119,8 +123,90 @@ PARMS = [
       help="PolyBevel offset on hardsurface parts (group hs_bevel)"),
     P("Output", "bevel_div", "HIGH Bevel Divisions", "int", 2, 1, 8),
     P("Output", "bevel_ignore_flat", "HIGH Ignore Flat Edges", "toggle", 1),
+    P("Output", "clean_joints", "Clean Joints", "toggle", 0,
+      help="solid parts and joints that do not run into each other: mitred arch frames, door leaves and panes "
+           "behind their frames, solid gables / dormers / tower windows, plinth cut at doors and joined on the "
+           "corners, pilasters standing on the plinth, no window or brace under a canopy edge. Off = the first "
+           "generator version, unchanged"),
     P("Output", "bevel_parts", "HIGH Bevel Parts", "string", DEFAULT_BEVEL_PARTS,
       help="s@part patterns that get bevelled; walls, roof planes, glass and fabric stay flat"),
+    # ---------------- GameReady (houdini-gameready-building layer)
+    P("GameReady", "gameready", "Game-Ready Output", "toggle", 1,
+      help="weld all parts into closed shells (Boolean union); HIGH welds the pieces of each part, bevels every "
+           "hard edge of those solids and welds them into one shell; vertex normals with a cusp angle, grain UVs, "
+           "instanced roof tiles. Off = the 1.0 output (separate boxes, bevel on listed parts)"),
+    P("GameReady", "bevel_min_angle", "Bevel Min Edge Angle", "float", 40.0, 5.0, 90.0,
+      help="HIGH: edges whose faces meet at more than this are bevelled (HIGH Bevel Width / Divisions)"),
+    P("GameReady", "bevel_fit", "Bevel Fit", "float", 0.33, 0.05, 0.5,
+      help="HIGH: a bevel takes at most this share of the free width of the faces next to its edge (thin parts "
+           "get a narrower bevel instead of a collapsed one)"),
+    P("GameReady", "bevel_min_w", "Bevel Min Width", "float", 0.004, 0.0005, 0.05,
+      help="HIGH: an edge that would get a bevel narrower than this is left hard (and counted by the mesh QA)"),
+    P("GameReady", "weld_tol", "Weld Fuse Distance", "float", 0.001, 0.0001, 0.005,
+      help="points closer than this are fused after every union (it closes the steps the inflate leaves). Bevel strips "
+           "narrower than about twice this are damaged by it"),
+    P("GameReady", "weld_bad_max", "Weld Check Limit", "int", 0, 0, 100000,
+      help="HIGH: a freely bevelled solid whose union with itself has more open / non-manifold edges than this (or "
+           "loses half its polygons) is bevelled with PolyBevel's own stop limit instead"),
+    P("GameReady", "weld_inflate", "Weld Inflate", "float", 0.0003, 0.0, 0.002,
+      help="every piece grows by this before a weld, so parts that only touch (face on face) overlap and the union "
+           "joins them. Keep below half the QA Tolerance: the fuse after the union closes the step again"),
+    P("GameReady", "cusp", "Normal Cusp Angle", "float", 60.0, 5.0, 90.0,
+      help="vertex normals: faces meeting at less than this share a normal. Above the largest step inside a bevel "
+           "(a 2-division round PolyBevel has 54.7 deg edges at its corner patches), below a real hard edge"),
+    P("GameReady", "uv_tile_wood", "Wood UV Tile (m)", "float", 1.0, 0.1, 10.0, help="metres per UV unit on grain parts"),
+    P("GameReady", "grain_parts", "Grain UV Parts", "string",
+      "timber_* beam post rail baluster bracket verge dormer_verge eave_beam corbel ridge_beam ridge_boss door "
+      "frame mullion stair balcony_deck",
+      help="parts whose UVs run along the piece (long axis), with a random offset per piece"),
+    P("GameReady", "roof_tiles", "Roof Tiles", "toggle", 1, help="instanced tiles (packed primitives) on the roof planes, HIGH only"),
+    P("GameReady", "tile_parts", "Tiled Parts", "string", "slope hip canopy dormer_roof",
+      help="upward faces of these parts get tiles"),
+    P("GameReady", "tile_w", "Tile Width", "float", 0.28, 0.05, 1.0),
+    P("GameReady", "tile_l", "Tile Length", "float", 0.42, 0.05, 1.5),
+    P("GameReady", "tile_t", "Tile Thickness", "float", 0.03, 0.005, 0.2),
+    P("GameReady", "tile_overlap", "Tile Course Overlap", "float", 0.12, 0.0, 1.0),
+    P("GameReady", "tile_jitter", "Tile Yaw Jitter (deg)", "float", 4.0, 0.0, 30.0),
+    P("GameReady", "tile_lift", "Tile Lift Above Deck", "float", 0.03, 0.0, 0.3),
+    P("GameReady", "recess_parts", "Recess Parts", "string", "soffit reveal *_under gable_in chimney_flue",
+      help="parts that count as recessed in the wear masks (vertex colour G)"),
+    P("GameReady", "dirt_h", "Ground Dirt Height", "float", 1.2, 0.1, 10.0, help="mask B fades from the ground up to this height"),
+    P("GameReady", "seed", "Seed", "int", 0, 0, 1000),
+    P("GameReady", "export_mode", "Export Mode", "menu", 0, menu=("Preview (palette Cd)", "Unreal (mask Cd / Alpha)"),
+      help="Unreal: vertex Cd = R edge wear, G recess, B ground dirt, Alpha = random per piece; prim Cd is removed"),
+    P("GameReady", "qa_eps", "QA Tolerance", "float", 0.001, 0.00001, 0.01),
+    P("GameReady", "qa_hard_angle", "QA Hard Edge Angle", "float", 60.0, 10.0, 90.0,
+      help="QA: an edge sharper than this without a bevel is an error (60, not 50: see Normal Cusp Angle)"),
+    P("GameReady", "qa_voxel", "QA Voxel Size", "float", 0.02, 0.005, 0.2),
+    P("GameReady", "weld_keep_parts", "Weld Keep Parts", "string", "wall timber_plate timber_gable",
+      help="HIGH: a part whose welded solid has faces lying on each other is bevelled piece by piece instead "
+           "(weld_coin.vfl); the parts listed here stay one solid (their pieces would show bevelled seams)"),
+    P("GameReady", "weld_vary_parts", "Weld Vary Parts", "string", "",
+      help="HIGH: parts whose union is tried a second time with every piece grown by its own extra distance "
+           "when the first union does not close (before the part goes on as separate pieces). Off by default: "
+           "it closes the walls of med_craft_guild_hall (set there), but on med_weapon_guild the welded wall "
+           "then gave 30 - 190 visible offences after the bevel, whatever the tolerances"),
+    P("GameReady", "weld_vary", "Weld Vary", "float", 0.5, 0.0, 4.0,
+      help="HIGH: largest extra growth of a piece in that second try, as a multiple of Weld Inflate"),
+    P("GameReady", "weld_split_parts", "Weld Split Parts", "string", "",
+      help="HIGH: parts that are always bevelled piece by piece (no per-part union)"),
+    P("GameReady", "weld_sliver_w", "Weld Sliver Width", "float", 0.0015, 0.0, 0.003,
+      help="HIGH: faces of the finished shell narrower than this are collapsed (their ends snapped, the rest "
+           "stitched into the neighbours). 0 = off. Keep it below the narrowest bevel strip (3 mm); 2.5 mm was "
+           "tried and was no better (med_craft_guild_hall failed again)"),
+    P("GameReady", "qa_ground", "QA Ground", "toggle", 1,
+      help="mesh QA: the building stands on terrain at QA Ground Height; what lies in or under it is not seen"),
+    P("GameReady", "qa_ground_y", "QA Ground Height", "float", 0.0, -5.0, 5.0),
+    P("GameReady", "qa_seen_rays", "QA Visibility Rays", "int", 32, 0, 256,
+      help="QA: rays per sample point that decide whether a face can be seen from outside; an offence on an unseen "
+           "face (a room, the attic, the roof deck under the tiles) is counted as qa_hidden, not as an error. "
+           "0 = every face counts as seen"),
+    P("GameReady", "qa_seen_dist", "QA Visibility Distance", "float", 80.0, 5.0, 1000.0,
+      help="QA: a ray that hits nothing within this distance has left the building"),
+    P("GameReady", "qa_open_parts", "QA Open Parts Allowed", "string", ""),
+    P("GameReady", "qa_nobevel_parts", "No-Bevel Parts", "string", "glass dormer_glass tower_window awning awning_under",
+      help="thin panes and cloth: never bevelled, and QA does not ask for it"),
+    P("GameReady", "qa_texel_spread", "QA Texel Spread", "float", 2.0, 1.0, 20.0),
     # ---------------- Footprint
     P("Footprint", "footprint_mode", "Footprint", "menu", 0, menu=("Rectangle", "Input curve"),
       help="Input curve: closed/open polyline on input 1 (e.g. a spline from Unreal)"),
@@ -145,6 +231,12 @@ PARMS = [
     P("Facade", "upper_side", "Upper Side Pattern", "string", "W W0"),
     P("Facade", "center_door", "Door On Centre Bay", "toggle", 1,
       help="if the ground pattern has one D and fewer tokens than bays, put D on the centre bay"),
+    P("Facade", "bay_w_side", "Side / Back Bay Width", "float", 0.0, 0.0, 6.0,
+      help="target bay width of the non-front facades; 0 = Bay Width. Modules are scaled to the fitted bay, "
+           "so use a value far from Bay Width only on plain-wall (W0) sides"),
+    P("Facade", "ground_win_fit", "Ground Windows Keep Size", "toggle", 0,
+      help="ground-storey W0 / W / WA / WR bays are built at Ground Floor Height with the upper-floor "
+           "opening size, instead of being stretched by ground / upper floor height"),
     # ---------------- Modules
     P("Modules", "win_w", "Window Width (of bay)", "float", 0.55, 0.1, 0.95),
     P("Modules", "win_h", "Window Height (of floor)", "float", 0.55, 0.1, 0.9),
@@ -153,6 +245,9 @@ PARMS = [
     P("Modules", "frame_d", "Frame Depth (out)", "float", 0.06, 0.0, 0.3),
     P("Modules", "sill_out", "Sill Overhang", "float", 0.1, 0.0, 0.4),
     P("Modules", "win_header", "Window/Door Header", "toggle", 1),
+    P("Modules", "sill_t", "Sill Thickness", "float", 0.08, 0.03, 0.3),
+    P("Modules", "win_transom", "Window Transom (2x2 panes)", "toggle", 0,
+      help="horizontal glazing bar: W at mid height, WA at the spring line of the arch"),
     P("Modules", "door_w", "Door Width", "float", 1.2, 0.6, 4.0),
     P("Modules", "door_h", "Door Height", "float", 2.4, 1.8, 7.0, help="arched door: floor to apex"),
     P("Modules", "shop_pier", "Shop Pier Width", "float", 0.2, 0.05, 1.0),
@@ -174,6 +269,12 @@ PARMS = [
     P("Trims", "pilaster_w", "Corner Pilaster Width", "float", 0.45, 0.0, 2.0, help="0 disables; bays start after it"),
     P("Trims", "pilaster_out", "Corner Pilaster Out", "float", 0.08, 0.0, 0.5),
     P("Trims", "pilaster_mat", "Pilaster Material", "menu", 0, menu=("Trim", "Stone"), help="Stone = quoins"),
+    P("Trims", "quoin_h", "Quoin Block Height", "float", 0.0, 0.0, 1.5,
+      help="with Clean Joints: pilasters are built as quoin blocks of this height, long and short faces "
+           "alternating; 0 = one plain pilaster"),
+    P("Trims", "pilaster_floors", "Pilaster Storeys", "int", 0, 0, 12,
+      help="0 = every storey; n = only the lowest n storeys (above them a timber corner post of the same "
+           "width takes the corner)"),
     # ---------------- Timber
     P("Timber", "timber", "Half-Timber Overlay", "toggle", 0),
     P("Timber", "timber_w", "Member Width", "float", 0.18, 0.05, 0.5),
@@ -223,6 +324,11 @@ PARMS = [
     P("Roof", "verge_w", "Verge Board Width", "float", 0.0, 0.0, 0.8, help="timber boards on the gable rakes; 0 = none"),
     P("Roof", "verge_t", "Verge Board Thickness", "float", 0.06, 0.01, 0.3),
     P("Roof", "ridge_w", "Ridge Beam Size", "float", 0.0, 0.0, 0.6, help="0 = none"),
+    P("Roof", "ridge_boss", "Ridge Boss Width", "float", 0.0, 0.0, 1.2,
+      help="octagonal block on each end of the ridge, over the joint of the verge boards; 0 = none"),
+    P("Roof", "eave_beam", "Eave Beam Size", "float", 0.0, 0.0, 0.5,
+      help="beam under each eave outside the wall, its ends projecting under the verges with a corbel; needs "
+           "Overhang >= size + timber depth + 3 cm; 0 = none"),
     P("Roof", "roof_clip", "Clip Wall Parts Under Roof", "float", 0.6, 0.0, 1.5,
       help="points of wall-mounted parts (timber, cornice, pilaster, sign ...) above a pitched roof by less "
            "than this, near its eave / verge, are pulled under the roof; 0 = off"),
@@ -234,7 +340,7 @@ PARMS = [
       help="a roof face whose high edge touches another upper roof face reaching further than this is a ridge "
            "(clipped near it); otherwise it is a lean-to and the wall above its high edge stays"),
     P("Roof", "roof_clip_skip", "Never Clip Parts", "string",
-      "slope hip soffit verge ridge_beam chimney chimney_cap dormer_* tower_* pinnacle* canopy awning* "
+      "slope hip soffit verge ridge_beam chimney chimney_cap chimney_flue dormer_* tower_* pinnacle* canopy awning* "
       "core_top parapet coping", help="parts that belong to the roof or stand on it on purpose"),
     P("Roof", "parapet_h", "Parapet Height (flat)", "float", 0.8, 0.0, 3.0),
     P("Roof", "chimney", "Chimney", "toggle", 1),
@@ -246,6 +352,10 @@ PARMS = [
     P("Roof", "chimney_mat", "Chimney Material", "menu", 0, menu=("Trim", "Stone")),
     P("Roof", "chimney_cap", "Chimney Cap", "toggle", 0),
     P("Roof", "chimney_cap_h", "Chimney Cap Height", "float", 0.15, 0.02, 1.0),
+    P("Roof", "chimney_flue", "Chimney Flue (of size)", "float", 0.0, 0.0, 0.9,
+      help="width of the flue opening as a share of the chimney size; the stack gets a shaft and the cap becomes a "
+           "ring around it. 0 = solid chimney (the first generator version)"),
+    P("Roof", "chimney_flue_d", "Chimney Flue Depth", "float", 0.5, 0.05, 3.0, help="how deep the flue shaft goes down from the top of the stack"),
     # ---------------- Dormers
     P("Dormers", "dormer_n", "Dormers", "int", 0, 0, 8),
     P("Dormers", "dormer_side", "On Slope", "menu", 0, menu=("Front", "Back", "Both")),
@@ -283,6 +393,9 @@ PARMS = [
     # ---------------- Look (viewport Cd per material id, used to compare against the concept)
 ] + [P("Look", "col_" + m, m.title() + " Colour", "color", c) for m, c in zip(MATS, MAT_COLORS)] + [
     P("Look", "uv_tile", "UV Tile Size (m)", "float", 2.0, 0.1, 20.0, help="world-space box UVs: metres per 0-1 UV"),
+    P("Look", "uv_mode", "UV Projection", "menu", 0, menu=("World box", "Surface"),
+      help="Surface: U along the face (horizontal), V up the face, measured on the face; timber / frames along "
+           "the member. Needed for directional textures (roof tiles, wood grain)"),
     # ---------------- Unreal (Houdini Engine)
 ] + [P("Unreal", "ue_" + m, m.title() + " Material", "string", "/Game/Env/Materials/MI_%s.MI_%s" % (m.title(), m.title()),
        help="written to prim attribute unreal_material") for m in MATS]

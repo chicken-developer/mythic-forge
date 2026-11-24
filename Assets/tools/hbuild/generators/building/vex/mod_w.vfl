@@ -1,14 +1,17 @@
 // MOD_W: window bay (nominal height = floor_h). See mod_w0 for module space.
+// The opening size always comes from floor_h (win_h x floor_h). The wall height H is floor_h, or ground_h in
+// the ground-storey variant that build.py derives from this file (ground_win_fit).
 float bw = ch("../bay_w");
-float H  = ch("../floor_h");
+float H  = /*storey*/ch("../floor_h");
 float t  = ch("../wall_t");
 float ow = bw * ch("../win_w");
-float oh = H  * ch("../win_h");
+float oh = ch("../floor_h") * ch("../win_h");
 float y0 = clamp(ch("../sill_h"), 0.05, max(0.05, H - oh - 0.15));   // keep a lintel of >= 0.15 m
 float y1 = y0 + oh;
 float fw = ch("../frame_w");
 float fd = ch("../frame_d");
 float so = ch("../sill_out");
+float st = ch("../sill_t");
 float side = (bw - ow) * 0.5;
 
 // wall around the opening
@@ -21,14 +24,26 @@ add_box(set(0, (y1 + H) * 0.5, -t * 0.5),           set(ow, H - y1, t), "wall", 
 float zc = (fd - t * 0.5) * 0.5;
 float zd = fd + t * 0.5;
 float ym = (y0 + y1) * 0.5;
+float mw = fw * 0.6;                                 // glazing bar width
 add_box(set(-(ow - fw) * 0.5, ym, zc), set(fw, oh, zd), "frame", "frame");
 add_box(set( (ow - fw) * 0.5, ym, zc), set(fw, oh, zd), "frame", "frame");
 add_box(set(0, y1 - fw * 0.5, zc),     set(ow - 2 * fw, fw, zd), "frame", "frame");
 add_box(set(0, y0 + fw * 0.5, zc),     set(ow - 2 * fw, fw, zd), "frame", "frame");
-add_box(set(0, ym, zc),                set(fw * 0.6, oh - 2 * fw, zd * 0.8), "frame", "mullion");
-add_box(set(0, ym, -t * 0.25),         set(ow - 2 * fw, oh - 2 * fw, 0.02), "glass", "glass");
+add_box(set(0, ym, zc),                set(mw, oh - 2 * fw, zd * 0.8), "frame", "mullion");
+if (chi("../win_transom")) {                         // two halves: they butt against the mullion, no overlap
+    float hl = (ow - 2 * fw - mw) * 0.5;
+    add_box(set(-(mw + hl) * 0.5, ym, zc), set(hl, mw, zd * 0.8), "frame", "mullion");
+    add_box(set( (mw + hl) * 0.5, ym, zc), set(hl, mw, zd * 0.8), "frame", "mullion");
+}
+float gi = chi("../clean_joints") ? fw : 2 * fw;    // clean: the pane reaches half-way under the frame
+add_box(set(0, ym, -t * 0.25),         set(ow - gi, oh - gi, 0.02), "glass", "glass");
 
 // sill and optional header
-add_box(set(0, y0 - 0.04, (so - t * 0.5) * 0.5), set(ow + 0.2, 0.08, so + t * 0.5), "trim", "sill");
+// Game-ready: the sill and the header touch the frame exactly (the weld inflates every piece, touching parts join).
+// The 12 mm overlap of the first clean-joints version put the bevelled edges of frame and header inside each
+// other by less than a bevel width: a thin, broken strip along every window head.
+float cj = chi("../clean_joints") && !chi("../gameready") ? 0.012 : 0.0;   // clean: sill top / header underside end inside the frame, not in
+                                                    // the plane of the wall around the opening
+add_box(set(0, y0 - st * 0.5 + cj, (so - t * 0.5) * 0.5), set(ow + 0.2, st, so + t * 0.5), "trim", "sill");
 if (chi("../win_header"))
-    add_box(set(0, y1 + 0.1, 0.03), set(ow + 0.3, 0.2, 0.1), "trim", "header");
+    add_box(set(0, y1 + 0.1 - cj * 0.5, 0.03), set(ow + 0.3, 0.2 + cj, 0.1), "trim", "header");

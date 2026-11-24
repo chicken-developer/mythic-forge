@@ -1,6 +1,6 @@
 {
   "name": "example_townhouse",
-  "generator": "bldg::building_generator::1.0",
+  "generator": "bldg::building_generator::2.0",
   "concept": [],
   "notes": "Self-test preset: 3-storey townhouse, shopfront + centred door, gable roof.",
   "parms": {

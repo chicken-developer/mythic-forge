@@ -25,10 +25,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from hbuild import VERSION                                  # noqa: E402
-from hbuild import presets as PR, scene, netdump, validate  # noqa: E402
+from hbuild import presets as PR, scene, netdump, validate, meshqa, polite  # noqa: E402
 from hbuild.generators import building                     # noqa: E402
 
+polite.apply()                                 # HB_CPU_SHARE=0.7 -> below-normal priority, 70 % of the threads
 GENERATORS = {building.TYPE_NAME: building}
+GENERATORS.update({n: building for n in building.OLD_TYPE_NAMES})     # presets written for 1.0 still load
 
 
 def _abs(p):
@@ -88,6 +90,7 @@ def run_asset(hda, preset_path, hip, renders, render=True, res=(1280, 960)):
     name = preset.get("name") or os.path.splitext(os.path.basename(preset_path))[0]
     gen_type = preset.get("generator", building.TYPE_NAME)
     mod = GENERATORS[gen_type]
+    gen_type = mod.TYPE_NAME
     issues = PR.validate(preset, mod.PARMS)
     geo, node, out = scene.instance(gen_type, name)
     missing = PR.apply_values(node, preset.get("parms", {}))
@@ -114,7 +117,9 @@ def run_asset(hda, preset_path, hip, renders, render=True, res=(1280, 960)):
         scene.render(rops)
         rendered = sorted(glob.glob(os.path.join(renders, "*.png")))
         rep["info"]["render_seconds"] = round(time.time() - t0, 1)
-    return {"ok": not rep["errors"], "asset": name, "hip": _abs(hip), "renders": rendered,
+    mq = meshqa.check(node)                    # game-ready layer: measured mesh errors (see hbuild/meshqa.py)
+    return {"ok": not rep["errors"] and not mq["errors"], "cook_ok": not rep["errors"], "mesh_qa": mq,
+            "asset": name, "hip": _abs(hip), "renders": rendered,
             "network_json": _abs(os.path.join(renders, "network.json")),
             "preset_issues": issues, "missing_parms": missing,
             "errors": rep["errors"][:20], "warnings": rep["warnings"][:20], "info": rep["info"]}

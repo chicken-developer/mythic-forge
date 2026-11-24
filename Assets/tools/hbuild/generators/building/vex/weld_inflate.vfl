@@ -1,0 +1,48 @@
+// WELD / inflate (run over points, after the per-piece fuse): every face of a piece moves out along its normal
+// by weld_inflate (0.5 mm). Parts are built to touch exactly: a stair flight against the wall, a beam on a
+// post. The Boolean union does not join two solids that only share a plane; it keeps both contact faces,
+// back to back, joined by a 180 degree fold. With the parts overlapping by twice the inflate distance the
+// union cuts real intersection curves and the contact faces disappear inside.
+// The point moves by the vector d with dot(d, n) = weld_inflate for each face normal n at the point (a box
+// corner moves along its diagonal, each of its three faces by the same distance).
+// The line marked vary is replaced by build.VARY for the weld of the bevelled solids: each solid then grows
+// by its own distance (0.6 - 1.4 x). Faces of two solids that lie in one plane and face the same way (a
+// verge board flush with the roof underside) otherwise stay in one plane, the union keeps one of them
+// without stitching it to its neighbours: open edges all along the eave (med_forgehouse 428 -> 11).
+float d = ch("../weld_inflate");
+if (d <= 0) return;
+/*vary*/
+vector ns[];
+foreach (int pr; pointprims(0, @ptnum)) {
+    if (primintrinsic(0, "measuredarea", pr) < 1e-8) continue;
+    vector n = prim_normal(0, pr, 0.5, 0.5);
+    int seen = 0;
+    foreach (vector m; ns) if (dot(m, n) > 0.999) { seen = 1; break; }
+    if (!seen) append(ns, n);
+}
+int k = len(ns);
+if (k == 0) return;
+vector mv = 0;
+if (k == 1) mv = ns[0] * d;
+else if (k == 2) {
+    // in the plane of the two normals: d = a n0 + b n1 with dot(d, n0) = dot(d, n1) = 1
+    float c = dot(ns[0], ns[1]);
+    if (c < -0.98) return;                          // a blade (two faces back to back): leave it
+    mv = (ns[0] + ns[1]) * (d / (1.0 + c));
+}
+else {
+    // least squares over all normals: (sum n n^T) mv = d * sum n
+    matrix3 A = 0;
+    vector b = 0;
+    foreach (vector n; ns) { A += outerproduct(n, n); b += n; }
+    if (abs(determinant(A)) < 1e-4) {               // normals nearly in one plane: fall back to their mean
+        mv = normalize(b) * d;
+    } else mv = invert(A) * b * d;
+}
+// A sharp corner would move far: never more than 4 times the distance. The step must stay below the fuse
+// tolerance after the union (qa_eps). Tried 2026-11-22: the exact solution with a 20 x limit keeps the faces of
+// a wedge flat but leaves steps of several mm; the union then returned thousands of non-manifold edges on
+// houses that were clean with this limit (med_normal_house_c 6 -> 2309).
+float l = length(mv);
+if (l > 4.0 * d) mv *= 4.0 * d / l;
+v@P += mv;

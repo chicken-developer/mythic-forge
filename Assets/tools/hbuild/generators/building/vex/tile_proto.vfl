@@ -1,0 +1,7 @@
+// ROOF_TILES / tile_proto (run over detail): one roof tile in tile space (X across, Y = roof normal, Z down-slope),
+// a slab tile_w x tile_t x tile_l with its underside on y = 0. Bevel, normals and UVs are added by the nodes
+// after it; the tile is copied onto the tile points as a packed primitive (instanced in Unreal).
+float tw = ch("../tile_w") * 0.94;                  // 6 % joint between neighbours
+float tl = ch("../tile_l");
+float tt = ch("../tile_t");
+add_obox(set(0, tt * 0.5, 0), set(tw, tt, tl), {1,0,0}, {0,0,1}, "roof", "roof_tile");

@@ -33,29 +33,31 @@ def _start_dialog_watch(log):
     return stop
 
 
-def run(root, assets, houdini_exe, log=print, timeout=240, retries=1):
+def run(root, assets, houdini_exe, log=print, timeout=240, retries=1, mode=None):
+    """mode None = the standard views (capture.capture_asset); "gameready" = HIGH, wire, UV checker, UV layout
+    and QA views (capture.capture_gameready)."""
     stop = _start_dialog_watch(log)
     try:
-        res = _run(root, assets, houdini_exe, log, timeout)
+        res = _run(root, assets, houdini_exe, log, timeout, mode)
         for _ in range(retries):
             failed = [a for a, r in res.items() if not r.get("ok")]
             if not failed:
                 break
             log("retry: %s" % failed)
-            res.update(_run(root, failed, houdini_exe, log, timeout))
+            res.update(_run(root, failed, houdini_exe, log, timeout, mode))
     finally:
         if stop is not None:
             stop.set()
     return res
 
 
-def _run(root, assets, houdini_exe, log, timeout):
+def _run(root, assets, houdini_exe, log, timeout, mode=None):
     res = {}
     os.makedirs(root + "/temp/capture_jobs", exist_ok=True)
     for a in assets:
         job = {"hip": "%s/hip/%s.hip" % (root, a), "asset": a, "out": "%s/renders/%s" % (root, a),
                "hda": root + "/hda/bldg_building_generator.hda",
-               "status": "%s/temp/capture_jobs/%s.status.json" % (root, a), "hgui": HERE}
+               "status": "%s/temp/capture_jobs/%s.status.json" % (root, a), "hgui": HERE, "mode": mode}
         jf = "%s/temp/capture_jobs/%s.json" % (root, a)
         with open(jf, "w", encoding="utf-8") as f:
             json.dump(job, f)

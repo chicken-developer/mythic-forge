@@ -1,0 +1,146 @@
+{
+ "asset": "med_craft_guild_hall",
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_craft_guild_hall.hip",
+ "hip_sha256": "403333109addf127a72046d8702071675522dec10bd0f357751d57f303a16309",
+ "houdini": "22.0.368",
+ "hda": "E:/Repos/mythic-forge/Assets/hda/bldg_building_generator.hda",
+ "type": "bldg::building_generator::1.0",
+ "low": {
+  "points": 6208,
+  "triangles": 9448,
+  "fixed_nonfinite_vertices": 0,
+  "high_fixed_points": 0,
+  "pieces": 722,
+  "piece0_points": 8,
+  "bounds_m": [
+   13.0243,
+   8.8915,
+   11.3243
+  ],
+  "bbox_min_m": [
+   -6.5121,
+   -0.15,
+   -5.6621
+  ],
+  "materials": {
+   "wall": 1370,
+   "frame": 1632,
+   "glass": 1640,
+   "trim": 4404,
+   "door": 40,
+   "stone": 92,
+   "timber": 174,
+   "roof": 96
+  },
+  "uv_sets": [
+   "uv",
+   "uv2"
+  ]
+ },
+ "high": {
+  "points": 31300,
+  "triangles": 59632,
+  "fixed_nonfinite_vertices": 0,
+  "high_fixed_points": 0,
+  "pieces": 722,
+  "piece0_points": 8,
+  "bounds_m": [
+   13.0243,
+   8.8915,
+   11.3243
+  ],
+  "bbox_min_m": [
+   -6.5121,
+   -0.15,
+   -5.6621
+  ],
+  "materials": {
+   "wall": 1370,
+   "frame": 14688,
+   "glass": 1640,
+   "trim": 39444,
+   "door": 304,
+   "stone": 572,
+   "timber": 1518,
+   "roof": 96
+  },
+  "uv_sets": [
+   "uv",
+   "uv2"
+  ]
+ },
+ "colors_linear": {
+  "wall": [
+   0.791,
+   0.658,
+   0.491
+  ],
+  "frame": [
+   0.195,
+   0.078,
+   0.027
+  ],
+  "glass": [
+   0.888,
+   0.527,
+   0.125
+  ],
+  "trim": [
+   0.753,
+   0.571,
+   0.392
+  ],
+  "door": [
+   0.195,
+   0.078,
+   0.027
+  ],
+  "stone": [
+   0.791,
+   0.658,
+   0.491
+  ],
+  "timber": [
+   0.262,
+   0.109,
+   0.05
+  ],
+  "roof": [
+   0.089,
+   0.178,
+   0.509
+  ]
+ },
+ "bake": {
+  "backend": "Copernicus bakegeometrytextures::2.0",
+  "resolution": 4096,
+  "normal_space": "tangent, DirectX (green down), MikkT, linear",
+  "uv": "UV0 (unique packed)",
+  "ray_length_m": 0.075,
+  "isolation": "connected pieces (generator i@piece, kept through the bevel) translated apart, same offsets low/high"
+ },
+ "fbx_units": "cm (positions x100)",
+ "material_slots": [
+  "M_door",
+  "M_frame",
+  "M_glass",
+  "M_roof",
+  "M_stone",
+  "M_timber",
+  "M_trim",
+  "M_wall"
+ ],
+ "files": {
+  "low": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_craft_guild_hall/SM_med_craft_guild_hall_LOW.fbx",
+  "high": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_craft_guild_hall/SM_med_craft_guild_hall_HIGH.fbx",
+  "normal": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_craft_guild_hall/T_med_craft_guild_hall_N.png",
+  "hits": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_craft_guild_hall/T_med_craft_guild_hall_hits.png"
+ },
+ "sha256": {
+  "low": "f6283334941ff7e26feacebb941a7ef1a9f68d6d6ce2c2d158bb0f7536c697c7",
+  "high": "c05b82bd132359cb37f98f81eb3b9234c42d3302c512ff62fc9fb58f2600fa3f",
+  "normal": "a0d7279c417c55cbfca1c1d155c8d027929a26d68c84ea093cdbcc497ebca4ca",
+  "hits": "daa43bc2f067f142d146499391b12bf9fbcbe9860350ba9b8f5a36b1dcb25e73"
+ },
+ "seconds": 32.8
+}

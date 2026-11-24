@@ -1,0 +1,9 @@
+// QA / color (run over primitives): red = error group, orange = buried, violet = offence on an unseen face, yellow = too thin to bevel, gray = clean. For the QA view.
+string errs[] = {"qa_open", "qa_nonmanifold", "qa_zero_area", "qa_concave", "qa_zfight",
+                 "qa_backtoback", "qa_unbevelled", "qa_no_material", "qa_zero_uv", "qa_far"};
+v@Cd = {0.6, 0.6, 0.6};
+if (inprimgroup(0, "qa_buried", @primnum)) v@Cd = {1.0, 0.55, 0.1};
+if (inprimgroup(0, "qa_hidden", @primnum)) v@Cd = {0.45, 0.4, 0.6};      // an offence on a face nobody sees
+if (inprimgroup(0, "qa_thin", @primnum)) v@Cd = {0.95, 0.85, 0.2};       // edge of a part too thin to bevel
+if (inprimgroup(0, "qa_coarse", @primnum)) v@Cd = {0.95, 0.7, 0.35};      // a step inside a bevel above the limit
+foreach (string g; errs) if (inprimgroup(0, g, @primnum)) v@Cd = {1.0, 0.05, 0.05};

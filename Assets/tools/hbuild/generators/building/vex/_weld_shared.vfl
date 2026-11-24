@@ -1,0 +1,38 @@
+// WELD / shared (prepended to weld_spike, weld_inline and weld_split by build.wvex()).
+// copy_prim(): a rebuilt polygon takes every primitive attribute of the polygon it replaces (mat_id, part,
+// piece, solid, Cd, unreal_material, n0, ...): these wrangles run at different places of the network.
+void copy_prim(int src; int dst; string names[]) {
+    foreach (string nm; names) {
+        int t = primattribtype(0, nm);              // 0 int, 1 float, 2 string
+        int sz = primattribsize(0, nm);
+        if (t == 2) { string v = prim(0, nm, src); setprimattrib(0, nm, dst, v); }
+        else if (t == 0 && sz == 1) { int v = prim(0, nm, src); setprimattrib(0, nm, dst, v); }
+        else if (t == 1 && sz == 1) { float v = prim(0, nm, src); setprimattrib(0, nm, dst, v); }
+        else if (t == 1 && sz == 2) { vector2 v = prim(0, nm, src); setprimattrib(0, nm, dst, v); }
+        else if (t == 1 && sz == 3) { vector v = prim(0, nm, src); setprimattrib(0, nm, dst, v); }
+        else if (t == 1 && sz == 4) { vector4 v = prim(0, nm, src); setprimattrib(0, nm, dst, v); }
+    }
+}
+
+// strip_spikes(): remove spikes (the boundary runs out to a point and straight back: a, b, a) and doubled
+// points from a polygon's point list. Returns 1 when the list changed.
+int strip_spikes(int pts[]) {
+    int changed = 0;
+    int again = 1;
+    while (again && len(pts) >= 3) {
+        again = 0;
+        int n = len(pts);
+        for (int i = 0; i < n; i++) {
+            int a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+            if (b == c) { removeindex(pts, i); again = 1; changed = 1; break; }
+            if (a == c) {                           // spike with its tip at b: drop b and one copy of a
+                int j = (i + 1) % n;
+                if (j > i) { removeindex(pts, j); removeindex(pts, i); }
+                else { removeindex(pts, i); removeindex(pts, j); }
+                again = 1; changed = 1; break;
+            }
+        }
+    }
+    return changed;
+}
+

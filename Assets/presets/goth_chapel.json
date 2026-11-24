@@ -1,6 +1,6 @@
 {
  "name": "goth_chapel",
- "generator": "bldg::building_generator::1.0",
+ "generator": "bldg::building_generator::2.0",
  "style": "gothic",
  "concept": [
   "img_refs/gothics_moodboard/image (6).png"
@@ -12,7 +12,7 @@
   "bevel_w": 0.02,
   "bevel_div": 2,
   "bevel_ignore_flat": 1,
-  "bevel_parts": "frame mullion sill header door bulkhead sign plinth band cornice pilaster coping chimney chimney_cap timber_* verge ridge_beam buttress pinnacle tower_band arch_frame rose_frame rose_spoke rose_hub beam post rail baluster bracket balcony_deck stair dormer_frame dormer_sill",
+  "bevel_parts": "frame mullion sill header door bulkhead sign plinth band cornice pilaster coping chimney chimney_cap chimney_flue timber_* verge ridge_beam buttress pinnacle tower_band arch_frame rose_frame rose_spoke rose_hub beam post rail baluster bracket balcony_deck stair dormer_frame dormer_sill",
   "footprint_mode": 0,
   "width": 9.0,
   "depth": 20.0,
@@ -99,7 +99,7 @@
   "roof_clip": 0.6,
   "roof_clip_gap": 0.03,
   "roof_clip_edge": 1.0,
-  "roof_clip_skip": "slope hip soffit verge ridge_beam chimney chimney_cap dormer_* tower_* pinnacle* canopy awning* core_top parapet coping",
+  "roof_clip_skip": "slope hip soffit verge ridge_beam chimney chimney_cap chimney_flue dormer_* tower_* pinnacle* canopy awning* core_top parapet coping",
   "parapet_h": 0.8,
   "chimney": 0,
   "chimney_n": 1,
@@ -282,6 +282,7 @@
   "ue_timber": "/Game/Env/Materials/MI_Timber.MI_Timber",
   "ue_fabric": "/Game/Env/Materials/MI_Fabric.MI_Fabric",
   "ue_fabric2": "/Game/Env/Materials/MI_Fabric2.MI_Fabric2",
-  "ue_metal": "/Game/Env/Materials/MI_Metal.MI_Metal"
+  "ue_metal": "/Game/Env/Materials/MI_Metal.MI_Metal",
+  "gameready": 0
  }
 }

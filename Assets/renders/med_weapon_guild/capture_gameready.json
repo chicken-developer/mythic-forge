@@ -1,0 +1,25 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_weapon_guild.hip",
+ "asset": "med_weapon_guild",
+ "views": {
+  "high_persp": true,
+  "high_front": true,
+  "high_side": true,
+  "high_wire": true,
+  "high_close": true,
+  "high_close_wire": true,
+  "uv_checker": true,
+  "uv_checker_close": true,
+  "uv_layout": true,
+  "qa": true
+ },
+ "time": "2026-11-24 21:25:10",
+ "prims": 28581,
+ "points": 21911,
+ "packed": 1179,
+ "size": [
+  10.801277160644531,
+  9.350398316979408,
+  10.124663352966309
+ ]
+}

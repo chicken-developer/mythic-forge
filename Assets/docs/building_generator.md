@@ -1,4 +1,4 @@
-# Building generator — `bldg::building_generator::1.0`
+# Building generator — `bldg::building_generator::2.0`
 
 One generator HDA for the medieval and the gothic buildings; every concept is a preset.
 
@@ -24,20 +24,139 @@ Never edit the VEX only inside the HDA: port the change back into the `.vfl` and
 | 0 | FOOTPRINT | rectangle or input curve -> prim 0 ground outline, prim 1 upper outline (jetty) |
 | 0 | WING_PLAN | wing footprints from wing slots a/b (side, size, storeys, patterns, roof) |
 | 0 | LAYOUT | one point per facade bay for main body + wings (`s@module`, `i@floor`, `i@edge`, `i@bay`, `i@nbays`, `i@poly`, `f@bay_width`) |
-| 0 | MOD_W0 / W / D / S / WA / DA / WR | one bay each in module space, copied onto its layout points |
+| 0 | MOD_W0 / W / D / S / WA / DA / WR | one bay each in module space, copied onto its layout points. W0 / W / WA / WR (nominal height `floor_h`) also have a ground-storey variant built at `ground_h` (`geo_ground`, derived by build.py from the same `.vfl`) for the bays LAYOUT marks with `i@gfit` (`ground_win_fit`) |
 | 1 | TRIMS, CORE, ROOF | plinth/bands/cornice/pilasters (quoins); closed inset volumes, or with `interior` the interior shell (floor slabs, ceiling, stairs, stair holes by Boolean); gable/hip/flat roof + verge + ridge + chimneys |
 | 1 | WINGS | wing volumes (or floor slabs + ceiling with `interior`) + cross gable / shed / parallel gable / flat roofs |
 | 1 | DORMERS | gabled dormers on the main roof |
 | 1 | CANOPY | 3 slots: porch roof slab, striped fabric awning with scalloped valance, pergola; posts or brackets |
 | 1 | BALCONY | deck, railing, balusters, brackets |
 | 1 | TOWER | 2 slots: square / polygon towers, turrets on every corner, flues; flat or pyramid/spire caps, corner pinnacles |
-| 1 | TIMBER | half-timber overlay from the layout: posts, plates, sill rails, braces (diagonal / cross / chevron), gable trusses |
+| 1 | TIMBER | half-timber overlay from the layout: posts, plates, sill rails, braces (diagonal / cross / chevron), gable trusses; butt joints only (see Timber joints) |
 | 1 | BUTTRESS | stepped buttresses + sloped caps + pinnacles on bay boundaries |
 | 2 | OUTPUT -> HIGH -> PUBLISH | roof clip (wall-mounted parts pulled under pitched roofs near eave / verge), materials, UV, normals, `i@piece` = LOW; HIGH; switch + `output` SOPs 0/1/2 |
 
 Facade tokens per bay: `W0` wall, `W` window, `D` door, `S` shopfront, `WA` arched window, `DA` arched door/portal,
 `WR` rose window. `arch_shape` 0 round / 1 pointed. Patterns repeat to fill the bays, or map 1:1 when the token count
 equals the bay count.
+
+## Timber joints, verge boards and openings (2026-11-17)
+No timber member runs through another one (`vex/timber.vfl`, checked by `tools/check_timber.py`):
+- Plates run the whole edge. Every timbered storey has a top plate; a bottom plate exists only on the first
+  timbered upper storey and on jettied storeys, elsewhere the top plate below is the band between storeys.
+- Posts stand between the plates. The post at an end of an edge is the corner post: it starts at the wall
+  corner (it also fills the pilaster zone on storeys without a pilaster, `pilaster_floors`) and on a convex
+  corner the post at the END of an edge is `timber_d` longer, covering the end of the next edge's timber
+  (LAYOUT writes `i@cl` / `i@cr`: 1 convex, -1 concave, 2 against another wall, 0 straight).
+- Rails sit between the posts, directly under the window sill; no rail when less than 15 cm of wall would be
+  left above the plate below. Braces and gable trusses are prisms cut to their panel (`clip_hp`,
+  `clip_strip`, `add_prism` in `_helpers.vfl`): cross braces are cut at the first brace, chevrons and the
+  verge boards are mitred on the centre line, trusses stay 4 cm under the roof slab. A gable gets a tie beam
+  only when the storey below has no top plate; lean-to side triangles get no truss.
+- Verge boards hang below the roof surface on both rakes (one of the two used to stand `verge_w` above it).
+- A header that comes within `canopy_clear_dist` of a timber plate is removed (the plate is the lintel); a
+  shop sign band and a door stop under the top plate of a timbered ground storey; a bay narrower than
+  0.6 x `bay_w` (the side of a shallow wing) is a plain wall bay.
+`hython tools/check_timber.py <Assets>` lists timber / header / sill / pilaster parts sharing a volume
+(`overlap`), timber in front of an opening (`cover`), glass above the visible eave edge (`eave`) and verge
+boards above the roof (`verge`).
+
+## Game-ready output (`gameready`, folder GameReady, type 2.0, 2026-11-19)
+Layer from the houdini-gameready-building skill; `hda/bldg_building_generator_1.0.hda` is the generator before it.
+| stage | what it does |
+|---|---|
+| OUTPUT / weld_* | `weld_solid.vfl` (`s@solid` = weld key of a piece: the part name of its first face) -> fuse per piece -> `weld_inflate.vfl` (every face moves out by `weld_inflate`, 0.3 mm: parts that only touched now overlap) -> Boolean union of ALL parts (faces keep `mat_id` / `part`) -> fuse (`qa_eps`) -> `weld_membrane.vfl` (identical face pairs) -> `weld_spike.vfl` (polygon boundary running out and straight back) -> `weld_inline.vfl` x2 (zero-area polygons out, their points inserted into the neighbours) -> `weld_split.vfl` (concave faces ear-clipped, fattest ear first, tolerance as a distance) -> `weld_inline.vfl`. `i@piece` is also a prim attribute, so it survives the weld |
+| OUTPUT / uv_grain | grain UVs along the piece axis (`v@gx`, `v@gorg` from add_obox / add_slab) for `grain_parts`, random offset per piece |
+| ROOF_TILES | one point per tile on the upward faces of `tile_parts` (course grid per roof plane, roof under both sides, nothing standing above), tile prototype with bevel / UV / normals, Copy to Points packed (instances). HIGH only |
+| BEVEL (2026-11-22) | the game-ready HIGH shell, bevelled per part and then welded (skill: bevel per module). Input: the inflated pieces from OUTPUT (`output_weld_inflate`). For each `s@solid` a Boolean union = one solid per part (all wall boxes, all frame members ...); a part the Boolean cannot weld cleanly (`weld_check.vfl`: open or non-manifold edges, e.g. the wedge blocks of an arch) goes on as its separate pieces, each with its own weld key (`part_select`, `part_fallback`) -> spikes / zero-area polygons out -> Cd + material -> `bevel_edges.vfl` selects every edge sharper than `bevel_min_angle` (not glass / cloth, not folded or degenerate) and measures the free width of the two faces across each edge: `f@bevel_scale` narrows the bevel to `bevel_fit` of it, below `bevel_min_w` the edge stays hard -> PolyBevel (width by point attribute) -> `bevel_fill.vfl` (corner patches without attributes take a neighbour's) -> `high_finite.vfl` -> inflate -> Boolean union of all solids -> the same cleaning as OUTPUT / weld -> OUT_BEVEL. Before this the welded LOW shell was bevelled: PolyBevel then had to bevel the creases where parts cross, on faces cut into thin triangles, and left a quarter of the edges hard |
+| HIGH | gameready: OUT_BEVEL (else the 1.0 bevel of the listed parts) -> `high_finite.vfl` (any point outside the unbevelled bounding box is repaired) -> `bevel_tag.vfl` (groups bevel_faces / recess_faces) -> UVs again -> + tiles -> vertex normals (`cusp`, by face area) -> export switch (`export_mode`: palette Cd, or vertex Cd = R edge, G recess, B ground dirt + Alpha random per piece) |
+| QA | OUT_HIGH -> unpack -> `qa_guard.vfl` (runaway faces counted and removed) -> `qa_topo.vfl` (a concave line where two different `s@solid` cross is a crease, counted as `qa_crease` and not as an unbevelled edge: parts are bevelled as solids and embedded into each other; a convex hard edge always counts), `qa_buried.vfl` (VDB, `qa_voxel`), `qa_uv.vfl`, `qa_color.vfl` -> OUT_QA. `hbuild/meshqa.py` turns the counters into errors; `hb.py asset` reports them as `mesh_qa` and sets `ok` false while any is left |
+
+Chimney flue (2026-11-23): `chimney_flue` (width of the opening as a share of `chimney_size`, 0 = solid as before; 0.55 in the 14 medieval presets) and `chimney_flue_d` (depth, 0.5 m). `roof.vfl` builds the stack with `add_tube` (one closed solid with a shaft sunk into its top) and the cap as a ring around it; the shaft faces are part `chimney_flue` (in `recess_parts`, `roof_clip_skip`, `bevel_parts`). A flat-capped tower used as a stack takes `tower_<s>_flue` (share of the tower width, same depth; `add_ring_tube`, cap slab as a ring): med_forgehouse `tower_b_flue` 0.6.
+
+Production round (2026-11-23), BEVEL module, in network order:
+| nodes | what they do |
+|---|---|
+| `part_begin` .. `part_end` | per `s@solid`: Boolean union. For parts in `weld_vary_parts` a union that did not close is tried again with every piece grown by its own extra distance (`part_vary`, 0 .. `weld_vary` x `weld_inflate`; `part_union2`, `part_check2`) before the part is given up. `part_check` (`weld_check.vfl`: open / non-manifold edges) or `part_coin` (`weld_coin.vfl`: faces of the welded part lying on each other; parts in `weld_split_parts` always, parts in `weld_keep_parts` never) send the part on as separate pieces (`part_fallback`: weld key `<part>_<piece>`) |
+| `solid_begin` .. `solid_end` | per solid: PolyBevel A (`limit` never: the width is already limited per point) tested by a union of the solid with itself (`solid_selfunion`, `solid_check`); a solid that fails takes PolyBevel B (default limit), marked `i@bevel_b` |
+| `finite`, `inflate`, `presplit` | points outside the box or farther than 4 x `bevel_w` + 1 cm from every piece are repaired (`high_finite.vfl`, input 1 = the pieces); each solid grows by its own 0.6 - 1.4 x `weld_inflate` (`build.VARY`); concave polygons of bevel-B solids are split before the union |
+| `weld_*` | union of all solids and the cleaning of OUTPUT / weld, plus `weld_tiny.vfl` + Fuse (crumbs below 1 mm2 and 5 mm) |
+| `reunion*`, `reunion_select` | the shell once more through a union with itself (drops membranes and fins); used unless it loses half the polygons |
+| `sliver*`, `sliver_select` | `weld_sliver.vfl`: faces narrower than `weld_sliver_w` (1.5 mm) get their ends snapped by a Fuse, zero-area crumbs their shortest edge closed; used when it leaves no more open / non-manifold edges than it found |
+| `concave`, `concave_divide`, `concave_inline*` | n-gons the ear clipping could not cut (`weld_concave.vfl`) are triangulated by a Divide |
+
+`bevel_tag.vfl` finds the bevel strips by the LENGTH of `v@n0` (PolyBevel blends it on new faces); the direction
+test alone missed 5 chamfers of 6 at `bevel_div` 1. Corner posts: in game-ready the members of an edge start at
+the back face of the previous edge's corner post instead of overlapping it (`timber.vfl`). Roof tiles: one per
+spot (`tile_dedupe`, 2 cm). Headers / sills do not overlap the frame in game-ready (`mod_w/d/wa.vfl`).
+
+Tried and dropped (do not repeat without a new idea): dissolving coplanar edges before the bevel; growing
+every piece by its own distance before the per-part union (`temp/scale_audit/try_piecevary.py`: med_food_shop 0
+-> 501 visible offences); `weld_inline` with the sliver width as tolerance (open edges unguarded, new z-fight
+guarded); `weld_sliver_w` 2.5 mm; the exact inflate with a 20 x limit.
+
+Mesh QA rules (2026-11-23): errors are counted on faces that can be seen from outside (`qa_seen.vfl`: 4 points
+per face, `qa_seen_rays` 32 rays over the hemisphere, `qa_seen_dist` 80 m; `qa_ground` / `qa_ground_y`: what
+lies in or under the ground plane is not seen). Offences on unseen faces are `qa_hidden` / `qa_hidden_<class>`.
+Listed, not judged: `qa_crease` (concave line between two solids), `qa_thin` (edge of a part too thin for a
+bevel of `bevel_min_w`), `qa_coarse` (step between two bevel strips above `qa_hard_angle`). `qa_far` is an
+error (vertex away from every piece). `qa_concave` is a dent deeper than 0.1 `qa_eps` (it was a cross product
+above `qa_eps`^2: on a 7 m edge that is 0.1 micron). Roof tiles: tile against tile is no z-fight, a tile against
+anything is no back-to-back. Lengths `qa_bevel_m` / `qa_unbev_m` / `qa_thin_m` / `qa_coarse_m` and
+`bevel_share`. Gate: `tools/qa_gate.json` (visible blocking classes 0, bevel share >= 0.98, size change <=
+1.5 %) with `python tools/qa_gate.py . [--md]`.
+
+Per-preset weld tolerances (2026-11-24): what the generator's cleaning leaves on a building are crumbs of the
+Boolean where several solids meet within a fraction of a millimetre. They react to `weld_tol`, `weld_inflate`
+and `weld_sliver_w` without a pattern, so these are searched per preset: `hython tools/qa_tune.py . <asset>
+[--write]` tries one parm at a time around its default on `hip/<asset>.hip` and writes the cleanest variant into
+the preset. Set this way: med_artisan_house and med_toolmaker_workshop `weld_tol` 0.0008, med_mixed_shop
+`weld_inflate` 0.0002, med_normal_house_c `weld_sliver_w` 0.001 (all four also in `tools/rescale_presets.py`).
+These values hold for one generator build: after a generator change run the gate and tune the presets that fail.
+`weld_vary_parts` is "wall" on med_craft_guild_hall only (its walls weld into one solid, no seams above the
+arches); on med_weapon_guild the same setting broke the bevel, med_mixed_shop's wall does not close either way:
+both keep walls welded piece by piece (hairline seams above arches).
+
+New GameReady parms (2026-11-23): `weld_tol` 0.001, `weld_bad_max` 0, `weld_keep_parts` ("wall timber_plate
+timber_gable"; med_forgehouse adds `slope`), `weld_split_parts` ("" ; med_normal_house_c `beam`),
+`weld_sliver_w` 0.0015, `weld_vary_parts` (""), `weld_vary` 0.5, `qa_seen_rays`, `qa_seen_dist`, `qa_ground`,
+`qa_ground_y`.
+
+New GameReady parms (2026-11-22): `bevel_fit` 0.33, `bevel_min_w` 0.004 m, `weld_inflate` 0.0003 m (keep below half of `qa_eps`). BEVEL reads `output_weld_inflate` from inside OUTPUT: the one wire that does not start at an OUT_ null (hbuild validate warns about it).
+
+`python`-side tools: `hython tools/qa_report.py . [preset]` (1.0 output vs game-ready, merged into `docs/mesh_qa.json`),
+`tools/hgui/capture.py: capture_gameready` (HIGH, wireframe, close-up, UV checker, UV viewport, QA colours from the
+live viewport), `hython tools/gameready_sheet.py .` (one sheet per asset: `renders/<asset>/gameready_sheet.png`),
+`temp/scale_audit/gr_pipeline.sh build|qa|capture|sheets` (all presets, one process each).
+Per-piece tools (`check_timber.py`, `check_faces.py`, `bake_asset.py`) switch `gameready` off in memory: they need
+the separate pieces. The Unreal bake / import therefore still uses the 1.0 output.
+Machine safety: `hbuild/polite.py` (see its header) — every Houdini process gets a hard memory cap; set
+`HB_MEM_GB=16 HB_CPU_SHARE=0.7` for batch work.
+
+## Clean joints (`clean_joints`, 2026-11-18)
+Review in Unreal showed parts that were cards or ran into each other. With `clean_joints = 1` (all 14 medieval
+presets; the gothic presets keep 0 and cook as before):
+- arch frames (WA / DA / WR) are mitred rings, one piece per segment (`frame_along`); door leaves fill the whole
+  opening behind the frame, panes reach half-way under their frame (no light gap along a frame edge)
+- gable walls, arch walls, awning valances, tower windows (pane + frame ring + sill) and dormers (one body +
+  thin roof + verge boards + sunk window) are closed solids; tower caps stand on a 14 cm eave slab
+- plinth: one band covers a convex corner and the next starts behind it, embedded half the wall, cut at both
+  sides of every door (TRIMS reads OUT_LAYOUT), always 3 cm prouder than the pilasters, which stand on it
+- sills end 12 mm higher and headers 10 mm lower, inside the frame (their faces lay in the wall's faces)
+- LAYOUT: a window a canopy would cut (canopy edge inside the opening, or the canopy meeting the wall inside the
+  opening's height) becomes a plain bay; `i@under_canopy` bays get no braces
+`hython tools/check_faces.py <Assets>` counts faces of different materials lying in one plane (`zfight`) and
+faces that are not part of a closed solid (`sheets`).
+
+## Scale of the medieval presets (2026-11-17)
+The plan labels of the concept sheets ("8.8 x 7.6 m") span roof overhangs, awnings, wings and the yard, not the
+walls; the height labels span ground to chimney top. The eave a front view shows is the lower edge of the
+roof, not the wall top: the wall top is higher by overhang x tan(pitch) + the slab, and `rescale_presets.py`
+derives wall top and pitch from eave edge + ridge. The sheets are not consistent between their views, so the
+front view at the scale of its own height label is the reference. `tools/scale_audit.py` holds the measured
+pixel positions and draws concept vs. model at the same scale; `tools/rescale_presets.py` holds the resulting
+targets (wall size, storey heights, ridge, chimney top, timber width, openings) and derives bay width, window
+fractions, roof pitch and chimney height from them. Change a target there, run it, rebuild the hips. Storeys
+stay >= 2.4 m and doors >= 2.0 m even where a sheet draws them smaller.
 
 ## Interior shell (`interior`, folder Interior)
 The facade modules already are real walls (`wall_t` thick, openings through). With `interior = 1` the closed core
@@ -68,7 +187,14 @@ normal, DirectX / green down, MikkT, linear, Copernicus `bakegeometrytextures::2
 per `i@piece`), `T_<asset>_hits.png`, `bake.json`. The bake stops before export when a mesh has a non-finite
 position; `python tools/check_fbx.py <fbx> ...` checks the written files (NaN / inf positions, normals, UVs, bad
 indices, non-triangles; exit code 1 on a defect) — NaN vertices show up in Unreal as long fans through the
-building. Unreal: `_render/Tools/HBuild/import_render.py` (see its header).
+building. Unreal: `_render/Tools/HBuild/import_render.py` (see its header) imports one asset per editor run and
+puts it at its own spot from `_render/Tools/HBuild/layout.json` (metres; 60 x 50 m grid);
+`python _render/Tools/HBuild/run_batch.py <UnrealEditor.exe> <asset> ...` runs it for several assets in turn.
+Materials: one instance per slot of `<dest_root>/_Shared/M_HB_Atlas`; base colour = a patch of the Toony Tiny RTS
+building atlas repeated over UV1, chosen per material id in `_render/Tools/HBuild/atlas.json` (cloth keeps the
+preset colour); `"textures": false` in the request gives the preset colours. `dest_root` / `map` in
+`RenderTests/HBuild/request.json` choose the content folder and the review map (currently `/Game/HBuildToony`,
+`L_HBuildToony_Review`; a running editor that has the destination assets loaded keeps their files locked).
 
 ## Commands (run with hython from `Assets/`)
 ```
@@ -76,6 +202,10 @@ hython tools/hb.py generator --hda hda/bldg_building_generator.hda --presets-dir
 hython tools/hb.py asset --hda hda/bldg_building_generator.hda --preset presets/<asset>.json \
        --hip hip/<asset>.hip --renders renders/<asset> --no-render
 hython tools/hb.py validate --hip hip/<asset>.hip --node /obj/<asset>/generator
+python tools/rescale_presets.py [--check]            # medieval presets from the scale-audit targets
+hython tools/scale_audit.py . temp/scale_audit        # concept front view vs. model elevation, same scale
+hython tools/check_timber.py .                        # overlapping timber, covered openings, eave, verge
+hython tools/check_faces.py .                         # coplanar faces of different materials, loose cards
 ```
 Previews are Houdini GUI viewport flipbooks, not renders: `tools/hgui/capture_batch.py` starts one fresh
 Houdini GUI per asset (HOUDINI_PATH hook `tools/hgui/houdini_path/scripts/456.py`, packages skipped), flipbooks
@@ -100,6 +230,7 @@ concept next to the screenshots (`renders/<asset>/compare.png`). From a Houdini 
 | `bevel_w` | float | 0.015 | PolyBevel offset on hardsurface parts (group hs_bevel) |
 | `bevel_div` | int | 2 |  |
 | `bevel_ignore_flat` | toggle | 1 |  |
+| `clean_joints` | toggle | 0 | solid parts and joints that do not run into each other (see Clean joints). Off = the first generator version, unchanged |
 | `bevel_parts` | string | frame mullion sill header door bulkhead sign plinth band cornice pilaster coping chimney chimney_cap timber_* verge ridge_beam buttress pinnacle tower_band arch_frame rose_frame rose_spoke rose_hub beam post rail baluster bracket balcony_deck stair dormer_frame dormer_sill | s@part patterns that get bevelled; walls, roof planes, glass and fabric stay flat |
 
 ### Footprint
@@ -132,6 +263,8 @@ concept next to the screenshots (`renders/<asset>/compare.png`). From a Houdini 
 | `upper_front` | string | W |  |
 | `upper_side` | string | W W0 |  |
 | `center_door` | toggle | 1 | if the ground pattern has one D and fewer tokens than bays, put D on the centre bay |
+| `bay_w_side` | float | 0.0 | target bay width of the non-front facades; 0 = `bay_w`. Modules are scaled to the fitted bay, so use a value far from `bay_w` only on plain-wall (W0) sides |
+| `ground_win_fit` | toggle | 0 | ground-storey W0 / W / WA / WR bays are built at `ground_h` with the upper-floor opening size, instead of being stretched by `ground_h / floor_h` |
 
 ### Modules
 
@@ -144,6 +277,8 @@ concept next to the screenshots (`renders/<asset>/compare.png`). From a Houdini 
 | `frame_d` | float | 0.06 |  |
 | `sill_out` | float | 0.1 |  |
 | `win_header` | toggle | 1 |  |
+| `sill_t` | float | 0.08 | sill thickness |
+| `win_transom` | toggle | 0 | horizontal glazing bar (2x2 panes): W at mid height, WA at the spring line of the arch |
 | `door_w` | float | 1.2 |  |
 | `door_h` | float | 2.4 | arched door: floor to apex |
 | `shop_pier` | float | 0.2 |  |
@@ -169,6 +304,8 @@ concept next to the screenshots (`renders/<asset>/compare.png`). From a Houdini 
 | `pilaster_w` | float | 0.45 | 0 disables; bays start after it |
 | `pilaster_out` | float | 0.08 |  |
 | `pilaster_mat` | menu | 0 (Trim) | Stone = quoins |
+| `quoin_h` | float | 0.0 | with `clean_joints`: pilasters are built as quoin blocks of this height, long and short faces alternating; 0 = one plain pilaster |
+| `pilaster_floors` | int | 0 | 0 = every storey; n = only the lowest n storeys (above them a timber corner post of the same width takes the corner) |
 
 ### Timber
 
@@ -229,6 +366,8 @@ concept next to the screenshots (`renders/<asset>/compare.png`). From a Houdini 
 | `verge_w` | float | 0.0 | timber boards on the gable rakes; 0 = none |
 | `verge_t` | float | 0.06 |  |
 | `ridge_w` | float | 0.0 | 0 = none |
+| `ridge_boss` | float | 0.0 | octagonal block on each end of the ridge (and of a cross-gable wing's ridge), over the joint of the verge boards; 0 = none |
+| `eave_beam` | float | 0.0 | beam under each eave outside the wall, ends projecting under the verges with a corbel; needs `roof_overhang` >= size + `timber_d` + 3 cm; 0 = none |
 | `roof_clip` | float | 0.6 | points of wall-mounted parts (timber, cornice, pilaster, sign ...) above a pitched roof by less than this, near its eave / verge, are pulled under the roof; 0 = off |
 | `roof_clip_gap` | float | 0.03 | keep it a few cm: closer than that the viewport depth buffer shows the part through the roof |
 | `roof_clip_edge` | float | 1.0 | only points horizontally this close to an edge of the roof face are clipped |
@@ -393,6 +532,7 @@ concept next to the screenshots (`renders/<asset>/compare.png`). From a Houdini 
 | `col_fabric2` | color | (0.85, 0.8, 0.68) |  |
 | `col_metal` | color | (0.2, 0.2, 0.22) |  |
 | `uv_tile` | float | 2.0 | world-space box UVs: metres per 0-1 UV |
+| `uv_mode` | menu | 0 (World box) | Surface: U along the face (horizontal), V up the face, measured on the face; on timber / frames U follows the member. Needed for directional textures (roof tiles, wood grain) |
 
 ### Unreal
 

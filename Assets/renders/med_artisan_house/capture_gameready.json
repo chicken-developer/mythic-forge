@@ -1,0 +1,25 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_artisan_house.hip",
+ "asset": "med_artisan_house",
+ "views": {
+  "high_persp": true,
+  "high_front": true,
+  "high_side": true,
+  "high_wire": true,
+  "high_close": true,
+  "high_close_wire": true,
+  "uv_checker": true,
+  "uv_checker_close": true,
+  "uv_layout": true,
+  "qa": true
+ },
+ "time": "2026-11-24 21:17:38",
+ "prims": 21704,
+ "points": 18192,
+ "packed": 1091,
+ "size": [
+  10.383232593536377,
+  9.563207879662514,
+  9.401278495788574
+ ]
+}

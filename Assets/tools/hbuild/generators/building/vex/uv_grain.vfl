@@ -1,0 +1,30 @@
+// UV_GRAIN (run over vertices): wood grain runs along the piece's long axis v@gx (written by add_obox /
+// add_slab); a random offset per piece stops members repeating. End-grain faces use another in-plane axis.
+// Only parts listed in grain_parts, and only faces that know their piece axis.
+// Projection normal of a face: a bevel strip uses the normal of the face it was cut from (v@n0, kept by
+// bevel_edges.vfl), so its UVs continue that face instead of starting a new island on every strip.
+// A face turned more than ~70 degrees away from that normal (a corner patch that inherited the normal of the
+// wrong neighbour) would project to a line: zero UV area. It uses its own normal.
+vector face_n(int pr) {
+    vector n = prim_normal(0, pr, 0.5, 0.5);
+    if (hasprimattrib(0, "n0")) {
+        vector n0 = prim(0, "n0", pr);
+        if (length(n0) > 0.5 && dot(normalize(n0), n) > 0.35) return normalize(n0);
+    }
+    return n;
+}
+int hit = 0;
+foreach (string pat; split(chs("../grain_parts"))) if (match(pat, s@part)) { hit = 1; break; }
+vector gx0 = prim(0, "gx", @primnum);
+if (!hit || length(gx0) < 0.5) return;
+vector n  = face_n(@primnum);
+vector gx = normalize(gx0);
+vector o  = prim(0, "gorg", @primnum);
+float  k  = 1.0 / max(ch("../uv_tile_wood"), 1e-3);
+vector side = cross(n, gx);
+if (length(side) < 0.3) { gx = abs(n.y) < 0.9 ? set(0, 1, 0) : set(1, 0, 0); side = cross(n, gx); }
+side = normalize(side);
+vector d = v@P - o;
+int    pc = prim(0, "piece", @primnum);
+float  r = rand(pc + chi("../seed") * 7919);
+v@uv = set(dot(d, gx) * k + r * 7.0, dot(d, side) * k + r * 3.0, 0);

@@ -1,0 +1,25 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_merchant_house.hip",
+ "asset": "med_merchant_house",
+ "views": {
+  "high_persp": true,
+  "high_front": true,
+  "high_side": true,
+  "high_wire": true,
+  "high_close": true,
+  "high_close_wire": true,
+  "uv_checker": true,
+  "uv_checker_close": true,
+  "uv_layout": true,
+  "qa": true
+ },
+ "time": "2026-11-24 21:21:21",
+ "prims": 26721,
+ "points": 21943,
+ "packed": 727,
+ "size": [
+  8.10127878189087,
+  9.220976129174232,
+  7.148533821105957
+ ]
+}

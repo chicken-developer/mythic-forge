@@ -1,0 +1,18 @@
+// WELD / solid (run over detail): s@solid = the weld key of each face = the part name of the first face of
+// its piece. One piece can carry several part names (a floor slab: floor on top, slab_edge on the sides,
+// ceiling below), so the part name itself would tear pieces apart. All pieces with the same key are welded
+// into one solid before the bevel (all wall boxes, all members of the frames, ...). After the final weld the
+// key tells an edge of a solid (must be bevelled) from a crease where two different solids cross.
+int np = nprimitives(0);
+int seen[]; string key[];
+for (int pr = 0; pr < np; pr++) {
+    int pc = prim(0, "piece", pr);
+    int k = find(seen, pc);
+    if (k < 0) {
+        string part = prim(0, "part", pr);
+        append(seen, pc);
+        append(key, part == "" ? "none" : part);
+        k = len(seen) - 1;
+    }
+    setprimattrib(0, "solid", pr, key[k]);
+}

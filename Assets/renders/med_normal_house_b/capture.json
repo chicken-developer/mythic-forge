@@ -1,0 +1,20 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_normal_house_b.hip",
+ "asset": "med_normal_house_b",
+ "views": {
+  "persp": true,
+  "front": true,
+  "side": true,
+  "persp_low": true,
+  "cutaway": true
+ },
+ "time": "2026-11-18 05:29:20",
+ "points": 18970,
+ "prims": 18089,
+ "size": [
+  8.299999713897705,
+  9.199423223733902,
+  7.349999904632568
+ ],
+ "preview_quality": 1
+}

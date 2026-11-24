@@ -13,10 +13,17 @@ if _job:
         import json, sys, traceback
         job = json.loads(open(_job, encoding="utf-8").read())
         sys.path.insert(0, job["hgui"])                 # tools/hgui (capture.py)
+        sys.path.insert(0, os.path.dirname(job["hgui"]))    # tools (hbuild.polite)
+        try:
+            from hbuild import polite
+            polite.apply()                              # HB_CPU_SHARE: fewer threads, below-normal priority
+        except Exception:
+            pass
         status = {"asset": job["asset"]}
         try:
             import capture
-            status["report"] = capture.capture_asset(job["hip"], job["asset"], job["out"], hda=job.get("hda"))
+            fn = capture.capture_gameready if job.get("mode") == "gameready" else capture.capture_asset
+            status["report"] = fn(job["hip"], job["asset"], job["out"], hda=job.get("hda"))
             status["ok"] = True
         except Exception:
             status["ok"] = False

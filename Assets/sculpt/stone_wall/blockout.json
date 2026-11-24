@@ -1,0 +1,22 @@
+{
+ "ok": true,
+ "tile": "stone_wall",
+ "obj": "E:/Repos/mythic-forge/Assets/sculpt/stone_wall/stone_wall_blockout.obj",
+ "blocks": 71,
+ "quads": 38210,
+ "points": 38352,
+ "min": [
+  0.48,
+  0.004,
+  -0.058
+ ],
+ "max": [
+  3.954,
+  1.996,
+  0.076
+ ],
+ "tile_size": [
+  2.0,
+  2.0
+ ]
+}

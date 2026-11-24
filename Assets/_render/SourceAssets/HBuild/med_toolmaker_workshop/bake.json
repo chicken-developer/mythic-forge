@@ -1,0 +1,154 @@
+{
+ "asset": "med_toolmaker_workshop",
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_toolmaker_workshop.hip",
+ "hip_sha256": "c1f171ae6c476b5f49de9c609083685532065786a12b472e965e6f813f973c9e",
+ "houdini": "22.0.368",
+ "hda": "E:/Repos/mythic-forge/Assets/hda/bldg_building_generator.hda",
+ "type": "bldg::building_generator::1.0",
+ "low": {
+  "points": 3966,
+  "triangles": 6148,
+  "fixed_nonfinite_vertices": 0,
+  "high_fixed_points": 0,
+  "pieces": 446,
+  "piece0_points": 8,
+  "bounds_m": [
+   11.3,
+   10.2973,
+   10.45
+  ],
+  "bbox_min_m": [
+   -6.2,
+   -0.15,
+   -4.25
+  ],
+  "materials": {
+   "wall": 822,
+   "stone": 494,
+   "frame": 1752,
+   "glass": 252,
+   "trim": 516,
+   "door": 12,
+   "timber": 2164,
+   "roof": 84,
+   "fabric": 52
+  },
+  "uv_sets": [
+   "uv",
+   "uv2"
+  ]
+ },
+ "high": {
+  "points": 19874,
+  "triangles": 37964,
+  "fixed_nonfinite_vertices": 0,
+  "high_fixed_points": 0,
+  "pieces": 446,
+  "piece0_points": 8,
+  "bounds_m": [
+   11.3,
+   10.2973,
+   10.45
+  ],
+  "bbox_min_m": [
+   -6.2,
+   -0.15,
+   -4.25
+  ],
+  "materials": {
+   "wall": 822,
+   "stone": 1070,
+   "frame": 15768,
+   "glass": 252,
+   "trim": 4644,
+   "door": 108,
+   "timber": 15164,
+   "roof": 84,
+   "fabric": 52
+  },
+  "uv_sets": [
+   "uv",
+   "uv2"
+  ]
+ },
+ "colors_linear": {
+  "wall": [
+   0.913,
+   0.701,
+   0.527
+  ],
+  "stone": [
+   0.672,
+   0.578,
+   0.445
+  ],
+  "frame": [
+   0.147,
+   0.06,
+   0.022
+  ],
+  "glass": [
+   0.888,
+   0.527,
+   0.125
+  ],
+  "trim": [
+   0.672,
+   0.578,
+   0.445
+  ],
+  "door": [
+   0.147,
+   0.06,
+   0.022
+  ],
+  "timber": [
+   0.292,
+   0.136,
+   0.061
+  ],
+  "roof": [
+   0.082,
+   0.127,
+   0.283
+  ],
+  "fabric": [
+   0.896,
+   0.761,
+   0.565
+  ]
+ },
+ "bake": {
+  "backend": "Copernicus bakegeometrytextures::2.0",
+  "resolution": 4096,
+  "normal_space": "tangent, DirectX (green down), MikkT, linear",
+  "uv": "UV0 (unique packed)",
+  "ray_length_m": 0.075,
+  "isolation": "connected pieces (generator i@piece, kept through the bevel) translated apart, same offsets low/high"
+ },
+ "fbx_units": "cm (positions x100)",
+ "material_slots": [
+  "M_door",
+  "M_fabric",
+  "M_frame",
+  "M_glass",
+  "M_roof",
+  "M_stone",
+  "M_timber",
+  "M_trim",
+  "M_wall"
+ ],
+ "files": {
+  "low": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_toolmaker_workshop/SM_med_toolmaker_workshop_LOW.fbx",
+  "high": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_toolmaker_workshop/SM_med_toolmaker_workshop_HIGH.fbx",
+  "normal": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_toolmaker_workshop/T_med_toolmaker_workshop_N.png",
+  "hits": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_toolmaker_workshop/T_med_toolmaker_workshop_hits.png"
+ },
+ "sha256": {
+  "low": "76f25ca7c20b2f52dd49ba278004e2b6944f80d977c8bbf09e1fcf7befbeb5fc",
+  "high": "8fc7da72e1703ef226453843e7a262ffafa7ef581ae9a0f9af08f2c49340e5b6",
+  "normal": "69bad3612c9741bdcb940ac041e0352a5479154065dd612775d1c05ecb1a39d8",
+  "hits": "f4f568e890e1fb24d0b1cdc5829ae9e4082d964eeb515032b863ed85e8c930a2"
+ },
+ "seconds": 24.7
+}

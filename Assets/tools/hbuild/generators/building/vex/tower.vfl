@@ -1,9 +1,35 @@
 // TOWER: up to two tower slots (a, b). Shaft = square or n-sided prism from the ground, `levels`
 // storeys with trim bands and one (arched) window per face per level, cap: 0 flat slab, 1 pyramid /
-// cone / spire (cap_h), optional corner pinnacles (square shafts). Placement relative to the front
+// cone / spire (cap_h), optional corner pinnacles (square shafts). A flat-capped tower with tower_<s>_flue > 0
+// is a stack with its flue (see tower_at). Placement relative to the front
 // edge of the ground outline (input 1, prim 0): mode 0 single at (u, v), 1 mirrored pair (+-u, v),
 // 2 one tower on every footprint corner pushed out diagonally by v.
 //   u = position along the front edge (fraction of its length, 0 = middle), v = metres out of the wall.
+// clean_joints window of a tower face: a pane sunk 4 cm into the wall (2 cm proud, its border under the frame),
+// a frame ring 7 cm proud with two jambs, and a sill. fc = face centre on the ground, fx = along the face,
+// o = outward. (The first version was a card 2 cm in front of the wall.)
+void tower_window(vector fc; vector fx; vector o; float ww; float y0; float wh; int sh; int ns; float fw) {
+    vector up = {0,1,0};
+    float ys = y0 + max(wh - arch_rise(ww, sh), 0.1);
+    vector ap[] = arch_pts(ww, ys, sh, ns);
+    vector gp[] = array(set(-ww * 0.5, y0, 0), set(ww * 0.5, y0, 0));
+    for (int a = len(ap) - 1; a >= 0; a--) append(gp, ap[a]);
+    vector wp[];
+    foreach (vector p; gp) append(wp, fc + fx * p.x + up * p.y + o * 0.02);
+    add_slab(wp, o, 0.06, "glass", "tower_window", "tower_window");
+    vector oa[] = arch_pts(ww + fw, ys, sh, ns), ia[] = arch_pts(ww - fw, ys, sh, ns);
+    for (int i = 0; i < len(oa) - 1; i++) {
+        vector q[] = array(oa[i], oa[i + 1], ia[i + 1], ia[i]);
+        vector w3[];
+        foreach (vector p; q) append(w3, fc + fx * p.x + up * p.y + o * 0.07);
+        add_prism(w3, o, 0.09, "trim", "tower_frame");
+    }
+    float _sx_list[] = array(-1.0, 1.0);
+    foreach (float sx; _sx_list)
+        add_obox(fc + fx * (sx * ww * 0.5) + up * ((y0 + ys) * 0.5) + o * 0.025, set(fw, ys - y0, 0.09), fx, o, "trim", "tower_frame");
+    add_obox(fc + up * (y0 - 0.035) + o * 0.04, set(ww + fw + 0.1, 0.07, 0.14), fx, o, "trim", "tower_sill");
+}
+
 void tower_at(vector c; vector X; vector Z; string s) {
     vector up = {0,1,0};
     string w = "../tower_" + s;
@@ -19,7 +45,7 @@ void tower_at(vector c; vector X; vector Z; string s) {
         int j = (i + 1) % sides;
         vector m = (bot[i] + bot[j]) * 0.5 - c;
         vector o = normalize(set(m.x, 0, m.z));
-        add_poly(array(bot[i], bot[j], top[j], top[i]), o, mat, "tower_wall");
+        if (!chi("../clean_joints")) add_poly(array(bot[i], bot[j], top[j], top[i]), o, mat, "tower_wall");
         // per level: band at the level bottom (above ground) and one window centred on the face
         vector fx = normalize(bot[j] - bot[i]);
         float  fwid = distance(bot[i], bot[j]);
@@ -33,6 +59,10 @@ void tower_at(vector c; vector X; vector Z; string s) {
             float wh = lh * ch(w + "_win_h");
             float y0 = y + (lh - wh) * 0.5;
             int sh = chi("../arch_shape");
+            if (chi("../clean_joints")) {
+                tower_window(fc, fx, o, ww, y0, wh, sh, chi("../arch_seg"), min(ch("../frame_w"), 0.1));
+                continue;
+            }
             float rise = arch_rise(ww, sh);
             vector ap[] = arch_pts(ww, y0 + max(wh - rise, 0.1), sh, chi("../arch_seg"));
             vector gp[] = array(set(-ww * 0.5, y0, 0), set(ww * 0.5, y0, 0));
@@ -44,12 +74,24 @@ void tower_at(vector c; vector X; vector Z; string s) {
     }
     int cap = chi(w + "_cap");
     float co = ch(w + "_cap_over");
+    // tower_<s>_flue > 0 with a flat cap: the tower is a stack (forge chimney). Its shaft gets a flue of that
+    // share of the width, chimney_flue_d deep, and the cap slab is a ring around it. 0 = solid, as before.
+    float flue = cap == 0 && chi("../clean_joints") ? ch(w + "_flue") * hw : 0.0;
+    if (flue > 0.02) {
+        vector fin[] = ring_pts(c, X, Z, flue, sides, H);
+        add_ring_tube(top, fin, up, H, ch("../chimney_flue_d"), mat, "tower_wall", "chimney_flue");
+    } else if (chi("../clean_joints")) add_slab(top, up, H, mat, "tower_wall", "tower_wall");   // one closed prism
     if (cap == 0) {
         vector rim[] = ring_pts(c, X, Z, hw + co, sides, H + 0.3);
-        add_slab(rim, up, 0.3, "trim", "tower_cap", "tower_cap");
+        if (flue > 0.02) {
+            vector rin[] = ring_pts(c, X, Z, flue, sides, H + 0.3);
+            add_ring_tube(rim, rin, up, 0.3, 0.0, "trim", "tower_cap", "chimney_flue");
+        } else add_slab(rim, up, 0.3, "trim", "tower_cap", "tower_cap");
     } else {
-        vector eave[] = ring_pts(c, X, Z, hw + co, sides, H);
-        add_pyramid(eave, c + up * (H + ch(w + "_cap_h")), "roof", "tower_roof");
+        float ct = chi("../clean_joints") ? 0.14 : 0.0;       // clean: the cap stands on a 14 cm eave slab
+        vector eave[] = ring_pts(c, X, Z, hw + co, sides, H + ct);
+        if (ct > 0) add_slab(eave, up, ct, "roof", "tower_roof", "tower_roof_under");
+        add_pyramid(eave, c + up * (H + ct + ch(w + "_cap_h")), "roof", "tower_roof");
     }
     if (chi(w + "_pinnacles") && sides == 4) {
         float ps = max(0.2, hw * 0.25);

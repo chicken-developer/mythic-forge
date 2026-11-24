@@ -13,7 +13,9 @@ import re
 
 ALLOWED_CONSTANT_PARMS = {"snippet", "class", "vex_cwdpath", "group", "outputidx",   # code / wiring, not shape
                           "booleanop", "operation",                                   # Boolean mode (subtract)
-                          "attribname"}                                               # attribute names
+                          "attribname",                                               # attribute names
+                          "transfer_attributes", "transfer_groups", "grouptype", "pack",  # game-ready plumbing
+                          "primdel", "vtxdel", "ptdel", "detriangulate", "inname", "inclass", "outclass"}
 DEFAULT_NAME = re.compile(r"^[a-z]+[a-z_]*\d+$")
 
 

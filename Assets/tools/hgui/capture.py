@@ -141,3 +141,125 @@ def capture_asset(hip, asset, out_dir, hda=None, views=("persp", "front", "side"
     with open(os.path.join(out_dir, "capture.json"), "w") as f:
         json.dump(rep, f, indent=1)
     return rep
+
+
+def _flip_view(sv, vp, path, res):
+    """Flipbook of the viewport as it is (no camera): used for the UV viewport."""
+    fb = sv.flipbookSettings().stash()
+    fb.frameRange((1, 1))
+    fb.output(path.replace(".png", ".$F4.png"))
+    fb.outputToMPlay(False)
+    fb.useResolution(True)
+    fb.resolution(res)
+    sv.flipbook(vp, fb)
+    produced = path.replace(".png", ".0001.png")
+    for _ in range(50):
+        if os.path.exists(produced):
+            break
+        time.sleep(0.1)
+    if os.path.exists(produced):
+        if os.path.exists(path):
+            os.remove(path)
+        os.replace(produced, path)
+    return os.path.exists(path)
+
+
+def _shading(vp, mode):
+    try:
+        vp.settings().displaySet(hou.displaySetType.DisplayModel).setShadedMode(mode)
+    except Exception:
+        pass
+
+
+def capture_gameready(hip, asset, out_dir, hda=None, res=(1600, 1200)):
+    """Game-ready previews of the HIGH output (output 2 of the generator), all from the live viewport:
+      high_persp / high_front / high_side   shaded, palette colours
+      high_wire                             smooth shaded + wireframe, perspective
+      high_close                            perspective camera moved to 45 % of its distance (bevels, tiles)
+      uv_checker                            the same geometry with a UV grid texture on UV0
+      uv_layout                             the UV viewport (UV0), faces in their palette colours
+      qa                                    OUT_QA of the generator: red = QA error faces, orange = buried
+    Temporary nodes only; nothing is saved."""
+    hou.hipFile.load(hip, suppress_save_prompt=True, ignore_load_warnings=True)
+    if hda:
+        hou.hda.installFile(hda)
+        hou.hda.reloadFile(hda)
+    hou.setFrame(1)
+    geo = hou.node("/obj/" + asset)
+    gen = geo.node("generator")
+    sv = _viewer()
+    sv.setPwd(geo)
+    vp = sv.curViewport()
+    _setup_viewport(sv, vp)
+    os.makedirs(out_dir, exist_ok=True)
+    rep = {"hip": hip, "asset": asset, "views": {}, "time": time.strftime("%Y-%m-%d %H:%M:%S")}
+    P = lambda n: os.path.join(out_dir, n + ".png").replace("\\", "/")          # noqa: E731
+
+    high = geo.createNode("null", "_gr_high")
+    high.setInput(0, gen, 2)
+    high.cook(force=True)
+    g = high.geometry()
+    rep["prims"], rep["points"] = len(g.prims()), len(g.points())
+    rep["packed"] = sum(1 for p in g.prims() if isinstance(p, hou.PackedPrim))
+    rep["size"] = list(g.boundingBox().sizevec())
+    plain = geo.createNode("attribdelete", "_gr_plain")       # no vertex uv: the viewport shows plain Cd
+    plain.setInput(0, high)
+    plain.parm("vtxdel").set("uv")
+    plain.setDisplayFlag(True)
+    cams = {v: hou.node("/obj/%s_cam_%s" % (asset, v)) for v in ("persp", "front", "side")}
+    for v, cam in cams.items():
+        rep["views"]["high_" + v] = _flip(sv, vp, cam, P("high_" + v), res) if cam else "no camera"
+    cam = cams["persp"]
+    if cam:
+        _shading(vp, hou.glShadingType.SmoothWire)
+        rep["views"]["high_wire"] = _flip(sv, vp, cam, P("high_wire"), res)
+        _shading(vp, hou.glShadingType.Smooth)
+        # close-up: the perspective camera, moved towards the building's upper front corner
+        bb = g.boundingBox()
+        eye = hou.Vector3(cam.parmTuple("t").eval())
+        tgt = hou.Vector3(bb.maxvec()[0] * 0.55, bb.minvec()[1] + bb.sizevec()[1] * 0.62, bb.maxvec()[2] * 0.75)
+        close = hou.node("/obj").createNode("cam", "_gr_cam_close")
+        pos = tgt + (eye - tgt) * 0.38
+        close.parmTuple("t").set(pos)
+        d = tgt - pos
+        ln = d.length() or 1.0
+        import math
+        close.parmTuple("r").set((math.degrees(math.asin(d[1] / ln)), math.degrees(math.atan2(-d[0], -d[2])), 0.0))
+        for nm in ("resx", "resy", "focal", "aperture"):
+            close.parm(nm).set(cam.parm(nm).eval())
+        rep["views"]["high_close"] = _flip(sv, vp, close, P("high_close"), res)
+        _shading(vp, hou.glShadingType.SmoothWire)
+        rep["views"]["high_close_wire"] = _flip(sv, vp, close, P("high_close_wire"), res)
+        _shading(vp, hou.glShadingType.Smooth)
+        # UV checker on the unpacked HIGH (tiles carry their own UVs)
+        unp = geo.createNode("unpack", "_gr_unpack")
+        unp.setInput(0, high)
+        unp.parm("transfer_attributes").set("Cd")
+        chk = geo.createNode("uvquickshade", "_gr_checker")
+        chk.setInput(0, unp)
+        chk.setDisplayFlag(True)
+        chk.cook(force=True)
+        rep["views"]["uv_checker"] = _flip(sv, vp, cam, P("uv_checker"), res)
+        rep["views"]["uv_checker_close"] = _flip(sv, vp, close, P("uv_checker_close"), res)
+        # UV layout: UV viewport of the same geometry
+        unp.setDisplayFlag(True)
+        try:
+            vp.changeType(hou.geometryViewportType.UV)
+            vp.frameAll()
+            rep["views"]["uv_layout"] = _flip_view(sv, vp, P("uv_layout"), res)
+        except Exception as e:
+            rep["views"]["uv_layout"] = "error: %s" % e
+        finally:
+            vp.changeType(hou.geometryViewportType.Perspective)
+        # QA colours
+        qa = geo.createNode("object_merge", "_gr_qa")
+        qa.parm("objpath1").set(gen.path() + "/OUT_QA")
+        qa.setDisplayFlag(True)
+        try:
+            qa.cook(force=True)
+            rep["views"]["qa"] = _flip(sv, vp, cam, P("qa"), res)
+        except Exception as e:
+            rep["views"]["qa"] = "error: %s" % e
+    with open(os.path.join(out_dir, "capture_gameready.json"), "w") as f:
+        json.dump(rep, f, indent=1)
+    return rep

@@ -102,8 +102,14 @@ for (int w = 0; w < nprimitives(1); w++) {
                 add_slab(SB, up_normal(SB), rt, "roof", "slope", "soffit");
             }
         }
-        add_poly(array(rp(base, out, along, dd, -ww * 0.5, 0), rp(base, out, along, dd, ww * 0.5, 0),
-                       rp(base, out, along, dd, 0, ry)), out, "wall", "gable");
+        gable_tri(array(rp(base, out, along, dd, -ww * 0.5, 0), rp(base, out, along, dd, ww * 0.5, 0),
+                        rp(base, out, along, dd, 0, ry)), out, "wall");
+        if (chi("../clean_joints") && ch("../verge_w") > 0 && ch("../verge_t") > 0) {   // verge boards + boss
+            foreach (float sg; _sg_list0)
+                verge_board(rp(base, out, along, rb, sg * half, ey), rp(base, out, along, rb, 0, ry), out, tp,
+                            ch("../verge_w"), ch("../verge_t"), "verge");
+            ridge_boss(rp(base, out, along, rb, 0, ry), out, along, ch("../ridge_boss") * 0.85, ch("../verge_t"));
+        }
     } else if (rtype == 1)
         shed_roof(base, along, out, -ww * 0.5, ww * 0.5, 0, dd, dd * tp, 0, ov, rt, 1, "wall");
     else if (rtype == 2)

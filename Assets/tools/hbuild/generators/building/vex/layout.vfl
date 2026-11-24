@@ -6,6 +6,9 @@
 //   scale   (fitted width / bay_w, floor height / module nominal height, 1)
 //   s@module token, i@floor (0 = ground), i@edge, i@bay, i@nbays (bays on that edge),
 //   i@poly (0 = main body, 1.. = wing), i@nfloors (storeys of that body), f@bay_width (fitted, metres)
+//   i@gfit  1 = ground-storey bay of a floor_h module built at ground_h (ground_win_fit): not stretched
+//   i@cl / i@cr  what the edge of this bay meets at its start / end: 1 convex corner, -1 concave corner,
+//           2 another wall (wing side against the main body), 0 a straight continuation (used by TIMBER)
 string pick_module(string pattern; int i; int n; int center_door) {
     string tok[] = split(pattern);
     int k = len(tok);
@@ -44,15 +47,59 @@ string wing_clear(string m; float t; float w; vector b0; vector d; int edge; int
     return m;
 }
 
+// Does a canopy (slots a, b, c) on side `side` meet the wall of this storey (ylo .. yhi) over the span
+// t - half .. t + half (metres along the edge of length elen)? 0 no, 1 the span is completely under one
+// canopy, 2 a canopy edge falls inside the span. hh = height where that canopy meets the wall.
+int canopy_span(float t; float half; float elen; int side; float ylo; float yhi; export float hh) {
+    string _cs_list[] = array("a", "b", "c");
+    int res = 0;
+    foreach (string s; _cs_list) {
+        string k = "../canopy_" + s;
+        if (!chi(k) || chi(k + "_side") != side) continue;
+        float h = ch(k + "_h");
+        if (h <= ylo || h >= yhi) continue;
+        float c = elen * 0.5 + ch(k + "_off"), cw = ch(k + "_w") * 0.5;
+        if (t + half <= c - cw || t - half >= c + cw) continue;
+        if (t - half < c - cw - 0.05 || t + half > c + cw + 0.05) { hh = h; return 2; }
+        res = 1;
+        hh = h;
+    }
+    return res;
+}
+
+// Corner between edge direction dA and the following edge direction dB (outward = cross(d, up)).
+int corner_kind(vector dA; vector dB) {
+    float s = dot(normalize(dB), normalize(cross(dA, {0,1,0})));
+    return s < -1e-3 ? 1 : (s > 1e-3 ? -1 : 0);
+}
+
 void lay_row(vector p0; vector d; float pilw; float w; int nb; float y0; float h; string pat;
-             int cdoor; int floor; int edge; int poly; int nfloors; float bayw; float gh; float fh) {
+             int cdoor; int floor; int edge; int poly; int nfloors; float bayw; float gh; float fh;
+             int cl; int cr; float elen; int side) {
     vector nrm = normalize(cross(d, {0,1,0}));
     vector4 q = quaternion(atan2(nrm.x, nrm.z), {0,1,0});
     for (int b = 0; b < nb; b++) {
         string m = pick_module(pat, b, nb, cdoor);
         float t = pilw + w * (b + 0.5);
         if (poly == 0) m = wing_clear(m, t, w, p0, d, edge, floor);
-        float nominal = ground_module(m) ? gh : fh;
+        if (w < 0.6 * bayw) m = "W0";                  // a bay this narrow (a shallow wing's side) holds no opening
+        // clean_joints: a window a canopy would cut (its edge inside the opening, or meeting the wall inside the
+        // opening's height) becomes a plain bay; i@under_canopy marks bays a canopy meets (no braces there)
+        int uc = 0;
+        if (poly == 0 && side >= 0 && chi("../clean_joints")) {
+            float chh = 0;
+            uc = canopy_span(t, w * 0.5, elen, side, y0, y0 + h, chh) != 0;
+            if (uc && (m == "W" || m == "WA")) {
+                float nomh = (chi("../ground_win_fit") && floor == 0) ? gh : fh;
+                float oh = fh * ch("../win_h");
+                float sy = clamp(ch("../sill_h"), 0.05, max(0.05, nomh - oh - 0.15));
+                float yt = y0 + (sy + oh) * h / nomh;
+                int k2 = canopy_span(t, w * ch("../win_w") * 0.5 + ch("../frame_w") + 0.15, elen, side, y0, y0 + h, chh);
+                if (k2 == 2 || (k2 == 1 && chh < yt + 0.25)) m = "W0";
+            }
+        }
+        int gfit = chi("../ground_win_fit") && floor == 0 && !ground_module(m);
+        float nominal = (ground_module(m) || gfit) ? gh : fh;
         vector pos = p0 + d * t;
         pos.y = y0;
         int pt = addpoint(0, pos);
@@ -66,6 +113,10 @@ void lay_row(vector p0; vector d; float pilw; float w; int nb; float y0; float h
         setpointattrib(0, "poly",   pt, poly);
         setpointattrib(0, "nfloors", pt, nfloors);
         setpointattrib(0, "bay_width", pt, w);
+        setpointattrib(0, "gfit", pt, gfit);
+        setpointattrib(0, "cl", pt, cl);
+        setpointattrib(0, "cr", pt, cr);
+        setpointattrib(0, "under_canopy", pt, uc);
     }
 }
 
@@ -86,9 +137,12 @@ for (int e = 0; e < np; e++) {
     float  L  = distance(a0, a1);
     if (L < 1e-4) continue;
     float usable = L - 2 * pilw;
-    if (usable < 0.25 * bayw) continue;              // too short: core wall + pilasters cover it
-    int nb = max(1, int(rint(usable / bayw)));
     int isfront = (e == front);
+    float tb = (isfront || ch("../bay_w_side") <= 0) ? bayw : ch("../bay_w_side");   // target bay width of this edge
+    if (usable < 0.25 * tb) continue;                // too short: core wall + pilasters cover it
+    int nb = max(1, int(rint(usable / tb)));
+    int cl = corner_kind(a0 - point(1, "P", g[(e - 1 + np) % np]), a1 - a0);
+    int cr = corner_kind(a1 - a0, point(1, "P", g[(e + 2) % np]) - a1);
     for (int f = 0; f <= nfl; f++) {
         vector b0 = (f == 0) ? a0 : point(1, "P", u[e]);
         vector b1 = (f == 0) ? a1 : point(1, "P", u[(e + 1) % np]);
@@ -98,7 +152,7 @@ for (int e = 0; e < np; e++) {
         string pat = (f == 0) ? chs(isfront ? "../ground_front" : "../ground_side")
                               : chs(isfront ? "../upper_front"  : "../upper_side");
         lay_row(b0, normalize(b1 - b0), pilw, (Lf - 2 * pilw) / nb, nb, y0, h, pat,
-                cdoor && f == 0, f, e, 0, nfl + 1, bayw, gh, fh);
+                cdoor && f == 0, f, e, 0, nfl + 1, bayw, gh, fh, cl, cr, L, (e - front + np) % np);
     }
 }
 
@@ -118,13 +172,15 @@ for (int w = 0; w < nprimitives(2); w++) {
         float L = distance(a0, a1);
         if (L < 0.25 * bayw) continue;
         int nb = max(1, int(rint(L / bayw)));
+        int prv = (e - 1 + nw) % nw, nxt = (e + 1) % nw;     // a neighbour that is the attach edge = main wall
+        int cl = (prv == attach) ? 2 : 1, cr = (nxt == attach) ? 2 : 1;
         for (int f = 0; f < wfl; f++) {
             float  y0 = (f == 0) ? 0 : gh + (f - 1) * fh;
             float  h  = (f == 0) ? gh : fh;
             string pat = (e == outer) ? (f == 0 ? pg : pu)
                                       : chs(f == 0 ? "../ground_side" : "../upper_side");
             lay_row(a0, normalize(a1 - a0), 0, L / nb, nb, y0, h, pat,
-                    cdoor && f == 0 && e == outer, f, e, w + 1, wfl, bayw, gh, fh);
+                    cdoor && f == 0 && e == outer, f, e, w + 1, wfl, bayw, gh, fh, cl, cr, L, -1);
         }
     }
 }

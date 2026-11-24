@@ -1,0 +1,100 @@
+// BEVEL / edges (run over primitives; input = one welded solid per part, see the HIGH module):
+// edge group bevel_edges = every edge whose two faces meet at more than bevel_min_angle, unless one of the
+// faces belongs to a part in qa_nobevel_parts (glass, cloth).
+// The pieces of one part (all wall boxes, all members of the frames, ...) are welded first, then each part
+// is bevelled as a clean solid of n-gons, and only then everything is welded into one shell (skill: bevel per
+// module, parts embedded into each other). Bevelling the final shell instead meant bevelling the creases where
+// different parts cross, on faces the union had cut into fans of thin triangles: PolyBevel left a quarter of
+// those edges hard, with slivers and folds.
+// v@n0 keeps the face normal from before the bevel: bevel_tag.vfl finds the new strip faces with it.
+//
+// f@bevel_scale (point, set to 1 by bevel_init before this wrangle, "min" here) scales the bevel width where
+// the part is thinner than the bevel: a 3 cm timber plate cannot take 2.5 cm from both of its edges. Per
+// selected edge the room on each of its two faces is measured across the edge (room()), and the bevel takes
+// at most bevel_fit of it. Below bevel_min_w the edge is left alone (counted in bevel_skip_thin).
+int listed(string pats; string part) {
+    foreach (string pat; split(pats)) if (match(pat, part)) return 1;
+    return 0;
+}
+
+// free width of the face (normal n) from point q on one of its edges, in direction d (in the face, away from
+// the edge). Two rays parallel to the face: just above it, against everything (stops at whatever rises from
+// the face: the visible width), and just below it, against the piece itself (stops at its far side: the
+// thickness of the part). No hit within lmax: lmax.
+float room(vector q; vector n; vector d; float lmax; float delta; string own) {
+    float w = lmax;
+    vector hp, huvw;
+    vector o = q + d * delta + n * delta;
+    if (intersect(0, o, d * lmax, hp, huvw) >= 0) w = min(w, distance(o, hp) + delta);
+    o = q + d * delta - n * delta;
+    if (intersect(0, own, o, d * lmax, hp, huvw) >= 0) w = min(w, distance(o, hp) + delta);
+    return w;
+}
+
+vector centre(int pr) {
+    vector c = 0;
+    int pts[] = primpoints(0, pr);
+    foreach (int p; pts) { vector q = point(0, "P", p); c += q; }
+    return c / max(len(pts), 1);
+}
+
+vector n = prim_normal(0, @primnum, 0.5, 0.5);
+v@n0 = n;
+string skip = chs("../qa_nobevel_parts");
+if (listed(skip, s@part)) return;
+float lim  = radians(ch("../bevel_min_angle"));
+float eps  = ch("../qa_eps");
+float bw   = ch("../bevel_w");
+float fit  = ch("../bevel_fit");
+float wmin = ch("../bevel_min_w");
+float lmax = bw / max(fit, 0.05);
+// a face without area gives PolyBevel nothing to slide on: its edges are left alone
+if (primintrinsic(0, "measuredarea", @primnum) < eps * eps) return;
+vector c1 = centre(@primnum);
+string own = sprintf("@solid=%s", s@solid);
+int h0 = primhedge(0, @primnum);
+int h = h0;
+do {
+    if (hedge_isprimary(0, h) && hedge_equivcount(0, h) == 2) {
+        int pr2 = hedge_prim(0, hedge_nextequiv(0, h));
+        string part2 = prim(0, "part", pr2);
+        vector n2 = prim_normal(0, pr2, 0.5, 0.5);
+        float ang = acos(clamp(dot(n, n2), -1, 1));
+        int a = hedge_srcpoint(0, h), b = hedge_dstpoint(0, h);
+        vector pa = point(0, "P", a), pb = point(0, "P", b);
+        float a2 = primintrinsic(0, "measuredarea", pr2);
+        // not: folded pairs (two faces lying on each other, ~180 deg), degenerate neighbours, edges shorter than
+        // the QA tolerance. Bevelling those is what produced non-finite and far-away points.
+        if (!listed(skip, part2) && ang > lim && ang < radians(175.0)
+            && a2 >= eps * eps && distance(pa, pb) > 2.0 * eps) {
+            vector e  = normalize(pb - pa);
+            vector c2 = centre(pr2);
+            vector d1 = normalize(cross(n, e));
+            vector d2 = normalize(cross(n2, e));
+            vector mid = (pa + pb) * 0.5;
+            if (dot(d1, c1 - mid) < 0) d1 = -d1;
+            if (dot(d2, c2 - mid) < 0) d2 = -d2;
+            // three samples along the edge; each end takes the smaller of its own sample and the middle one
+            float w[];
+            float ts[] = {0.15, 0.5, 0.85};
+            foreach (float t; ts) {
+                vector q = lerp(pa, pb, t);
+                append(w, min(room(q, n, d1, lmax, eps, own), room(q, n2, d2, lmax, eps, own)));
+            }
+            float wa = min(w[0], w[1]), wb = min(w[1], w[2]);
+            // too thin to bevel at all: leave the edge alone (QA reports it) rather than make slivers
+            if (min(wa, wb) * fit < wmin) {
+                setdetailattrib(0, "bevel_skip_thin", 1, "add");
+                setpointattrib(0, "bevel_thin", a, 1, "max");     // the mesh QA reads this (qa_topo.vfl: qa_thin)
+                setpointattrib(0, "bevel_thin", b, 1, "max");
+                h = hedge_next(0, h);
+                continue;
+            }
+            setedgegroup(0, "bevel_edges", a, b, 1);
+            setdetailattrib(0, "bevel_n", 1, "add");
+            setpointattrib(0, "bevel_scale", a, clamp(wa * fit / bw, 0.0, 1.0), "min");
+            setpointattrib(0, "bevel_scale", b, clamp(wb * fit / bw, 0.0, 1.0), "min");
+        }
+    }
+    h = hedge_next(0, h);
+} while (h != h0);

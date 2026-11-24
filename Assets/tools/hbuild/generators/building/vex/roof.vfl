@@ -53,11 +53,18 @@ if (chi("../chimney")) {
         float u = (i == 0) ? cu : 1.0 - cu;                    // second chimney mirrored along the ridge
         vector c = base + R * (r0 + (r1 - r0) * u) + S * (sm + (s1 - s0) * cv);
         c.y = H + top * 0.5;
-        add_obox(c, set(cs, top, cs), R, S, cm, "chimney");
+        // chimney_flue > 0: the stack has its flue (a shaft of chimney_flue x the stack width, chimney_flue_d
+        // deep) and the cap is a ring around it; 0 = solid boxes (the first generator version)
+        float flue = ch("../chimney_flue") * cs;
+        float fwall = (cs - flue) * 0.5;
+        if (flue > 0.02) add_tube(c, set(cs, top, cs), R, S, fwall, ch("../chimney_flue_d"), cm, "chimney", "chimney_flue");
+        else add_obox(c, set(cs, top, cs), R, S, cm, "chimney");
         if (chi("../chimney_cap")) {
             vector k = c;
             k.y = H + top + ch("../chimney_cap_h") * 0.5;
-            add_obox(k, set(cs * 1.25, ch("../chimney_cap_h"), cs * 1.25), R, S, cm, "chimney_cap");
+            vector ks = set(cs * 1.25, ch("../chimney_cap_h"), cs * 1.25);
+            if (flue > 0.02) add_tube(k, ks, R, S, (ks.x - flue) * 0.5, 0.0, cm, "chimney_cap", "chimney_flue");
+            else add_obox(k, ks, R, S, cm, "chimney_cap");
         }
     }
 }

@@ -45,3 +45,8 @@ Thumbs.db
 Desktop.ini
 *.swp
 *.swo
+
+# Tile sculpts (tools/tilesculpt): the ZBrush high-poly export is re-exported from the .ZTL, and zbrush_run.py
+# keeps one previous generation next to each result.
+sculpt/**/*_high.obj
+sculpt/**/*.prev

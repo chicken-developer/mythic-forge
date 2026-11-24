@@ -2,8 +2,12 @@
   "status": "pass",
   "engine": "5.8.4-58902052+++UE5+Release-5.8",
   "asset": "med_tavern",
-  "map": "/Game/Levels/NewMap",
-  "dest": "/Game/HBuild/med_tavern",
+  "map": "/Game/HBuildToony/Maps/L_HBuildToony_Review",
+  "dest": "/Game/HBuildToony/med_tavern",
+  "offset_m": [
+    0,
+    0
+  ],
   "steps": [
     "normal imported",
     "meshes imported",
@@ -91,24 +95,26 @@
       "image_provenance": "unreal_engine_capture"
     }
   ],
+  "atlas_derivatives": true,
+  "atlas_variant": "tan",
   "low": {
-    "asset": "/Game/HBuild/med_tavern/SM_med_tavern_LOW.SM_med_tavern_LOW",
-    "triangles": 7879,
-    "expected_triangles": 7879,
+    "asset": "/Game/HBuildToony/med_tavern/SM_med_tavern_LOW.SM_med_tavern_LOW",
+    "triangles": 8276,
+    "expected_triangles": 8276,
     "size_m": [
-      15.38,
-      11.604,
-      11.156
+      13.55,
+      9.85,
+      9.904
     ],
     "expected_size_m_houdini_xyz": [
-      15.38,
-      11.1564,
-      11.6043
+      13.55,
+      9.9035,
+      9.85
     ],
     "size_ok": true,
     "materials": [
-      "stone",
       "wall",
+      "stone",
       "frame",
       "glass",
       "trim",
@@ -120,23 +126,23 @@
     ]
   },
   "high": {
-    "asset": "/Game/HBuild/med_tavern/SM_med_tavern_HIGH.SM_med_tavern_HIGH",
-    "triangles": 48133,
-    "expected_triangles": 48286,
+    "asset": "/Game/HBuildToony/med_tavern/SM_med_tavern_HIGH.SM_med_tavern_HIGH",
+    "triangles": 49068,
+    "expected_triangles": 49068,
     "size_m": [
-      15.38,
-      11.596,
-      11.156
+      13.55,
+      9.85,
+      9.904
     ],
     "expected_size_m_houdini_xyz": [
-      15.38,
-      11.1564,
-      11.596
+      13.55,
+      9.9035,
+      9.85
     ],
     "size_ok": true,
     "materials": [
-      "stone",
       "wall",
+      "stone",
       "frame",
       "glass",
       "trim",
@@ -150,14 +156,15 @@
   "map_actors_before": [
     "CameraActor",
     "DirectionalLight",
-    "ExponentialHeightFog",
-    "PlayerStart",
     "PointLight",
     "SkyAtmosphere",
     "SkyLight",
-    "StaticMeshActor",
-    "VolumetricCloud"
+    "StaticMeshActor"
   ],
   "placed_on": "new ground slab",
-  "lights_added": []
+  "lights_added": [
+    "DirectionalLight",
+    "SkyAtmosphere",
+    "SkyLight"
+  ]
 }

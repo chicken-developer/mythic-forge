@@ -1,0 +1,20 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_toolmaker_workshop.hip",
+ "asset": "med_toolmaker_workshop",
+ "views": {
+  "persp": true,
+  "front": true,
+  "side": true,
+  "persp_low": true,
+  "cutaway": true
+ },
+ "time": "2026-11-18 05:31:38",
+ "points": 19874,
+ "prims": 18953,
+ "size": [
+  11.299999713897705,
+  10.297306448221207,
+  10.449999809265137
+ ],
+ "preview_quality": 1
+}

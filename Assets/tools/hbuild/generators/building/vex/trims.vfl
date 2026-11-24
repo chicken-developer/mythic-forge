@@ -1,8 +1,16 @@
 // TRIMS: plinth, floor bands, cornice along every footprint edge + corner pilasters / quoins.
+//   input 1 = OUT_FOOTPRINT, input 2 = OUT_LAYOUT (door bays, used with clean_joints)
 // Plinth and the ground part of the pilasters follow prim 0 (ground outline); bands, cornice and the
 // upper part of the pilasters follow prim 1 (upper outline, jettied when jetty > 0).
-// Bands run along the wall plane, embedded wall_t into the wall and `out` metres proud of it;
-// each band is lengthened by 2*out so neighbouring bands meet on convex corners.
+// Bands run along the wall plane, embedded into the wall and `out` metres proud of it.
+//
+// clean_joints = 0 (first generator version): every band is lengthened by 2*out so neighbouring bands overlap
+// on the corners, is embedded the whole wall thickness (its back face lies in the inner wall face), runs
+// across door openings, and the pilasters start at the ground inside the plinth.
+// clean_joints = 1: on a convex corner one band covers the corner and the next one starts behind it (no
+// doubled corner block); bands are embedded half the wall; the plinth always projects 3 cm further than the
+// pilasters and stops at both sides of every door (D / DA bay); pilasters stand on the plinth.
+// quoin_h > 0 builds the pilasters as quoin blocks of that height, long and short faces alternating.
 void edge_band(vector p0; vector X; vector Z; float L; float ylo; float yhi; float out; float back;
                string mat; string part) {
     if (yhi - ylo <= 1e-4 || out <= 0) return;
@@ -11,7 +19,34 @@ void edge_band(vector p0; vector X; vector Z; float L; float ylo; float yhi; flo
     add_obox(c, set(L + 2 * out, yhi - ylo, out + back), X, Z, mat, part);
 }
 
-void pilasters(int prim; float y0; float y1; float pw; float pwo; float t; string mat) {
+// Band from a0 to a1 (metres along the edge from p0), no lengthening.
+void band_seg(vector p0; vector X; vector Z; float a0; float a1; float ylo; float yhi; float out; float back;
+              string mat; string part) {
+    if (yhi - ylo <= 1e-4 || out <= 0 || a1 - a0 <= 0.02) return;
+    vector c = p0 + X * ((a0 + a1) * 0.5) + Z * ((out - back) * 0.5);
+    c.y = (ylo + yhi) * 0.5;
+    add_obox(c, set(a1 - a0, yhi - ylo, out + back), X, Z, mat, part);
+}
+
+// 1 = convex corner between edge direction dA and the following edge direction dB, -1 concave, 0 straight.
+int corner_kind(vector dA; vector dB) {
+    float s = dot(normalize(dB), normalize(cross(dA, {0,1,0})));
+    return s < -1e-3 ? 1 : (s > 1e-3 ? -1 : 0);
+}
+
+void pilaster_pair(vector p; vector dn; vector nn; vector dp; vector npv; float y0; float y1; float wn; float wp;
+                   float pwo; float back; string mat) {
+    // along the next edge, wrapping the corner by pilaster_out
+    vector c1 = p + dn * ((wn - pwo) * 0.5) + nn * ((pwo - back) * 0.5);
+    c1.y = (y0 + y1) * 0.5;
+    add_obox(c1, set(wn + pwo, y1 - y0, pwo + back), dn, nn, mat, "pilaster");
+    // along the previous edge
+    vector c2 = p - dp * (wp * 0.5) + npv * ((pwo - back) * 0.5);
+    c2.y = (y0 + y1) * 0.5;
+    add_obox(c2, set(wp, y1 - y0, pwo + back), dp, npv, mat, "pilaster");
+}
+
+void pilasters(int prim; float y0; float y1; float pw; float pwo; float t; string mat; float qh) {
     if (y1 - y0 <= 1e-4) return;
     int pts[] = primpoints(1, prim);
     int np = len(pts);
@@ -21,14 +56,17 @@ void pilasters(int prim; float y0; float y1; float pw; float pwo; float t; strin
         vector pp = point(1, "P", pts[(i - 1 + np) % np]);
         vector dn = normalize(pn - p),  nn = normalize(cross(dn, {0,1,0}));
         vector dp = normalize(p - pp),  npv = normalize(cross(dp, {0,1,0}));
-        // along the next edge, wrapping the corner by pilaster_out
-        vector c1 = p + dn * ((pw - pwo) * 0.5) + nn * ((pwo - t) * 0.5);
-        c1.y = (y0 + y1) * 0.5;
-        add_obox(c1, set(pw + pwo, y1 - y0, pwo + t), dn, nn, mat, "pilaster");
-        // along the previous edge
-        vector c2 = p - dp * (pw * 0.5) + npv * ((pwo - t) * 0.5);
-        c2.y = (y0 + y1) * 0.5;
-        add_obox(c2, set(pw, y1 - y0, pwo + t), dp, npv, mat, "pilaster");
+        if (qh <= 0) {
+            pilaster_pair(p, dn, nn, dp, npv, y0, y1, pw, pw, pwo, t, mat);
+            continue;
+        }
+        int nb = max(1, int(rint((y1 - y0) / qh)));
+        float bh = (y1 - y0) / nb;
+        for (int b = 0; b < nb; b++) {               // long face / short face, swapped on every block
+            float wn = ((b + i) % 2 == 0) ? pw : pw * 0.62;
+            float wp = ((b + i) % 2 == 0) ? pw * 0.62 : pw;
+            pilaster_pair(p, dn, nn, dp, npv, y0 + b * bh, y0 + (b + 1) * bh, wn, wp, pwo, t, mat);
+        }
     }
 }
 
@@ -44,6 +82,10 @@ float pw  = ch("../pilaster_w"),  pwo = ch("../pilaster_out");
 string plinth_mat   = chi("../plinth_mat")   == 1 ? "stone" : "trim";
 string pilaster_mat = chi("../pilaster_mat") == 1 ? "stone" : "trim";
 int   up_prim = min(1, nprimitives(1) - 1);
+int   clean = chi("../clean_joints");
+int   haspil = pw > 0 && pwo > 0;
+if (clean && haspil && ph > 0) po = max(po, pwo + 0.03);
+float back = clean ? t * 0.5 : t;
 
 for (int k = 0; k <= up_prim; k++) {
     int pts[] = primpoints(1, k);
@@ -55,20 +97,71 @@ for (int k = 0; k <= up_prim; k++) {
         if (L < 1e-4) continue;
         vector X = normalize(p1 - p0);
         vector Z = normalize(cross(X, {0,1,0}));
-        if (k == 0)
+        if (k == 0 && !clean)
             edge_band(p0, X, Z, L, 0, ph, po, t, plinth_mat, "plinth");
+        if (k == 0 && clean && ph > 0 && po > 0) {
+            int cl = corner_kind(p0 - point(1, "P", pts[(e - 1 + np) % np]), p1 - p0);
+            int cr = corner_kind(p1 - p0, point(1, "P", pts[(e + 2) % np]) - p1);
+            // convex corner: this band runs `po` past it and the next one starts behind it; concave corner:
+            // this band runs into the corner and the next one starts in front of it
+            float a0 = (cl == 1) ? back : (cl == -1 ? po : 0.0);
+            float a1 = L + ((cr == 1) ? po : 0.0);
+            // door openings of this edge (ground storey of the main body): [centre - half, centre + half]
+            float d0[], d1[];
+            for (int pt = 0; pt < npoints(2); pt++) {
+                if (point(2, "poly", pt) != 0 || point(2, "floor", pt) != 0 || point(2, "edge", pt) != e) continue;
+                string m = point(2, "module", pt);
+                if (m != "D" && m != "DA") continue;
+                float bwid = point(2, "bay_width", pt);
+                float half = min(ch("../door_w"), ch("../bay_w") - 0.3) * 0.5 * bwid / max(ch("../bay_w"), 1e-3);
+                float tc = dot(point(2, "P", pt) - p0, X);
+                append(d0, tc - half);
+                append(d1, tc + half);
+            }
+            int order[] = argsort(d0);
+            float a = a0;
+            foreach (int j; order) {
+                // 1 cm short of the opening: the band's end face then lies inside the door jamb instead of in
+                // its face (two materials in one plane flicker)
+                band_seg(p0, X, Z, a, d0[j] - 0.01, 0, ph, po, back, plinth_mat, "plinth");
+                a = max(a, d1[j] + 0.01);
+            }
+            band_seg(p0, X, Z, a, a1, 0, ph, po, back, plinth_mat, "plinth");
+        }
         if (k == up_prim) {
             for (int f = 0; f < nfl; f++) {                       // band at the bottom of each upper floor
                 float lv = gh + f * fh;
-                edge_band(p0, X, Z, L, lv - bh * 0.5, lv + bh * 0.5, bo, t, "trim", "band");
+                edge_band(p0, X, Z, L, lv - bh * 0.5, lv + bh * 0.5, bo, back, "trim", "band");
             }
-            edge_band(p0, X, Z, L, H - chh, H - chh * 0.4, co * 0.45, t, "trim", "cornice");   // corbel
-            edge_band(p0, X, Z, L, H - chh * 0.4, H, co, t, "trim", "cornice");                  // crown
+            edge_band(p0, X, Z, L, H - chh, H - chh * 0.4, co * 0.45, back, "trim", "cornice");   // corbel
+            edge_band(p0, X, Z, L, H - chh * 0.4, H, co, back, "trim", "cornice");                  // crown
         }
     }
 }
 
-if (pw > 0 && pwo > 0) {
-    pilasters(0, 0, nfl == 0 ? H : gh, pw, pwo, t, pilaster_mat);
-    if (nfl > 0) pilasters(up_prim, gh, H, pw, pwo, t, pilaster_mat);
+if (clean && pw > t) {
+    for (int f = 0; f <= nfl; f++) {
+        int cp[] = primpoints(1, f == 0 ? 0 : up_prim);
+        int cn = len(cp);
+        float y0 = (f == 0) ? 0 : gh + (f - 1) * fh, y1 = (f == 0) ? gh : gh + f * fh;
+        for (int i = 0; i < cn; i++) {
+            vector p  = point(1, "P", cp[i]);
+            vector dn = normalize(point(1, "P", cp[(i + 1) % cn]) - p),  nn = normalize(cross(dn, {0,1,0}));
+            vector dp = normalize(p - point(1, "P", cp[(i - 1 + cn) % cn])), npv = normalize(cross(dp, {0,1,0}));
+            vector ca = p + dn * (pw * 0.5) - nn * (t * 0.5);                 // along the next edge: 0 .. pw
+            ca.y = (y0 + y1) * 0.5;
+            add_obox(ca, set(pw, y1 - y0, t), dn, nn, "wall", "wall");
+            vector cb = p - dp * ((pw + t) * 0.5) - npv * (t * 0.5);          // along the previous edge: t .. pw
+            cb.y = (y0 + y1) * 0.5;
+            add_obox(cb, set(pw - t, y1 - y0, t), dp, npv, "wall", "wall");
+        }
+    }
+}
+
+if (haspil) {
+    int pfl = chi("../pilaster_floors");                 // 0 = every storey, n = the lowest n storeys only
+    float qh = clean ? ch("../quoin_h") : 0.0;
+    pilasters(0, (clean && ph > 0) ? min(ph, gh) : 0, nfl == 0 ? H : gh, pw, pwo, back, pilaster_mat, qh);
+    float ptop = (pfl <= 0) ? H : min(H, gh + (pfl - 1) * fh);
+    if (nfl > 0 && ptop > gh + 1e-3) pilasters(up_prim, gh, ptop, pw, pwo, back, pilaster_mat, qh);
 }

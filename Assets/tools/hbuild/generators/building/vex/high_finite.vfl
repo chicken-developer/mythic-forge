@@ -1,16 +1,33 @@
-// HIGH (run over points), after PolyBevel: a position that is not finite (NaN / inf from a degenerate
-// corner) takes the average of its finite neighbours; with none left the point and its faces go.
-// Unreal turns such points into long fans through the building.
+// HIGH / finite (run over points; input 1 = OUT_OUTPUT, the mesh before the bevel): repair what PolyBevel
+// blew up. A bevelled point can only move by about the bevel width, so a position that is not finite OR lies
+// outside the bounding box of the unbevelled mesh (grown by 4 bevel widths + 5 cm) is wrong: PolyBevel put
+// points 670 km away on med_toolmaker_workshop, and a mesh with such a triangle made the QA voxelisation
+// allocate 171 GB (the workstation crashed). Such a point takes the average of its sane neighbours, snapped
+// to the unbevelled surface; with no sane neighbour the point and its faces go.
+// i@high_fixed marks repaired points; the detail attribute high_fixed_n counts them.
+int bad(vector p; vector mn; vector mx) {
+    if (isnan(p.x) || isnan(p.y) || isnan(p.z)) return 1;
+    return p.x < mn.x || p.y < mn.y || p.z < mn.z || p.x > mx.x || p.y > mx.y || p.z > mx.z;
+}
+float grow = 4.0 * ch("../bevel_w") + 0.05;
+vector mn = getbbox_min(1) - grow, mx = getbbox_max(1) + grow;
 vector p = v@P;
-if (!(isnan(p.x) || isnan(p.y) || isnan(p.z) || abs(p.x) > 1e6 || abs(p.y) > 1e6 || abs(p.z) > 1e6)) return;
+int isbad = bad(p, mn, mx);
+// In the BEVEL module input 1 holds the pieces themselves (before any union), and build.FAR replaces the next
+// line: a point farther from every piece than a bevel can move it is wrong too. The bounding box alone missed
+// points thrown half a metre out at the foot of the plinth, under the roof overhang (2 per building on
+// med_merchant_house / med_weapon_guild: a needle sticking out of the corner).
+/*far*/
+if (!isbad) return;
 vector sum = 0;
 int k = 0;
 foreach (int r; neighbours(0, @ptnum)) {
     vector c = point(0, "P", r);
-    if (isnan(c.x) || isnan(c.y) || isnan(c.z) || abs(c.x) > 1e6 || abs(c.y) > 1e6 || abs(c.z) > 1e6) continue;
+    if (bad(c, mn, mx)) continue;
     sum += c;
     k++;
 }
-if (k > 0) v@P = sum / k;
+if (k > 0) v@P = minpos(1, sum / k);
 else removepoint(0, @ptnum);
 i@high_fixed = 1;
+setdetailattrib(0, "high_fixed_n", 1, "add");

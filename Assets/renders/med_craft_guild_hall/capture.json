@@ -1,0 +1,20 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_craft_guild_hall.hip",
+ "asset": "med_craft_guild_hall",
+ "views": {
+  "persp": true,
+  "front": true,
+  "side": true,
+  "persp_low": true,
+  "cutaway": true
+ },
+ "time": "2026-11-18 05:32:53",
+ "points": 31300,
+ "prims": 29540,
+ "size": [
+  13.024264812469482,
+  8.891548544168472,
+  11.324263572692871
+ ],
+ "preview_quality": 1
+}

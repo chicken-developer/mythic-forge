@@ -1,0 +1,162 @@
+{
+ "asset": "med_weapon_guild",
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_weapon_guild.hip",
+ "hip_sha256": "f05e53bd20b2d44bd70db43b0f7b10897f13f9f06a65e40bf9cb16610f43c998",
+ "houdini": "22.0.368",
+ "hda": "E:/Repos/mythic-forge/Assets/hda/bldg_building_generator.hda",
+ "type": "bldg::building_generator::1.0",
+ "low": {
+  "points": 4388,
+  "triangles": 6856,
+  "fixed_nonfinite_vertices": 0,
+  "high_fixed_points": 0,
+  "pieces": 480,
+  "piece0_points": 8,
+  "bounds_m": [
+   10.8,
+   9.3492,
+   10.05
+  ],
+  "bbox_min_m": [
+   -5.4,
+   -0.15,
+   -4.35
+  ],
+  "materials": {
+   "wall": 752,
+   "stone": 900,
+   "frame": 1944,
+   "glass": 328,
+   "trim": 276,
+   "door": 40,
+   "timber": 2388,
+   "roof": 72,
+   "fabric": 104,
+   "fabric2": 52
+  },
+  "uv_sets": [
+   "uv",
+   "uv2"
+  ]
+ },
+ "high": {
+  "points": 20988,
+  "triangles": 40056,
+  "fixed_nonfinite_vertices": 0,
+  "high_fixed_points": 0,
+  "pieces": 480,
+  "piece0_points": 8,
+  "bounds_m": [
+   10.8,
+   9.3492,
+   10.05
+  ],
+  "bbox_min_m": [
+   -5.4,
+   -0.15,
+   -4.35
+  ],
+  "materials": {
+   "wall": 752,
+   "stone": 1572,
+   "frame": 17496,
+   "glass": 328,
+   "trim": 2484,
+   "door": 304,
+   "timber": 16892,
+   "roof": 72,
+   "fabric": 104,
+   "fabric2": 52
+  },
+  "uv_sets": [
+   "uv",
+   "uv2"
+  ]
+ },
+ "colors_linear": {
+  "wall": [
+   0.888,
+   0.716,
+   0.552
+  ],
+  "stone": [
+   0.644,
+   0.552,
+   0.418
+  ],
+  "frame": [
+   0.144,
+   0.058,
+   0.021
+  ],
+  "glass": [
+   0.88,
+   0.434,
+   0.04
+  ],
+  "trim": [
+   0.584,
+   0.456,
+   0.323
+  ],
+  "door": [
+   0.144,
+   0.058,
+   0.021
+  ],
+  "timber": [
+   0.386,
+   0.153,
+   0.056
+  ],
+  "roof": [
+   0.076,
+   0.165,
+   0.366
+  ],
+  "fabric": [
+   0.888,
+   0.768,
+   0.584
+  ],
+  "fabric2": [
+   0.776,
+   0.604,
+   0.462
+  ]
+ },
+ "bake": {
+  "backend": "Copernicus bakegeometrytextures::2.0",
+  "resolution": 4096,
+  "normal_space": "tangent, DirectX (green down), MikkT, linear",
+  "uv": "UV0 (unique packed)",
+  "ray_length_m": 0.075,
+  "isolation": "connected pieces (generator i@piece, kept through the bevel) translated apart, same offsets low/high"
+ },
+ "fbx_units": "cm (positions x100)",
+ "material_slots": [
+  "M_door",
+  "M_fabric",
+  "M_fabric2",
+  "M_frame",
+  "M_glass",
+  "M_roof",
+  "M_stone",
+  "M_timber",
+  "M_trim",
+  "M_wall"
+ ],
+ "files": {
+  "low": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_weapon_guild/SM_med_weapon_guild_LOW.fbx",
+  "high": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_weapon_guild/SM_med_weapon_guild_HIGH.fbx",
+  "normal": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_weapon_guild/T_med_weapon_guild_N.png",
+  "hits": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_weapon_guild/T_med_weapon_guild_hits.png"
+ },
+ "sha256": {
+  "low": "5af3ed0d38e83b04264a6f9d5ed994a08faa894e6d85f1b64ad8b920fd6df4e5",
+  "high": "5131621f8ed32bb6009151bfc574903c0f75832ba500b162a8d29c7c40acaefc",
+  "normal": "0c3bf3e0ea956e7f250445977e30a40dd7ebe168ef00835d83564ddec81cabb4",
+  "hits": "79b8135aac3ea5515b1faa26965b7c9285beda04adcfedd7612d65b97894ae76"
+ },
+ "seconds": 27.6
+}

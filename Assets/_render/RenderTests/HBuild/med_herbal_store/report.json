@@ -1,0 +1,166 @@
+{
+  "status": "pass",
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "asset": "med_herbal_store",
+  "map": "/Game/HBuildToony/Maps/L_HBuildToony_Review",
+  "dest": "/Game/HBuildToony/med_herbal_store",
+  "offset_m": [
+    120,
+    100
+  ],
+  "steps": [
+    "normal imported",
+    "meshes imported",
+    "level ready: 8 cameras"
+  ],
+  "captures": [
+    {
+      "id": "pair_a",
+      "file": "E:\\Repos\\mythic-forge\\Assets\\_render\\RenderTests\\HBuild\\med_herbal_store\\med_herbal_store_pair_a.png",
+      "camera": "CAM_med_herbal_store_pair_a",
+      "resolution": [
+        2400,
+        1350
+      ],
+      "image_provenance": "unreal_engine_capture"
+    },
+    {
+      "id": "low_a",
+      "file": "E:\\Repos\\mythic-forge\\Assets\\_render\\RenderTests\\HBuild\\med_herbal_store\\med_herbal_store_low_a.png",
+      "camera": "CAM_med_herbal_store_low_a",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "image_provenance": "unreal_engine_capture"
+    },
+    {
+      "id": "high_a",
+      "file": "E:\\Repos\\mythic-forge\\Assets\\_render\\RenderTests\\HBuild\\med_herbal_store\\med_herbal_store_high_a.png",
+      "camera": "CAM_med_herbal_store_high_a",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "image_provenance": "unreal_engine_capture"
+    },
+    {
+      "id": "pair_b",
+      "file": "E:\\Repos\\mythic-forge\\Assets\\_render\\RenderTests\\HBuild\\med_herbal_store\\med_herbal_store_pair_b.png",
+      "camera": "CAM_med_herbal_store_pair_b",
+      "resolution": [
+        2400,
+        1350
+      ],
+      "image_provenance": "unreal_engine_capture"
+    },
+    {
+      "id": "low_b",
+      "file": "E:\\Repos\\mythic-forge\\Assets\\_render\\RenderTests\\HBuild\\med_herbal_store\\med_herbal_store_low_b.png",
+      "camera": "CAM_med_herbal_store_low_b",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "image_provenance": "unreal_engine_capture"
+    },
+    {
+      "id": "high_b",
+      "file": "E:\\Repos\\mythic-forge\\Assets\\_render\\RenderTests\\HBuild\\med_herbal_store\\med_herbal_store_high_b.png",
+      "camera": "CAM_med_herbal_store_high_b",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "image_provenance": "unreal_engine_capture"
+    },
+    {
+      "id": "interior_a",
+      "file": "E:\\Repos\\mythic-forge\\Assets\\_render\\RenderTests\\HBuild\\med_herbal_store\\med_herbal_store_interior_a.png",
+      "camera": "CAM_med_herbal_store_interior_a",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "image_provenance": "unreal_engine_capture"
+    },
+    {
+      "id": "interior_b",
+      "file": "E:\\Repos\\mythic-forge\\Assets\\_render\\RenderTests\\HBuild\\med_herbal_store\\med_herbal_store_interior_b.png",
+      "camera": "CAM_med_herbal_store_interior_b",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "image_provenance": "unreal_engine_capture"
+    }
+  ],
+  "atlas_derivatives": true,
+  "atlas_variant": "blue",
+  "low": {
+    "asset": "/Game/HBuildToony/med_herbal_store/SM_med_herbal_store_LOW.SM_med_herbal_store_LOW",
+    "triangles": 2704,
+    "expected_triangles": 2704,
+    "size_m": [
+      7.4,
+      7.15,
+      6.701
+    ],
+    "expected_size_m_houdini_xyz": [
+      7.4,
+      6.7006,
+      7.15
+    ],
+    "size_ok": true,
+    "materials": [
+      "wall",
+      "frame",
+      "door",
+      "trim",
+      "glass",
+      "stone",
+      "timber",
+      "roof",
+      "fabric",
+      "fabric2"
+    ]
+  },
+  "high": {
+    "asset": "/Game/HBuildToony/med_herbal_store/SM_med_herbal_store_HIGH.SM_med_herbal_store_HIGH",
+    "triangles": 15232,
+    "expected_triangles": 15232,
+    "size_m": [
+      7.4,
+      7.15,
+      6.701
+    ],
+    "expected_size_m_houdini_xyz": [
+      7.4,
+      6.7006,
+      7.15
+    ],
+    "size_ok": true,
+    "materials": [
+      "wall",
+      "frame",
+      "door",
+      "trim",
+      "glass",
+      "stone",
+      "timber",
+      "roof",
+      "fabric",
+      "fabric2"
+    ]
+  },
+  "map_actors_before": [
+    "CameraActor",
+    "DirectionalLight",
+    "PointLight",
+    "SkyAtmosphere",
+    "SkyLight",
+    "StaticMeshActor"
+  ],
+  "placed_on": "new ground slab",
+  "lights_added": []
+}

@@ -1,0 +1,25 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_general_store.hip",
+ "asset": "med_general_store",
+ "views": {
+  "high_persp": true,
+  "high_front": true,
+  "high_side": true,
+  "high_wire": true,
+  "high_close": true,
+  "high_close_wire": true,
+  "uv_checker": true,
+  "uv_checker_close": true,
+  "uv_layout": true,
+  "qa": true
+ },
+ "time": "2026-11-24 21:19:52",
+ "prims": 11598,
+ "points": 9130,
+ "packed": 669,
+ "size": [
+  8.801276683807373,
+  6.952214494347572,
+  7.751168489456177
+ ]
+}

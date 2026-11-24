@@ -4,16 +4,16 @@ Concept: `img_refs/medievals_refs/ConceptArt_06_CraftGuildHall_v1.png`
 Generator: `bldg::building_generator::1.0` (shared by medieval + gothic); preset `presets/med_craft_guild_hall.json`
 
 ## 1. Scale anchors
-top 11.4 x 9.6 m; front view 7.8 m
+front view 7.8 m = ground to the turret tips; 10.6 m between the outer turret faces, side walls 4.45 m, gable apex 8.5 m, turrets 1.5 m wide, door 2.3 x 2.5 m in a 4.0 x 3.6 m arch (scale audit 2026-11-17)
 
 ## 2. Massing
-11.4 x 9.6 m stone hall, one tall storey (5.0 m), gable end to the front (28 deg blue roof), 4 square corner turrets with pyramid caps, big round-arched portal, round-arched side windows
-- footprint 11.4 x 9.6 m; ground 5.0 m, 0 upper x 5.0 m; roof gable 28 deg (axis across front), overhang 0.45 m
+10.6 x 8.9 m stone hall, one tall storey (4.45 m), gable end to the front (38 deg blue roof), 4 square corner turrets with pyramid caps, big round-arched portal, round-arched side windows
+- footprint 10.6 x 8.9 m; ground 4.45 m, 0 upper x 4.45 m; roof gable 37.6 deg (axis across front), overhang 0.45 m
 
-## 3. Facades (tokens left -> right, bay 3.8 m)
+## 3. Facades (tokens left -> right, bay 3.53 m)
 | facade | storey | tokens | notes |
 |---|---|---|---|
-| front | ground | `W0 DA W0` | portal 2.6 x 4.2 m |
+| front | ground | `W0 DA W0` | portal 2.4 x 3.4 m |
 | sides | ground | `WA` |  |
 | sides (preset) | ground / upper | `WA` / `W W0` | |
 

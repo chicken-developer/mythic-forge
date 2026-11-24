@@ -1,0 +1,44 @@
+// QA / seen (run over primitives, unpacked final output): i@seen = 1 when the face can be seen from outside.
+// From 4 points on the face (centre and 3/4 of the way to each of up to 6 corners) qa_seen_rays rays go out over
+// the hemisphere of its normal; the face is seen when one of them leaves the building (no hit within
+// qa_seen_dist). Glass, doors and roof tiles are geometry: they block. Rooms, the attic, stair wells and the
+// roof deck under the tiles are not seen.
+// The building stands on terrain at qa_ground_y: nobody looks from below it. A sample that lies at or under
+// the ground sees nothing, and a ray that dives into the ground within 0.25 m of the face is not a line of
+// sight. Every other ray is tested as before, the ground is not an obstacle for it (a soffit is seen by a
+// camera standing on the ground; a room stays closed by its own floor). So the underside of the building and
+// what lies in the ground plane are not seen.
+// The mesh QA counts an error on an unseen face separately (qa_hidden): the skill asks for every VISIBLE hard
+// edge to be bevelled, and a face nobody can see cannot z-fight. tools/game_export.py drops unseen faces with
+// the same test.
+int nr = chi("../qa_seen_rays");
+float md = ch("../qa_seen_dist");
+if (nr <= 0) { i@seen = 1; return; }
+vector n = prim_normal(0, @primnum, 0.5, 0.5);
+if (length(n) < 0.5) { i@seen = 1; return; }       // no direction: do not hide the face
+int pts[] = primpoints(0, @primnum);
+vector c = 0;
+foreach (int p; pts) { vector q = point(0, "P", p); c += q; }
+c /= max(len(pts), 1);
+vector smp[] = array(c);
+int step = max(1, len(pts) / 6);
+for (int k = 0; k < len(pts); k += step) { vector q = point(0, "P", pts[k]); append(smp, lerp(c, q, 0.75)); }
+vector t = normalize(cross(n, abs(n.y) < 0.9 ? {0, 1, 0} : {1, 0, 0}));
+vector b = cross(n, t);
+int seen = 0;
+int   use_g = chi("../qa_ground");
+float gy = ch("../qa_ground_y");
+foreach (vector o; smp) {
+    vector org = o + n * 0.002;
+    if (use_g && org.y <= gy) continue;                // in the ground
+    for (int k = 0; k < nr && !seen; k++) {
+        float z = (k + 0.5) / nr;                      // cosine of the angle to the normal
+        float r = sqrt(max(1.0 - z * z, 0.0)), phi = k * 2.39996323;
+        vector d = normalize(t * (r * cos(phi)) + b * (r * sin(phi)) + n * max(z, 0.05));
+        if (use_g && d.y < -1e-6 && (org.y - gy) / -d.y < 0.25) continue;      // dives into the ground
+        vector hp, uvw;
+        if (intersect(0, org, d * md, hp, uvw) < 0) seen = 1;
+    }
+    if (seen) break;
+}
+i@seen = seen;

@@ -11,3 +11,4 @@
 | `tools/`, `hda/`, `presets/`, `specs/`, `hip/`, `renders/`, `docs/` | hbuild building generator (medieval + gothic, one HDA); start at [docs/building_generator.md](docs/building_generator.md) |
 
 `temp/` (job logs, scratch) is git-ignored and safe to delete.
+| `sculpt/`, `substance/` | Tile sculpts (Houdini blockout, ZBrush `.ZTL`, baked height / id maps) and the Substance Designer materials built from them; game pipeline in [docs/game_pipeline.md](docs/game_pipeline.md), game exports in `_render/SourceAssets/HBuildGame`, Unreal test renders in `_render/RenderTests/HBuildGame` |

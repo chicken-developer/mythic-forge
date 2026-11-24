@@ -43,10 +43,14 @@ foreach (string s; _s_list1) {
                     float x = x1 + (x0 - x1) * j / seg;
                     append(v, c + X * x + n * D + up * (ho - vh * (0.6 + 0.4 * sin(M_PI * j / seg))));
                 }
-                add_poly(v, n, m, "awning");
-                vector vb[];                                   // back face 1 cm behind: no coplanar z-fight
-                foreach (vector p; v) append(vb, p - n * 0.01);
-                add_poly(vb, -n, m, "awning_under");
+                if (chi("../clean_joints"))
+                    add_slab(v, n, 0.02, m, "awning", "awning_under");     // a 2 cm solid instead of two cards
+                else {
+                    add_poly(v, n, m, "awning");
+                    vector vb[];                               // back face 1 cm behind: no coplanar z-fight
+                    foreach (vector p; v) append(vb, p - n * 0.01);
+                    add_poly(vb, -n, m, "awning_under");
+                }
             }
         }
     } else {

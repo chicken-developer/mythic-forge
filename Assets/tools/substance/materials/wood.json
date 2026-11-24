@@ -1,0 +1,449 @@
+{
+ "_doc": "Stylised wood, procedural in Designer (no sculpt): grain runs along U, one tile = 1 m (the generator's grain UVs, uv_tile_wood). Base colour is a TINT MAP centred on mid grey (engine: map x 2 x preset colour).",
+ "surface_cm": 100.0,
+ "sculpt": null,
+ "graph": {
+  "identifier": "wood",
+  "nodes": {
+   "grain": {
+    "lib": [
+     "noise_anisotropic_noise.sbs",
+     "anisotropic_noise"
+    ],
+    "params": {
+     "X_Amount": 3,
+     "Y_Amount": 56,
+     "smoothness": 0.6
+    },
+    "pos": [
+     -9,
+     0
+    ]
+   },
+   "fine": {
+    "lib": [
+     "noise_anisotropic_noise.sbs",
+     "anisotropic_noise"
+    ],
+    "params": {
+     "X_Amount": 6,
+     "Y_Amount": 220,
+     "smoothness": 0.3
+    },
+    "pos": [
+     -9,
+     1
+    ]
+   },
+   "perlin": {
+    "lib": [
+     "noise_perlin_noise.sbs",
+     "perlin_noise"
+    ],
+    "params": {
+     "scale": 4
+    },
+    "pos": [
+     -9,
+     2
+    ]
+   },
+   "clouds": {
+    "lib": [
+     "noise_clouds_2.sbs",
+     "clouds_2"
+    ],
+    "params": {
+     "scale": 2
+    },
+    "pos": [
+     -9,
+     3
+    ]
+   },
+   "wavy": {
+    "def": "sbs::compositing::directionalwarp",
+    "params": {
+     "intensity": 14.0,
+     "warpangle": 0.25
+    },
+    "pos": [
+     -7,
+     0
+    ]
+   },
+   "wavy_f": {
+    "def": "sbs::compositing::directionalwarp",
+    "params": {
+     "intensity": 9.0,
+     "warpangle": 0.25
+    },
+    "pos": [
+     -7,
+     1
+    ]
+   },
+   "h_mix": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.3
+    },
+    "pos": [
+     -5,
+     0
+    ]
+   },
+   "height": {
+    "def": "sbs::compositing::levels",
+    "params": {
+     "leveloutlow": [
+      0.3,
+      0.3,
+      0.3,
+      0
+     ],
+     "levelouthigh": [
+      0.7,
+      0.7,
+      0.7,
+      1
+     ]
+    },
+    "pos": [
+     -4,
+     0
+    ]
+   },
+   "lines": {
+    "def": "sbs::compositing::levels",
+    "params": {
+     "levelinlow": [
+      0.0,
+      0.0,
+      0.0,
+      0
+     ],
+     "levelinhigh": [
+      0.42,
+      0.42,
+      0.42,
+      1
+     ],
+     "leveloutlow": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "levelouthigh": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pos": [
+     -4,
+     1
+    ]
+   },
+   "normal": {
+    "lib": [
+     "height_to_normal_world_units.sbs",
+     "height_to_normal_world_units"
+    ],
+    "params": {
+     "surface_size": 100.0,
+     "height_depth": 0.6
+    },
+    "pos": [
+     -3,
+     -2
+    ]
+   },
+   "ao": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ],
+     "colorswitch": false
+    },
+    "pos": [
+     -3,
+     -1
+    ]
+   },
+   "c_base": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.5,
+      0.5,
+      0.5,
+      1
+     ]
+    },
+    "pos": [
+     -3,
+     2
+    ]
+   },
+   "c_light": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.63,
+      0.58,
+      0.5,
+      1
+     ]
+    },
+    "pos": [
+     -3,
+     3
+    ]
+   },
+   "c_dark": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.33,
+      0.31,
+      0.34,
+      1
+     ]
+    },
+    "pos": [
+     -3,
+     4
+    ]
+   },
+   "c_cool": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.43,
+      0.45,
+      0.5,
+      1
+     ]
+    },
+    "pos": [
+     -3,
+     5
+    ]
+   },
+   "b_light": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.55
+    },
+    "pos": [
+     -1,
+     2
+    ]
+   },
+   "b_cool": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.4
+    },
+    "pos": [
+     0,
+     2
+    ]
+   },
+   "b_lines": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.75
+    },
+    "pos": [
+     1,
+     2
+    ]
+   },
+   "paint": {
+    "lib": [
+     "anisotropic_kuwahara.sbs",
+     "anisotropic_kuwahara_color"
+    ],
+    "params": {
+     "radius": 3.0,
+     "sharpness": 8.0
+    },
+    "pos": [
+     2,
+     2
+    ]
+   },
+   "rough": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.78,
+      0.78,
+      0.78,
+      1
+     ],
+     "colorswitch": false
+    },
+    "pos": [
+     -3,
+     -4
+    ]
+   },
+   "out_basecolor": {
+    "def": "sbs::compositing::output",
+    "usage": "baseColor",
+    "colorspace": "sRGB",
+    "identifier": "basecolor",
+    "pos": [
+     4,
+     2
+    ]
+   },
+   "out_normal": {
+    "def": "sbs::compositing::output",
+    "usage": "normal",
+    "identifier": "normal",
+    "pos": [
+     4,
+     -2
+    ]
+   },
+   "out_roughness": {
+    "def": "sbs::compositing::output",
+    "usage": "roughness",
+    "components": "R",
+    "identifier": "roughness",
+    "pos": [
+     4,
+     -4
+    ]
+   },
+   "out_ao": {
+    "def": "sbs::compositing::output",
+    "usage": "ambientOcclusion",
+    "components": "R",
+    "identifier": "ambientocclusion",
+    "pos": [
+     4,
+     -1
+    ]
+   },
+   "out_height": {
+    "def": "sbs::compositing::output",
+    "usage": "height",
+    "components": "R",
+    "identifier": "height",
+    "pos": [
+     4,
+     0
+    ]
+   }
+  },
+  "links": [
+   [
+    "grain",
+    "wavy.input1"
+   ],
+   [
+    "perlin",
+    "wavy.inputintensity"
+   ],
+   [
+    "fine",
+    "wavy_f.input1"
+   ],
+   [
+    "perlin",
+    "wavy_f.inputintensity"
+   ],
+   [
+    "wavy_f",
+    "h_mix.source"
+   ],
+   [
+    "wavy",
+    "h_mix.destination"
+   ],
+   [
+    "h_mix",
+    "height.input1"
+   ],
+   [
+    "h_mix",
+    "lines.input1"
+   ],
+   [
+    "height",
+    "normal.input"
+   ],
+   [
+    "c_light",
+    "b_light.source"
+   ],
+   [
+    "c_base",
+    "b_light.destination"
+   ],
+   [
+    "wavy",
+    "b_light.opacity"
+   ],
+   [
+    "c_cool",
+    "b_cool.source"
+   ],
+   [
+    "b_light",
+    "b_cool.destination"
+   ],
+   [
+    "clouds",
+    "b_cool.opacity"
+   ],
+   [
+    "c_dark",
+    "b_lines.source"
+   ],
+   [
+    "b_cool",
+    "b_lines.destination"
+   ],
+   [
+    "lines",
+    "b_lines.opacity"
+   ],
+   [
+    "b_lines",
+    "paint.input"
+   ],
+   [
+    "paint",
+    "out_basecolor.inputNodeOutput"
+   ],
+   [
+    "rough",
+    "out_roughness.inputNodeOutput"
+   ],
+   [
+    "normal",
+    "out_normal.inputNodeOutput"
+   ],
+   [
+    "ao",
+    "out_ao.inputNodeOutput"
+   ],
+   [
+    "height",
+    "out_height.inputNodeOutput"
+   ]
+  ]
+ }
+}

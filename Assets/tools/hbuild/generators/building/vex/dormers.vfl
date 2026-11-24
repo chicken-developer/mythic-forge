@@ -1,8 +1,12 @@
 // DORMERS: dormer_n gabled dormers on the main pitched roof (same frame as ROOF: roof_frame on the
 // upper outline, input 1 prim 1). dormer_side: 0 the slope facing the front, 1 the back slope, 2 both.
-// Each dormer: front wall + window (glass, frame), two cheeks down to the roof, a small gable roof
-// (slabs, roof_t) running back until it meets the main roof plane, and a front gable triangle.
 // dormer_pos = where the front wall stands, as a fraction of the half span from the ridge (0) to the eave line (1).
+//
+// clean_joints = 0 (first generator version): front wall box + window, two cheek cards, a gable card and two
+// roof slabs as thick as the main roof.
+// clean_joints = 1: one closed body (front wall + gable + cheeks in one prism, pushed back into the main
+// roof until it is under it), a thin roof with verge boards on the front rakes, a window whose glass and
+// frame are sunk into the body. Nothing is a loose card, so nothing floats or leaks light.
 if (chi("../dormer_n") <= 0 || chi("../roof_type") == 0) return;
 vector up = {0,1,0};
 int   prim = min(1, nprimitives(1) - 1);
@@ -15,6 +19,7 @@ float dp  = tan(radians(ch("../dormer_pitch")));
 float dov = ch("../dormer_ov");
 float fw  = ch("../frame_w");
 int   n   = chi("../dormer_n");
+int   clean = chi("../clean_joints");
 
 vector p0, R, S;
 float r0, r1, s0, s1;
@@ -45,6 +50,7 @@ float dpe = (yr - ye) / max(dw * 0.5, 1e-3);          // real slope of the dorme
 float yeo = ye - dov * dpe;                           // eave height at the dormer overhang (on that same slope, so the
                                                       // slab passes through the cheek tops instead of 7 cm below them)
 float xeo = (ry - yeo) / tp;
+float drt = clean ? min(rt, 0.08) : rt;               // dormer roof slab
 
 foreach (float sd; sides) {
     for (int i = 0; i < n; i++) {
@@ -52,37 +58,61 @@ foreach (float sd; sides) {
         vector Sd = S * sd;
         // world point: along ridge r, distance x from the ridge line towards this eave, height y
         vector F  = base + R * rc + S * sm + Sd * xf;     // front wall centre at roof level
-        add_obox(F + up * ((ye + yb) * 0.5 - 0.1) - Sd * 0.06, set(dw, ye - yb + 0.2, 0.12), R, Sd, "wall", "dormer_wall");
-        // window
-        float ww = dw * 0.55, wh = dh * 0.6;
-        vector wc = F + up * (yb + dh * 0.5) + Sd * 0.005;
-        add_obox(wc, set(ww - 2 * fw, wh - 2 * fw, 0.02), R, Sd, "glass", "dormer_glass");
-        add_obox(wc - R * ((ww - fw) * 0.5) + Sd * 0.03, set(fw, wh, 0.08), R, Sd, "frame", "dormer_frame");
-        add_obox(wc + R * ((ww - fw) * 0.5) + Sd * 0.03, set(fw, wh, 0.08), R, Sd, "frame", "dormer_frame");
-        add_obox(wc + up * ((wh - fw) * 0.5) + Sd * 0.03, set(ww, fw, 0.08), R, Sd, "frame", "dormer_frame");
-        add_obox(wc - up * ((wh - fw) * 0.5) + Sd * 0.03, set(ww + 0.1, fw, 0.1), R, Sd, "frame", "dormer_sill");
-        // cheeks
-        float _sx_list8[] = array(-1.0, 1.0);
-        foreach (float sx; _sx_list8) {
-            vector e = base + R * (rc + sx * dw * 0.5) + S * sm;
-            add_poly(array(e + Sd * xf + up * yb, e + Sd * xf + up * ye, e + Sd * xe + up * ye), R * sx, "wall", "dormer_cheek");
+        vector c0 = base + R * rc + S * sm;
+        float hw = dw * 0.5;
+        if (clean) {
+            // body: pentagon on the front plane (4 cm under the roof surface, so it never lies in it), from
+            // 12 cm under the main roof at the front wall back to 25 cm past the point where the dormer
+            // ridge meets the main roof
+            float lo = 0.04;
+            vector pent[] = array(F - R * hw + up * (yb - 0.12), F + R * hw + up * (yb - 0.12),
+                                  F + R * hw + up * (ye - lo), F + up * (yr - lo), F - R * hw + up * (ye - lo));
+            add_prism(pent, Sd, xf - xr + 0.25, "wall", "dormer_wall");
+            // window: glass sunk 3 cm into the body with its border under the frame, frame 6 cm proud, sill
+            float fwd = min(fw, 0.09);
+            float ww = min(dw * 0.55, dw - 0.3), wh = dh * 0.62;
+            vector wc = F + up * (yb + dh * 0.5);
+            add_obox(wc - Sd * 0.01, set(ww - fwd, wh - fwd, 0.04), R, Sd, "glass", "dormer_glass");
+            add_obox(wc - R * ((ww - fwd) * 0.5) + Sd * 0.02, set(fwd, wh, 0.08), R, Sd, "frame", "dormer_frame");
+            add_obox(wc + R * ((ww - fwd) * 0.5) + Sd * 0.02, set(fwd, wh, 0.08), R, Sd, "frame", "dormer_frame");
+            add_obox(wc + up * ((wh - fwd) * 0.5) + Sd * 0.02, set(ww - 2 * fwd, fwd, 0.08), R, Sd, "frame", "dormer_frame");
+            add_obox(wc - up * ((wh - fwd) * 0.5) + Sd * 0.02, set(ww - 2 * fwd, fwd, 0.08), R, Sd, "frame", "dormer_frame");
+            add_obox(wc - up * (wh * 0.5 + 0.03) + Sd * 0.04, set(min(ww + 0.12, dw - 0.04), 0.06, 0.12), R, Sd, "frame", "dormer_sill");
+        } else {
+            add_obox(F + up * ((ye + yb) * 0.5 - 0.1) - Sd * 0.06, set(dw, ye - yb + 0.2, 0.12), R, Sd, "wall", "dormer_wall");
+            // window
+            float ww = dw * 0.55, wh = dh * 0.6;
+            vector wc = F + up * (yb + dh * 0.5) + Sd * 0.005;
+            add_obox(wc, set(ww - 2 * fw, wh - 2 * fw, 0.02), R, Sd, "glass", "dormer_glass");
+            add_obox(wc - R * ((ww - fw) * 0.5) + Sd * 0.03, set(fw, wh, 0.08), R, Sd, "frame", "dormer_frame");
+            add_obox(wc + R * ((ww - fw) * 0.5) + Sd * 0.03, set(fw, wh, 0.08), R, Sd, "frame", "dormer_frame");
+            add_obox(wc + up * ((wh - fw) * 0.5) + Sd * 0.03, set(ww, fw, 0.08), R, Sd, "frame", "dormer_frame");
+            add_obox(wc - up * ((wh - fw) * 0.5) + Sd * 0.03, set(ww + 0.1, fw, 0.1), R, Sd, "frame", "dormer_sill");
+            // cheeks
+            float _sx_list8[] = array(-1.0, 1.0);
+            foreach (float sx; _sx_list8) {
+                vector e = base + R * (rc + sx * dw * 0.5) + S * sm;
+                add_poly(array(e + Sd * xf + up * yb, e + Sd * xf + up * ye, e + Sd * xe + up * ye), R * sx, "wall", "dormer_cheek");
+            }
+            // gable triangle on the front
+            add_poly(array(F - R * hw + up * ye, F + R * hw + up * ye, F + up * yr), Sd, "wall", "gable");
         }
-        // gable triangle on the front
-        vector g = base + R * rc + S * sm + Sd * xf;
-        add_poly(array(g - R * (dw * 0.5) + up * ye, g + R * (dw * 0.5) + up * ye, g + up * yr), Sd, "wall", "gable");
         // roof slabs (front overhang dov, running back to the main roof)
         float _sx_list9[] = array(-1.0, 1.0);
         foreach (float sx; _sx_list9) {
-            vector c0 = base + R * rc + S * sm;
-            vector sl[] = array(c0 + R * (sx * (dw * 0.5 + dov)) + Sd * (xf + dov) + up * yeo,
+            vector sl[] = array(c0 + R * (sx * (hw + dov)) + Sd * (xf + dov) + up * yeo,
                                 c0 + Sd * (xf + dov) + up * yr,
                                 c0 + Sd * xr + up * yr,
-                                c0 + R * (sx * (dw * 0.5 + dov)) + Sd * xeo + up * yeo);
-            // vertical edge faces (same vertical thickness as a slab of roof_t): the two slopes meet in one
-            // plane at the ridge. Extruded along the slab normal, each slope's ridge face lay in (45 deg) or
+                                c0 + R * (sx * (hw + dov)) + Sd * xeo + up * yeo);
+            // vertical edge faces (same vertical thickness as a slab of that thickness): the two slopes meet in
+            // one plane at the ridge. Extruded along the slab normal, each slope's ridge face lay in (45 deg) or
             // above (steeper) the other slope's top face.
             vector sn = up_normal(sl);
-            add_slab(sl, up, rt / max(sn.y, 0.3), "roof", "dormer_roof", "soffit");
+            add_slab(sl, up, drt / max(sn.y, 0.3), "roof", "dormer_roof", "soffit");
+            // verge board on the front rake, under the roof surface
+            if (clean && ch("../verge_w") > 0)
+                verge_board(c0 + R * (sx * (hw + dov)) + Sd * (xf + dov) + up * yeo, c0 + Sd * (xf + dov) + up * yr,
+                            Sd, dpe, min(ch("../verge_w") * 0.5, 0.16), 0.05, "dormer_verge");
         }
     }
 }

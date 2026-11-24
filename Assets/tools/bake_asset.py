@@ -27,6 +27,11 @@ import time
 
 import hou
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hbuild import polite            # noqa: E402
+
+polite.apply()                       # memory cap (HB_MEM_GB) and, with HB_CPU_SHARE, fewer threads
+
 
 def node(parent, typ, name, inp=None, **parms):
     n = parent.createNode(typ, name)
@@ -196,6 +201,8 @@ def main():
     hou.hipFile.load(hip, suppress_save_prompt=True, ignore_load_warnings=True)
     geo = hou.node("/obj/" + a.asset)
     gen = geo.node("generator")
+    if gen.parm("gameready"):      # this bake isolates LOW / HIGH per separate piece (point i@piece): it needs the
+        gen.parm("gameready").set(0)   # unwelded 1.0 output. In memory only; the hip is not saved.
     low, high, ex_low, ex_high = build(geo, gen, a.area_scale)
     lg, hg = cook(low), cook(high)
     materials(sorted(set(lg.primStringAttribValues("mat_id")) | set(hg.primStringAttribValues("mat_id"))))

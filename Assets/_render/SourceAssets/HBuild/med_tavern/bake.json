@@ -1,38 +1,38 @@
 {
  "asset": "med_tavern",
  "hip": "E:/Repos/mythic-forge/Assets/hip/med_tavern.hip",
- "hip_sha256": "0b33fd03e6571d4d91436858cdf3be0f55d55a8e8acd31b5747c1e6bb3a74694",
+ "hip_sha256": "a668f620af02d82b30357650e688e099482a9ac43b2c45dc1ace8ad6d2e93649",
  "houdini": "22.0.368",
  "hda": "E:/Repos/mythic-forge/Assets/hda/bldg_building_generator.hda",
  "type": "bldg::building_generator::1.0",
  "low": {
-  "points": 5211,
-  "triangles": 7821,
+  "points": 5330,
+  "triangles": 8276,
   "fixed_nonfinite_vertices": 0,
   "high_fixed_points": 0,
   "pieces": 596,
   "piece0_points": 8,
   "bounds_m": [
-   15.38,
-   11.1564,
-   11.6043
+   13.55,
+   9.9035,
+   9.85
   ],
   "bbox_min_m": [
-   -8.85,
+   -7.65,
    -0.15,
-   -4.6043
+   -3.95
   ],
   "materials": {
-   "stone": 816,
-   "wall": 1021,
-   "frame": 1932,
-   "glass": 372,
-   "trim": 732,
-   "door": 24,
+   "wall": 976,
+   "stone": 764,
+   "frame": 2388,
+   "glass": 336,
+   "trim": 684,
+   "door": 12,
    "timber": 2552,
-   "roof": 72,
-   "fabric": 150,
-   "fabric2": 150
+   "roof": 96,
+   "fabric": 260,
+   "fabric2": 208
   },
   "uv_sets": [
    "uv",
@@ -40,33 +40,33 @@
   ]
  },
  "high": {
-  "points": 23891,
-  "triangles": 45181,
+  "points": 25726,
+  "triangles": 49068,
   "fixed_nonfinite_vertices": 0,
   "high_fixed_points": 0,
   "pieces": 596,
   "piece0_points": 8,
   "bounds_m": [
-   15.38,
-   11.1564,
-   11.596
+   13.55,
+   9.9035,
+   9.85
   ],
   "bbox_min_m": [
-   -8.85,
+   -7.65,
    -0.15,
-   -4.596
+   -3.95
   ],
   "materials": {
-   "stone": 1392,
-   "wall": 1021,
-   "frame": 17388,
-   "glass": 372,
-   "trim": 6588,
-   "door": 216,
-   "timber": 17832,
-   "roof": 72,
-   "fabric": 150,
-   "fabric2": 150
+   "wall": 976,
+   "stone": 1340,
+   "frame": 21492,
+   "glass": 336,
+   "trim": 6156,
+   "door": 108,
+   "timber": 18096,
+   "roof": 96,
+   "fabric": 260,
+   "fabric2": 208
   },
   "uv_sets": [
    "uv",
@@ -74,15 +74,15 @@
   ]
  },
  "colors_linear": {
-  "stone": [
-   0.651,
-   0.558,
-   0.423
-  ],
   "wall": [
    0.913,
    0.753,
    0.552
+  ],
+  "stone": [
+   0.651,
+   0.558,
+   0.423
   ],
   "frame": [
    0.112,
@@ -153,10 +153,10 @@
   "hits": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_tavern/T_med_tavern_hits.png"
  },
  "sha256": {
-  "low": "b1562915ef75c95baac999bdf6e6af1b5712ca5cdd0b721afcfe0bf841c92820",
-  "high": "31237e05fb1cf07824b626b9c59473e0865592c492ef19dfb842c959f943046c",
-  "normal": "ecc0ddd6154d10d76bed9c173ae0ab87e18d6a2db2f03794c591c62f312ffdbd",
-  "hits": "d60c0db851ce187637676392613cdfab3dfc74b2279acdddf097a47f41037c1b"
+  "low": "f4fc9d9edba906133aecbe945bca156b0547cf23edb3888da649125e3377e95e",
+  "high": "99d8c7db49a45f9f582a6d17084d218785d0eb3b83b9c58a7e8710eb52f55ae1",
+  "normal": "40b4df877c88a139e8cc9692b05df7d7703c16cf0af6e34338e7285d480e1110",
+  "hits": "83ef944f82d698c72cf456c280688109e9f416c00a0bc820f5351961133d2b9a"
  },
- "seconds": 28.0
+ "seconds": 29.3
 }

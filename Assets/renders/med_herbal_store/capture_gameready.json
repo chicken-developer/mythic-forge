@@ -1,0 +1,25 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_herbal_store.hip",
+ "asset": "med_herbal_store",
+ "views": {
+  "high_persp": true,
+  "high_front": true,
+  "high_side": true,
+  "high_wire": true,
+  "high_close": true,
+  "high_close_wire": true,
+  "uv_checker": true,
+  "uv_checker_close": true,
+  "uv_layout": true,
+  "qa": true
+ },
+ "time": "2026-11-24 21:20:20",
+ "prims": 9106,
+ "points": 7047,
+ "packed": 502,
+ "size": [
+  7.401277780532837,
+  6.7018487602472305,
+  7.163041353225708
+ ]
+}

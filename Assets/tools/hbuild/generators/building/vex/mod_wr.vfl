@@ -1,7 +1,7 @@
 // MOD_WR: round / rose window bay (nominal height = floor_h). Circle of radius rose_r centred at
 // rose_y x floor height, wall around it, frame ring, rose_spokes radial bars + hub, glass disc.
 float bw = ch("../bay_w");
-float H  = ch("../floor_h");
+float H  = /*storey*/ch("../floor_h");      // ground_h in the ground-storey variant (build.py)
 float t  = ch("../wall_t");
 float fw = ch("../frame_w");
 float fd = ch("../frame_d");

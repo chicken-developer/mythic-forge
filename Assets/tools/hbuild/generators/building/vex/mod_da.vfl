@@ -6,7 +6,8 @@ float t  = ch("../wall_t");
 int   sh = chi("../arch_shape");
 int   ns = chi("../arch_seg");
 float dw = min(ch("../door_w"), bw - 0.3);       // keep >= 0.15 m of wall each side
-float dh = min(ch("../door_h"), H - 0.3);
+float cap = (chi("../timber") && chi("../timber_from") == 0) ? ch("../timber_w") : 0;   // top plate of a timbered ground storey
+float dh = min(ch("../door_h"), H - max(0.3, cap + 0.05));
 float rise = arch_rise(dw, sh);
 float ys = max(0.5, dh - rise);                  // spring line (a door keeps >= 0.5 m of straight jamb)
 float fw = ch("../frame_w");
@@ -22,8 +23,16 @@ add_box(set( (dw - fw) * 0.5, ys * 0.5, zc), set(fw, ys, zd), "frame", "frame");
 frame_along(ap, fw, zc, zd, "arch_frame");
 
 // door slab with the same outline, recessed into the wall
-vector dp[] = array(set(-(dw * 0.5 - fw), 0, 0), set(dw * 0.5 - fw, 0, 0));
-vector ia[] = arch_pts(dw - 2 * fw, ys, sh, ns);
-for (int i = len(ia) - 1; i >= 0; i--) append(dp, ia[i]);
-foreach (int i; vector p; dp) dp[i] = set(p.x, p.y, -t * 0.6);
-add_poly(dp, {0,0,1}, "door", "door");
+if (chi("../clean_joints")) {
+    // a 6 cm leaf that fills the whole opening behind the frame (the card of the first version was as wide as
+    // the frame's inner edge: light from inside showed along that edge)
+    vector dq[] = array(set(-dw * 0.5, 0, -t * 0.5), set(dw * 0.5, 0, -t * 0.5));
+    for (int i = len(ap) - 1; i >= 0; i--) append(dq, set(ap[i].x, ap[i].y, -t * 0.5));
+    add_slab(dq, {0,0,1}, 0.06, "door", "door", "door");
+} else {
+    vector dp[] = array(set(-(dw * 0.5 - fw), 0, 0), set(dw * 0.5 - fw, 0, 0));
+    vector ia[] = arch_pts(dw - 2 * fw, ys, sh, ns);
+    for (int i = len(ia) - 1; i >= 0; i--) append(dp, ia[i]);
+    foreach (int i; vector p; dp) dp[i] = set(p.x, p.y, -t * 0.6);
+    add_poly(dp, {0,0,1}, "door", "door");
+}

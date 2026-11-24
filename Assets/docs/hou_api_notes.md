@@ -50,3 +50,71 @@ Each line: `H22.0.368: <call> — <result>`. The 21-era assumptions from the ski
 - H22.0.368: `polybevel::3.0` writes NaN positions (and normals) where a polygon has an edge of zero length
   (two points pulled onto each other); the FBX exporter writes them as `-nan(ind)` and Unreal draws long fans.
   HIGH skips such parts (high_group.vfl) and repairs leftovers (high_finite.vfl).
+
+## Game-ready layer (2026-11-19, Houdini 22.0.368)
+- H22.0.368: boolean::2.0 `booleanop` "union" with only input A - confirmed OK: unions the closed pieces of A
+  (`resolvea` is on by default; `detriangulate` "all" gives the fewest faces, but concave n-gons).
+- H22.0.368: boolean::2.0 - loose polygons / open sheets in A give "Crossed boundary (unshared) edges" and a
+  non-manifold result: fuse first and build towers / pyramids as closed solids.
+- H22.0.368: divide (`convex`, `usemaxsides`, `numsides`, `noslivers`, `avoidsmallangles`) - confirmed, but it turns
+  faces with inline points into zero-area slivers; replaced by ear clipping in VEX (`weld_split.vfl`).
+- H22.0.368: fuse::2.0 `tol3d`, clean `deldegengeo`, unpack `transfer_attributes`, vdbfrompolygons `voxelsize`
+  (distance grid name `surface`), normal `type` / `cuspangle` / `method`, attribpromote `inname` / `inclass` /
+  `outclass`, copytopoints::2.0 `pack` - confirmed OK.
+- H22.0.368: copytopoints::2.0 created from Python has `targetattribs` = 0: no target attributes are copied until
+  `resettargetattribs` is pressed (`pressButton()`).
+- H22.0.368: unpack with `transfer_attributes` "*" overwrites the unpacked prims' own `part` / `mat_id` with the
+  packed prim's (empty) values: transfer only what is needed ("Cd").
+- H22.0.368: polybevel::3.0 has no "output group of the new faces" for edge bevels that fits here; strip faces
+  are found by comparing each face's normal with the normal stored before the bevel (`bevel_tag.vfl`).
+  `grouptype` must be set to edges for an edge group. A round bevel with 2 divisions has 54.7 deg edges at its
+  corner patches. PolyBevel interpolates vertex UVs into spikes: recompute UVs after it.
+- H22.0.368: polybevel::3.0 on a welded shell can return non-finite positions and points hundreds of kilometres
+  away (med_toolmaker_workshop: 307 non-finite points, |P| up to 6.7e5); always clamp against the bounding box of
+  the unbevelled mesh before anything volumetric reads the result.
+- H22.0.368: VEX `setedgegroup`, `hedge_isprimary / equivcount / nextequiv / prim / srcpoint / dstpoint`,
+  `primhedge`, `intersect_all`, `maketransform(zaxis, yaxis)`, `getbbox_min/max`, `minpos`, `hasprimattrib` -
+  confirmed OK. `append(vector[], point(...))`, `dot(point(...), v)`, `distance(point(...), point(...))` are
+  ambiguous: assign the point() result to a typed variable first. Functions must be declared at the top of a
+  wrangle snippet.
+- H22.0.368: `hou.hipFile.clear()` drops session-installed HDAs: `hou.hda.installFile` again after it.
+- H22.0.368: `hou.setMaxThreads(n)` / `HOUDINI_MAXTHREADS` - confirmed OK (see hbuild/polite.py).
+- H22.0.368: polybevel::3.0 `useoffsetscale` = "byattrib" + `pointscaleattr` (point float, scales `offset` per
+  point) - confirmed OK. `limit`, `detectcollisions`, `stopatcollisions`, `stopatpinches`, `stopatslideend`,
+  `sliding`, `restrictslides`, `ignorebridgededges`: tried all on a welded shell, none makes PolyBevel finish the
+  edges it leaves hard (2026-11-22). Where a bevel loop ends at a zero-area polygon or a 180 degree fold it throws
+  points metres away. Corner patches can come without primitive attributes (`mat_id` ""): `bevel_fill.vfl`.
+- H22.0.368: boolean::2.0 union does not join solids that only share a plane (touching face to face): both
+  contact faces stay, back to back, joined by a fold. Inflate the pieces first (`weld_inflate.vfl`). It stitches
+  T-junctions with zero-area polygons (all points on one line) and leaves spikes (a, b, a) in polygon boundaries.
+- H22.0.368: fuse::2.0 `usematchattrib` + `matchattrib` (fuse only points with the same attribute value) -
+  confirmed OK. block_begin `method` 1 (extract piece) + `blockpath`; block_end `itermethod` 1 (by pieces),
+  `method` 1 (merge each iteration), `class` 0 (primitives), `useattrib`, `attrib`, `blockpath`, `templatepath` -
+  confirmed OK (BEVEL / part_begin, part_end).
+- H22.0.368: VEX `intersect(geo, group, orig, dir, pos, uvw)` with an ad-hoc group ("@solid=wall"),
+  `primattribtype`, `primattribsize`, `detailintrinsic(0, "primitiveattributes")`, `argsort`, `removeindex`,
+  `setpointattrib(..., "min")` on an existing attribute - confirmed OK. `foreach (float t; array(0.15, 0.5))` is
+  ambiguous (len()): put the values in a typed array variable first. 32-bit floats: an "is the point on this
+  edge" test on a 3 m edge needs a distance tolerance, not 1e-9 on the cross product.
+- H22.0.368: polybevel::3.0 gives a new strip face a BLEND of the primitive attributes of the faces it lies
+  between: a vector attribute holding the old unit normal comes out shorter than 1, and with `divisions` 1 it
+  points exactly along the chamfer. Test its length (< 0.999), not its direction, to find the strip faces.
+- H22.0.368: polybevel::3.0 `limit` "never" vs "individually" ("stop loops"): with the default a loop that
+  touches itself anywhere stops everywhere; "never" finishes more edges but can make strips that cut each
+  other. Per solid: bevel with "never", Boolean union of the result with itself, compare open / non-manifold
+  edges and polygon count, else use the default.
+- H22.0.368: boolean::2.0 union of ONE geometry with itself (no second input) removes most membranes and fins
+  left by earlier unions; it can also lose most of the polygons: guard it by polygon count.
+- H22.0.368: boolean::2.0 union returns a part closed and manifold while leaving faces that lie on each other
+  (doubled coplanar faces, a membrane between two crossing boxes): only a coincidence test finds them.
+- H22.0.368: `fuse::2.0` with `querygroup` (point group) and `tol3d` only snaps the points of the group; faces
+  that collapse are removed. `divide` with `group`, `convex` 1, `usemaxsides` 1, `numsides` 3 triangulates only
+  the group - confirmed OK. hou.Parm.setExpression on a switch `input` with `detail("../node", "attr", 0)` and
+  `nprims("../node")` - confirmed OK.
+- H22.0.368: VEX `xyzdist(1, pos)` against a second input, `random_shash`, `match(pattern, string)`,
+  `setpointgroup` / `setprimgroup` with value 0 to create an empty group - confirmed OK.
+- H22.0.368: boolean::2.0 union of boxes that overlap by 0.6 mm with their outer faces in ONE plane (wall boxes,
+  the blocks above an arch) leaves some joints unstitched (open edges along the joint). Growing every box by
+  its own distance closes that union, but the 0.1 mm steps it leaves can break a later bevel: measure per asset.
+  One concave prism instead of the blocks did not help. The leftovers of a union react to tolerances of 0.1 mm
+  without a pattern (tools/qa_tune.py searches them per preset).

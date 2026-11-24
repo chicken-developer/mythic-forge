@@ -1,0 +1,154 @@
+{
+ "asset": "med_forgehouse",
+ "hip": "E:/Repos/mythic-forge/Assets/hip/med_forgehouse.hip",
+ "hip_sha256": "ee4eb32b7494439b8d8a502904d50333c333934b65b86ab948392007a82bc3ef",
+ "houdini": "22.0.368",
+ "hda": "E:/Repos/mythic-forge/Assets/hda/bldg_building_generator.hda",
+ "type": "bldg::building_generator::1.0",
+ "low": {
+  "points": 3228,
+  "triangles": 5038,
+  "fixed_nonfinite_vertices": 0,
+  "high_fixed_points": 0,
+  "pieces": 345,
+  "piece0_points": 8,
+  "bounds_m": [
+   13.7,
+   11.09,
+   10.15
+  ],
+  "bbox_min_m": [
+   -6.2,
+   -0.15,
+   -4.45
+  ],
+  "materials": {
+   "wall": 702,
+   "frame": 876,
+   "glass": 268,
+   "trim": 788,
+   "door": 40,
+   "stone": 72,
+   "timber": 2138,
+   "roof": 102,
+   "fabric": 52
+  },
+  "uv_sets": [
+   "uv",
+   "uv2"
+  ]
+ },
+ "high": {
+  "points": 16148,
+  "triangles": 30878,
+  "fixed_nonfinite_vertices": 0,
+  "high_fixed_points": 0,
+  "pieces": 345,
+  "piece0_points": 8,
+  "bounds_m": [
+   13.7,
+   11.09,
+   10.15
+  ],
+  "bbox_min_m": [
+   -6.2,
+   -0.15,
+   -4.45
+  ],
+  "materials": {
+   "wall": 702,
+   "frame": 7884,
+   "glass": 268,
+   "trim": 6740,
+   "door": 304,
+   "stone": 456,
+   "timber": 14370,
+   "roof": 102,
+   "fabric": 52
+  },
+  "uv_sets": [
+   "uv",
+   "uv2"
+  ]
+ },
+ "colors_linear": {
+  "wall": [
+   0.973,
+   0.768,
+   0.558
+  ],
+  "frame": [
+   0.112,
+   0.042,
+   0.016
+  ],
+  "glass": [
+   0.991,
+   0.552,
+   0.15
+  ],
+  "trim": [
+   0.651,
+   0.565,
+   0.434
+  ],
+  "door": [
+   0.112,
+   0.042,
+   0.016
+  ],
+  "stone": [
+   0.651,
+   0.565,
+   0.434
+  ],
+  "timber": [
+   0.347,
+   0.117,
+   0.041
+  ],
+  "roof": [
+   0.065,
+   0.136,
+   0.314
+  ],
+  "fabric": [
+   0.665,
+   0.12,
+   0.084
+  ]
+ },
+ "bake": {
+  "backend": "Copernicus bakegeometrytextures::2.0",
+  "resolution": 4096,
+  "normal_space": "tangent, DirectX (green down), MikkT, linear",
+  "uv": "UV0 (unique packed)",
+  "ray_length_m": 0.075,
+  "isolation": "connected pieces (generator i@piece, kept through the bevel) translated apart, same offsets low/high"
+ },
+ "fbx_units": "cm (positions x100)",
+ "material_slots": [
+  "M_door",
+  "M_fabric",
+  "M_frame",
+  "M_glass",
+  "M_roof",
+  "M_stone",
+  "M_timber",
+  "M_trim",
+  "M_wall"
+ ],
+ "files": {
+  "low": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_forgehouse/SM_med_forgehouse_LOW.fbx",
+  "high": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_forgehouse/SM_med_forgehouse_HIGH.fbx",
+  "normal": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_forgehouse/T_med_forgehouse_N.png",
+  "hits": "E:/Repos/mythic-forge/Assets/_render/SourceAssets/HBuild/med_forgehouse/T_med_forgehouse_hits.png"
+ },
+ "sha256": {
+  "low": "5a2719754400db4df72610b8e3f85403312c06715459cd8e18d2a3b230a01293",
+  "high": "e8b2ba968976e6e35e4eb3cf07732b740e972c40216f755e507ba61fedfdcd76",
+  "normal": "c520aad8943c4781d43d53b4702ac99347c600ef4bb14e0d7345f2d1b5b7c50a",
+  "hits": "f1dd947c2d2cac5cc38482bb284643ff9c3cd99bb43aa9321a7da8742e148892"
+ },
+ "seconds": 22.0
+}

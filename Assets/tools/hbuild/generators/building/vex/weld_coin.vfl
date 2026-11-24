@@ -1,0 +1,26 @@
+// WELD / coin (run over primitives, inside the per-part loop of BEVEL, after weld_check): detail i@weld_coin =
+// faces of the welded part that lie on another face of it (the test of the mesh QA: a short ray through the
+// centroid meets a second face in the same plane, facing the same or the opposite way). The Boolean returns
+// such a part closed and manifold, so weld_check does not see it: a doubled pilaster face z-fights
+// (med_merchant_house), a membrane stays inside two crossing beams (med_normal_house_c), a fin where a dormer
+// roof enters the main roof (med_tavern). part_select then passes the pieces of the part on unwelded, like a
+// part the Boolean could not close: each piece is bevelled on its own and the final union joins them (measured:
+// 8 -> 4, 4 -> 0, 3 -> 0 visible offences). Parts listed in weld_keep_parts stay welded whatever this finds:
+// separately bevelled wall boxes would show a bevelled seam across a flat wall, and for the timber plates and
+// gable timbers the pieces welded worse than the part (med_toolmaker_workshop 6 -> 8 visible offences; the
+// roof slopes of med_forgehouse 0 -> 4, kept in its preset).
+// Parts listed in weld_split_parts always go on as pieces (a preset can ask for it where the fault only shows
+// after the bevel: the crossing floor beams of med_normal_house_c).
+foreach (string pat; split(chs("../weld_split_parts")))
+    if (match(pat, s@solid)) { setdetailattrib(0, "weld_coin", 1, "add"); return; }
+foreach (string pat; split(chs("../weld_keep_parts"))) if (match(pat, s@solid)) return;
+float eps = ch("../qa_eps");
+if (primintrinsic(0, "measuredarea", @primnum) < eps * eps) return;
+vector n = prim_normal(0, @primnum, 0.5, 0.5);
+vector c = v@P;
+vector hp[]; int hpr[]; vector huvw[];
+intersect_all(0, "", c + n * eps, -n * (2 * eps), hp, hpr, huvw, eps * 0.1, eps * 0.1);
+foreach (int p; hpr) {
+    if (p == @primnum) continue;
+    if (abs(dot(prim_normal(0, p, 0.5, 0.5), n)) > 0.99) { setdetailattrib(0, "weld_coin", 1, "add"); break; }
+}

@@ -14,3 +14,4 @@ Layout of the package
 All modules import `hou` lazily so the package can be dry-run with tests/mock_hou.py.
 """
 VERSION = "0.1.0"  # skill copy; project additions: apicheck, inspect, selftest --no-render
+GAMEREADY_VERSION = "1.0"  # houdini-gameready-building layer: meshqa.py, vex/qa_*.vfl, weld / bevel / tiles / masks

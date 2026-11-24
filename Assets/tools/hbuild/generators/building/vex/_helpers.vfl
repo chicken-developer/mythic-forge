@@ -24,6 +24,8 @@ int add_poly_ids(int ids[]; vector pts[]; vector out; string mat; string part) {
     int pr = addprim(0, "poly", ord);
     setprimattrib(0, "mat_id", pr, mat);
     setprimattrib(0, "part", pr, part);
+    setprimattrib(0, "gx", pr, {0,0,0});              // piece axis / origin: set by add_obox / add_slab
+    setprimattrib(0, "gorg", pr, {0,0,0});
     return pr;
 }
 
@@ -40,6 +42,7 @@ void add_obox(vector c; vector s; vector X; vector Z; string mat; string part) {
     if (min(s) <= 1e-5) return;                       // skip degenerate boxes (a parm set to 0)
     vector Y = cross(Z, X);
     vector h = s * 0.5;
+    vector gax = (s.x >= s.y && s.x >= s.z) ? X : (s.y >= s.z ? Y : Z);   // long axis of the piece (grain)
     vector C[];
     int P[];
     for (int k = 0; k < 8; k++) {
@@ -56,8 +59,84 @@ void add_obox(vector c; vector s; vector X; vector Z; string mat; string part) {
         int ids[] = array(P[F[f*4]], P[F[f*4+1]], P[F[f*4+2]], P[F[f*4+3]]);
         vector q[] = array(C[F[f*4]], C[F[f*4+1]], C[F[f*4+2]], C[F[f*4+3]]);
         vector o = X * O[f].x + Y * O[f].y + Z * O[f].z;
-        add_poly_ids(ids, q, o, mat, part);
+        int pr = add_poly_ids(ids, q, o, mat, part);
+        setprimattrib(0, "gx", pr, gax);
+        setprimattrib(0, "gorg", pr, c);
     }
+}
+
+// Oriented box with a rectangular shaft sunk into its top (+Y) face: a chimney with its flue. One closed,
+// connected solid of 16 points. wall = thickness left around the shaft; depth > 0: the shaft ends in a floor
+// `depth` below the top (a cup); depth <= 0: it goes right through (a ring, e.g. the cap above the flue).
+// The shaft faces get part `part_in` (soot / recess in the wear masks).
+void add_tube(vector c; vector s; vector X; vector Z; float wall; float depth; string mat; string part; string part_in) {
+    if (min(s) <= 1e-5) return;
+    vector Y = cross(Z, X);
+    vector h = s * 0.5;
+    vector hi = set(max(h.x - wall, 0.01), 0, max(h.z - wall, 0.01));
+    float yb = depth > 0 ? h.y - min(depth, s.y - 0.02) : -h.y;        // level of the shaft's lower end
+    float sx[] = {-1, 1, 1, -1}, sz[] = {-1, -1, 1, 1};
+    int ob[], ot[], it[], ib[];
+    vector Pob[], Pot[], Pit[], Pib[];
+    for (int k = 0; k < 4; k++) {
+        vector o = X * (sx[k] * h.x) + Z * (sz[k] * h.z), i = X * (sx[k] * hi.x) + Z * (sz[k] * hi.z);
+        append(Pob, c + o - Y * h.y); append(Pot, c + o + Y * h.y);
+        append(Pit, c + i + Y * h.y); append(Pib, c + i + Y * yb);
+    }
+    for (int k = 0; k < 4; k++) {
+        append(ob, addpoint(0, Pob[k])); append(ot, addpoint(0, Pot[k]));
+        append(it, addpoint(0, Pit[k])); append(ib, addpoint(0, Pib[k]));
+    }
+    int prs[];
+    for (int k = 0; k < 4; k++) {
+        int j = (k + 1) % 4;
+        vector side = normalize((Pob[k] + Pob[j]) * 0.5 - (c - Y * h.y));          // outward, horizontal
+        append(prs, add_poly_ids(array(ob[k], ob[j], ot[j], ot[k]), array(Pob[k], Pob[j], Pot[j], Pot[k]), side, mat, part));
+        append(prs, add_poly_ids(array(ot[k], ot[j], it[j], it[k]), array(Pot[k], Pot[j], Pit[j], Pit[k]), Y, mat, part));
+        append(prs, add_poly_ids(array(it[k], it[j], ib[j], ib[k]), array(Pit[k], Pit[j], Pib[j], Pib[k]), -side, mat, part_in));
+        if (depth <= 0)
+            append(prs, add_poly_ids(array(ob[k], ob[j], ib[j], ib[k]), array(Pob[k], Pob[j], Pib[j], Pib[k]), -Y, mat, part));
+    }
+    if (depth > 0) {
+        append(prs, add_poly_ids(ob, Pob, -Y, mat, part));
+        append(prs, add_poly_ids(ib, Pib, Y, mat, part_in));
+    }
+    foreach (int pr; prs) { setprimattrib(0, "gx", pr, Y); setprimattrib(0, "gorg", pr, c); }
+}
+
+// The same for any ring of points (a round or n-sided stack): outer[] and inner[] are matching rings at the
+// TOP (same count, same order), the solid hangs `height` down from them along -up, the shaft is the inner
+// ring sunk `depth` deep (depth <= 0: right through). One closed, connected solid.
+void add_ring_tube(vector outer[]; vector inner[]; vector up; float height; float depth; string mat; string part; string part_in) {
+    int n = len(outer);
+    if (n < 3 || len(inner) != n || height <= 1e-5) return;
+    float d = depth > 0 ? min(depth, height - 0.02) : height;
+    vector cen = 0;
+    foreach (vector q; outer) cen += q;
+    cen /= n;
+    int ot[], ob[], it[], ib[];
+    vector Pob[], Pib[];
+    for (int k = 0; k < n; k++) {
+        append(Pob, outer[k] - up * height); append(Pib, inner[k] - up * d);
+        append(ot, addpoint(0, outer[k])); append(ob, addpoint(0, Pob[k]));
+        append(it, addpoint(0, inner[k])); append(ib, addpoint(0, Pib[k]));
+    }
+    int prs[];
+    for (int k = 0; k < n; k++) {
+        int j = (k + 1) % n;
+        vector m = (outer[k] + outer[j]) * 0.5 - cen;
+        vector side = normalize(m - up * dot(m, up));
+        append(prs, add_poly_ids(array(ob[k], ob[j], ot[j], ot[k]), array(Pob[k], Pob[j], outer[j], outer[k]), side, mat, part));
+        append(prs, add_poly_ids(array(ot[k], ot[j], it[j], it[k]), array(outer[k], outer[j], inner[j], inner[k]), up, mat, part));
+        append(prs, add_poly_ids(array(it[k], it[j], ib[j], ib[k]), array(inner[k], inner[j], Pib[j], Pib[k]), -side, mat, part_in));
+        if (depth <= 0)
+            append(prs, add_poly_ids(array(ob[k], ob[j], ib[j], ib[k]), array(Pob[k], Pob[j], Pib[j], Pib[k]), -up, mat, part));
+    }
+    if (depth > 0) {
+        append(prs, add_poly_ids(ob, Pob, -up, mat, part));
+        append(prs, add_poly_ids(ib, Pib, up, mat, part_in));
+    }
+    foreach (int pr; prs) { setprimattrib(0, "gx", pr, up); setprimattrib(0, "gorg", pr, cen); }
 }
 
 // Axis-aligned box in module space (X = along the facade, Y = up, Z = out of the wall).
@@ -94,13 +173,25 @@ void add_slab(vector top[]; vector nrm; float t; string mat; string part; string
         cen += p;
     }
     cen /= n;
-    add_poly_ids(T, top, nrm, mat, part);
-    add_poly_ids(B, bot, -nrm, mat, under);
+    vector gax = 0;                                   // long axis = longest edge of the outline (grain)
+    float glen = 0;
+    for (int i = 0; i < n; i++) {
+        vector e = top[(i + 1) % n] - top[i];
+        if (length(e) > glen + 1e-4) { glen = length(e); gax = normalize(e); }
+    }
+    int pr = add_poly_ids(T, top, nrm, mat, part);
+    setprimattrib(0, "gx", pr, gax);
+    setprimattrib(0, "gorg", pr, cen);
+    pr = add_poly_ids(B, bot, -nrm, mat, under);
+    setprimattrib(0, "gx", pr, gax);
+    setprimattrib(0, "gorg", pr, cen);
     for (int i = 0; i < n; i++) {
         int j = (i + 1) % n;
         vector m = (top[i] + top[j]) * 0.5 - cen;
         vector o = normalize(m - nrm * dot(m, nrm));
-        add_poly_ids(array(T[i], T[j], B[j], B[i]), array(top[i], top[j], bot[j], bot[i]), o, mat, part);
+        pr = add_poly_ids(array(T[i], T[j], B[j], B[i]), array(top[i], top[j], bot[j], bot[i]), o, mat, part);
+        setprimattrib(0, "gx", pr, gax);
+        setprimattrib(0, "gorg", pr, cen);
     }
 }
 
@@ -108,6 +199,67 @@ void add_slab(vector top[]; vector nrm; float t; string mat; string part; string
 vector up_normal(vector pts[]) {
     vector n = normalize(-newell(pts));
     return n.y < 0 ? -n : n;
+}
+
+// Convex planar polygon clipped to the half-space dot(p - a, nn) >= 0 (Sutherland-Hodgman, one plane).
+function vector[] clip_hp(vector poly[]; vector a; vector nn) {
+    vector res[];
+    int n = len(poly);
+    for (int i = 0; i < n; i++) {
+        vector p = poly[i], q = poly[(i + 1) % n];
+        float dp = dot(p - a, nn), dq = dot(q - a, nn);
+        if (dp >= 0) append(res, p);
+        if ((dp > 0 && dq < 0) || (dp < 0 && dq > 0)) append(res, p + (q - p) * (dp / (dp - dq)));
+    }
+    return res;
+}
+
+// ... clipped to the strip of width w around the line a -> b; nrm = normal of the polygon's plane.
+function vector[] clip_strip(vector poly[]; vector a; vector b; float w; vector nrm) {
+    vector side = normalize(cross(nrm, b - a));
+    vector r[] = clip_hp(poly, a - side * (w * 0.5), side);
+    return clip_hp(r, a + side * (w * 0.5), -side);
+}
+
+// Prism: convex planar outline `poly` = its front face (facing nrm), extruded back by depth d. Members cut
+// to shape with clip_hp / clip_strip butt against their neighbours instead of running through them.
+// Slivers (< 40 cm2) and points closer than 5 mm to their neighbour are dropped.
+void add_prism(vector poly[]; vector nrm; float d; string mat; string part) {
+    vector q[];
+    foreach (vector p; poly)
+        if (len(q) == 0 || distance(q[len(q) - 1], p) > 0.005) append(q, p);
+    if (len(q) > 1 && distance(q[0], q[len(q) - 1]) <= 0.005) removeindex(q, len(q) - 1);
+    if (len(q) < 3 || length(newell(q)) * 0.5 < 0.004) return;
+    add_slab(q, nrm, d, mat, part, part);
+}
+
+// Verge (barge) board on one rake of a gable: from the eave end e to the ridge point `top` of the roof surface,
+// in the gable plane (outward normal Z), hanging vw below the roof surface (measured square to the slope),
+// both ends plumb cut. The two boards of a gable meet on the ridge line.
+void verge_board(vector e; vector top; vector Z; float tp; float vw; float vt; string part) {
+    float drop = vw * sqrt(1 + tp * tp);          // plumb height of a board vw wide
+    vector o = Z * vt;                            // outer face of the board
+    add_prism(array(e + o, top + o, top + o - set(0, drop, 0), e + o - set(0, drop, 0)), Z, vt, "timber", part);
+}
+
+// Octagonal block on the end of a ridge, over the joint of the two verge boards. c = ridge point on the roof
+// end plane, Z = outward, Sx = horizontal in the gable plane, rb = width across the flats.
+void ridge_boss(vector c; vector Z; vector Sx; float rb; float vt) {
+    if (rb <= 0) return;
+    vector q = c - set(0, rb * 0.3, 0) + Z * (vt + 0.07);
+    vector oc[];
+    for (int k = 0; k < 8; k++) {
+        float ang = M_PI * (k + 0.5) / 4.0;
+        append(oc, q + Sx * (cos(ang) * rb * 0.541) + set(0, sin(ang) * rb * 0.541, 0));
+    }
+    add_prism(oc, Z, vt + 0.12, "timber", "ridge_boss");
+}
+
+// Gable wall above the wall top. clean_joints: a solid as thick as the wall (front part "gable", the rest
+// "gable_in"); otherwise the single card of the first generator version.
+void gable_tri(vector tri[]; vector nrm; string mat) {
+    if (chi("../clean_joints")) add_slab(tri, nrm, ch("../wall_t"), mat, "gable", "gable_in");
+    else add_poly(tri, nrm, mat, "gable");
 }
 
 // Point in a roof frame: origin `base` (wall-top height), ridge axis R, span axis S, height y.
@@ -141,8 +293,8 @@ float gable_roof(vector base; vector R; vector S; float r0; float r1; float s0; 
         add_slab(E0, up_normal(E0), t, "roof", "hip", "soffit");
         add_slab(E1, up_normal(E1), t, "roof", "hip", "soffit");
     } else {
-        if (g0) add_poly(array(rp(base,R,S,r0,s0,0), rp(base,R,S,r0,s1,0), rp(base,R,S,r0,sm,ry)), -R, wallmat, "gable");
-        if (g1) add_poly(array(rp(base,R,S,r1,s0,0), rp(base,R,S,r1,s1,0), rp(base,R,S,r1,sm,ry)),  R, wallmat, "gable");
+        if (g0) gable_tri(array(rp(base,R,S,r0,s0,0), rp(base,R,S,r0,s1,0), rp(base,R,S,r0,sm,ry)), -R, wallmat);
+        if (g1) gable_tri(array(rp(base,R,S,r1,s0,0), rp(base,R,S,r1,s1,0), rp(base,R,S,r1,sm,ry)),  R, wallmat);
     }
     return ry;
 }
@@ -159,11 +311,14 @@ void roof_boards(vector base; vector R; vector S; float r0; float r1; float s0; 
             vector top = rp(base, R, S, r, sm, ry);
             float _s_list4[] = array(s0 - ov, s1 + ov);
             foreach (float s; _s_list4) {
+                // Board in the gable plane: its upper edge follows the roof surface from the eave end to the
+                // ridge, it hangs vw below it (measured square to the slope), both ends are plumb cuts, so the
+                // two boards of a gable meet on the ridge line without running through each other.
+                // (Before, the offset used cross(Z, X), which points up on one rake and down on the other:
+                // one board of every gable stood vw above the roof.)
                 vector e = rp(base, R, S, r, s, ey);
-                vector X = normalize(top - e);
                 vector Z = (r < (r0 + r1) * 0.5) ? -R : R;
-                vector Y = cross(Z, X);
-                add_obox((e + top) * 0.5 - Y * (vw * 0.5) + Z * (vt * 0.5), set(distance(e, top), vw, vt), X, Z, "timber", "verge");
+                verge_board(e, top, Z, tp, vw, vt, "verge");
             }
         }
     }
@@ -172,6 +327,32 @@ void roof_boards(vector base; vector R; vector S; float r0; float r1; float s0; 
         if (hip) { a = r0 - ovr + half; b = r1 + ovr - half; }
         if (b > a)
             add_obox(rp(base, R, S, (a + b) * 0.5, sm, ry + rw * 0.2), set(b - a, rw, rw), R, {0,1,0}, "timber", "ridge_beam");
+    }
+    if (hip) return;
+    // ridge bosses on both gable ends (ridge_boss = width, 0 = none)
+    float _rr_list[] = array(r0 - ovr, r1 + ovr);
+    foreach (float r; _rr_list)
+        ridge_boss(rp(base, R, S, r, sm, ry), (r < (r0 + r1) * 0.5) ? -R : R, S, ch("../ridge_boss"), vt);
+    // eave beams (eave_beam = section, 0 = none): a beam under each eave, outside the wall face (and outside
+    // the timber top plate), its ends projecting under the verges with a corbel against the gable wall
+    float eb = ch("../eave_beam");
+    float so = chi("../timber") ? ch("../timber_d") : 0.0;
+    if (eb > 0 && ov >= so + eb + 0.03) {
+        float yt = -(so + eb) * tp - ch("../roof_t") * sqrt(1 + tp * tp) - 0.01;   // under the slab at the beam's outer edge
+        float _sg_list[] = array(-1.0, 1.0);
+        foreach (float sg; _sg_list) {
+            float sc = (sg < 0) ? s0 - so - eb * 0.5 : s1 + so + eb * 0.5;
+            add_obox(rp(base, R, S, (r0 + r1) * 0.5, sc, yt - eb * 0.5), set(r1 - r0 + 2 * ovr, eb, eb), R, S,
+                     "timber", "eave_beam");
+            float _re_list[] = array(-1.0, 1.0);
+            foreach (float re; _re_list) {
+                vector Sx = S * sg;
+                vector a0 = rp(base, R, S, (re < 0) ? r0 : r1, sc, yt - eb) + Sx * (eb * 0.4);
+                if (ovr > 0.15)
+                    add_prism(array(a0, a0 + R * (re * (ovr - 0.03)), a0 - set(0, eb * 1.6, 0)), Sx, eb * 0.8,
+                              "timber", "corbel");
+            }
+        }
     }
 }
 
@@ -184,8 +365,8 @@ void shed_roof(vector base; vector R; vector S; float r0; float r1; float s0; fl
                          rp(base,R,S,r1+ov,s1+ov,lo-ov*k), rp(base,R,S,r0-ov,s1+ov,lo-ov*k));
     add_slab(top, up_normal(top), t, "roof", "slope", "soffit");
     if (walls && hi > lo) {
-        add_poly(array(rp(base,R,S,r0,s0,lo), rp(base,R,S,r0,s1,lo), rp(base,R,S,r0,s0,hi)), -R, wallmat, "gable");
-        add_poly(array(rp(base,R,S,r1,s0,lo), rp(base,R,S,r1,s1,lo), rp(base,R,S,r1,s0,hi)),  R, wallmat, "gable");
+        gable_tri(array(rp(base,R,S,r0,s0,lo), rp(base,R,S,r0,s1,lo), rp(base,R,S,r0,s0,hi)), -R, wallmat);
+        gable_tri(array(rp(base,R,S,r1,s0,lo), rp(base,R,S,r1,s1,lo), rp(base,R,S,r1,s0,hi)),  R, wallmat);
     }
 }
 
@@ -245,6 +426,18 @@ void arch_wall(float bw; float H; float t; float ow; float y0; float ys; vector 
     add_box(set(-(bw - side) * 0.5, H * 0.5, -t * 0.5), set(side, H, t), mat, "wall");
     add_box(set( (bw - side) * 0.5, H * 0.5, -t * 0.5), set(side, H, t), mat, "wall");
     if (y0 > 1e-4) add_box(set(0, y0 * 0.5, -t * 0.5), set(ow, y0, t), mat, "wall");
+    // Tried 2026-11-23 and dropped: in game-ready one closed block for the whole wall above the arch (outline =
+    // the arch, up to H and back) instead of one block per segment. The wall part of a building with arches
+    // cannot be welded by the Boolean and goes on as separate boxes (hairline seams above the arches); the one
+    // concave block did not change that and left open edges (med_craft_guild_hall 74, med_weapon_guild 41).
+    if (chi("../clean_joints")) {                     // one closed block per arch segment, from the arch up to H
+        for (int i = 0; i < len(ap) - 1; i++) {
+            vector a = ap[i], b = ap[i + 1];
+            if (abs(b.x - a.x) < 1e-4) continue;
+            add_prism(array(set(a.x, a.y, 0), set(b.x, b.y, 0), set(b.x, H, 0), set(a.x, H, 0)), {0,0,1}, t, mat, "wall");
+        }
+        return;
+    }
     for (int i = 0; i < len(ap) - 1; i++) {
         vector a = ap[i], b = ap[i + 1];
         vector af = set(a.x, a.y, 0), bf = set(b.x, b.y, 0);
@@ -258,6 +451,32 @@ void arch_wall(float bw; float H; float t; float ow; float y0; float ys; vector 
 
 // Frame ring along an outline (open polyline), boxes of width fw and depth zd centred at depth zc.
 void frame_along(vector ap[]; float fw; float zc; float zd; string part) {
+    int n = len(ap);
+    if (chi("../clean_joints") && n >= 2) {
+        // mitred ring: one piece per segment between the outline and the outline moved fw inwards; pieces share
+        // their joint faces (before, the boxes of neighbouring segments ran into each other at every joint)
+        int closed = distance(ap[0], ap[n - 1]) < 1e-4;
+        vector ip[];
+        for (int i = 0; i < n; i++) {
+            int ia = i - 1, ib = i;                        // segments ia -> i and i -> ib + 1
+            if (closed && i == 0) ia = n - 2;
+            if (closed && i == n - 1) ib = 0;
+            if (!closed && (i == 0 || i == n - 1)) {       // open arch: the ends sit on a vertical jamb
+                vector xs = normalize(ap[(i == 0) ? 1 : n - 1] - ap[(i == 0) ? 0 : n - 2]);
+                vector ni = cross(xs, {0,0,1});
+                append(ip, ap[i] + set(ni.x >= 0 ? fw : -fw, 0, 0));
+                continue;
+            }
+            vector n1 = cross(normalize(ap[ia + 1] - ap[ia]), {0,0,1});
+            vector n2 = cross(normalize(ap[ib + 1] - ap[ib]), {0,0,1});
+            vector m = normalize(n1 + n2);
+            append(ip, ap[i] + m * (fw / max(dot(m, n1), 0.3)));
+        }
+        vector zf = set(0, 0, zc + zd * 0.5);
+        for (int i = 0; i < n - 1; i++)
+            add_prism(array(ap[i] + zf, ap[i + 1] + zf, ip[i + 1] + zf, ip[i] + zf), {0,0,1}, zd, "frame", part);
+        return;
+    }
     for (int i = 0; i < len(ap) - 1; i++) {
         vector a = ap[i], b = ap[i + 1];
         vector X = normalize(b - a);
@@ -273,12 +492,15 @@ void add_pyramid(vector base[]; vector apex; string mat; string part) {
     vector c = 0;
     foreach (vector p; base) c += p;
     c /= n;
+    int B[];                                          // shared points: one closed solid
+    foreach (vector p; base) append(B, addpoint(0, p));
+    int ap = addpoint(0, apex);
     for (int i = 0; i < n; i++) {
-        vector a = base[i], b = base[(i + 1) % n];
-        vector m = (a + b) * 0.5 - c;
-        add_poly(array(a, b, apex), normalize(set(m.x, 0, m.z)) + {0,0.5,0}, mat, part);
+        int j = (i + 1) % n;
+        vector m = (base[i] + base[j]) * 0.5 - c;
+        add_poly_ids(array(B[i], B[j], ap), array(base[i], base[j], apex), normalize(set(m.x, 0, m.z)) + {0,0.5,0}, mat, part);
     }
-    add_poly(base, {0,-1,0}, mat, part + "_under");
+    add_poly_ids(B, base, {0,-1,0}, mat, part + "_under");
 }
 
 // Closed horizontal ring of n points (n = 4 -> square aligned to X/Z of the frame), radius = half width.
@@ -378,7 +600,9 @@ void add_obox_seg(vector c; vector s; vector X; vector Z; string mat; string par
     for (int i = 0; i < n; i++)
         for (int k = 0; k < 4; k++) {
             int a = i * 4 + k, b = i * 4 + (k + 1) % 4, cc = (i + 1) * 4 + (k + 1) % 4, d = (i + 1) * 4 + k;
-            add_poly_ids(array(R[a], R[b], R[cc], R[d]), array(Q[a], Q[b], Q[cc], Q[d]), out4[k], mat, part);
+            int pr = add_poly_ids(array(R[a], R[b], R[cc], R[d]), array(Q[a], Q[b], Q[cc], Q[d]), out4[k], mat, part);
+            setprimattrib(0, "gx", pr, X);
+            setprimattrib(0, "gorg", pr, c);
         }
     add_poly_ids(array(R[0], R[1], R[2], R[3]), array(Q[0], Q[1], Q[2], Q[3]), -X, mat, part);
     int e = n * 4;
