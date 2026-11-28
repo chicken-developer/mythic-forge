@@ -69,3 +69,9 @@ Session.vim
 /Plugins/Knight/**/Binaries/
 /Plugins/Knight/**/Intermediate/
 /Scripts/**/__pycache__/
+
+# Kingdom blockout map and Day/Night/Dream demo: the tools are source (their exports and reports stay ignored).
+!/Tools/Kingdom/**
+!/Tools/DreamDemo/**
+/Tools/**/__pycache__/
+/Tools/Kingdom/_job.json
