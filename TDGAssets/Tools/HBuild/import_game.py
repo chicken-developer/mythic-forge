@@ -3,8 +3,9 @@
 Run in the full Unreal editor (not a commandlet):
   UnrealEditor.exe TDKProps.uproject -ExecutePythonScript="<this file>"
 Request: RenderTests/HBuildGame/request.json
-  {"asset": "med_tavern", "map": "/Game/HBuildGame/Maps/L_HBuildGame_Review", "dest_root": "/Game/HBuildGame", "quit": true}
-Reads   SourceAssets/HBuildGame/<asset>/{SM_<asset>.fbx, game.json}            (tools/game_export.py)
+  {"asset": "med_tavern", "map": "/Game/HBuildGame/Maps/L_HBuildGame_Review", "dest_root": "/Game/HBuildGame", "quit": true,
+   "offset_m": [0, 0]}                                   (offset_m: the asset's spot, written by run_game_batch.py)
+Reads   SourceAssets/HBuildGame/<asset>/{SM_<asset>.fbx, game.json}            (tools/master_hip.py export)
         SourceAssets/HBuildGame/Materials/<material>/T_<material>_{BC,N,ORM}.png (tools/substance/render_material.py)
         Tools/HBuild/game_materials.json                                        (mat_id -> material, mask strengths)
 Creates <dest_root>/_Shared/M_HB_Tile (rebuilt every run) and <dest_root>/_Shared/Textures/T_<material>_*,
@@ -330,7 +331,9 @@ def main():
         if str(a.get_folder_path()).startswith("HBuildGame/" + ASSET):
             EA.destroy_actor(a)
     kinds = set(a.get_class().get_name() for a in EA.get_all_level_actors())
-    base = u.Vector(0, 0, 0)
+    off = REQ.get("offset_m") or [0, 0]                       # the asset's spot in the map (run_game_batch.py)
+    base = u.Vector(off[0] * 100.0, off[1] * 100.0, 0)
+    report["offset_m"] = list(off)
     g = spawn(u.StaticMeshActor, "%s ground" % ASSET, base + u.Vector(0, 0, -28))   # top 3 cm under z = 0
     g.static_mesh_component.set_static_mesh(u.load_asset("/Engine/BasicShapes/Cube.Cube"))
     g.set_actor_scale3d(u.Vector(60, 60, 0.5))
