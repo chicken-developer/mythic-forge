@@ -14,27 +14,27 @@
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 9759,
-    "qa_ngon": 194
+    "qa_buried": 9755,
+    "qa_ngon": 202
    },
    "errors": 2,
    "error_faces": 137,
-   "faces": 21155,
-   "tris": 42764,
+   "faces": 21207,
+   "tris": 42876,
    "instances": 0,
    "creases": 0,
-   "hidden": 1383,
+   "hidden": 1379,
    "thin": 4,
-   "bevel_m": 1984.78,
+   "bevel_m": 1982.86,
    "unbev_m": 0.0,
    "thin_m": 0.38,
    "bevel_share": 1.0,
-   "coarse": 62,
-   "coarse_m": 54.54,
+   "coarse": 50,
+   "coarse_m": 53.89,
    "hidden_by_class": {
     "concave": 2,
     "zfight": 40,
-    "backtoback": 327,
+    "backtoback": 323,
     "unbevelled": 1014
    },
    "size": [
@@ -77,7 +77,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 2.1
+   "seconds": 1.9
   },
   "now": {
    "stats": {
@@ -88,33 +88,33 @@
     "qa_concave": 0,
     "qa_zfight": 0,
     "qa_backtoback": 0,
-    "qa_unbevelled": 5,
+    "qa_unbevelled": 6,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 28765,
-    "qa_ngon": 1097
+    "qa_buried": 27111,
+    "qa_ngon": 1093
    },
    "errors": 1,
-   "error_faces": 5,
-   "faces": 76608,
-   "tris": 150742,
+   "error_faces": 6,
+   "faces": 76636,
+   "tris": 150790,
    "instances": 1091,
-   "creases": 3799,
-   "hidden": 205,
-   "thin": 66,
-   "bevel_m": 1547.37,
-   "unbev_m": 0.2,
-   "thin_m": 2.32,
-   "bevel_share": 0.9999,
-   "coarse": 32,
-   "coarse_m": 1.55,
+   "creases": 3783,
+   "hidden": 229,
+   "thin": 65,
+   "bevel_m": 1543.67,
+   "unbev_m": 0.28,
+   "thin_m": 2.24,
+   "bevel_share": 0.9998,
+   "coarse": 20,
+   "coarse_m": 0.89,
    "hidden_by_class": {
     "open": 8,
     "nonmanifold": 17,
     "zfight": 1,
-    "backtoback": 48,
-    "unbevelled": 131
+    "backtoback": 52,
+    "unbevelled": 151
    },
    "size": [
     10.383,
@@ -123,7 +123,7 @@
    ],
    "texel": {
     "timber": [
-     0.496,
+     0.4968,
      0.5001
     ],
     "frame": [
@@ -156,7 +156,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 5.8
+   "seconds": 4.9
   },
   "size_change": 0.0016
  },
@@ -175,18 +175,18 @@
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 13437,
-    "qa_ngon": 88
+    "qa_buried": 11373,
+    "qa_ngon": 80
    },
    "errors": 2,
    "error_faces": 93,
-   "faces": 29548,
-   "tris": 59672,
+   "faces": 24744,
+   "tris": 49960,
    "instances": 0,
    "creases": 0,
-   "hidden": 2180,
+   "hidden": 2092,
    "thin": 4,
-   "bevel_m": 1672.06,
+   "bevel_m": 1548.72,
    "unbev_m": 0.0,
    "thin_m": 1.3,
    "bevel_share": 1.0,
@@ -194,8 +194,8 @@
    "coarse_m": 274.73,
    "hidden_by_class": {
     "zfight": 71,
-    "backtoback": 601,
-    "unbevelled": 1508
+    "backtoback": 525,
+    "unbevelled": 1496
    },
    "size": [
     13.024,
@@ -217,7 +217,7 @@
     ],
     "trim": [
      0.5,
-     0.7681
+     0.7683
     ],
     "door": [
      0.5,
@@ -229,7 +229,7 @@
     ],
     "timber": [
      0.5,
-     0.8821
+     0.8667
     ],
     "roof": [
      0.5,
@@ -237,7 +237,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 2.3
+   "seconds": 1.8
   },
   "now": {
    "stats": {
@@ -248,25 +248,25 @@
     "qa_concave": 0,
     "qa_zfight": 0,
     "qa_backtoback": 0,
-    "qa_unbevelled": 36,
+    "qa_unbevelled": 30,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 34910,
-    "qa_ngon": 617
+    "qa_buried": 34660,
+    "qa_ngon": 574
    },
    "errors": 1,
-   "error_faces": 36,
-   "faces": 98777,
-   "tris": 190502,
+   "error_faces": 30,
+   "faces": 97195,
+   "tris": 187976,
    "instances": 1516,
-   "creases": 4048,
+   "creases": 3645,
    "hidden": 377,
-   "thin": 88,
-   "bevel_m": 1105.03,
-   "unbev_m": 8.74,
-   "thin_m": 10.57,
-   "bevel_share": 0.9922,
+   "thin": 52,
+   "bevel_m": 1040.85,
+   "unbev_m": 6.44,
+   "thin_m": 10.15,
+   "bevel_share": 0.9939,
    "coarse": 6,
    "coarse_m": 2.26,
    "hidden_by_class": {
@@ -284,37 +284,37 @@
      0.5,
      0.5
     ],
-    "timber": [
-     0.4977,
-     0.5006
-    ],
     "wall": [
-     0.4544,
+     0.4488,
      0.5001
     ],
     "trim": [
-     0.4983,
+     0.4984,
      0.5003
+    ],
+    "timber": [
+     0.4976,
+     0.501
     ],
     "frame": [
      0.4951,
      0.5006
     ],
     "stone": [
-     0.4993,
-     0.5002
+     0.4994,
+     0.5003
     ],
     "door": [
      0.4993,
      0.5
     ],
     "glass": [
-     0.4993,
+     0.4992,
      0.5002
     ]
    },
    "node_errors": [],
-   "seconds": 6.9
+   "seconds": 5.2
   },
   "size_change": 0.0002
  },
@@ -328,32 +328,32 @@
     "qa_zero_area": 0,
     "qa_concave": 0,
     "qa_zfight": 0,
-    "qa_backtoback": 47,
+    "qa_backtoback": 39,
     "qa_unbevelled": 0,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 3217,
-    "qa_ngon": 80
+    "qa_buried": 3242,
+    "qa_ngon": 88
    },
    "errors": 1,
-   "error_faces": 47,
-   "faces": 8664,
-   "tris": 17572,
+   "error_faces": 39,
+   "faces": 8716,
+   "tris": 17684,
    "instances": 0,
    "creases": 0,
-   "hidden": 540,
+   "hidden": 538,
    "thin": 5,
-   "bevel_m": 1243.14,
+   "bevel_m": 1235.53,
    "unbev_m": 0.0,
    "thin_m": 1.15,
    "bevel_share": 1.0,
-   "coarse": 59,
-   "coarse_m": 25.2,
+   "coarse": 47,
+   "coarse_m": 24.55,
    "hidden_by_class": {
     "zero_area": 4,
     "zfight": 14,
-    "backtoback": 115,
+    "backtoback": 113,
     "unbevelled": 407
    },
    "size": [
@@ -395,16 +395,16 @@
      0.5
     ],
     "fabric": [
-     0.5,
+     0.4999,
      0.5
     ],
     "fabric2": [
-     0.5,
-     0.5001
+     0.4999,
+     0.5
     ]
    },
    "node_errors": [],
-   "seconds": 1.1
+   "seconds": 1.0
   },
   "now": {
    "stats": {
@@ -419,45 +419,45 @@
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 12458,
-    "qa_ngon": 383
+    "qa_buried": 11826,
+    "qa_ngon": 380
    },
    "errors": 1,
    "error_faces": 13,
-   "faces": 37344,
-   "tris": 71334,
+   "faces": 37067,
+   "tris": 70974,
    "instances": 518,
-   "creases": 2410,
-   "hidden": 96,
+   "creases": 2372,
+   "hidden": 88,
    "thin": 92,
-   "bevel_m": 957.43,
+   "bevel_m": 951.41,
    "unbev_m": 5.88,
    "thin_m": 6.45,
    "bevel_share": 0.9939,
-   "coarse": 33,
-   "coarse_m": 1.51,
+   "coarse": 21,
+   "coarse_m": 0.86,
    "hidden_by_class": {
-    "nonmanifold": 3,
-    "backtoback": 18,
+    "open": 4,
+    "backtoback": 9,
     "unbevelled": 75
    },
    "size": [
     7.001,
     6.751,
-    7.027
+    7.021
    ],
    "texel": {
     "fabric": [
      0.4999,
-     0.5
+     0.5001
     ],
     "fabric2": [
-     0.5,
-     0.5001
+     0.4999,
+     0.5
     ],
     "timber": [
      0.4986,
-     0.5
+     0.5001
     ],
     "trim": [
      0.4981,
@@ -489,9 +489,9 @@
     ]
    },
    "node_errors": [],
-   "seconds": 3.1
+   "seconds": 2.5
   },
-  "size_change": 0.0111
+  "size_change": 0.0102
  },
  "med_forgehouse": {
   "gameready": 1,
@@ -501,35 +501,37 @@
     "qa_open": 0,
     "qa_nonmanifold": 0,
     "qa_zero_area": 0,
-    "qa_concave": 0,
+    "qa_concave": 1,
     "qa_zfight": 0,
-    "qa_backtoback": 59,
+    "qa_backtoback": 60,
     "qa_unbevelled": 0,
     "qa_no_material": 0,
-    "qa_zero_uv": 0,
+    "qa_zero_uv": 1,
     "qa_far": 0,
-    "qa_buried": 8278,
-    "qa_ngon": 146
+    "qa_buried": 8573,
+    "qa_ngon": 203
    },
-   "errors": 1,
-   "error_faces": 59,
-   "faces": 16591,
-   "tris": 33558,
+   "errors": 3,
+   "error_faces": 62,
+   "faces": 17181,
+   "tris": 34852,
    "instances": 0,
    "creases": 0,
-   "hidden": 1011,
+   "hidden": 1403,
    "thin": 12,
-   "bevel_m": 2067.59,
+   "bevel_m": 2063.1,
    "unbev_m": 0.0,
    "thin_m": 9.51,
    "bevel_share": 1.0,
-   "coarse": 120,
-   "coarse_m": 129.53,
+   "coarse": 108,
+   "coarse_m": 128.88,
    "hidden_by_class": {
-    "zero_area": 4,
-    "zfight": 14,
-    "backtoback": 227,
-    "unbevelled": 766
+    "zero_area": 25,
+    "concave": 21,
+    "zfight": 31,
+    "backtoback": 249,
+    "unbevelled": 1066,
+    "zero_uv": 11
    },
    "size": [
     13.7,
@@ -563,7 +565,7 @@
     ],
     "timber": [
      0.5,
-     0.7314
+     0.7325
     ],
     "roof": [
      0.5,
@@ -575,7 +577,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 2.0
+   "seconds": 1.8
   },
   "now": {
    "stats": {
@@ -586,31 +588,32 @@
     "qa_concave": 0,
     "qa_zfight": 0,
     "qa_backtoback": 0,
-    "qa_unbevelled": 10,
+    "qa_unbevelled": 11,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 42120,
-    "qa_ngon": 807
+    "qa_buried": 37711,
+    "qa_ngon": 550
    },
    "errors": 1,
-   "error_faces": 10,
-   "faces": 104834,
-   "tris": 205432,
-   "instances": 1650,
-   "creases": 4022,
-   "hidden": 162,
-   "thin": 66,
-   "bevel_m": 1861.53,
-   "unbev_m": 3.57,
-   "thin_m": 15.96,
-   "bevel_share": 0.9981,
-   "coarse": 31,
-   "coarse_m": 1.65,
+   "error_faces": 11,
+   "faces": 101242,
+   "tris": 198534,
+   "instances": 1652,
+   "creases": 3184,
+   "hidden": 348,
+   "thin": 59,
+   "bevel_m": 1805.26,
+   "unbev_m": 3.63,
+   "thin_m": 15.15,
+   "bevel_share": 0.998,
+   "coarse": 19,
+   "coarse_m": 0.99,
    "hidden_by_class": {
+    "open": 218,
     "zfight": 3,
-    "backtoback": 21,
-    "unbevelled": 138
+    "backtoback": 8,
+    "unbevelled": 119
    },
    "size": [
     13.691,
@@ -623,7 +626,7 @@
      0.5
     ],
     "timber": [
-     0.4976,
+     0.4968,
      0.5002
     ],
     "roof": [
@@ -631,24 +634,24 @@
      0.5
     ],
     "glass": [
-     0.4996,
-     0.5005
+     0.5,
+     0.5
     ],
     "trim": [
-     0.4975,
-     0.5003
+     0.4978,
+     0.5004
     ],
     "stone": [
-     0.4993,
+     0.4992,
      0.5
     ],
     "wall": [
-     0.4944,
-     0.5001
+     0.4905,
+     0.5
     ],
     "fabric": [
      0.4999,
-     0.5003
+     0.5006
     ],
     "door": [
      0.4994,
@@ -656,7 +659,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 7.0
+   "seconds": 4.7
   },
   "size_change": 0.0016
  },
@@ -670,32 +673,32 @@
     "qa_zero_area": 0,
     "qa_concave": 0,
     "qa_zfight": 1,
-    "qa_backtoback": 52,
+    "qa_backtoback": 42,
     "qa_unbevelled": 0,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 3760,
-    "qa_ngon": 86
+    "qa_buried": 3793,
+    "qa_ngon": 94
    },
    "errors": 2,
-   "error_faces": 53,
-   "faces": 9619,
-   "tris": 19468,
+   "error_faces": 43,
+   "faces": 9671,
+   "tris": 19580,
    "instances": 0,
    "creases": 0,
-   "hidden": 571,
+   "hidden": 566,
    "thin": 4,
-   "bevel_m": 1438.45,
+   "bevel_m": 1432.61,
    "unbev_m": 0.0,
    "thin_m": 0.38,
    "bevel_share": 1.0,
-   "coarse": 60,
-   "coarse_m": 31.79,
+   "coarse": 48,
+   "coarse_m": 31.15,
    "hidden_by_class": {
     "zero_area": 4,
     "zfight": 12,
-    "backtoback": 98,
+    "backtoback": 93,
     "unbevelled": 457
    },
    "size": [
@@ -737,16 +740,16 @@
      0.5
     ],
     "fabric": [
-     0.5,
-     0.5
+     0.4999,
+     0.5001
     ],
     "fabric2": [
-     0.5,
+     0.4999,
      0.5001
     ]
    },
    "node_errors": [],
-   "seconds": 1.4
+   "seconds": 1.0
   },
   "now": {
    "stats": {
@@ -757,31 +760,30 @@
     "qa_concave": 0,
     "qa_zfight": 0,
     "qa_backtoback": 0,
-    "qa_unbevelled": 18,
+    "qa_unbevelled": 16,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 14946,
-    "qa_ngon": 421
+    "qa_buried": 14102,
+    "qa_ngon": 418
    },
    "errors": 1,
-   "error_faces": 18,
-   "faces": 46096,
-   "tris": 88710,
+   "error_faces": 16,
+   "faces": 45948,
+   "tris": 88490,
    "instances": 668,
-   "creases": 2623,
-   "hidden": 85,
-   "thin": 84,
-   "bevel_m": 1109.47,
-   "unbev_m": 6.63,
-   "thin_m": 13.71,
-   "bevel_share": 0.9941,
-   "coarse": 30,
-   "coarse_m": 1.51,
+   "creases": 2586,
+   "hidden": 68,
+   "thin": 80,
+   "bevel_m": 1105.06,
+   "unbev_m": 6.37,
+   "thin_m": 6.91,
+   "bevel_share": 0.9943,
+   "coarse": 19,
+   "coarse_m": 0.88,
    "hidden_by_class": {
-    "nonmanifold": 3,
-    "backtoback": 18,
-    "unbevelled": 64
+    "backtoback": 9,
+    "unbevelled": 59
    },
    "size": [
     8.801,
@@ -789,17 +791,9 @@
     7.751
    ],
    "texel": {
-    "fabric": [
-     0.4999,
-     0.5002
-    ],
-    "fabric2": [
-     0.4999,
-     0.5001
-    ],
     "timber": [
-     0.4986,
-     0.5
+     0.4988,
+     0.5001
     ],
     "trim": [
      0.4981,
@@ -810,7 +804,7 @@
      0.5001
     ],
     "frame": [
-     0.4971,
+     0.4972,
      0.5
     ],
     "roof": [
@@ -828,10 +822,18 @@
     "door": [
      0.4939,
      0.5
+    ],
+    "fabric": [
+     0.4999,
+     0.5001
+    ],
+    "fabric2": [
+     0.4999,
+     0.5
     ]
    },
    "node_errors": [],
-   "seconds": 3.5
+   "seconds": 2.7
   },
   "size_change": 0.0001
  },
@@ -845,32 +847,32 @@
     "qa_zero_area": 0,
     "qa_concave": 0,
     "qa_zfight": 0,
-    "qa_backtoback": 44,
+    "qa_backtoback": 36,
     "qa_unbevelled": 0,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 2749,
-    "qa_ngon": 48
+    "qa_buried": 2772,
+    "qa_ngon": 56
    },
    "errors": 1,
-   "error_faces": 44,
-   "faces": 7529,
-   "tris": 15208,
+   "error_faces": 36,
+   "faces": 7581,
+   "tris": 15320,
    "instances": 0,
    "creases": 0,
-   "hidden": 625,
+   "hidden": 626,
    "thin": 4,
-   "bevel_m": 1181.84,
+   "bevel_m": 1175.45,
    "unbev_m": 0.0,
    "thin_m": 0.38,
    "bevel_share": 1.0,
-   "coarse": 53,
-   "coarse_m": 33.68,
+   "coarse": 41,
+   "coarse_m": 33.03,
    "hidden_by_class": {
     "zero_area": 12,
     "zfight": 17,
-    "backtoback": 129,
+    "backtoback": 130,
     "unbevelled": 467
    },
    "size": [
@@ -912,16 +914,16 @@
      0.5
     ],
     "fabric": [
-     0.5,
+     0.4999,
      0.5
     ],
     "fabric2": [
-     0.4999,
+     0.5,
      0.5001
     ]
    },
    "node_errors": [],
-   "seconds": 1.1
+   "seconds": 1.0
   },
   "now": {
    "stats": {
@@ -932,45 +934,45 @@
     "qa_concave": 0,
     "qa_zfight": 0,
     "qa_backtoback": 0,
-    "qa_unbevelled": 18,
+    "qa_unbevelled": 14,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 11904,
-    "qa_ngon": 332
+    "qa_buried": 11953,
+    "qa_ngon": 326
    },
    "errors": 1,
-   "error_faces": 18,
-   "faces": 35483,
-   "tris": 67356,
+   "error_faces": 14,
+   "faces": 35375,
+   "tris": 67184,
    "instances": 502,
-   "creases": 2188,
-   "hidden": 210,
-   "thin": 60,
-   "bevel_m": 898.44,
-   "unbev_m": 2.21,
-   "thin_m": 2.67,
-   "bevel_share": 0.9975,
-   "coarse": 28,
-   "coarse_m": 1.47,
+   "creases": 2150,
+   "hidden": 222,
+   "thin": 56,
+   "bevel_m": 900.27,
+   "unbev_m": 2.06,
+   "thin_m": 2.68,
+   "bevel_share": 0.9977,
+   "coarse": 16,
+   "coarse_m": 0.82,
    "hidden_by_class": {
     "nonmanifold": 6,
     "zfight": 1,
-    "backtoback": 42,
-    "unbevelled": 161
+    "backtoback": 46,
+    "unbevelled": 169
    },
    "size": [
     7.401,
     6.702,
-    7.163
+    7.156
    ],
    "texel": {
     "frame": [
-     0.4971,
+     0.4948,
      0.5
     ],
     "timber": [
-     0.4988,
+     0.4989,
      0.5
     ],
     "trim": [
@@ -978,7 +980,7 @@
      0.5
     ],
     "stone": [
-     0.495,
+     0.4949,
      0.5
     ],
     "door": [
@@ -991,11 +993,11 @@
     ],
     "fabric": [
      0.4999,
-     0.5
+     0.5001
     ],
     "fabric2": [
      0.4999,
-     0.5001
+     0.5002
     ],
     "roof": [
      0.5,
@@ -1007,9 +1009,9 @@
     ]
    },
    "node_errors": [],
-   "seconds": 3.0
+   "seconds": 2.3
   },
-  "size_change": 0.0018
+  "size_change": 0.0008
  },
  "med_material_storage": {
   "gameready": 1,
@@ -1021,32 +1023,32 @@
     "qa_zero_area": 0,
     "qa_concave": 0,
     "qa_zfight": 0,
-    "qa_backtoback": 11,
+    "qa_backtoback": 9,
     "qa_unbevelled": 0,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 2043,
-    "qa_ngon": 60
+    "qa_buried": 2039,
+    "qa_ngon": 68
    },
    "errors": 1,
-   "error_faces": 11,
-   "faces": 6036,
-   "tris": 12148,
+   "error_faces": 9,
+   "faces": 6088,
+   "tris": 12260,
    "instances": 0,
    "creases": 0,
-   "hidden": 436,
+   "hidden": 431,
    "thin": 18,
-   "bevel_m": 1142.39,
+   "bevel_m": 1140.25,
    "unbev_m": 0.0,
    "thin_m": 1.22,
    "bevel_share": 1.0,
-   "coarse": 76,
-   "coarse_m": 46.09,
+   "coarse": 64,
+   "coarse_m": 45.44,
    "hidden_by_class": {
     "zero_area": 4,
     "zfight": 9,
-    "backtoback": 111,
+    "backtoback": 106,
     "unbevelled": 312
    },
    "size": [
@@ -1077,7 +1079,7 @@
     ],
     "timber": [
      0.5,
-     0.8246
+     0.7622
     ],
     "roof": [
      0.5,
@@ -1085,7 +1087,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.1
+   "seconds": 1.0
   },
   "now": {
    "stats": {
@@ -1096,34 +1098,34 @@
     "qa_concave": 0,
     "qa_zfight": 0,
     "qa_backtoback": 0,
-    "qa_unbevelled": 2,
+    "qa_unbevelled": 1,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 19570,
+    "qa_buried": 19643,
     "qa_ngon": 297
    },
    "errors": 1,
-   "error_faces": 2,
-   "faces": 59466,
-   "tris": 116490,
+   "error_faces": 1,
+   "faces": 59530,
+   "tris": 116602,
    "instances": 994,
    "creases": 1835,
    "hidden": 44,
-   "thin": 60,
-   "bevel_m": 1076.37,
-   "unbev_m": 0.09,
-   "thin_m": 2.46,
-   "bevel_share": 0.9999,
-   "coarse": 38,
-   "coarse_m": 1.82,
+   "thin": 61,
+   "bevel_m": 1048.12,
+   "unbev_m": 0.02,
+   "thin_m": 2.53,
+   "bevel_share": 1.0,
+   "coarse": 26,
+   "coarse_m": 1.16,
    "hidden_by_class": {
     "zfight": 1,
     "backtoback": 4,
     "unbevelled": 39
    },
    "size": [
-    8.721,
+    8.706,
     6.861,
     9.401
    ],
@@ -1158,9 +1160,9 @@
     ]
    },
    "node_errors": [],
-   "seconds": 3.2
+   "seconds": 2.4
   },
-  "size_change": 0.0082
+  "size_change": 0.0065
  },
  "med_merchant_house": {
   "gameready": 1,
@@ -1172,33 +1174,33 @@
     "qa_zero_area": 0,
     "qa_concave": 0,
     "qa_zfight": 4,
-    "qa_backtoback": 141,
+    "qa_backtoback": 143,
     "qa_unbevelled": 0,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 11542,
-    "qa_ngon": 252
+    "qa_buried": 11538,
+    "qa_ngon": 260
    },
    "errors": 2,
-   "error_faces": 145,
-   "faces": 24683,
-   "tris": 49948,
+   "error_faces": 147,
+   "faces": 24735,
+   "tris": 50060,
    "instances": 0,
    "creases": 0,
-   "hidden": 1306,
+   "hidden": 1281,
    "thin": 4,
-   "bevel_m": 2117.5,
+   "bevel_m": 2115.64,
    "unbev_m": 0.0,
    "thin_m": 0.38,
    "bevel_share": 1.0,
-   "coarse": 67,
-   "coarse_m": 34.8,
+   "coarse": 55,
+   "coarse_m": 34.15,
    "hidden_by_class": {
     "zero_area": 4,
     "concave": 2,
     "zfight": 37,
-    "backtoback": 293,
+    "backtoback": 268,
     "unbevelled": 970
    },
    "size": [
@@ -1241,7 +1243,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.7
+   "seconds": 1.3
   },
   "now": {
    "stats": {
@@ -1256,23 +1258,23 @@
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 21262,
-    "qa_ngon": 1180
+    "qa_buried": 20873,
+    "qa_ngon": 1176
    },
    "errors": 1,
    "error_faces": 8,
-   "faces": 60334,
-   "tris": 117964,
+   "faces": 60362,
+   "tris": 118004,
    "instances": 727,
-   "creases": 4405,
+   "creases": 4401,
    "hidden": 69,
    "thin": 137,
-   "bevel_m": 1493.55,
+   "bevel_m": 1492.56,
    "unbev_m": 0.2,
    "thin_m": 59.89,
    "bevel_share": 0.9999,
-   "coarse": 35,
-   "coarse_m": 1.58,
+   "coarse": 23,
+   "coarse_m": 0.93,
    "hidden_by_class": {
     "nonmanifold": 2,
     "backtoback": 15,
@@ -1281,7 +1283,7 @@
    "size": [
     8.101,
     9.221,
-    7.148
+    7.142
    ],
    "texel": {
     "timber": [
@@ -1318,9 +1320,9 @@
     ]
    },
    "node_errors": [],
-   "seconds": 5.6
+   "seconds": 4.6
   },
-  "size_change": 0.0139
+  "size_change": 0.013
  },
  "med_mixed_shop": {
   "gameready": 1,
@@ -1332,33 +1334,33 @@
     "qa_zero_area": 0,
     "qa_concave": 1,
     "qa_zfight": 5,
-    "qa_backtoback": 88,
+    "qa_backtoback": 84,
     "qa_unbevelled": 0,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
     "qa_buried": 9630,
-    "qa_ngon": 248
+    "qa_ngon": 256
    },
    "errors": 3,
-   "error_faces": 94,
-   "faces": 20529,
-   "tris": 41708,
+   "error_faces": 90,
+   "faces": 20581,
+   "tris": 41820,
    "instances": 0,
    "creases": 0,
-   "hidden": 1060,
+   "hidden": 1056,
    "thin": 18,
-   "bevel_m": 2119.29,
+   "bevel_m": 2118.32,
    "unbev_m": 0.0,
    "thin_m": 33.78,
    "bevel_share": 1.0,
-   "coarse": 83,
-   "coarse_m": 99.89,
+   "coarse": 71,
+   "coarse_m": 99.24,
    "hidden_by_class": {
     "zero_area": 4,
     "concave": 1,
     "zfight": 12,
-    "backtoback": 209,
+    "backtoback": 205,
     "unbevelled": 834
    },
    "size": [
@@ -1409,7 +1411,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.8
+   "seconds": 1.4
   },
   "now": {
    "stats": {
@@ -1424,23 +1426,23 @@
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 28593,
+    "qa_buried": 27527,
     "qa_ngon": 1144
    },
    "errors": 1,
    "error_faces": 7,
-   "faces": 78092,
-   "tris": 153738,
+   "faces": 78128,
+   "tris": 153786,
    "instances": 1092,
-   "creases": 3873,
+   "creases": 3877,
    "hidden": 39,
    "thin": 76,
-   "bevel_m": 1756.41,
+   "bevel_m": 1755.54,
    "unbev_m": 1.54,
    "thin_m": 4.39,
    "bevel_share": 0.9991,
-   "coarse": 36,
-   "coarse_m": 1.56,
+   "coarse": 24,
+   "coarse_m": 0.91,
    "hidden_by_class": {
     "zfight": 1,
     "backtoback": 1,
@@ -1449,11 +1451,11 @@
    "size": [
     10.301,
     9.668,
-    9.861
+    9.854
    ],
    "texel": {
     "timber": [
-     0.498,
+     0.4982,
      0.5001
     ],
     "trim": [
@@ -1494,9 +1496,9 @@
     ]
    },
    "node_errors": [],
-   "seconds": 5.9
+   "seconds": 4.5
   },
-  "size_change": 0.0062
+  "size_change": 0.0055
  },
  "med_normal_house_b": {
   "gameready": 1,
@@ -1508,33 +1510,33 @@
     "qa_zero_area": 0,
     "qa_concave": 0,
     "qa_zfight": 9,
-    "qa_backtoback": 137,
+    "qa_backtoback": 135,
     "qa_unbevelled": 0,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
     "qa_buried": 9643,
-    "qa_ngon": 196
+    "qa_ngon": 204
    },
    "errors": 2,
-   "error_faces": 146,
-   "faces": 19771,
-   "tris": 40020,
+   "error_faces": 144,
+   "faces": 19823,
+   "tris": 40132,
    "instances": 0,
    "creases": 0,
-   "hidden": 1045,
+   "hidden": 1041,
    "thin": 4,
-   "bevel_m": 1796.22,
+   "bevel_m": 1795.47,
    "unbev_m": 0.0,
    "thin_m": 0.38,
    "bevel_share": 1.0,
-   "coarse": 43,
-   "coarse_m": 19.4,
+   "coarse": 35,
+   "coarse_m": 19.27,
    "hidden_by_class": {
     "zero_area": 4,
     "concave": 2,
     "zfight": 44,
-    "backtoback": 230,
+    "backtoback": 226,
     "unbevelled": 765
    },
    "size": [
@@ -1581,7 +1583,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.5
+   "seconds": 1.4
   },
   "now": {
    "stats": {
@@ -1592,27 +1594,27 @@
     "qa_concave": 0,
     "qa_zfight": 0,
     "qa_backtoback": 0,
-    "qa_unbevelled": 1,
+    "qa_unbevelled": 2,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 19761,
+    "qa_buried": 19946,
     "qa_ngon": 927
    },
    "errors": 1,
-   "error_faces": 1,
-   "faces": 51517,
-   "tris": 101366,
+   "error_faces": 2,
+   "faces": 51553,
+   "tris": 101414,
    "instances": 652,
-   "creases": 3211,
+   "creases": 3215,
    "hidden": 23,
-   "thin": 59,
-   "bevel_m": 1215.18,
-   "unbev_m": 0.08,
-   "thin_m": 2.6,
+   "thin": 58,
+   "bevel_m": 1214.32,
+   "unbev_m": 0.16,
+   "thin_m": 2.52,
    "bevel_share": 0.9999,
-   "coarse": 28,
-   "coarse_m": 1.14,
+   "coarse": 20,
+   "coarse_m": 1.01,
    "hidden_by_class": {
     "backtoback": 2,
     "unbevelled": 21
@@ -1620,7 +1622,7 @@
    "size": [
     8.301,
     9.2,
-    7.425
+    7.418
    ],
    "texel": {
     "fabric": [
@@ -1628,7 +1630,7 @@
      0.5001
     ],
     "timber": [
-     0.4975,
+     0.4978,
      0.5
     ],
     "stone": [
@@ -1661,9 +1663,9 @@
     ]
    },
    "node_errors": [],
-   "seconds": 5.2
+   "seconds": 4.0
   },
-  "size_change": 0.0102
+  "size_change": 0.0093
  },
  "med_normal_house_c": {
   "gameready": 1,
@@ -1675,32 +1677,32 @@
     "qa_zero_area": 0,
     "qa_concave": 0,
     "qa_zfight": 0,
-    "qa_backtoback": 130,
+    "qa_backtoback": 128,
     "qa_unbevelled": 0,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 8068,
-    "qa_ngon": 22
+    "qa_buried": 8064,
+    "qa_ngon": 30
    },
    "errors": 1,
-   "error_faces": 130,
-   "faces": 17488,
-   "tris": 35028,
+   "error_faces": 128,
+   "faces": 17540,
+   "tris": 35140,
    "instances": 0,
    "creases": 0,
-   "hidden": 1487,
+   "hidden": 1483,
    "thin": 12,
-   "bevel_m": 1825.0,
+   "bevel_m": 1822.17,
    "unbev_m": 0.0,
    "thin_m": 0.54,
    "bevel_share": 1.0,
-   "coarse": 34,
-   "coarse_m": 14.75,
+   "coarse": 22,
+   "coarse_m": 14.1,
    "hidden_by_class": {
     "concave": 2,
     "zfight": 49,
-    "backtoback": 404,
+    "backtoback": 400,
     "unbevelled": 1032
    },
    "size": [
@@ -1747,7 +1749,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.3
+   "seconds": 1.1
   },
   "now": {
    "stats": {
@@ -1762,23 +1764,23 @@
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 16910,
-    "qa_ngon": 995
+    "qa_buried": 16050,
+    "qa_ngon": 991
    },
    "errors": 1,
    "error_faces": 24,
-   "faces": 50369,
-   "tris": 94480,
+   "faces": 50397,
+   "tris": 94520,
    "instances": 589,
-   "creases": 4826,
+   "creases": 4822,
    "hidden": 118,
    "thin": 77,
-   "bevel_m": 1374.14,
+   "bevel_m": 1372.41,
    "unbev_m": 2.2,
    "thin_m": 5.95,
    "bevel_share": 0.9984,
-   "coarse": 28,
-   "coarse_m": 3.79,
+   "coarse": 16,
+   "coarse_m": 3.14,
    "hidden_by_class": {
     "nonmanifold": 2,
     "backtoback": 21,
@@ -1791,11 +1793,11 @@
    ],
    "texel": {
     "stone": [
-     0.4993,
+     0.4992,
      0.5002
     ],
     "timber": [
-     0.4988,
+     0.4989,
      0.5001
     ],
     "frame": [
@@ -1828,7 +1830,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 5.1
+   "seconds": 4.3
   },
   "size_change": 0.0001
  },
@@ -1842,34 +1844,35 @@
     "qa_zero_area": 0,
     "qa_concave": 4,
     "qa_zfight": 12,
-    "qa_backtoback": 74,
+    "qa_backtoback": 66,
     "qa_unbevelled": 0,
     "qa_no_material": 34,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 13205,
-    "qa_ngon": 350
+    "qa_buried": 13510,
+    "qa_ngon": 410
    },
    "errors": 4,
-   "error_faces": 124,
-   "faces": 27288,
-   "tris": 55440,
+   "error_faces": 116,
+   "faces": 27881,
+   "tris": 56728,
    "instances": 0,
    "creases": 0,
-   "hidden": 1560,
+   "hidden": 1944,
    "thin": 10,
-   "bevel_m": 2543.01,
+   "bevel_m": 2541.24,
    "unbev_m": 0.0,
    "thin_m": 9.86,
    "bevel_share": 1.0,
-   "coarse": 93,
-   "coarse_m": 131.94,
+   "coarse": 81,
+   "coarse_m": 131.29,
    "hidden_by_class": {
-    "zero_area": 6,
-    "concave": 2,
-    "zfight": 30,
-    "backtoback": 306,
-    "unbevelled": 1216
+    "zero_area": 28,
+    "concave": 24,
+    "zfight": 45,
+    "backtoback": 346,
+    "unbevelled": 1487,
+    "zero_uv": 14
    },
    "size": [
     13.55,
@@ -1923,7 +1926,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 2.1
+   "seconds": 1.6
   },
   "now": {
    "stats": {
@@ -1934,36 +1937,36 @@
     "qa_concave": 0,
     "qa_zfight": 0,
     "qa_backtoback": 0,
-    "qa_unbevelled": 11,
+    "qa_unbevelled": 5,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 41430,
-    "qa_ngon": 1360
+    "qa_buried": 40180,
+    "qa_ngon": 1380
    },
    "errors": 1,
-   "error_faces": 11,
-   "faces": 102039,
-   "tris": 200720,
-   "instances": 1433,
-   "creases": 5247,
-   "hidden": 156,
-   "thin": 75,
-   "bevel_m": 1845.15,
-   "unbev_m": 11.6,
-   "thin_m": 13.08,
-   "bevel_share": 0.9938,
-   "coarse": 34,
-   "coarse_m": 3.21,
+   "error_faces": 5,
+   "faces": 102300,
+   "tris": 201128,
+   "instances": 1434,
+   "creases": 5365,
+   "hidden": 154,
+   "thin": 74,
+   "bevel_m": 1865.59,
+   "unbev_m": 0.76,
+   "thin_m": 13.65,
+   "bevel_share": 0.9996,
+   "coarse": 22,
+   "coarse_m": 2.56,
    "hidden_by_class": {
-    "nonmanifold": 1,
-    "backtoback": 43,
-    "unbevelled": 112
+    "nonmanifold": 2,
+    "backtoback": 17,
+    "unbevelled": 135
    },
    "size": [
     13.548,
     9.904,
-    9.913
+    9.906
    ],
    "texel": {
     "fabric": [
@@ -1975,11 +1978,11 @@
      0.5001
     ],
     "timber": [
-     0.4977,
+     0.4962,
      0.5001
     ],
     "stone": [
-     0.4887,
+     0.489,
      0.5
     ],
     "frame": [
@@ -1996,21 +1999,21 @@
     ],
     "trim": [
      0.4981,
-     0.5007
+     0.5008
     ],
     "roof": [
      0.5,
      0.5
     ],
     "wall": [
-     0.4938,
+     0.494,
      0.5002
     ]
    },
    "node_errors": [],
-   "seconds": 7.2
+   "seconds": 6.2
   },
-  "size_change": 0.0064
+  "size_change": 0.0057
  },
  "med_toolmaker_workshop": {
   "gameready": 1,
@@ -2022,34 +2025,34 @@
     "qa_zero_area": 0,
     "qa_concave": 0,
     "qa_zfight": 9,
-    "qa_backtoback": 76,
+    "qa_backtoback": 68,
     "qa_unbevelled": 0,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 9803,
-    "qa_ngon": 224
+    "qa_buried": 9805,
+    "qa_ngon": 236
    },
    "errors": 2,
-   "error_faces": 85,
-   "faces": 20885,
-   "tris": 42288,
+   "error_faces": 77,
+   "faces": 20963,
+   "tris": 42456,
    "instances": 0,
    "creases": 0,
-   "hidden": 1250,
+   "hidden": 1246,
    "thin": 7,
-   "bevel_m": 2246.21,
+   "bevel_m": 2242.56,
    "unbev_m": 0.0,
    "thin_m": 8.26,
    "bevel_share": 1.0,
-   "coarse": 84,
-   "coarse_m": 87.5,
+   "coarse": 72,
+   "coarse_m": 88.15,
    "hidden_by_class": {
     "zero_area": 4,
     "concave": 2,
     "zfight": 21,
-    "backtoback": 268,
-    "unbevelled": 955
+    "backtoback": 270,
+    "unbevelled": 949
    },
    "size": [
     11.3,
@@ -2095,7 +2098,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.5
+   "seconds": 1.8
   },
   "now": {
    "stats": {
@@ -2110,29 +2113,29 @@
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 29110,
-    "qa_ngon": 1062
+    "qa_buried": 28932,
+    "qa_ngon": 1058
    },
    "errors": 1,
    "error_faces": 11,
-   "faces": 78009,
-   "tris": 152718,
+   "faces": 78115,
+   "tris": 152864,
    "instances": 1097,
-   "creases": 3933,
-   "hidden": 441,
+   "creases": 3944,
+   "hidden": 445,
    "thin": 58,
-   "bevel_m": 1618.04,
-   "unbev_m": 7.56,
-   "thin_m": 2.38,
-   "bevel_share": 0.9953,
-   "coarse": 37,
-   "coarse_m": 1.96,
+   "bevel_m": 1622.69,
+   "unbev_m": 7.53,
+   "thin_m": 2.22,
+   "bevel_share": 0.9954,
+   "coarse": 25,
+   "coarse_m": 1.31,
    "hidden_by_class": {
     "open": 228,
     "nonmanifold": 26,
     "zfight": 1,
     "backtoback": 29,
-    "unbevelled": 157
+    "unbevelled": 161
    },
    "size": [
     11.292,
@@ -2141,16 +2144,16 @@
    ],
    "texel": {
     "timber": [
-     0.4983,
+     0.4984,
      0.5002
+    ],
+    "trim": [
+     0.4978,
+     0.5005
     ],
     "wall": [
      0.4875,
      0.5001
-    ],
-    "roof": [
-     0.5,
-     0.5
     ],
     "stone": [
      0.4875,
@@ -2160,17 +2163,17 @@
      0.497,
      0.5
     ],
-    "trim": [
-     0.4978,
-     0.5005
+    "fabric": [
+     0.4998,
+     0.5002
     ],
     "glass": [
      0.5,
      0.5
     ],
-    "fabric": [
-     0.4998,
-     0.5002
+    "roof": [
+     0.5,
+     0.5
     ],
     "door": [
      0.4937,
@@ -2178,7 +2181,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 5.5
+   "seconds": 4.5
   },
   "size_change": 0.0007
  },
@@ -2190,36 +2193,37 @@
     "qa_open": 0,
     "qa_nonmanifold": 0,
     "qa_zero_area": 0,
-    "qa_concave": 0,
+    "qa_concave": 2,
     "qa_zfight": 6,
-    "qa_backtoback": 105,
+    "qa_backtoback": 97,
     "qa_unbevelled": 0,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 10628,
-    "qa_ngon": 208
+    "qa_buried": 10925,
+    "qa_ngon": 267
    },
-   "errors": 2,
-   "error_faces": 111,
-   "faces": 21316,
-   "tris": 43144,
+   "errors": 3,
+   "error_faces": 105,
+   "faces": 22020,
+   "tris": 44694,
    "instances": 0,
    "creases": 0,
-   "hidden": 1835,
+   "hidden": 2384,
    "thin": 17,
-   "bevel_m": 2006.8,
+   "bevel_m": 2001.19,
    "unbev_m": 0.0,
    "thin_m": 21.26,
    "bevel_share": 1.0,
-   "coarse": 83,
-   "coarse_m": 61.78,
+   "coarse": 91,
+   "coarse_m": 69.15,
    "hidden_by_class": {
-    "concave": 2,
-    "zfight": 23,
-    "backtoback": 424,
-    "unbevelled": 1385,
-    "zero_uv": 1
+    "zero_area": 50,
+    "concave": 22,
+    "zfight": 45,
+    "backtoback": 452,
+    "unbevelled": 1804,
+    "zero_uv": 11
    },
    "size": [
     10.8,
@@ -2253,7 +2257,7 @@
     ],
     "timber": [
      0.5,
-     0.7314
+     0.7325
     ],
     "roof": [
      0.5,
@@ -2269,7 +2273,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 2.0
+   "seconds": 1.8
   },
   "now": {
    "stats": {
@@ -2280,40 +2284,40 @@
     "qa_concave": 0,
     "qa_zfight": 0,
     "qa_backtoback": 0,
-    "qa_unbevelled": 33,
+    "qa_unbevelled": 35,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 37296,
-    "qa_ngon": 1345
+    "qa_buried": 37401,
+    "qa_ngon": 1355
    },
    "errors": 1,
-   "error_faces": 33,
-   "faces": 87246,
-   "tris": 166414,
+   "error_faces": 35,
+   "faces": 87481,
+   "tris": 166764,
    "instances": 1179,
-   "creases": 6519,
-   "hidden": 403,
-   "thin": 182,
-   "bevel_m": 1737.29,
-   "unbev_m": 18.1,
-   "thin_m": 17.8,
-   "bevel_share": 0.9897,
-   "coarse": 103,
-   "coarse_m": 2.56,
+   "creases": 6627,
+   "hidden": 427,
+   "thin": 184,
+   "bevel_m": 1738.2,
+   "unbev_m": 18.37,
+   "thin_m": 17.34,
+   "bevel_share": 0.9895,
+   "coarse": 96,
+   "coarse_m": 2.45,
    "hidden_by_class": {
-    "backtoback": 30,
-    "unbevelled": 373
+    "backtoback": 28,
+    "unbevelled": 399
    },
    "size": [
     10.801,
     9.35,
-    10.125
+    10.117
    ],
    "texel": {
     "timber": [
-     0.4968,
-     0.5003
+     0.4958,
+     0.5004
     ],
     "frame": [
      0.497,
@@ -2353,9 +2357,9 @@
     ]
    },
    "node_errors": [],
-   "seconds": 7.5
+   "seconds": 6.1
   },
-  "size_change": 0.0075
+  "size_change": 0.0067
  },
  "example_townhouse": {
   "gameready": 1,
@@ -2427,7 +2431,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 3.4
+   "seconds": 2.8
   },
   "now": {
    "stats": {
@@ -2442,7 +2446,7 @@
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 1888,
+    "qa_buried": 1991,
     "qa_ngon": 370
    },
    "errors": 4,
@@ -2498,7 +2502,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 4.4
+   "seconds": 3.5
   },
   "size_change": 0.0244
  }

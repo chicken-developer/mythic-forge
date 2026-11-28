@@ -1,6 +1,6 @@
 # Project memory
 
-Updated: 2026-11-28 (Asia/Saigon).
+Updated: 2026-11-29 (Asia/Saigon).
 
 ## Current layout (2026-11-26)
 
@@ -24,7 +24,62 @@ The Houdini tools take `Assets/Houdini` as `<project_root>` and are run from it:
 reference in code or active manifests as retired.
 Sections below written before 2026-11-24 keep the paths of their day where they tell history.
 
-## Master hip, no HDA, no gothic (2026-11-28, current)
+## Review fixes in the master hip (2026-11-29, current)
+
+The owner sent seven Unreal close-ups with a list; all were fixed as nodes / rules in `building_master.hip` (HOM
+edits from scratch scripts, then saved; the scripts are not kept). Switches and numbers are in the tab Native.
+
+| Defect | Fix in the network |
+| --- | --- |
+| diagonal line across a roof; texture rows not on the courses | `nb_native_courses`: `courses_one_face` (Divide, remove shared edges: one face per roof plane), `courses_plane_data` drops the upside-down face a hole leaves (chimney) and stores eave height / course height, `courses_unit` -> bricker (size 1, no expression) -> `courses_world`: the bands are cut in a unit frame, so they start at the plane's own eave like the course numbers and the UV rows; `courses_no_slivers` (`course_min`) drops a last band thinner than 8 % of a course |
+| "each shingle has a part that should be recessed" | `courses_notch` + `courses_fuse`: the front edge of a course is cut back at the joints of the roof texture (`tile_notch` 0 off / 1 eave course only / 2 every course; `tile_per_row`, `tile_rows`, `tile_jitter`, `tile_seed`, `tile_round` = tiles.json roof_shingles). `game_seen` keeps the roof deck, which shows in the cuts |
+| wood hanging below the eave | `nb_native_roof_trim` (`rtrim_*`, after `output_merge`): a verge board whose end hangs below the underside of the eave beam next to it is cut level with it (`verge_tail`) |
+| wood showing in a valley | same box: timber that passes THROUGH a roof plane (under it and more than `roof_trim_rise` 0.1 m above it) is cut at the deck by a Boolean with the prism above the roofs: `roof_trim_parts` (verge eave_beam corbel) always, `roof_trim_low_parts` (timber_plate timber_post timber_brace) only when it rises no more than `roof_trim_low` 0.6 m (the beam ends of a low cross-gable cheek) |
+| awning across the windows | `canopy_geo` input 2 = glass of the facade modules (`canopy_windows` -> `canopy_window_glass`); rule in its VEX: the upper edge moves above (or below) the windows behind it, at most `canopy_win_raise` 0.9 m (`canopy_win_clear`, `canopy_win_gap`) |
+| tower window under the roof | `tower_geo` input 2 = `tower_roofs` (OUT_ROOF + OUT_WINGS); rule in its VEX: a window with a roof within `tower_win_gap` 0.8 m in front of it, or through it, is left out (`tower_win_clear`) |
+
+Numbers on the saved hip: QA gate 14 of 14 medieval pass (example_townhouse fails as before). Only
+`med_toolmaker_workshop` needed a preset value: `roof_trim_low_parts: ""` (its cut frame timber made 91
+non-manifold edges in the weld; its valley timber therefore still shows). Game triangles with `tile_notch` 2:
+artisan 39944, craft_guild 41264, food_shop 20378, forgehouse 50124, general_store 23704, herbal 19050,
+material_storage 23656, merchant 36193, mixed_shop 40322, normal_b 28748, normal_c 30994, tavern 54125,
+toolmaker 44294, weapon_guild 46048: 9 of 14 are over the 30000 of `game_export.json` (the number is reported, not
+enforced). Measured on a work copy with `tile_notch` 1: 7.0k .. 26.6k, all under it and below the counts before the
+fixes (the merged roof faces save more than the eave cuts cost). The owner chose "Giữ mọi hàng" (every course) on 2026-11-29, knowing the counts: `tile_notch` 2 stays the default and the 30000 of `game_export.json` is exceeded on purpose (the file was not edited; it only reports).
+Exported: 14 FBX + `game.json`. Houdini captures of the 14 buildings: `Assets/Houdini/renders/<building>/`.
+Unreal: all 14 imported into `/Game/HBuildGame` (captures and reports in
+`TDGAssets/RenderTests/HBuildGame/<building>/`): `med_artisan_house` first, alone, while the owner's editor was
+open (see below); the other 13 after the owner closed it (`run_game_batch.py --skip-export`). 13 pass with the
+exported triangle count; `med_normal_house_c` passes with 30976 triangles in Unreal against 30994 exported
+(`tris_ok` false, 18 fewer, not looked into); `med_herbal_store` timed out on its first screenshot and passed
+on a second run. In the captures the sunlit part of a roof is nearly white and the part each course shades is
+blue, which gives a white / blue pattern per shingle at close range (weapon guild, artisan house): lighting or
+material, seen before the fixes as white bands; not looked into.
+Why: the owner's Unreal editor had TDKProps open and their Houdini had `building_master.hip` open while I worked;
+my batch started a second editor before I saw it, I stopped the batch (my own python, not the owner's editor) and
+let the one running import finish. My hython save of the hip happened while their Houdini had the older file
+open: their session is stale, a save from it would undo the fixes (their file on disk had no change of theirs: it
+was last written by me). CHECK FIRST next time: `Get-CimInstance Win32_Process` for houdini / UnrealEditor with
+this hip / project before saving the hip or starting an import.
+Left as they are, seen on the way: small plaster triangles in the cuts of the course in front of a dormer wall
+(food_shop); 12 open edges between two faces of one course beside a chimney on normal_house_c; the top plate of a
+wall rises 5 - 9 cm above the deck under its own eave (inside the courses); white patches on roofs in the Unreal
+captures at a grazing sun (roughness of the roof texture is 0.86, so not gloss; not looked into); the tower roofs
+have no courses.
+New tool kept in the repo: `python AIAssistent/diagnostics/run_shots.py <job.json>` (mode `shots` of
+`hgui/houdini_path/scripts/456.py`, `capture.capture_shots`): close-ups from cameras given by position and aim,
+optionally on another hip (a work copy) and with the roof texture shown; use it to look at a reported defect before
+and after. Non-textured faces show the viewport's UV checker when a texture is given.
+Also: `Assets/ZBrush/README.md` (Vietnamese, asked for by the owner: how to replace the high-poly export after
+editing a .ZTL); the only markdown allowed in `Assets/`.
+HOM / VEX facts: Divide "remove shared edges" on a region with a hole returns the hole's outline as an extra face
+with reversed winding (PolyExtrude of a connected set with mixed winding throws faces kilometres away); the Divide
+bricker's `offset` did not put the cuts where a per-iteration `bbox()` expression said, a unit frame did; Boolean
+output needs a Fuse (0.2 mm) or the seam edges count as open; Facet "remove inline points" after a Boolean makes
+T-junctions (worse); `foreach (string s; array("a", "b"))` is ambiguous in VEX, declare the array first; Fuse 2.0's
+distance parm is `tol3d`.
+
+## Master hip, no HDA, no gothic (2026-11-28)
 
 Owner, after asking why the master source was a `.hda`: "Bỏ hda, tôi muốn sử dụng HIP theo cách truyền thống", then
 chose "one master hip" and added that the gothic buildings of Fey are no longer needed (game design dropped them).

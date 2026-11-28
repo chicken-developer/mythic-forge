@@ -70,6 +70,14 @@ Geometry / Deformation / Masking items only exist once a mesh is imported.
 Tiles now: `stone_wall`, `roof_shingles` (2 x 2 m). `_high.obj` (150-200 MB) and `*.prev` are git-ignored; the
 `.ZTL` files (25-30 MB each) are the editable sources.
 
+The roof mesh follows the layout of `roof_shingles` (2026-11-29): one roof course = one row of the tile (course
+length 0.2 m = 2 m / `rows` 10, rows counted from the eave of each roof plane), and the front edge of a course is
+cut back at the joints between two shingles. The joints are computed in the master hip (`courses_notch`) with the
+same `rand()` calls as `blockout.py` SHINGLES, from the parameters of the tab Native: Shingles Per Row / Shingle
+Rows / Joint Jitter / Shingle Seed / Rounded End = `per_row` / `rows` / `width_jitter` / `seed` / `round` of
+`tiles.json`. Change the two together, or the cuts leave the painted joints. Sculpting the surface of the shingles
+does not move the joints. The artists' steps for a new high-poly export are in `Assets/ZBrush/README.md`.
+
 ## 3. Materials (`tools/substance/`, graphs in `materials/*.json`)
 `hython tools/substance/render_material.py . <material>`:
 1. `sd_run.py build` starts Substance 3D Designer with the plugin `tools/substance/plugin/hbuild_sd_job` (found

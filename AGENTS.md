@@ -14,7 +14,9 @@ points and validation limits. Update it when these facts change.
 | `TDGAssets/` | Unreal asset review project (`TDKProps.uproject`); it was `Assets/_render` | artists and the import tools in `TDGAssets/Tools/` |
 | `AIAssistent/` | `tools/` (asset pipeline: generator source, QA, export), `docs/`, `specs/`, `skills/`, `design/`, `repo_tools/`, `diagnostics/`, `MEMORY.md` | the assistant |
 
-Keep `Assets/` free of markdown, scripts and assistant notes. No markdown at the
+Keep `Assets/` free of markdown, scripts and assistant notes. The one exception,
+asked for by the owner on 2026-11-29: `Assets/ZBrush/README.md`, the artists' guide
+(Vietnamese) to replacing a high-poly export after editing a `.ZTL`. No markdown at the
 repository root except this file and `README.md`. Markdown that belongs to the
 game (`ThreeDreamGolems/`) or to the Unreal review project (`TDGAssets/`) stays
 with its project.

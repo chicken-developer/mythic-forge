@@ -22,8 +22,12 @@ if _job:
         status = {"asset": job["asset"]}
         try:
             import capture
-            fn = capture.capture_gameready if job.get("mode") == "gameready" else capture.capture_asset
-            kw = {"views": tuple(job["views"])} if job.get("views") and job.get("mode") != "gameready" else {}
+            if job.get("mode") == "shots":                  # close-ups: cameras given by the job (capture_shots)
+                fn = capture.capture_shots
+                kw = {k: job[k] for k in ("shots", "parms", "output", "texture", "wire") if k in job}
+            else:
+                fn = capture.capture_gameready if job.get("mode") == "gameready" else capture.capture_asset
+                kw = {"views": tuple(job["views"])} if job.get("views") and job.get("mode") != "gameready" else {}
             status["report"] = fn(job["hip"], job["asset"], job["out"], hda=job.get("hda"), **kw)
             status["ok"] = True
         except Exception:
