@@ -1,0 +1,20 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/Houdini/hip/building_master.hip",
+ "asset": "med_herbal_store",
+ "views": {
+  "persp": true,
+  "front": true,
+  "side": true,
+  "persp_low": true,
+  "cutaway": true
+ },
+ "time": "2026-11-29 00:04:59",
+ "points": 7010,
+ "prims": 8877,
+ "size": [
+  7.401277780532837,
+  6.7018487602472305,
+  7.163041353225708
+ ],
+ "preview_quality": 1
+}

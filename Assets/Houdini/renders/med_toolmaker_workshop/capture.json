@@ -1,0 +1,20 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/Houdini/hip/building_master.hip",
+ "asset": "med_toolmaker_workshop",
+ "views": {
+  "persp": true,
+  "front": true,
+  "side": true,
+  "persp_low": true,
+  "cutaway": true
+ },
+ "time": "2026-11-29 00:07:48",
+ "points": 18256,
+ "prims": 19868,
+ "size": [
+  11.291691303253174,
+  10.298517480492592,
+  10.451306819915771
+ ],
+ "preview_quality": 1
+}
