@@ -269,3 +269,70 @@ def capture_gameready(hip, asset, out_dir, hda=None, res=(1600, 1200)):
     with open(os.path.join(out_dir, "capture_gameready.json"), "w") as f:
         json.dump(rep, f, indent=1)
     return rep
+
+
+def capture_shots(hip, asset, out_dir, hda=None, shots=(), parms=None, output=2, texture=None, wire=False,
+                  res=(1400, 1000)):
+    """Close-ups for a review: any number of cameras given by position and aim point.
+      shots    [{"name": "eave", "pos": [x, y, z], "aim": [x, y, z], "focal": 50}, ...] (metres)
+      parms    generator parameters set in memory first, e.g. the game overrides
+               {"gameready": 1, "roof_tiles": 0, "bevel_div": 1, "export_mode": 0} (export_mode 0 keeps the palette)
+      output   generator output shown (2 = HIGH)
+      texture  {mat_id: png}: these faces show the texture through their UVs (the roof texture on the roof courses);
+               the other faces keep their colour
+    Writes <out_dir>/<name>.png. Temporary nodes only; nothing is saved."""
+    import math
+    geo = _open(hip, asset)
+    gen = geo.node("generator")
+    for k, v in (parms or {}).items():
+        gen.parm(k).set(v)
+    src = geo.createNode("null", "_shot_src")
+    src.setInput(0, gen, int(output))
+    last = src
+    if texture:
+        mat = hou.node("/mat")
+        m = geo.createNode("material", "_shot_mat")
+        m.setInput(0, last)
+        m.parm("num_materials").set(len(texture))
+        for i, (mid, png) in enumerate(sorted(texture.items()), 1):
+            sh = mat.createNode("principledshader::2.0", "SHOT_" + mid)
+            sh.parm("basecolor_useTexture").set(1)
+            sh.parm("basecolor_texture").set(png)
+            sh.parmTuple("basecolor").set((1, 1, 1))
+            sh.parm("rough").set(0.9)
+            m.parm("group%d" % i).set("@mat_id=" + mid)
+            m.parm("shop_materialpath%d" % i).set(sh.path())
+        cd = geo.createNode("attribwrangle", "_shot_white")       # textured faces: no tint from Cd
+        cd.setInput(0, m)
+        cd.parm("class").set(3)
+        cd.parm("snippet").set('string m = prim(0, "shop_materialpath", @primnum); if (len(m)) v@Cd = {1,1,1};')
+        last = cd
+    else:
+        plain = geo.createNode("attribdelete", "_shot_plain")
+        plain.setInput(0, last)
+        plain.parm("vtxdel").set("uv")
+        last = plain
+    last.setDisplayFlag(True)
+    last.cook(force=True)
+    sv = _viewer()
+    sv.setPwd(geo)
+    vp = sv.curViewport()
+    _setup_viewport(sv, vp)
+    if wire:
+        _shading(vp, hou.glShadingType.SmoothWire)
+    os.makedirs(out_dir, exist_ok=True)
+    rep = {"hip": hip, "asset": asset, "prims": len(last.geometry().prims()), "views": {}}
+    obj = hou.node("/obj")
+    for s in shots:
+        cam = obj.createNode("cam", "shot_cam_" + s["name"])
+        pos, aim = s["pos"], s["aim"]
+        d = [aim[i] - pos[i] for i in range(3)]
+        ln = math.sqrt(sum(c * c for c in d)) or 1.0
+        cam.parmTuple("t").set(pos)
+        cam.parmTuple("r").set((math.degrees(math.asin(d[1] / ln)), math.degrees(math.atan2(-d[0], -d[2])), 0.0))
+        cam.parm("resx").set(res[0])
+        cam.parm("resy").set(res[1])
+        cam.parm("focal").set(float(s.get("focal", 50)))
+        cam.parm("near").set(0.05)
+        rep["views"][s["name"]] = _flip(sv, vp, cam, os.path.join(out_dir, s["name"] + ".png").replace("\\", "/"), res)
+    return rep
