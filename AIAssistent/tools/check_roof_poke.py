@@ -2,7 +2,7 @@
 
   hython tools/check_roof_poke.py <project_root> [asset ...]
 
-For every asset hip (hip/<asset>.hip): takes the LOW output of the generator, shoots a vertical ray at every
+For every building (master hip, preset <asset>): takes the LOW output of the generator, shoots a vertical ray at every
 point of every non-roof primitive and measures how far it sits ABOVE the upper face of a roof slab (parts
 slope / hip) right over it. Points 1 mm .. 0.6 m above count as poking through (further up = standing on the
 roof on purpose, e.g. chimneys). Prints one JSON line: {asset: {part: [prims, max_excess_m, sample_xyz]}}.
@@ -12,6 +12,8 @@ import os
 import sys
 
 import hou
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hbuild import master as MASTER                          # noqa: E402  (hip/building_master.hip)
 
 SKIP = ("slope hip soffit verge ridge_beam chimney chimney_cap dormer_* tower_* pinnacle* canopy awning* "
         "core_top parapet coping")
@@ -44,9 +46,7 @@ v@poke_at = where;
 
 
 def check(root, asset):
-    hou.hipFile.load(os.path.join(root, "hip", asset + ".hip").replace("\\", "/"), suppress_save_prompt=True,
-                     ignore_load_warnings=True)
-    geo = hou.node("/obj/" + asset)
+    geo, _gen = MASTER.load(root, asset)             # the master hip, this building chosen
     gen = geo.node("generator")
     sel = geo.createNode("null", "_poke_low")
     sel.setInput(0, gen, 1)                     # output 1 = LOW
@@ -80,8 +80,7 @@ def check(root, asset):
 
 def main():
     root = sys.argv[1]
-    names = sys.argv[2:] or sorted(f[:-4] for f in os.listdir(os.path.join(root, "hip"))
-                                   if f.endswith(".hip") and not f.startswith("_"))
+    names = sys.argv[2:] or MASTER.names(root)
     out = {}
     for n in names:
         try:

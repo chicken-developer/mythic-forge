@@ -1,5 +1,20 @@
 # Building generator — `bldg::building_generator::2.0`
 
+> MASTER HIP since 2026-11-28: the generator is no HDA any more. The network described below (the 2.0 network
+> plus the native fixes: network boxes `nb_mod_w`, `nb_mod_d`, `nb_native_canopy`, `nb_native_courses`,
+> `nb_native_game`; switches in the tab "Native") is plain nodes in the subnet `/obj/building/generator` of
+> `Assets/Houdini/hip/building_master.hip`; the wall bay and window modules are subnets inside it (three copies
+> of each: window bay, ground-floor window bay, door bay). It is edited in Houdini and saved with the hip. A
+> building is a file in `presets/`, chosen in the tab "Building" (defaults, then the file); there is no hip per
+> building. Read the text below as the description of that network: the `.vfl` names are its wrangles; the
+> build / rebuild commands, the `.hda` files, the Presets tab of the HDA and Houdini Engine use no longer exist.
+> The gothic presets were dropped by game design on 2026-11-28: what the text says about them is history.
+
+> Layout since 2026-11-26: the Houdini files are in `Assets/Houdini` (hip, hda, presets, renders, temp), which is
+> the project root of the tools: `cd Assets/Houdini; hython ../../AIAssistent/tools/hb.py ...`. Sculpts are in
+> `Assets/ZBrush`, Substance files in `Assets/SubstanceDesigner`. Where the text below says `cd Assets`,
+> `sculpt/` or `substance/`, read these.
+
 > Layout since 2026-11-24: this file is in `AIAssistent/docs`, the tools in `AIAssistent/tools`, the 3D
 > workspace (hip, hda, presets, renders, sculpt, substance) in `Assets`, the Unreal review project in
 > `TDGAssets`. Commands run from `Assets/` with the tool path spelled out, e.g.
@@ -7,6 +22,10 @@
 > as `hip/`, `hda/`, `presets/`, `renders/`, `temp/` is relative to `Assets/`.
 
 One generator HDA for the medieval and the gothic buildings; every concept is a preset.
+
+Topology rules for new or changed parts: `AIAssistent/skills/design-hda-building/references/topology-rules.md`
+(2026-11-26). Its section 11 lists where this generator does not follow them yet (parts built to touch and
+inflated before the union, bevel of every hard edge of Boolean results, modules stretched per bay).
 
 References (`img_refs/`, reorganised 2026-11-08):
 - `medievals_refs/` — building concept sheets; each one is a preset (`NormalHouse_03` = `NormalHouse_V1`, same bytes).
@@ -193,7 +212,7 @@ normal, DirectX / green down, MikkT, linear, Copernicus `bakegeometrytextures::2
 per `i@piece`), `T_<asset>_hits.png`, `bake.json`. The bake stops before export when a mesh has a non-finite
 position; `python tools/check_fbx.py <fbx> ...` checks the written files (NaN / inf positions, normals, UVs, bad
 indices, non-triangles; exit code 1 on a defect) — NaN vertices show up in Unreal as long fans through the
-building. Unreal: `TDGAssets/Tools/HBuild/import_render.py` (see its header) imports one asset per editor run and
+building. Unreal (until 2026-11-24, removed with `/Game/HBuild`; the game mesh import is `run_game_batch.py`, see game_pipeline.md): `TDGAssets/Tools/HBuild/import_render.py` (see its header) imports one asset per editor run and
 puts it at its own spot from `TDGAssets/Tools/HBuild/layout.json` (metres; 60 x 50 m grid);
 `python TDGAssets/Tools/HBuild/run_batch.py <UnrealEditor.exe> <asset> ...` runs it for several assets in turn.
 Materials: one instance per slot of `<dest_root>/_Shared/M_HB_Atlas`; base colour = a patch of the Toony Tiny RTS
@@ -212,6 +231,7 @@ python tools/rescale_presets.py [--check]            # medieval presets from the
 hython tools/scale_audit.py . AIAssistent/diagnostics        # concept front view vs. model elevation, same scale
 hython tools/check_timber.py .                        # overlapping timber, covered openings, eave, verge
 hython tools/check_faces.py .                         # coplanar faces of different materials, loose cards
+hython tools/topo_report.py . [preset]                # topology counters (listed, not gated) -> docs/topology_qa.json
 ```
 Previews are Houdini GUI viewport flipbooks, not renders: `tools/hgui/capture_batch.py` starts one fresh
 Houdini GUI per asset (HOUDINI_PATH hook `tools/hgui/houdini_path/scripts/456.py`, packages skipped), flipbooks

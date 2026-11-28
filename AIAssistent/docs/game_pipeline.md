@@ -1,5 +1,19 @@
 # Game pipeline: Houdini -> ZBrush -> Substance Designer -> Unreal (2026-11-23)
 
+> MASTER HIP since 2026-11-28: the game mesh is written by the master hip itself
+> (`Assets/Houdini/hip/building_master.hip`, plain nodes, no HDA). In Houdini: choose the building in the tab
+> "Building" of `/obj/building/generator` and press Export Game FBX (ROP `/out/export_building_game`, take
+> `game`). From the command line: `hython tools/master_hip.py . export [building]`, which also writes
+> `game.json`; `TDGAssets/Tools/HBuild/run_game_batch.py` calls it. Hidden faces are culled in the generator
+> network with the rooms kept. `tools/game_export.py` of section 1 and `tools/bake_asset.py` were deleted on
+> 2026-11-26. The overrides of the take come from `tools/game_export.json` (they are stored in the hip's take
+> `game`: after a change of that file, set them again in the take).
+
+> Layout since 2026-11-26: the Houdini files are in `Assets/Houdini` (hip, hda, presets, renders, temp), which is
+> the project root of the tools: `cd Assets/Houdini; hython ../../AIAssistent/tools/hb.py ...`. Sculpts are in
+> `Assets/ZBrush`, Substance files in `Assets/SubstanceDesigner`. Where the text below says `cd Assets`,
+> `sculpt/` or `substance/`, read these.
+
 > Layout since 2026-11-24: this file is in `AIAssistent/docs`, the tools in `AIAssistent/tools`, the 3D
 > workspace (hip, hda, presets, renders, sculpt, substance) in `Assets`, the Unreal review project in
 > `TDGAssets`. Commands run from `Assets/` with the tool path spelled out, e.g.
@@ -94,3 +108,12 @@ the mesh shows the default checker.
   nearly flat; cloth and glass are flat colours; no moss / plaster-over-brick blending yet.
 - One texture set is 2048 px for 2 m (1024 px/m); the roof silhouette is a flat slab.
 - The Unreal editor returns exit code 139 while quitting after a passed run (report and captures are written).
+
+## All buildings at once (2026-11-24)
+
+`python TDGAssets/Tools/HBuild/run_game_batch.py [--assets a,b] [--skip-export]` runs step 1 (game mesh) and step
+4 (Unreal import) for every preset with `gameready` 1, one after the other. Spots in the review map come from
+`Tools/HBuild/game_layout.json`. About 100 s per building. The 14 medieval buildings are imported this way
+(5 222 - 18 051 triangles each). The LOW / HIGH bake import (`import_render.py`, `/Game/HBuild`, Toony atlas) was
+removed on 2026-11-24; `tools/bake_asset.py` stays as the library `game_export.py` uses.
+

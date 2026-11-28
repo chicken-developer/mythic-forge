@@ -1,16 +1,17 @@
-"""Quick axonometric preview (painter's algorithm, no renderer) of the LOW output of hip/<asset>.hip.
+"""Quick axonometric preview (painter's algorithm, no renderer) of the LOW output of a building (master hip, preset <asset>).
   hython iso.py <Assets root> <out dir> <yaw deg> [asset ...]"""
 import glob, math, os, sys
 import hou, numpy as np
 from PIL import Image, ImageDraw
 root, out, yaw = sys.argv[1], sys.argv[2], math.radians(float(sys.argv[3]))
-names = sys.argv[4:] or [os.path.basename(f)[:-4] for f in sorted(glob.glob(os.path.join(root, "hip", "med_*.hip")))]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+from hbuild import master as MASTER                          # noqa: E402  (hip/building_master.hip)
+names = sys.argv[4:] or [n for n in MASTER.names(root) if n.startswith("med_")]
 os.makedirs(out, exist_ok=True)
 PPM, tilt = 34.0, math.radians(24)
 cy, sy, ct, st = math.cos(yaw), math.sin(yaw), math.cos(tilt), math.sin(tilt)
 for a in names:
-    hou.hipFile.load(os.path.join(root, "hip", a + ".hip").replace("\\", "/"), suppress_save_prompt=True, ignore_load_warnings=True)
-    geo = hou.node("/obj/" + a); n = geo.createNode("null", "_iso"); n.setInput(0, geo.node("generator"), 1)
+    geo, _gen = MASTER.load(root, a); n = geo.createNode("null", "_iso"); n.setInput(0, geo.node("generator"), 1)
     g = n.geometry()
     P = np.array(g.pointFloatAttribValues("P")).reshape(-1, 3)
     x = P[:, 0] * cy - P[:, 2] * sy; z = P[:, 0] * sy + P[:, 2] * cy       # yaw about Y

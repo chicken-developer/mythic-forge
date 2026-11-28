@@ -2,7 +2,7 @@
 
   hython tools/check_timber.py <project_root> [asset ...]
 
-For every asset hip (hip/<asset>.hip) the LOW output is split into its connected parts (point i@piece). Every
+For every building (master hip, preset <asset>) the LOW output is split into its connected parts (point i@piece). Every
 part that lies flat on a wall plane (thin along one of the wall normals) is projected onto that plane; two
 parts collide when their outlines overlap there. Reported per asset:
   overlap   two timber members (or a timber member and a header / sill / sign / pilaster) occupy the same
@@ -19,6 +19,8 @@ import os
 import sys
 
 import hou
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hbuild import master as MASTER                          # noqa: E402  (hip/building_master.hip)
 import numpy as np
 
 TIMBER = ("timber_post", "timber_plate", "timber_rail", "timber_brace", "timber_gable")
@@ -70,9 +72,7 @@ def area(poly):
 
 
 def check(root, asset):
-    hou.hipFile.load(os.path.join(root, "hip", asset + ".hip").replace("\\", "/"), suppress_save_prompt=True,
-                     ignore_load_warnings=True)
-    geo = hou.node("/obj/" + asset)
+    geo, _gen = MASTER.load(root, asset)             # the master hip, this building chosen
     gen = geo.node("generator")
     if geo.node("generator").parm("gameready"):       # per-piece check: needs the unwelded output
         geo.node("generator").parm("gameready").set(0)
@@ -201,8 +201,7 @@ def check(root, asset):
 
 def main():
     root = sys.argv[1]
-    names = sys.argv[2:] or sorted(f[:-4] for f in os.listdir(os.path.join(root, "hip"))
-                                   if f.endswith(".hip") and not f.startswith("_"))
+    names = sys.argv[2:] or MASTER.names(root)
     out = {}
     for n in names:
         try:

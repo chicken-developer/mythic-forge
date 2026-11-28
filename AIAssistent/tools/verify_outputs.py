@@ -1,17 +1,16 @@
-"""hython tools/verify_outputs.py <Assets root> -> JSON: per asset hip, cook HDA outputs 1 (LOW) and 2 (HIGH),
-compare counts, check that walls / roof planes are not bevelled, and report the HDA's output count."""
-import glob, json, os, sys
+"""hython tools/verify_outputs.py <project_root> -> JSON: per building (master hip, each preset), cook the
+generator outputs 1 (LOW) and 2 (HIGH), compare counts, check that walls / roof planes are not bevelled, and
+report the generator's output count."""
+import json, os, sys
 import hou
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hbuild import master as MASTER                          # noqa: E402  (hip/building_master.hip)
 
 root = sys.argv[1]
 res = {}
-for hip in sorted(glob.glob(root + "/hip/*.hip")):
-    n = os.path.splitext(os.path.basename(hip))[0]
-    if n.startswith("_"):
-        continue
-    hou.hipFile.load(hip.replace("\\", "/"), suppress_save_prompt=True, ignore_load_warnings=True)
-    gen = hou.node("/obj/%s/generator" % n)
-    r = {"type": gen.type().name(), "max_outputs": gen.type().maxNumOutputs(),
+for n in MASTER.names(root):
+    _geo, gen = MASTER.load(root, n)
+    r = {"type": gen.type().name(), "max_outputs": len(gen.outputConnectors()),
          "preview_quality": gen.evalParm("preview_quality")}
     for idx, tag in ((1, "low"), (2, "high")):
         try:

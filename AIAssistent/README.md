@@ -1,7 +1,8 @@
 # AIAssistent
 
 What the AI assistant writes and reads. Nothing here is opened by an artist; the
-3D workspace is `../Assets`, the Unreal review project is `../TDGAssets`.
+3D workspace is `../Assets` (one folder per software: `Houdini`, `ZBrush`, `SubstanceDesigner`, `Blender`; plus
+`img_refs`), the Unreal review project is `../TDGAssets`.
 
 | Folder / file | Content |
 | --- | --- |
@@ -9,30 +10,41 @@ What the AI assistant writes and reads. Nothing here is opened by an artist; the
 | `design/` | the owner's design exports (`Dev.md`, `Overview.md`: they win over `ThreeDreamGolems/Docs`) and art / tech briefs |
 | `docs/` | asset pipeline documentation: [building_generator.md](docs/building_generator.md), [game_pipeline.md](docs/game_pipeline.md), [review_log.md](docs/review_log.md), [hou_api_notes.md](docs/hou_api_notes.md), [assets_layout.md](docs/assets_layout.md); `mesh_qa.json` is written by the QA tools |
 | `specs/` | one spec per building preset |
-| `tools/` | asset pipeline code: `hbuild/` (Python + VEX source of the building generator HDA), `hb.py`, mesh QA (`qa_report.py`, `qa_gate.py`, `qa_tune.py`), exports (`bake_asset.py`, `game_export.py`), `tilesculpt/` (ZBrush), `substance/` (Substance Designer), `hgui/` (Houdini GUI captures) |
+| `tools/` | asset pipeline code: `master_hip.py` (game export from the master hip; `hbuild/master.py` opens the hip and chooses a building), `hbuild/` (helpers: scene cameras, in-hip export nodes, QA counters; no generator source since 2026-11-26), `hb.py` (read-only checks: validate, netdump, inspect, apicheck), mesh QA (`qa_report.py`, `qa_gate.py`, `qa_tune.py`), topology check for any mesh (`topo_report.py`, `hbuild/topoqa.py`, thresholds `topo_qa.json`), exports (`bake_asset.py`, `game_export.py`), `tilesculpt/` (ZBrush), `substance/` (Substance Designer), `hgui/` (Houdini GUI captures) |
+| `tools/blender/` | scripted Blender pipeline (headless build, bake, export): `blib/` library, `bakery/` asset; see [blender_pipeline.md](docs/blender_pipeline.md) |
 | `repo_tools/` | repository checks: `audit_paths.py`, `sync_design_docs.py` |
-| `diagnostics/` | batch and diagnostic scripts for the generator: `full_round.sh`, `gr_pipeline.sh`, `blocking_dump.py`, `try_grid.py`, ... |
-| `skills/` | `design-hda-building` skill |
+| `diagnostics/` | scale audit of the buildings against their concepts (`scale_audit.py`, `measure_models.py`, `crop_grid.py`, `iso.py`, results), hip fingerprints (`snapshot.py`, `partdiff.py`), `run_capture.py` (Houdini GUI captures), `blender_full_round.sh`. The weld / bevel diagnosis scripts and the rounds of the 2.0 generator were deleted on 2026-11-26 |
+| `skills/` | `design-hda-building` skill; its [topology-rules.md](skills/design-hda-building/references/topology-rules.md) holds the topology rules for every mesh the pipelines make (drawn from `Topology.pdf` in this folder) |
 
 ## Running the asset pipeline
 
-Every tool takes the 3D workspace as its project root. Run from `Assets/`:
+Every Houdini tool takes `Assets/Houdini` as its project root. Run from there:
+
+The logic of the buildings is in ONE Houdini scene since 2026-11-28, the master hip:
+`Assets/Houdini/hip/building_master.hip`, network as plain nodes in `/obj/building/generator` (no HDA, no hip per
+building). It is edited in Houdini and saved with the hip. A building is a file `presets/<building>.json`, chosen in
+the tab "Building" of the generator, which also saves the values back and exports the game FBX. The tools open the
+hip read-only (`hbuild/master.py`) and never save it.
 
 ```bash
-cd Assets
-hython ../AIAssistent/tools/hb.py generator --hda hda/bldg_building_generator.hda --presets-dir presets
-hython ../AIAssistent/tools/hb.py asset --hda hda/bldg_building_generator.hda --preset presets/med_tavern.json --hip hip/med_tavern.hip --renders renders/med_tavern
-hython ../AIAssistent/tools/qa_report.py . med_tavern
-python ../AIAssistent/tools/qa_gate.py .
-hython ../AIAssistent/tools/game_export.py . med_tavern
+cd Assets/Houdini
+hython ../../AIAssistent/tools/master_hip.py . list                # the buildings (preset files)
+hython ../../AIAssistent/tools/master_hip.py . export med_tavern   # the hip's ROP -> TDGAssets/SourceAssets/HBuildGame
+hython ../../AIAssistent/tools/qa_report.py . med_tavern           # measures the master hip with that building chosen
+python ../../AIAssistent/tools/qa_gate.py .
+hython ../../AIAssistent/tools/topo_report.py . med_tavern
 ```
 
-Results land in the workspace (`Assets/hip`, `hda`, `renders`, `sculpt`,
-`substance`) and in `TDGAssets/SourceAssets`; reports for the assistant land in
-`AIAssistent/docs`. Scratch files and logs go to `Assets/temp` (git-ignored).
+The Python / VEX source of the 2.0 generator (the origin of the master), `game_export.py`, `bake_asset.py` and the
+`hb.py generator|asset|regress|selftest|docs` commands were deleted on 2026-11-26; git history keeps them.
 
-A full round after a generator change (HDA, 17 hips, QA, previews, gate; about
-40 minutes): `bash AIAssistent/diagnostics/full_round.sh`.
+Results land in the workspace (`Assets/Houdini/presets`, `renders`; `Assets/ZBrush`;
+`Assets/SubstanceDesigner`; `Assets/Blender`) and in `TDGAssets/SourceAssets`; reports for the
+assistant land in `AIAssistent/docs`. Scratch files and logs go to `Assets/Houdini/temp` and
+`Assets/Blender/temp` (git-ignored). `hbuild/paths.py` knows these folders.
+
+A round after a change of the master hip (saved in Houdini): `qa_report.py .`, `qa_gate.py .`, captures with
+`python AIAssistent/diagnostics/run_capture.py <asset>`, then `master_hip.py . export`.
 
 The review log and older sections of MEMORY.md keep the paths of their day
 (`Assets/tools`, `Assets/docs`, `Assets/_render`, `temp/scale_audit`): read them

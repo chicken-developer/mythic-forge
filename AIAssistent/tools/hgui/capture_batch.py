@@ -1,6 +1,6 @@
 """Viewport captures, one fresh Houdini GUI process per asset (a long GUI session that loads many
 assets crashed the viewport driver on this machine). Each child process gets HOUDINI_PATH with
-tools/hgui/houdini_path (456.py hook), loads the asset hip, flipbooks persp/front/side/persp_low
+tools/hgui/houdini_path (456.py hook), loads the master hip, chooses the building, flipbooks persp/front/side/persp_low
 through the asset's cameras (capture.py) and exits. No ROP / Karma / Mantra.
 
     run(root, assets, houdini_exe, log)  -> {asset: status}
@@ -55,8 +55,8 @@ def _run(root, assets, houdini_exe, log, timeout, mode=None):
     res = {}
     os.makedirs(root + "/temp/capture_jobs", exist_ok=True)
     for a in assets:
-        job = {"hip": "%s/hip/%s.hip" % (root, a), "asset": a, "out": "%s/renders/%s" % (root, a),
-               "hda": root + "/hda/bldg_building_generator.hda",
+        # one hip for every building: capture.py chooses the building `a` in it (hbuild/master.py)
+        job = {"hip": "%s/hip/building_master.hip" % root, "asset": a, "out": "%s/renders/%s" % (root, a),
                "status": "%s/temp/capture_jobs/%s.status.json" % (root, a), "hgui": HERE, "mode": mode}
         jf = "%s/temp/capture_jobs/%s.json" % (root, a)
         with open(jf, "w", encoding="utf-8") as f:

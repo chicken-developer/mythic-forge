@@ -21,7 +21,7 @@ import time
 import traceback
 
 REPO = "E:/Repos/mythic-forge"
-ROOT = REPO + "/Assets"
+ROOT = REPO + "/Assets/Houdini"
 TOOLS = REPO + "/AIAssistent/tools"
 HYTHON = "E:/SideFX/Houdini 22.0.368/bin/hython.exe"
 JOBS = ROOT + "/temp/hb_jobs"

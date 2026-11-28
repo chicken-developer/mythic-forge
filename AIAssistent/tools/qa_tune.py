@@ -6,10 +6,10 @@ What is left on a building after the generator's own cleaning are crumbs of the 
 meet within a fraction of a millimetre (the foot of an arch, a post on a plate, a sill against a frame). They
 react to the weld tolerances without a pattern: a value that clears one building breaks another (2026-11-24:
 weld_inflate 0.0004 clears med_toolmaker_workshop and gives med_normal_house_c 40 faces). So the tolerances
-are tried per preset: one parm at a time around its default, in memory, on hip/<asset>.hip.
+are tried per preset: one parm at a time around its default, in memory, on the master hip with the building chosen.
 The best variant = no visible face in the blocking classes of tools/qa_gate.json, then fewest visible
 unbevelled faces, then fewest hidden offences. `--write` puts it into presets/<asset>.json ("parms"); rebuild
-the hip afterwards (hb.py asset). A preset that already passes is left alone.
+nothing: the master hip reads the preset file when the building is chosen. A preset that already passes is left alone.
 The result holds for this generator build only: after a change of the generator run the gate again and tune
 the presets that fail.
 """
@@ -38,9 +38,8 @@ def main():
     import hou
     gate = json.load(open(os.path.join(HERE, "qa_gate.json"), encoding="utf-8"))
     blocking = [k for k in gate["blocking"] if not k.startswith("_")]
-    hou.hipFile.load(os.path.join(root, "hip", asset + ".hip").replace("\\", "/"), suppress_save_prompt=True,
-                     ignore_load_warnings=True)
-    gen = hou.node("/obj/%s/generator" % asset)
+    from hbuild import master as MASTER
+    _geo, gen = MASTER.load(root, asset)             # the master hip, this building chosen; never saved
     rows = []
     for var in VARIANTS:
         old = {k: gen.parm(k).eval() for k in var}

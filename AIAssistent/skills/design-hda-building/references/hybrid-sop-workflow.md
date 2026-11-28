@@ -39,6 +39,7 @@ For unsupported combinations, reject with a clear error. Do not silently replace
 
 ## 4. Bevel, normals and level of detail
 
+- Topology rules (polygon types, edge flow, poles, bevels, Booleans, manifold, curved surfaces) are in [topology-rules.md](topology-rules.md); its section 9 maps the modelling operations to Houdini nodes.
 - Tag bevel candidates by semantic edge group before `PolyBevel`; avoid beveling every edge after arbitrary Boolean operations.
 - Clamp bevel width relative to the local minimum feature thickness and neighboring edges. Test corners, narrow window frames, tile ends, tower tips and roof intersections.
 - Inspect silhouettes and shading at fixed gameplay camera distance. A higher polygon count is not equivalent to better stylized quality.

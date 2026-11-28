@@ -1,0 +1,20 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/Houdini/hip/building_master.hip",
+ "asset": "med_normal_house_c",
+ "views": {
+  "persp": true,
+  "front": true,
+  "side": true,
+  "persp_low": true,
+  "cutaway": true
+ },
+ "time": "2026-11-29 00:07:21",
+ "points": 15923,
+ "prims": 19152,
+ "size": [
+  8.401168823242188,
+  10.054089799523354,
+  7.857943773269653
+ ],
+ "preview_quality": 1
+}

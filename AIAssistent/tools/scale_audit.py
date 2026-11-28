@@ -15,11 +15,13 @@ import os
 import sys
 
 import hou
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hbuild import master as MASTER                          # noqa: E402  (hip/building_master.hip)
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT, OUT = sys.argv[1], sys.argv[2]
-REFS = os.path.join(ROOT, "img_refs", "medievals_refs")
+REFS = os.path.join(os.path.dirname(os.path.abspath(ROOT)), "img_refs", "medievals_refs")   # <workspace>/img_refs
 PPM = 40.0                                  # output pixels per metre
 
 # px = pixel positions in the concept sheet. ground / top / ridge / eave / storey are y; wall / roof are x pairs.
@@ -86,9 +88,7 @@ def font(size):
 
 def elevation(asset, wall_top_ref=False):
     """Front elevation (camera on +Z) of the LOW output -> (image, x_min_m, y_max_m, model numbers)."""
-    hou.hipFile.load(os.path.join(ROOT, "hip", asset + ".hip").replace("\\", "/"), suppress_save_prompt=True,
-                     ignore_load_warnings=True)
-    geo_node = hou.node("/obj/" + asset)
+    geo_node, _gen = MASTER.load(ROOT, asset)        # the master hip, this building chosen
     gen = geo_node.node("generator")
     sel = geo_node.createNode("null", "_audit_low")
     sel.setInput(0, gen, 1)

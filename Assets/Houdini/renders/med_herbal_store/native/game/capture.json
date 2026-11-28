@@ -1,0 +1,19 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/temp/native/med_herbal_store_game.hip",
+ "asset": "med_herbal_store",
+ "views": {
+  "inside": true,
+  "eave": true,
+  "persp_low": true,
+  "cutaway": true
+ },
+ "time": "2026-11-26 02:31:02",
+ "points": 4472,
+ "prims": 8104,
+ "size": [
+  7.401273965835571,
+  6.701852813363075,
+  7.175929307937622
+ ],
+ "preview_quality": 1
+}

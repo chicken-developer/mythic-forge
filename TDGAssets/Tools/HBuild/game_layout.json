@@ -1,0 +1,5 @@
+{
+  "_doc": "Where run_game_batch.py puts each game mesh in /Game/HBuildGame/Maps/L_HBuildGame_Review: the n-th game-ready preset (sorted by name) stands at column n mod columns, row n div columns, spacing_m apart (X east, Y north). Each asset brings its own 60 m ground slab, so 60 m makes one closed floor.",
+  "columns": 5,
+  "spacing_m": 60
+}

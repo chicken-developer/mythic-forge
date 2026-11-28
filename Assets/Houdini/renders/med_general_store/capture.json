@@ -1,0 +1,20 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/Houdini/hip/building_master.hip",
+ "asset": "med_general_store",
+ "views": {
+  "persp": true,
+  "front": true,
+  "side": true,
+  "persp_low": true,
+  "cutaway": true
+ },
+ "time": "2026-11-29 00:04:29",
+ "points": 8890,
+ "prims": 10692,
+ "size": [
+  8.80085039138794,
+  6.951810970902443,
+  7.750779151916504
+ ],
+ "preview_quality": 1
+}

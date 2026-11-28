@@ -16,6 +16,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from hbuild import paths as HP                 # noqa: E402  (pure Python: where sculpts / graphs live)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_EXE = r"C:\Program Files\Adobe\Adobe Substance 3D Designer\Adobe Substance 3D Designer.exe"
 
@@ -44,6 +47,8 @@ def expand(obj, root):
         return {k: expand(v, root) for k, v in obj.items()}
     if isinstance(obj, list):
         return [expand(v, root) for v in obj]
+    if isinstance(obj, str) and obj.startswith("@sculpt/"):          # the tile sculpts: <workspace>/ZBrush
+        return os.path.join(HP.sculpt_dir(root), obj[len("@sculpt/"):]).replace("\\", "/")
     if isinstance(obj, str) and obj.startswith("@"):
         return os.path.join(root, obj[1:]).replace("\\", "/")
     return obj
@@ -70,7 +75,7 @@ def main():
     else:
         with open(os.path.join(HERE, "materials", a.material + ".json"), encoding="utf-8") as f:
             desc = json.load(f)
-        out = os.path.join(root, "substance")
+        out = HP.substance_dir(root)                                # <workspace>/SubstanceDesigner
         os.makedirs(out, exist_ok=True)
         job.update(graph=expand(desc["graph"], root), sbs=os.path.join(out, a.material + ".sbs").replace("\\", "/"),
                    sbsar=os.path.join(out, a.material + ".sbsar").replace("\\", "/"))

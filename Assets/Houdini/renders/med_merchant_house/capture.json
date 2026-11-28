@@ -1,0 +1,20 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/Houdini/hip/building_master.hip",
+ "asset": "med_merchant_house",
+ "views": {
+  "persp": true,
+  "front": true,
+  "side": true,
+  "persp_low": true,
+  "cutaway": true
+ },
+ "time": "2026-11-29 00:05:54",
+ "points": 20399,
+ "prims": 21803,
+ "size": [
+  8.10085153579712,
+  9.220572128891945,
+  7.148308992385864
+ ],
+ "preview_quality": 1
+}

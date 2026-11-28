@@ -1,6 +1,0 @@
-// OUTPUT / canopy parts (run over primitives): keep only canopy geometry (porch roof slab, awning sheets,
-// canopy wall plate / beams) as the reference for canopy_clear.vfl. Timber plates and gable members count
-// too: a header right under a plate would sit inside it, and the plate is the lintel there.
-string p = s@part;
-if (p != "canopy" && p != "awning" && p != "awning_under" && p != "beam" && p != "timber_plate" && p != "timber_gable")
-    removeprim(0, @primnum, 1);

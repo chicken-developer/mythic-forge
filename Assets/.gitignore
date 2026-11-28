@@ -48,5 +48,12 @@ Desktop.ini
 
 # Tile sculpts (tools/tilesculpt): the ZBrush high-poly export is re-exported from the .ZTL, and zbrush_run.py
 # keeps one previous generation next to each result.
-sculpt/**/*_high.obj
-sculpt/**/*.prev
+ZBrush/**/*_high.obj
+ZBrush/**/*.prev
+
+# Third-party course material (109 lesson hips of a procedural house course, limited-commercial files): the
+# owner's local reference, not ours to publish. Keep it out of the repository.
+Houdini/SampleHips/
+
+# Blender keeps one previous save next to each .blend.
+*.blend1

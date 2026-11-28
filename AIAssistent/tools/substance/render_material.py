@@ -22,6 +22,8 @@ import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+from hbuild import paths as HP                 # noqa: E402  (pure Python: where the graphs live)
 SD = os.environ.get("SD_DIR") or r"C:\Program Files\Adobe\Adobe Substance 3D Designer"
 PY = sys.executable if os.path.basename(sys.executable).lower().startswith("python") else \
     os.path.join(os.path.dirname(os.path.dirname(sys.executable)), "python313", "python.exe")
@@ -55,8 +57,8 @@ def main():
     root = os.path.abspath(a.root)
     with open(os.path.join(HERE, "materials", a.material + ".json"), encoding="utf-8") as f:
         desc = json.load(f)
-    sbs = os.path.join(root, "substance", a.material + ".sbs")
-    sbsar = os.path.join(root, "substance", a.material + ".sbsar")
+    sbs = os.path.join(HP.substance_dir(root), a.material + ".sbs")
+    sbsar = os.path.join(HP.substance_dir(root), a.material + ".sbsar")
     if not a.skip_build:
         for p in (sbs, sbsar):
             if os.path.exists(p):

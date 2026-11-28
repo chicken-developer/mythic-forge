@@ -536,3 +536,60 @@ med_artisan_house, med_mixed_shop, med_craft_guild_hall. Seen on med_artisan_hou
 corner post meets the plate at the eave (not an open edge by the QA; not investigated).
 The game mesh of med_tavern was not exported again: its shell did not change (same QA numbers as on 2026-11-23).
 Not done: seams on med_weapon_guild / med_mixed_shop, game export of the other 13 presets, gothic conversion.
+
+## TDGAssets brought up to date, old packages removed — 2026-11-24
+
+Before: only med_tavern in `/Game/HBuildGame` was current. `/Game/HBuild` (LOW / HIGH + baked normal maps of the
+14 medieval buildings) came from older scenes: every `hip_sha256` in its `bake.json` differed from the current hip.
+
+Done:
+- Game meshes of all 14 medieval presets exported and imported with `TDGAssets/Tools/HBuild/run_game_batch.py`
+  (new; one Houdini export, then one editor run per asset, never both at once). Each asset stands on its own
+  60 m spot in `/Game/HBuildGame/Maps/L_HBuildGame_Review` (`game_layout.json`), five captures each in
+  `TDGAssets/RenderTests/HBuildGame/<asset>/`, overview in `RenderTests/HBuildGame/review_overview.png`.
+  All 14 reports `pass` (triangle count and size as exported). 170895 triangles in total.
+- Kingdom: the 17 blockout meshes re-exported from the current scenes (`export_hip_buildings.py`, export version
+  5: a game-ready preset is exported as its game mesh, 5 - 26 k triangles, instead of the 70 - 200 k HIGH shell
+  with instanced tiles; the three gothic presets as before), `/Game/Kingdom/Maps/L_Kingdom_Main` rebuilt (report
+  `pass`, 199 buildings placed, 0 warnings), then `Tools/DreamDemo/build_all.sh` rerun (all six steps OK) because
+  the Kingdom tool respawns the map's lighting.
+- Removed (owner's choice): `/Game/HBuild` and `/Game/Levels/NewMap`, `/Game/HBuildToony` and the third-party pack
+  `/Game/Toony_Tiny_RTS_Set_UE5` only it used, `/Game/Medieval15`, `/Game/CatalogShared`; with them
+  `SourceAssets/HBuild`, `RenderTests/HBuild` and the tools of that import (`Tools/HBuild/import_render.py`,
+  `run_batch.py`, `atlas.json`, `layout.json`, `diag_shadow.py`). The project's default and editor startup map
+  is now `/Game/HBuildGame/Maps/L_HBuildGame_Review`.
+- Checked in the editor after the removal: no package depends on anything in the removed folders; the review map
+  opens with 14 buildings. Missing references that were there before and still are: inside the third-party packs
+  (`Stylized_Village` -> `IcePalace`, `LevelPrototyping` -> `DemoTemplate`).
+
+QA of the game meshes (`bevel_div` 1, roof as one slab; measured by `game_export.py` on exactly what is exported):
+
+| preset | game mesh triangles | visible blocking faces | visible unbevelled | bevel share |
+|---|---|---|---|---|
+| med_artisan_house | 12776 | nonmanifold 12 | 49 | 98.9 % |
+| med_craft_guild_hall | 13293 | zfight 2, backtoback 2 | 42 | 99.4 % |
+| med_food_shop | 7990 | - | 36 | 99.4 % |
+| med_forgehouse | 10892 | - | 43 | 99.6 % |
+| med_general_store | 8343 | - | 43 | 98.8 % |
+| med_herbal_store | 6862 | - | 45 | 99.6 % |
+| med_material_storage | 5222 | - | 44 | 99.6 % |
+| med_merchant_house | 15443 | nonmanifold 1 | 26 | 99.9 % |
+| med_mixed_shop | 16259 | - | 39 | 99.9 % |
+| med_normal_house_b | 11934 | - | 24 | 99.8 % |
+| med_normal_house_c | 12869 | - | 37 | 99.8 % |
+| med_tavern | 17158 | - | 32 | 99.8 % |
+| med_toolmaker_workshop | 13803 | nonmanifold 1 | 31 | 99.8 % |
+| med_weapon_guild | 18051 | backtoback 2 | 74 | 98.9 % |
+
+The production gate (14 of 14) is measured on the HIGH output. The game variant is a different cook: five
+buildings have a few visible blocking faces of their own (table). Not tuned for the game variant yet.
+
+Seen in the captures and NOT fixed:
+- On large roof faces part of the slope is lighter than the rest (med_artisan_house): those roof polygons are in
+  `bevel_faces` (edge mask R = 1 on 45 % of the roof vertices of that mesh), so the edge-wear lift of the material
+  applies to them. `bevel_tag.vfl` tags by the length of `n0`; these faces need a look.
+- The first import of med_artisan_house was captured with the old med_tavern still standing on the same spot;
+  it was imported again once the spot was free.
+Not done: game meshes for the three gothic presets (they are not game-ready), Kingdom buildings still use flat
+colours (no tiling materials there).
+

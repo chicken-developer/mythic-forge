@@ -1,9 +1,0 @@
-// QA / init (run over detail): zero every counter so meshqa.py always finds them.
-string names[] = {"qa_open", "qa_nonmanifold", "qa_zero_area", "qa_concave", "qa_zfight",
-                  "qa_backtoback", "qa_unbevelled", "qa_no_material", "qa_zero_uv",
-                  "qa_buried", "qa_ngon", "qa_runaway", "qa_far", "qa_crease", "qa_thin", "qa_hidden", "qa_coarse",
-                  "qa_hidden_open", "qa_hidden_nonmanifold", "qa_hidden_zero_area", "qa_hidden_concave", "qa_hidden_zfight", "qa_hidden_backtoback", "qa_hidden_unbevelled", "qa_hidden_zero_uv"};
-foreach (string nm; names) setdetailattrib(0, nm, 0, "set");
-// lengths in metres (visible faces only): bevelled edges, hard edges left, edges of parts too thin to bevel
-string lens[] = {"qa_bevel_m", "qa_unbev_m", "qa_thin_m", "qa_coarse_m"};
-foreach (string nm; lens) setdetailattrib(0, nm, 0.0, "set");

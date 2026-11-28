@@ -1,7 +1,9 @@
+"""hython partdiff.py <master hip A> <master hip B> <building>: parts whose face count or bounds differ."""
 import sys, hou, collections
 def parts(hip, asset):
     hou.hipFile.load(hip, suppress_save_prompt=True, ignore_load_warnings=True)
-    geo = hou.node("/obj/" + asset); n = geo.createNode("null", "_d"); n.setInput(0, geo.node("generator"), 1)
+    hou.session.bldg_apply(None, asset)              # each hip brings its own bldg_apply
+    geo = hou.node("/obj/building"); n = geo.createNode("null", "_d"); n.setInput(0, geo.node("generator"), 1)
     g = n.geometry(); d = collections.defaultdict(lambda: [0, [1e9]*3, [-1e9]*3])
     for pr, s in zip(g.prims(), g.primStringAttribValues("part")):
         e = d[s]; e[0] += 1

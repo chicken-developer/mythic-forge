@@ -1,7 +1,0 @@
-// MASKS (run over vertices, Unreal mode): per-vertex-per-face colours so flat faces stay clean.
-// R edge = bevel strip, G recess = reveals / soffits, B ground dirt (linear in height, so it interpolates
-// correctly), Alpha = per-piece random for colour variation.
-float h = clamp(v@P.y / max(ch("../dirt_h"), 1e-3), 0, 1);
-int   pc = prim(0, "piece", @primnum);
-v@Cd = set(inprimgroup(0, "bevel_faces", @primnum), inprimgroup(0, "recess_faces", @primnum), 1.0 - h);
-f@Alpha = rand(pc + chi("../seed") * 7919);

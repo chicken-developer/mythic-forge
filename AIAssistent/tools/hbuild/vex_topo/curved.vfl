@@ -1,0 +1,21 @@
+// TOPO / curved (run over primitives): i@t_curved = 1 when the face lies on a curved surface (level B of the
+// topology rules): at least two of its edges meet a neighbour at an angle between flat_tol and smooth_max.
+// One such edge is not enough (a flat face next to a slightly tilted one). Bevel strips are not curved surfaces
+// and do not make their neighbours curved.
+i@t_curved = 0;
+if (i@t_bevel) return;
+float lo = radians(ch("../CTRL/flat_tol")), hi = radians(ch("../CTRL/smooth_max"));
+vector n = prim_normal(0, @primnum, 0.5, 0.5);
+int h0 = primhedge(0, @primnum), h = h0, smooth = 0, guard = 0;
+do {
+    if (hedge_equivcount(0, h) == 2) {
+        int pr2 = hedge_prim(0, hedge_nextequiv(0, h));
+        if (!prim(0, "t_bevel", pr2)) {
+            float a = acos(clamp(dot(n, prim_normal(0, pr2, 0.5, 0.5)), -1.0, 1.0));
+            if (a > lo && a < hi) smooth++;
+        }
+    }
+    h = hedge_next(0, h);
+} while (h != h0 && h >= 0 && guard++ < 100000);
+i@t_curved = smooth >= 2;
+if (i@t_curved) setdetailattrib(0, "topo_curved_faces", 1, "add");
