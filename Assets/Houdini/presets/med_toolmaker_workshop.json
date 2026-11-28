@@ -297,6 +297,7 @@
   "eave_beam": 0.18,
   "quoin_h": 0.42,
   "gameready": 1,
-  "keep_interior": 0
+  "keep_interior": 0,
+  "roof_trim_low_parts": ""
  }
 }
