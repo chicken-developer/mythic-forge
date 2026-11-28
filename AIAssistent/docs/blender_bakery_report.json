@@ -1,0 +1,158 @@
+{
+ "Bakery_Building": {
+  "texture_px": 512,
+  "uv_coverage": 0.857,
+  "bake_seconds": 8.1,
+  "maps": [
+   "T_Bakery_Building_BC.png",
+   "T_Bakery_Building_N.png",
+   "T_Bakery_Building_N_DX.png",
+   "T_Bakery_Building_ORM.png",
+   "T_Bakery_Building_E.png"
+  ],
+  "mesh": {
+   "triangles": 4182,
+   "vertices": 4384,
+   "uv_min": [
+    0.00146484375,
+    0.00146484375
+   ],
+   "uv_max": [
+    0.997930645942688,
+    0.9974340796470642
+   ],
+   "size_m": [
+    8.35,
+    7.198,
+    6.4
+   ],
+   "degenerate_tris": 0,
+   "zero_uv_tris": 0,
+   "surface_m2": 399.65,
+   "texel_density_px_per_m": {
+    "median": 24.2,
+    "p05": 22.6,
+    "p95": 31.4
+   },
+   "open_edges": 4138,
+   "nonmanifold_edges": 64,
+   "loose_verts": 0,
+   "sharp_edges": 1644
+  }
+ },
+ "Bakery_Props": {
+  "texture_px": 256,
+  "uv_coverage": 0.866,
+  "bake_seconds": 2.4,
+  "maps": [
+   "T_Bakery_Props_BC.png",
+   "T_Bakery_Props_N.png",
+   "T_Bakery_Props_N_DX.png",
+   "T_Bakery_Props_ORM.png"
+  ],
+  "mesh": {
+   "triangles": 7645,
+   "vertices": 8442,
+   "uv_min": [
+    0.001953125,
+    0.001953125
+   ],
+   "uv_max": [
+    0.9979979991912842,
+    0.9699706435203552
+   ],
+   "size_m": [
+    8.909,
+    8.664,
+    3.884
+   ],
+   "degenerate_tris": 0,
+   "zero_uv_tris": 0,
+   "surface_m2": 97.57,
+   "texel_density_px_per_m": {
+    "median": 53.2,
+    "p05": 28.5,
+    "p95": 120.9
+   },
+   "open_edges": 6315,
+   "nonmanifold_edges": 2,
+   "loose_verts": 0,
+   "sharp_edges": 1313
+  }
+ },
+ "source": {
+  "building": {
+   "px_per_m": 193.2004784969862,
+   "islands": 1011,
+   "faces": 2025,
+   "skipped": 6,
+   "skipped_in": {
+    "roof:dup": 6
+   },
+   "sharp_edges": 1644,
+   "area_m2": 331.7208512736891,
+   "materials": [
+    "stone",
+    "plaster",
+    "timber",
+    "timber_planks",
+    "iron",
+    "glow",
+    "pane",
+    "tile",
+    "soot",
+    "chimney",
+    "brick",
+    "cloth",
+    "shingle",
+    "bread",
+    "crate",
+    "stone_step"
+   ],
+   "tris": 4182,
+   "verts": 4384,
+   "seconds": 0.4
+  },
+  "props": {
+   "px_per_m": 339.9994437033114,
+   "islands": 200,
+   "faces": 4532,
+   "skipped": 0,
+   "skipped_in": {},
+   "sharp_edges": 1313,
+   "area_m2": 28.547113830824337,
+   "materials": [
+    "crate",
+    "crate_frame",
+    "bread",
+    "wicker",
+    "barrel",
+    "iron",
+    "straw",
+    "slate",
+    "soil",
+    "leaf",
+    "ivy",
+    "flower"
+   ],
+   "tris": 7645,
+   "verts": 8442,
+   "seconds": 0.1
+  },
+  "preview": {
+   "px_per_m": 106.118143914652,
+   "islands": 6,
+   "faces": 14,
+   "skipped": 0,
+   "skipped_in": {},
+   "sharp_edges": 16,
+   "area_m2": 87.75681587163145,
+   "materials": [
+    "paving"
+   ],
+   "tris": 37,
+   "verts": 26,
+   "seconds": 0.0
+  }
+ }
+}
