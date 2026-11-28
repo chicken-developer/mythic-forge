@@ -1,0 +1,46 @@
+// TOPO / points (run over points). Counters = numbers of points, in the point group of the same name; one face
+// at each of them also goes into the primitive group <name>_at (to list the parts they are on).
+//   topo_pole6        point with pole_edges or more edges, anywhere (harmless on a flat face)   rule 3
+//   topo_pole_curved  the same on a curved surface                                             rule 3
+//   topo_inline       exactly two hard edges meet here and run straight on: a point in the
+//                     middle of a straight outer edge                                          rule 5.6
+//   topo_redundant    the same with no other edge at all: the point can simply go              rule 5.6
+void hit(string name; int pt; int pr; int vis) {
+    if (vis) {
+        setpointgroup(0, name, pt, 1);
+        setprimgroup(0, name + "_at", pr, 1);
+        setdetailattrib(0, name, 1, "add");
+    } else setdetailattrib(0, name + "_hidden", 1, "add");
+}
+
+int nbs[] = neighbours(0, @ptnum);
+int prs[] = pointprims(0, @ptnum);
+if (len(prs) == 0) return;
+int vis = 0, curved = 0;
+foreach (int pr; prs) {
+    if (prim(0, "t_vis", pr)) vis = 1;
+    if (prim(0, "t_curved", pr)) curved = 1;
+}
+if (len(nbs) >= chi("../CTRL/pole_edges")) {
+    hit("topo_pole6", @ptnum, prs[0], vis);
+    if (curved) hit("topo_pole_curved", @ptnum, prs[0], vis);
+}
+float hard = radians(ch("../CTRL/hard_angle"));
+vector dirs[];
+foreach (int nb; nbs) {
+    int h = pointhedge(0, @ptnum, nb);
+    if (h < 0) h = pointhedge(0, nb, @ptnum);
+    if (h < 0) continue;
+    int ishard = 1;                                              // open or non-manifold edge: hard
+    if (hedge_equivcount(0, h) == 2) {
+        vector n1 = prim_normal(0, hedge_prim(0, h), 0.5, 0.5);
+        vector n2 = prim_normal(0, hedge_prim(0, hedge_nextequiv(0, h)), 0.5, 0.5);
+        ishard = acos(clamp(dot(n1, n2), -1.0, 1.0)) > hard;
+    }
+    vector q = point(0, "P", nb);
+    if (ishard) append(dirs, normalize(q - v@P));
+}
+if (len(dirs) == 2 && dot(dirs[0], dirs[1]) < -cos(radians(ch("../CTRL/inline_tol")))) {
+    hit("topo_inline", @ptnum, prs[0], vis);
+    if (len(nbs) == 2) hit("topo_redundant", @ptnum, prs[0], vis);
+}

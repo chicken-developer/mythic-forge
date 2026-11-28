@@ -1,0 +1,27 @@
+// TOPO / face (run over primitives): what every later test needs to know about a face.
+//   i@t_nv     number of vertices          f@t_area   area
+//   f@t_long   longest edge                f@t_width  area / longest edge (the short side of a rectangle)
+//   i@t_bevel  1 = bevel strip or bevel corner patch: in the mesh's own bevel group, or a QUAD narrower than strip_w
+//              and at least twice as long, or smaller than half strip_w squared
+//   i@t_vis    1 = seen from outside (i@seen of the generator's QA); 1 everywhere when the mesh has no i@seen
+int h0 = primhedge(0, @primnum);
+int h = h0, n = 0;
+float longest = 0;
+do {
+    vector a = point(0, "P", hedge_srcpoint(0, h)), b = point(0, "P", hedge_dstpoint(0, h));
+    longest = max(longest, distance(a, b));
+    n++;
+    h = hedge_next(0, h);
+} while (h != h0 && h >= 0 && n < 100000);
+float area = primintrinsic(0, "measuredarea", @primnum);
+float width = longest > 1e-9 ? area / longest : 0.0;
+float sw = ch("../CTRL/strip_w");
+i@t_nv = n;
+f@t_area = area;
+f@t_long = longest;
+f@t_width = width;
+i@t_bevel = inprimgroup(0, chs("../CTRL/bevel_group"), @primnum) || (n == 4 && width < sw && longest > 2 * width)
+            || area < 0.5 * sw * sw;
+i@t_vis = hasprimattrib(0, "seen") ? prim(0, "seen", @primnum) : 1;
+setdetailattrib(0, "topo_faces", 1, "add");
+if (i@t_bevel) setdetailattrib(0, "topo_bevel_faces", 1, "add");

@@ -15,6 +15,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from hbuild import paths as HP                 # noqa: E402  (pure Python: where the sculpts live)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_EXE = r"C:\Program Files\Maxon ZBrush 2027\ZBrush.exe"
 
@@ -38,7 +41,7 @@ def main():
     name = a.tile or "probe"
     job = {"mode": a.mode, "log": os.path.join(tmp, name + "_zbrush.log")}
     if a.mode == "sculpt":
-        d = os.path.join(root, "sculpt", a.tile)
+        d = os.path.join(HP.sculpt_dir(root), a.tile)         # <workspace>/ZBrush/<tile>
         job.update(blockout=os.path.join(d, a.tile + "_blockout.obj"), high=os.path.join(d, a.tile + "_high.obj"),
                    ztl=os.path.join(d, a.tile + ".ZTL"), settings=cfg["tiles"][a.tile]["zbrush"])
         if not os.path.exists(job["blockout"]):

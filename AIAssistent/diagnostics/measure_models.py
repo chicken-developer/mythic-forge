@@ -2,7 +2,7 @@
 
   hython measure_models.py <Assets root> <out.json>
 
-Loads hip/med_*.hip (never saves), takes generator output 1 (LOW) and reports the bounding box per s@part and
+Loads the master hip with each med_* preset (never saves), takes generator output 1 (LOW) and reports the bounding box per s@part and
 the box dimensions per i@piece for the structural / opening parts.
 """
 import glob
@@ -12,13 +12,13 @@ import sys
 
 import hou
 import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+from hbuild import master as MASTER                          # noqa: E402  (hip/building_master.hip)
 
 root, out_path = sys.argv[1], sys.argv[2]
 res = {}
-for hip in sorted(glob.glob(os.path.join(root, "hip", "med_*.hip"))):
-    asset = os.path.splitext(os.path.basename(hip))[0]
-    hou.hipFile.load(hip.replace("\\", "/"), suppress_save_prompt=True, ignore_load_warnings=True)
-    geo_node = hou.node("/obj/" + asset)
+for asset in (n for n in MASTER.names(root) if n.startswith("med_")):
+    geo_node, _gen = MASTER.load(root, asset)        # the master hip, this building chosen
     gen = geo_node.node("generator")
     sel = geo_node.createNode("null", "_m_low")
     sel.setInput(0, gen, 1)

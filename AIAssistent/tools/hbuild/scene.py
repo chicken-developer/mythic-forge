@@ -1,25 +1,7 @@
-"""Asset scene for verification: /obj/<asset>/<generator HDA> + cameras + OpenGL ROPs."""
+"""Verification cameras: /obj/<prefix>_cam_{front,side,top,persp}, framed on the cooked building (captures)."""
 import math
 
 VIEWS = ("front", "side", "persp", "top")
-
-
-def instance(hda_type, asset):
-    import hou
-    obj = hou.node("/obj")
-    if obj.node(asset):
-        obj.node(asset).destroy()
-    geo = obj.createNode("geo", asset)
-    for c in geo.children():
-        c.destroy()
-    node = geo.createNode(hda_type, "generator")
-    out = geo.createNode("null", "OUT")
-    out.setInput(0, node)
-    node.setPosition((0, 0))
-    out.setPosition((0, -1.5))
-    out.setDisplayFlag(True)
-    out.setRenderFlag(True)
-    return geo, node, out
 
 
 def _cam(obj, name, pos, rot, res, ortho_width=None):
@@ -72,23 +54,3 @@ def cameras(asset_out, prefix, res=(1280, 960), persp_dir=(1.0, 0.65, 1.3)):
     pos = tuple(aim[i] + persp_dir[i] / n * r for i in range(3))
     cams["persp"] = _cam(obj, prefix + "_cam_persp", pos, look_at_rot(pos, aim), res)
     return cams
-
-
-def opengl_rops(prefix, cams, out_dir):
-    import hou
-    out = hou.node("/out")
-    rops = {}
-    for v, cam in cams.items():
-        name = "%s_gl_%s" % (prefix, v)
-        if out.node(name):
-            out.node(name).destroy()
-        rop = out.createNode("opengl", name)
-        rop.parm("camera").set(cam.path())
-        rop.parm("picture").set("%s/%s.png" % (out_dir, v))
-        rops[v] = rop
-    return rops
-
-
-def render(rops):
-    for v, rop in rops.items():
-        rop.render()

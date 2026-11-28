@@ -1,5 +1,5 @@
 """Viewport captures from the live Houdini GUI (no ROP, no Karma/Mantra): SceneViewer flipbook of the
-current frame through the verification cameras that `hb.py asset` puts in every asset hip.
+current frame through the verification cameras that capture.py fits to the chosen building of the master hip.
 
 Run inside a Houdini GUI session (main thread), e.g. from hbgui: gjob("<job>") where the job calls
     capture.capture_asset(hip, asset, out_dir)
@@ -92,13 +92,24 @@ def _cutaway(geo, out, tmp, sv, vp, asset, out_dir, res):
     return ok
 
 
-def capture_asset(hip, asset, out_dir, hda=None, views=("persp", "front", "side"), res=(1600, 1200)):
+def _open(hip, asset):
+    """Load the hip and return the object of the asset. The master hip (hip/building_master.hip) has ONE object,
+    /obj/building: the building is chosen with the hip's own hou.session.bldg_apply and the cameras
+    /obj/<asset>_cam_* are fitted to it. In memory only: a capture session never saves."""
     hou.hipFile.load(hip, suppress_save_prompt=True, ignore_load_warnings=True)
-    if hda:                                   # always use the HDA file on disk, never a cached definition
-        hou.hda.installFile(hda)
-        hou.hda.reloadFile(hda)
     hou.setFrame(1)
     geo = hou.node("/obj/" + asset)
+    if geo is None:
+        from hbuild import master, scene
+        hou.takes.setCurrentTake(hou.takes.rootTake())
+        geo = hou.node(master.OBJ)
+        master.apply(geo.node("generator"), asset)
+        scene.cameras(geo.node("OUT"), asset)
+    return geo
+
+
+def capture_asset(hip, asset, out_dir, hda=None, views=("persp", "front", "side"), res=(1600, 1200)):
+    geo = _open(hip, asset)
     gen = geo.node("generator")
     out = geo.node("OUT")
     out.setDisplayFlag(True)
@@ -180,12 +191,7 @@ def capture_gameready(hip, asset, out_dir, hda=None, res=(1600, 1200)):
       uv_layout                             the UV viewport (UV0), faces in their palette colours
       qa                                    OUT_QA of the generator: red = QA error faces, orange = buried
     Temporary nodes only; nothing is saved."""
-    hou.hipFile.load(hip, suppress_save_prompt=True, ignore_load_warnings=True)
-    if hda:
-        hou.hda.installFile(hda)
-        hou.hda.reloadFile(hda)
-    hou.setFrame(1)
-    geo = hou.node("/obj/" + asset)
+    geo = _open(hip, asset)
     gen = geo.node("generator")
     sv = _viewer()
     sv.setPwd(geo)

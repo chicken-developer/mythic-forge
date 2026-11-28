@@ -2,8 +2,8 @@
 
   hython tools/qa_report.py <project_root> [--out docs/mesh_qa.json] [preset ...]
 
-For each presets/<name>.json a generator node is created in an empty scene (nothing is saved), the preset is
-applied, and hbuild/meshqa.py reads OUT_QA twice: with gameready = 0 (baseline: what the generator made before
+For each presets/<name>.json the master hip (hip/building_master.hip) is opened, that building is chosen (nothing
+is saved), and hbuild/meshqa.py reads OUT_QA twice: with gameready = 0 (baseline: what the generator made before
 the game-ready layer) and with the preset's own value. Also compares the bounding boxes (the game-ready layer may
 change surface quality only: the size must stay within 1 %).
 Prints one line per preset and merges the results into the JSON (run it for one preset per process on a machine
@@ -19,8 +19,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import hou                                                   # noqa: E402
-from hbuild import presets as PR, meshqa, polite             # noqa: E402
-from hbuild.generators import building                       # noqa: E402
+from hbuild import meshqa, polite                            # noqa: E402
+from hbuild import master as building                        # noqa: E402  (the master hip)
 
 KEYS = ("qa_runaway", "qa_open", "qa_nonmanifold", "qa_zero_area", "qa_concave", "qa_zfight", "qa_backtoback", "qa_unbevelled",
         "qa_no_material", "qa_zero_uv", "qa_far", "qa_buried", "qa_ngon")
@@ -59,18 +59,11 @@ def main():
         else:
             names.append(args[i])
             i += 1
-    hda = os.path.join(root, "hda", "bldg_building_generator.hda").replace("\\", "/")
     res = {}
-    for f in sorted(glob.glob(os.path.join(root, "presets", "*.json"))):
-        name = os.path.splitext(os.path.basename(f))[0]
+    for name in building.names(root):
         if names and name not in names:
             continue
-        hou.hipFile.clear(suppress_save_prompt=True)
-        hou.hda.installFile(hda)                             # clearing the scene drops session-installed assets
-        geo = hou.node("/obj").createNode("geo", name)
-        node = geo.createNode(building.TYPE_NAME, "generator")
-        preset = PR.load_file(f)
-        PR.apply_values(node, preset.get("parms", {}))
+        geo, node = building.load(root, name)                # the master hip, this building chosen; never saved
         want = node.parm("gameready").eval()
         node.parm("gameready").set(0)
         base = measure(node)

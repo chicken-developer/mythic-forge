@@ -21,7 +21,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from hbuild import polite                     # noqa: E402
+from hbuild import polite, paths as HP        # noqa: E402
 
 polite.apply()
 
@@ -55,7 +55,7 @@ def main():
     t = cfg["tiles"][a.tile]
     res = a.res or cfg["bake_resolution"]
     W, H = t["size"]
-    d = os.path.join(root, "sculpt", a.tile)
+    d = os.path.join(HP.sculpt_dir(root), a.tile)             # <workspace>/ZBrush/<tile>
     src = os.path.join(d, "%s_%s.obj" % (a.tile, a.src))
     block = json.load(open(os.path.join(d, "blockout.json"), encoding="utf-8"))
 

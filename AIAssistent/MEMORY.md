@@ -1,8 +1,8 @@
 # Project memory
 
-Updated: 2026-11-24 (Asia/Saigon).
+Updated: 2026-11-28 (Asia/Saigon).
 
-## Current layout (2026-11-24)
+## Current layout (2026-11-26)
 
 Repository: `E:/Repos/mythic-forge`. Prefer paths relative to the repository or the script's `__file__`; do not
 rely on the shell's working directory.
@@ -10,18 +10,265 @@ rely on the shell's working directory.
 | Purpose | Location |
 | --- | --- |
 | Main game project and C++ code | `ThreeDreamGolems/ThreeDreamGolems.uproject`, `ThreeDreamGolems/Source/`, docs in `ThreeDreamGolems/Docs/` |
-| 3D workspace (artists review and fix by hand; tools write final results) | `Assets/`: `hip/`, `hda/`, `presets/`, `renders/`, `sculpt/`, `substance/`, `img_refs/`, `3d_central_fountain/`, `houdini_env.json`, `temp/` (git-ignored). No markdown, scripts or notes |
+| 3D workspace (artists review and fix by hand; tools write final results) | `Assets/`, one folder per software since 2026-11-26: `Houdini/` (`hip/building_master.hip` = the one master scene, `presets/`, `renders/`, `SampleHips/`, `houdini_env.json`, `temp/` git-ignored), `ZBrush/` (was `sculpt/`), `SubstanceDesigner/` (was `substance/`), `Blender/` (was `blenders/`, scratch in `Blender/temp/`), and `img_refs/`. No markdown, scripts or notes |
 | Unreal asset review project | `TDGAssets/TDKProps.uproject` (was `Assets/_render`; project, module and `/Game/...` names unchanged). Import scripts `TDGAssets/Tools/`, exports `TDGAssets/SourceAssets/`, reports `TDGAssets/RenderTests/` |
 | Assistant files | `AIAssistent/`: this `MEMORY.md`, `README.md` (index and commands), `tools/` (asset pipeline, was `Assets/tools`), `docs/` (was `Assets/docs`), `specs/` (was `Assets/specs`), `skills/` (was `.agents/skills`), `design/` (owner's `Dev.md`, `Overview.md` and briefs, were at the root), `repo_tools/` (was root `tools/`), `diagnostics/` (was `Assets/temp/scale_audit`, now tracked) |
 | Root | only `AGENTS.md`, `README.md`, `.gitattributes` |
 
-The tools take `Assets` as `<project_root>` and are run from it: `hython ../AIAssistent/tools/hb.py ...`,
-`python ../AIAssistent/tools/qa_gate.py .`. What is outside the project root is resolved in
+The Houdini tools take `Assets/Houdini` as `<project_root>` and are run from it:
+`hython ../../AIAssistent/tools/hb.py ...`, `python ../../AIAssistent/tools/qa_gate.py .`. Sections below that say
+`cd Assets`, `Assets/hip`, `sculpt/` or `substance/` were written before the move. What is outside the project root is resolved in
 `AIAssistent/tools/hbuild/paths.py` (docs directory, Unreal project; `HB_UNREAL_PROJECT` overrides the latter).
 `docs/mesh_qa.json` is written to `AIAssistent/docs`. Game meshes and bakes go to `TDGAssets/SourceAssets`.
 `python AIAssistent/repo_tools/audit_paths.py` checks the layout and flags any `Assets/_render|tools|docs|specs`
 reference in code or active manifests as retired.
 Sections below written before 2026-11-24 keep the paths of their day where they tell history.
+
+## Master hip, no HDA, no gothic (2026-11-28, current)
+
+Owner, after asking why the master source was a `.hda`: "Bỏ hda, tôi muốn sử dụng HIP theo cách truyền thống", then
+chose "one master hip" and added that the gothic buildings of Fey are no longer needed (game design dropped them).
+`Assets/Houdini/hip/building_master.hip` is THE master and the only hip: `/obj/building/generator` is a plain
+`subnet` holding the whole network (the former `bldg::building_generator::2.1` contents; the six instances of
+`bldg::wall_bay` / `bldg::window` are plain subnets too: `mod_w_native_wall`, `mod_w_native_window`,
+`mod_w_native_ground_wall`, `mod_w_native_ground_window`, `mod_d_native_wall`, `mod_d_native_door`, so the wall-bay
+and the window logic each exist three times: a change of one must be repeated in the other two). Its interface is
+spare parameters with the same names and defaults as before; the first tab is "Building": menu `building` (the
+files of `$HIP/../presets`; choosing one = all parameters to defaults, then the file), Reload, Save Values To Preset
+File, Export Game FBX (this / all game-ready). The Python behind it is the hip's session module (`hou.session`:
+`bldg_names`, `bldg_menu`, `bldg_apply(node, name)`, `bldg_save(node)`, `bldg_export(names, node)`,
+`bldg_export_all`), visible in Windows > Python Source Editor. Export nodes in the hip: `/obj/building/game_*` ->
+`OUT_GAME_FBX`, `/obj/building_game_fbx`, `/mat/M_*`, ROP `/out/export_building_game` (take `game`, path
+`$HIP/../../../TDGAssets/SourceAssets/HBuildGame/<building>/SM_<building>.fbx` from the `building` parm).
+No `.hda` exists (`Assets/Houdini/hda/` deleted), no hip per building, no script that builds the network: it was
+converted once with `node.changeNodeType("subnet", keep_network_contents=True)` + `setParmTemplateGroup` of the old
+interface (the script was a scratch file, not kept). Change the network in Houdini, or through HOM on the nodes and
+then save the hip.
+Tools: `hbuild/master.py` (`FILE`, `GEN`, `ROP`, `load(root, building)` opens the hip in memory and chooses the
+building, `names(root, gameready)`); `tools/master_hip.py <Assets/Houdini> export [building]|list` (presses the ROP,
+writes `game.json`). Pointed at the master hip: `qa_report.py`, `topo_report.py`, `check_timber.py`,
+`check_roof_poke.py`, `check_faces.py`, `qa_tune.py`, `verify_outputs.py`, `scale_audit.py`, `hgui/capture.py`
+(`_open`: chooses the building and fits cameras `/obj/<asset>_cam_*` in memory) + `capture_batch.py`,
+`diagnostics/{scale_audit,iso,measure_models,partdiff,snapshot}.py`, `TDGAssets/Tools/HBuild/run_game_batch.py`,
+`TDGAssets/Tools/Kingdom/{export_hip_buildings,diag_buildings,build_kingdom_map}.py`. No tool saves the hip.
+Deleted: `hda/bldg_building_master.hda`, the 18 hips `hip/<asset>.hip`, `tools/master_hda.py`, `hbuild/hda.py`,
+`hbuild/presets.py`, `hbuild/hip_export.py`, `docs/master_report.json`; gothic: `presets/goth_*.json` (3),
+`specs/goth_*.md` (3), their entries in `docs/mesh_qa.json`. NOT touched (other workstreams, owner's call): the
+gothic placements of the Kingdom map and DreamDemo (`TDGAssets/Tools/Kingdom/kingdom_place.py`,
+`Tools/DreamDemo/ue/dd_*.py`), `TDGAssets/SourceAssets/KingdomBlockout/goth_*`, `Assets/img_refs/gothics_moodboard`.
+Verified against the HDA before it was deleted: QA numbers of the 14 medieval buildings identical (tris, creases,
+every counter), 14 game FBX with the same triangle counts as the set imported into Unreal (not re-imported),
+example_townhouse identical point for point. Presets name `"generator": "hip/building_master.hip"`.
+A preset file must carry every value that differs from the defaults: choosing a building reverts all parameters
+first, so a value typed on the node and not saved with "Save Values To Preset File" is lost at the next choice.
+After the conversion, on the hip alone (2026-11-28/29): every tool listed above ran once; `qa_gate.py`: 14 of 14
+medieval pass, example_townhouse FAILS as before (it has no `gameready` key, the default is 1; open 30,
+non-manifold 25, back-to-back 16; never fixed, not a game building); the tab was exercised on a copy of hip +
+presets (menu lists 15 buildings, Save without a change alters no preset value, an edited value survives save ->
+other building -> back); GUI captures of the 14 buildings through `diagnostics/run_capture.py` (its ROOT pointed at
+`Assets` since the regroup: now `Assets/Houdini`) are in `Assets/Houdini/renders/<building>/`.
+HOM facts met on the way: `changeNodeType("subnet")` + `setParmTemplateGroup` leaves the interface wrapped in two
+folders "Standard" / "Spare" (flatten: the folders of "Spare" to the top level, the subnet's own label parms hidden);
+a Python menu script of a parameter is an EXPRESSION (`hou.session.bldg_menu()`, no `return`); a Toggle / Menu
+template's `defaultValue()` is one value, not a tuple; `$HIP` must be set (`hou.hipFile.setName`) before anything
+resolves `$HIP/../presets` in an unsaved scene; a session function that restores the chosen building after an export
+means geometry read afterwards is that of the restored building.
+Kingdom blockouts re-exported on 2026-11-29 (owner: "Xuất lại Kingdom"): the 14 medieval
+`TDGAssets/SourceAssets/KingdomBlockout/med_*/{SM_<asset>_BLK.fbx, blockout.json}` now come from the master hip
+(`export_hip_buildings.py . --quality high --assets <14 names>`, export_version 5; manifests name
+`hip/building_master.hip`). Triangles, old -> new: artisan 18157 -> 20400, craft_guild 16957 -> 22301, food_shop
+8981 -> 11471, forgehouse 15951 -> 24562, general_store 9631 -> 12374, herbal 7822 -> 9051, material_storage 5378 ->
+7833, merchant 22085 -> 23034, mixed_shop 21514 -> 21290, normal_b 17241 -> 16734, normal_c 17024 -> 19038, tavern
+26274 -> 30704, toolmaker 19363 -> 24641, weapon_guild 24721 -> 27951; sum 231099 -> 271384 (+17 %: doors, roof
+courses, interior kept). `check_fbx.py` on tavern, food_shop, weapon_guild: 0 degenerate, 0 non-finite. NOT done:
+the Unreal side. `/Game/Kingdom/Buildings` and `L_Kingdom_Main` still hold the meshes of 2026-11-24 until
+`build_kingdom_map.py` runs in the Unreal editor. By its code it re-imports a building when the `fbx_sha256` of
+`blockout.json` differs from its marker file, so the new FBX should be taken; not run, not seen in Unreal.
+`run_kingdom_blockout.bat` pointed at `Assets\hip\*.hip`: now `Assets\Houdini` and one export per
+`presets\med_*.json` (not run).
+Gothic out of the Kingdom map tools on 2026-11-29 (owner: "Gỡ Gothic", to my question about placements and
+blockouts): `TDGAssets/Tools/Kingdom/kingdom_place.py` `PALACE = []` (was cathedral, academy, chapel on plot 22),
+so `ALL_MESHES` is the 14 medieval buildings and the layout's 15 `KD_Palace_*` basic-shape props
+(`only_if_missing: palace_buildings`) will stand on the palace plot; the three folders
+`TDGAssets/SourceAssets/KingdomBlockout/goth_*` were deleted (76 MB, not in git). Placement tested without Unreal:
+with the sizes of the last Unreal build the 196 medieval buildings land exactly where they stood, 0 gothic.
+`python AIAssistent/repo_tools/audit_paths.py`: PASSED, 0 failures.
+NOT done, Unreal side (editor not run): `/Game/Kingdom/Maps/L_Kingdom_Main` still shows the 3 gothic buildings and
+the medieval meshes of 2026-11-24 until `build_kingdom_map.py` runs in the editor; after that the three
+`TDGAssets/Content/Kingdom/Buildings/SM_goth_*_BLK.uasset` have no user and can be deleted in the editor (the build
+script does not delete them). `RenderTests/Kingdom/{report,placed_buildings}.json`, `diag/goth_*.json` and the
+`imported_building_goth_*.json` markers are records of the old build, left as they are. DreamDemo
+(`TDGAssets/Tools/DreamDemo/ue/dd_layout.py`: `BUILDING_PREFIXES` with `SM_goth_`, CAM_Wide "toward the fountain and
+the cathedral") was not touched: whether its wide shot still reads without the cathedral is unchecked.
+`Assets/img_refs/gothics_moodboard` (owner's references) stays.
+
+Kept out of git on purpose (2026-11-29, ignore rules): `AIAssistent/Topology.pdf` (copyrighted ebook),
+`Assets/Houdini/SampleHips/` (third-party course hips), `*.blend1`; and, by `TDGAssets/.gitignore` as before, every
+export and report of the Unreal review project (`SourceAssets/HBuildGame`, `SourceAssets/KingdomBlockout`,
+`SourceAssets/Kingdom`, `RenderTests/`): the game FBX and blockouts are regenerated with `master_hip.py . export`
+and `export_hip_buildings.py`. `TDGAssets/Tools/Kingdom` was ignored until that day and is tracked now. Through
+LFS since that day: `*.ZTL`, `*.blend`, `*.sbsar`, `*.glb` under `Assets/`.
+
+## Master HDA and cleanup (2026-11-26, superseded 2026-11-28: the HDA and the hips per building are gone)
+
+The owner asked where the master file is, agreed to one, and asked to clean up the old data.
+`Assets/Houdini/hda/bldg_building_master.hda` is THE master and the only file in `hda/` (Houdini adds a
+git-ignored `hda/backup/` copy at every save of the definition, safe to delete): it holds
+`bldg::building_generator::2.1` (the 2.0 network + the native fixes of the section below as nodes, network boxes
+`nb_mod_w`, `nb_mod_d`, `nb_native_canopy`, `nb_native_courses`, `nb_native_game`; their switches are the folder
+"Native": `native_w`, `native_d`, `canopy_cut`, `roof_courses`, `course_len`, `course_t`, `keep_interior`,
+`game_tail`, `game_free`), `bldg::wall_bay::1.0` and `bldg::window::1.0`, and all 18 presets in its Presets tab.
+All 18 hips are LOCKED instances of 2.1 (a hip opens with only this file loaded); per-building values, including
+the weld tolerances and `keep_interior` / `native_*` 0 that the search of the section below found, are in
+`presets/<asset>.json` (`"generator": "bldg::building_generator::2.1"`). The four presets that are not game-ready
+(3 gothic, example_townhouse) carry `native_w/native_d/canopy_cut/keep_interior` 0 and give the output of 2.0 point
+for point (hash of sorted points, checked before 2.0 was deleted).
+Tools: `hython tools/master_hda.py <Assets/Houdini> hips|export|presets` (hips from master + preset with QA ->
+`docs/master_report.json`; export presses the hip's ROP and writes `game.json`; presets embeds the JSON files);
+`hbuild/master.py` names file and type; `qa_report.py`, `topo_report.py`, `hgui/capture_batch.py` and
+`TDGAssets/Tools/HBuild/run_game_batch.py` (its export step) were pointed at the master.
+Verified: QA numbers of the 14 medieval buildings equal those of the unlocked native hips (tris, creases, every
+counter); the 14 FBX exported from the locked hips have the same triangle counts as the set imported into Unreal
+(not re-imported); `qa_gate.py` on the refreshed `docs/mesh_qa.json`: 14 medieval pass. example_townhouse is
+counted as game-ready by the gate (no `gameready` key, the default is 1) and FAILS it (open 30, non-manifold 25,
+back-to-back 16); it was never in the committed mesh_qa.json and its geometry is that of 2.0.
+There is no build script for the master: it was made once (copy of the 2.0 definition, patches applied on an
+unlocked instance, `definition.updateFromNode`; `matchCurrentDefinition` on that instance fails in H22.0.368 with
+"Network box save failed", and a new instance fails to cook in the session that built it but cooks in a new
+process). Change the network in Houdini or through HOM on the definition, then `master_hda.py . hips` + gate.
+Deleted on the owner's choice (not in git, gone): `hda/bldg_building_generator.hda` (2.0; its source went the same day, see below), `bldg_building_generator_1.0.hda`, `bldg_native_modules.hda`,
+`hda/backup/`, `_generator_dev.hip`, `Assets/Houdini/temp/`, `Assets/Blender/temp/`, the 288 viewport captures of
+2026-11-24 in `renders/<asset>/` (only `renders/med_tavern/native` and `renders/med_herbal_store/native` remain;
+the other 12 buildings have no Houdini capture of their current state), `tools/hip_native.py` + `.json`,
+`tools/hip_relink.py`, `tools/pilot_native_*.py`, `native/modules.py`, `native/patches.py`,
+`docs/hip_native_report.json`, `docs/pilot_native_window.json`. Sections below that name them tell history.
+Second cleanup the same day, on the owner's "Xoá mã cũ" (tracked files `git rm`'d, staged, not committed; git
+history is the archive): the 2.0 source `hbuild/generators/` (`build.py`, `spec.py`, 57 `vex/*.vfl`), `hbuild/net.py`,
+`conventions.py`, `parms.py`, `hda.make_hda`, `tools/game_export.py`, `tools/bake_asset.py`, `tools/tests/`, the
+`hb.py` commands generator / asset / regress / selftest / docs (hb.py keeps env, validate, netdump, apicheck,
+inspect), and 40 files of `diagnostics/` (weld / bevel / QA-chain diagnosis scripts, `full_round.sh`,
+`gr_pipeline.sh`). Kept in `diagnostics/`: the scale audit, snapshots, `run_capture.py`, `blender_full_round.sh`.
+The in-hip export module is now `hbuild/hip_export.py` (it holds `MATS`). `tools/game_export.json` stays (take
+overrides, triangle budget).
+Kingdom: `TDGAssets/Tools/Kingdom/export_hip_buildings.py` lost `--build-hda` and reads the hips with the master
+(it also resolved `AIAssistent/tools` from the Assets root, wrong since the regroup; now from `__file__`);
+`build_kingdom_map.py` no longer builds a generator. Tested into a scratch folder only (goth_chapel 34934
+triangles = the existing blockout; med_herbal_store 9051 against 7822, the building changed).
+OPEN, my mistake: I also deleted `TDGAssets/SourceAssets/KingdomBlockout/_generator/` (the 2.0 copy that export
+built; untracked, gone) although the 17 `KingdomBlockout/<asset>/blockout.json` manifests name it as
+`generator_hda`. `audit_paths.py` therefore FAILS with 17 "missing manifest resource". The manifests were not
+edited (they record the export of 2026-11-24 from 2.0). The fix that keeps them true is to re-export the Kingdom
+blockouts from the master hips (`build_kingdom_map.py` with `force_export`, or `export_hip_buildings.py`), which
+changes the medieval blockout meshes (new doors, roof courses, interior kept: heavier) and needs a re-import of the
+Kingdom map: the owner's decision, not taken.
+
+## Native hips, fixes of the Unreal review, Assets by software (2026-11-26)
+
+Superseded the same day by the master HDA (section above): the hips are locked again and `hip_native.py`,
+`hip_relink.py` and `hda/bldg_native_modules.hda` no longer exist. What the fixes are still holds.
+Owner's instruction of this day: do NOT patch the old generator / export scripts for fixes; update the hip in the
+native pattern and fix there. So the 14 medieval hips (`Assets/Houdini/hip/med_*.hip`) are written by
+`hython tools/hip_native.py <Assets/Houdini> <asset>`: the generator instance is UNLOCKED in the hip and carries,
+each behind a spare toggle on the instance: native window and door bays (`native_w`, `native_d`; sub-HDAs
+`bldg::wall_bay` + `bldg::window` in `hda/bldg_native_modules.hda`), `canopy_cut` (a canopy is cut around a wing
+by a per-piece Boolean subtract), `roof_courses` (with `roof_tiles` 0 the roof is laid in stepped courses:
+For-Each roof plane, Divide bricker, PolyExtrude, tilt), `keep_interior` (skips `bevel_reunion`, the shell's
+self-union, which removed floors and inner walls), `game_tail` (output 2 with `export_mode` 1: hidden faces culled
+but rooms kept, triangulated with Avoid Small Angles). Door size follows `tools/hip_native.json` (68 % of the ground
+storey, under plates and canopies) and is written to the preset. A weld tolerance is searched per hip and kept on
+the instance; numbers in `docs/hip_native_report.json` (14 of 14 pass the gate; med_craft_guild_hall,
+med_toolmaker_workshop and med_normal_house_c needed `keep_interior` 0, the last also the VEX window / door).
+`hython tools/hip_relink.py <Assets/Houdini> [asset] [--render]` re-saves hips against the HDAs of the current
+folders and builds the in-hip export (take `game`, `/obj/<asset>_game_fbx`, `/out/export_<asset>_game`) that writes
+`TDGAssets/SourceAssets/HBuildGame/<asset>/SM_<asset>.fbx`. Not done: Unreal import (the owner's editor was open),
+the gothic hips (still the locked HDA), `tools/game_export.py` (unchanged: its `remove_hidden` still drops the
+interior, an edit of `game_export.json` was refused). `hb.py asset` and `full_round.sh` write locked-HDA hips over
+native ones: do not run them on the medieval assets. Review captures: `Assets/Houdini/renders/<asset>/native/`.
+Starting Houdini's GUI with a scratch folder full of `.py` files as working directory crashed it at start-up
+(exit 139): launch captures from `Assets/Houdini`.
+
+## Reference hips and generator review (2026-11-26)
+
+`Assets/SampleHips/AllHipFIles/` holds 109 lesson hips (`.hiplc`) of a procedural house course; the last one,
+`118 ...hiplc`, is the whole `jingtian::house` asset with its sub-HDAs embedded. The owner named it as the
+reference for how the building generator should be modelled (native SOPs, sub-HDAs, inputs per part). Compared
+with it on 2026-11-26, read-only: the generator emits its parts as boxes from VEX (153 emitter calls, no
+PolyExtrude / PolyExpand2D / Clip / UV node, no sub-HDA, one input) and spends about 85 nodes on weld, repair and
+QA. Nothing was changed. Loading a `.hiplc` puts hython into limited-commercial mode: never save from such a
+session. An HDA instance has 0 children in hython until `node.syncDelayedDefinition()` is called.
+
+## Topology rules (2026-11-26)
+
+The owner supplied `AIAssistent/Topology.pdf` (ebook on topology and hard-surface modelling, Blender, 122 pages)
+as the reference for topology. The project's rules drawn from it are in
+`AIAssistent/skills/design-hda-building/references/topology-rules.md`: level A (flat, hard) / level B (curved,
+subdivided, sculpted), polygon types, localized topology, poles, bevels, Booleans, manifold, curved surfaces,
+export checklist, Blender -> Houdini node table, what mesh QA already counts, and where the generator deviates.
+SKILL.md, implementation-contract.md and hybrid-sop-workflow.md point to it and it wins over them on bevel,
+Boolean and weld. No code or QA limit was changed. The PDF cannot be opened by the Read tool here (over 20 MB, no
+pdftoppm): text with `pdftotext -layout` (Git Bash), figures by carving the embedded JPEGs.
+
+Topology check (same day): `AIAssistent/tools/hbuild/topoqa.py` + `hbuild/vex_topo/*.vfl` count the rules mesh QA
+did not (n-gons / triangles / poles on curved faces, sliver and zero-area triangles after triangulation, uneven
+density, bevel strips of uneven width, points in the middle of a straight hard edge). It runs on any SOP from
+outside (temporary `/obj/_topoqa`), so the generator HDA was not rebuilt. Thresholds `tools/topo_qa.json`;
+`hython tools/topo_report.py <Assets> [preset]` writes `docs/topology_qa.json` (stages "pieces" and "high"),
+`--hip/--sop` checks any node, `--selftest` runs 8 shapes with known answers. Listed only, no gate reads them.
+Only med_tavern has been measured. Finding to act on: the exporters triangulate with Divide defaults, which
+makes zero-area triangles from faces with a point on an edge (76 on med_tavern HIGH); `avoidsmallangles` avoids
+them but the exporters were not changed.
+
+## Pilot: native window bay (2026-11-26)
+
+Superseded the same day by the native hips (section above). The pilot's own hip and library were moved to
+`Assets/Houdini/temp/pilot_superseded/` (the library defined the same node type names as
+`hda/bldg_native_modules.hda`); `tools/pilot_native_window.py` is kept as a record only. What follows is the
+state of the first trial:
+A trial, not adopted: the generator HDA, the presets and the 17 hips are unchanged.
+`AIAssistent/tools/hbuild/generators/building/native/` builds two sub-HDAs from SOPs (Grid, PolyExtrude inset,
+Split, Dissolve, Box, Match Size; VEX only for rules): `bldg::wall_bay::1.0` (one closed wall bay with a real
+opening, 16 faces; output 1 = the opening face) and `bldg::window::1.0` (input 0 = opening face, input 1 =
+optional geometry that replaces frame + glass; frame, bars and glass are one closed solid).
+`hython AIAssistent/tools/pilot_native_window.py Assets [preset]` writes `Assets/hda/pilot/bldg_native_modules.hda`
+and `Assets/hip/pilot/<preset>_native_w.hip` (an UNLOCKED generator instance with the native bay in MOD_W behind
+the spare toggle `native_w`, plus `/obj/native_modules_demo`) and the numbers in
+`AIAssistent/docs/pilot_native_window.json`; `python AIAssistent/tools/pilot_native_capture.py Assets` captures
+both builds into `Assets/renders/<preset>/pilot_native_w/`.
+Result on med_tavern (VEX -> native): pieces per bay 14 -> 4, LOW faces 7135 -> 5788. Through the generator's
+weld the outcome depends on `weld_inflate`: at the preset's 0.3 mm the wall union fails and every bay is
+bevelled alone (tris +8 %, creases +15 %); at 0.2 mm it holds (creases 5272 -> 4079, tris -1.2 %, unbevelled
+12 -> 13, but 2 non-manifold + 2 z-fight faces, so the gate would fail). The weld chain, not the module, decides
+the QA numbers. Two things learnt: points left on the outer edges of a bay (a lattice over the wall face) stop
+the union from stitching building corners; PolyExtrude with a NEGATIVE inset moves the front faces outwards over
+the ring it makes (use a positive inset from the outline instead).
+
+## Blender pipeline test (2026-11-25)
+
+A second, separate asset flow next to hbuild: a building written as Python and built, baked and exported by
+Blender in background mode. Blender is `E:/Blender/blender.exe` (5.3.0; numpy and OpenImageIO inside, no Pillow).
+Code: `AIAssistent/tools/blender/` (`blib/` library, `bakery/` = the Food Shop / Bakery of concept sheet 04).
+Results: `Assets/blenders/test/` (`bakery_gameready.blend`, `export/SM_Bakery.fbx|.glb`, `textures/`, `renders/`,
+`ref/`); scratch and the procedural source blend: `Assets/temp/blender/bakery/`; numbers:
+`AIAssistent/docs/blender_bakery_report.json`. Method, commands and limits: `AIAssistent/docs/blender_pipeline.md`.
+Low-poly only with authored UV islands; detail is baked from procedural Cycles materials (bevel shader + bump),
+no sculpt. Not imported into Unreal yet; no LODs.
+
+## Unreal review project content (2026-11-24)
+
+`TDGAssets` holds: `/Game/HBuildGame` (game meshes of the 14 medieval presets with the tiling materials; startup
+map `/Game/HBuildGame/Maps/L_HBuildGame_Review`, one 60 m spot per building), `/Game/Kingdom` (city blockout with
+the 17 buildings re-exported on 2026-11-24, flat colours) and `/Game/DreamDemo` on its map `L_Kingdom_Main`,
+third-party `Stylized_Village` / `Stylized_Forest` (used by Kingdom and DreamDemo) and template content.
+Removed on 2026-11-24 at the owner's request: `/Game/HBuild`, `/Game/Levels/NewMap`, `/Game/HBuildToony`,
+`/Game/Toony_Tiny_RTS_Set_UE5`, `/Game/Medieval15`, `/Game/CatalogShared`, `SourceAssets/HBuild`,
+`RenderTests/HBuild`, `Tools/HBuild/import_render.py` / `run_batch.py` / `atlas.json` / `layout.json` /
+`diag_shadow.py`. Sections below that mention them are history.
+Refresh the buildings: `python TDGAssets/Tools/HBuild/run_game_batch.py` (export + import, ~100 s each). Refresh
+Kingdom: `hython TDGAssets/Tools/Kingdom/export_hip_buildings.py <repo>/Assets --build-hda`, then the same with
+`--assets <name>` per building, then `build_kingdom_map.py` in the editor, then
+`bash TDGAssets/Tools/DreamDemo/build_all.sh` (the Kingdom tool respawns the lighting DreamDemo tags).
+Open points: game-variant QA has a few blocking faces on five buildings; part of some roof slopes is tagged as
+bevel (lighter in Unreal). Both in `AIAssistent/docs/review_log.md`, last section.
 
 ## Layout before 2026-11-24 (superseded)
 

@@ -16,7 +16,7 @@ import hou
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from hbuild import polite                     # noqa: E402
+from hbuild import polite, paths as HP        # noqa: E402
 
 polite.apply()
 
@@ -146,7 +146,7 @@ def main():
     with open(os.path.join(HERE, "tiles.json"), encoding="utf-8") as f:
         cfg = json.load(f)
     t = cfg["tiles"][a.tile]
-    out = a.out or os.path.join(root, "sculpt", a.tile, a.tile + "_blockout.obj")
+    out = a.out or os.path.join(HP.sculpt_dir(root), a.tile, a.tile + "_blockout.obj")   # <workspace>/ZBrush
     os.makedirs(os.path.dirname(out), exist_ok=True)
 
     hou.hipFile.clear(suppress_save_prompt=True)

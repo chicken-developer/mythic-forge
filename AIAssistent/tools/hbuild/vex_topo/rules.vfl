@@ -1,0 +1,59 @@
+// TOPO / rules (run over primitives). Counters = numbers of faces; the faces are in the group of the same name.
+// An offence on a face nobody can see (i@t_vis 0) is counted as <name>_hidden and gets no group.
+//   topo_curved_ngon  n-gon (5+ sides) on a curved surface                       rule 1.1
+//   topo_curved_tri   triangle on a curved surface                               rule 1.1
+//   topo_density      curved face much larger / smaller than a curved neighbour  rule 2.1
+//   topo_stretch      curved quad much longer than wide                          rule 2.1
+//   topo_bevel_taper  bevel strip quad whose two ends differ in width            rule 4.2
+//   topo_bevel_pinch  the same, strongly, on a concave corner                    rule 4.5 (proxy)
+void hit(string name; int pr; int vis) {
+    if (vis) { setprimgroup(0, name, pr, 1); setdetailattrib(0, name, 1, "add"); }
+    else setdetailattrib(0, name + "_hidden", 1, "add");
+}
+
+int vis = i@t_vis;
+int h0 = primhedge(0, @primnum);
+if (i@t_curved) {
+    if (i@t_nv > 4) hit("topo_curved_ngon", @primnum, vis);
+    if (i@t_nv == 3) hit("topo_curved_tri", @primnum, vis);
+    if (i@t_nv == 4 && f@t_width > 1e-9 && f@t_long / f@t_width > ch("../CTRL/stretch_ratio"))
+        hit("topo_stretch", @primnum, vis);
+    float worst = 1.0;
+    int h = h0, guard = 0;
+    do {
+        if (hedge_equivcount(0, h) == 2) {
+            int pr2 = hedge_prim(0, hedge_nextequiv(0, h));
+            if (prim(0, "t_curved", pr2)) {
+                float a2 = prim(0, "t_area", pr2);
+                if (a2 > 1e-12 && f@t_area > 1e-12) worst = max(worst, max(f@t_area / a2, a2 / f@t_area));
+            }
+        }
+        h = hedge_next(0, h);
+    } while (h != h0 && h >= 0 && guard++ < 100000);
+    if (worst > ch("../CTRL/density_ratio")) hit("topo_density", @primnum, vis);
+    return;
+}
+if (!i@t_bevel || i@t_nv != 4) return;
+// a strip quad: two long edges (along the bevelled edge) and two ends; the ends are its width at either end
+int hs[];
+float el[];
+int h = h0;
+for (int k = 0; k < 4; k++) {
+    append(hs, h);
+    vector e0 = point(0, "P", hedge_srcpoint(0, h)), e1 = point(0, "P", hedge_dstpoint(0, h));
+    append(el, distance(e0, e1));
+    h = hedge_next(0, h);
+}
+int a = (el[0] + el[2] >= el[1] + el[3]) ? 0 : 1;          // index of the first long edge
+float w1 = el[a + 1], w2 = el[(a + 3) % 4];
+float wide = max(w1, w2);
+if (wide < 1e-9 || (el[a] + el[a + 2]) * 0.5 < 1.5 * wide) return;      // a corner patch, not a strip
+float taper = abs(w1 - w2) / wide;
+if (taper <= ch("../CTRL/taper_max")) return;
+hit("topo_bevel_taper", @primnum, vis);
+// concave corner: the faces on both sides of the strip lean towards each other
+if (hedge_equivcount(0, hs[a]) != 2 || hedge_equivcount(0, hs[a + 2]) != 2) return;
+int pa = hedge_prim(0, hedge_nextequiv(0, hs[a])), pb = hedge_prim(0, hedge_nextequiv(0, hs[a + 2]));
+vector ca = prim(0, "P", pa), cb = prim(0, "P", pb);
+vector na = prim_normal(0, pa, 0.5, 0.5), nb = prim_normal(0, pb, 0.5, 0.5);
+if (dot(cb - ca, nb - na) < 0 && taper > ch("../CTRL/pinch_min")) hit("topo_bevel_pinch", @primnum, vis);

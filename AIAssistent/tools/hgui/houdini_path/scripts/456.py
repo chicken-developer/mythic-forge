@@ -23,7 +23,8 @@ if _job:
         try:
             import capture
             fn = capture.capture_gameready if job.get("mode") == "gameready" else capture.capture_asset
-            status["report"] = fn(job["hip"], job["asset"], job["out"], hda=job.get("hda"))
+            kw = {"views": tuple(job["views"])} if job.get("views") and job.get("mode") != "gameready" else {}
+            status["report"] = fn(job["hip"], job["asset"], job["out"], hda=job.get("hda"), **kw)
             status["ok"] = True
         except Exception:
             status["ok"] = False

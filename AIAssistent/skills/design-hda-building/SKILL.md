@@ -5,12 +5,19 @@ description: "Phân tích ảnh sample và 5–10 biến thể kiến trúc đ�
 
 # HDA Building — Reference to Houdini Geometry
 
+> **Trong repo này (từ 2026-11-28):** chủ dự án bỏ HDA và dùng hip theo cách truyền thống. Toàn bộ logic nhà nằm
+> trong MỘT cảnh, `Assets/Houdini/hip/building_master.hip`: network là node thường trong subnet
+> `/obj/building/generator`, sửa trực tiếp trong Houdini rồi lưu hip. Mỗi nhà là một file
+> `Assets/Houdini/presets/<building>.json`, chọn ở tab "Building". Không tạo `.hda`, không tạo hip riêng từng nhà,
+> không viết script dựng lại network. Ở mọi chỗ bên dưới nói "HDA", hiểu là network trong hip master; phần "xuất
+> digital asset" không áp dụng. Các nhà Gothic của Fey đã bị game design bỏ: chỉ còn nhà medieval.
+
 ## Chọn chế độ và đọc tài nguyên
 
 - **Mặc định: implementation + evaluation.** Khi nhận ảnh sample cùng các biến thể, hoặc yêu cầu Python/geometry/HDA/dataset, phân tích rồi triển khai đầy đủ. Không dừng ở đề xuất params, prompt tạo ảnh hay nhà dạng box blockout.
 - **Concept/master/image-only:** chỉ khi người dùng yêu cầu đầu ra này; đọc [concept-workflow.md](references/concept-workflow.md). Giữ format Gothic/Storybook Medieval, stylized hand-painted và khả năng dùng reference bất kỳ. Không ép mọi kiến trúc thành Gothic/Medieval/IronForge.
 - **Update skill:** sửa skill, kiểm tra và lưu; không tự dựng công trình khi chưa được yêu cầu.
-- Với implementation, **đọc cả ba**: [hybrid-sop-workflow.md](references/hybrid-sop-workflow.md), [implementation-contract.md](references/implementation-contract.md) và [dataset-contract.md](references/dataset-contract.md) **trước khi viết code**. Dùng `scripts/validate_dataset.py` kiểm tra dataset; đây chỉ là kiểm tra cấu trúc dữ liệu, không phải kiểm thử Houdini.
+- Với implementation, **đọc cả bốn**: [hybrid-sop-workflow.md](references/hybrid-sop-workflow.md), [implementation-contract.md](references/implementation-contract.md), [dataset-contract.md](references/dataset-contract.md) và [topology-rules.md](references/topology-rules.md) **trước khi viết code**. `topology-rules.md` là rule topology của dự án (rút từ `AIAssistent/Topology.pdf`); khi nó mâu thuẫn với một câu về bevel, Boolean hay weld trong hai file kia thì nó thắng. Dùng `scripts/validate_dataset.py` kiểm tra dataset; đây chỉ là kiểm tra cấu trúc dữ liệu, không phải kiểm thử Houdini.
 
 Giải thích tiếng Việt, tên parameter snake_case, ID/file ổn định. Kế thừa chỉ dẫn và reference đã chốt trong phiên làm việc, không bắt người dùng duyệt lại các bước thông thường.
 
@@ -59,6 +66,7 @@ Sinh `build_hda.py` theo implementation contract để **tạo và cấu hình m
 - Tạo node UI cùng params thật; thay params phải recook và thay geometry đúng dự kiến. Yêu cầu đầu ra vẫn là Python dùng được ngay trong Houdini/hython để **tạo graph**, không phải Python SOP mesh builder.
 - Không chỉ tạo frozen mesh ở lần chạy đầu rồi gọi nó là HDA procedural. Nếu có cache, cache theo config/version/seed và invalidation rõ ràng.
 - Dựng shell có độ dày, lỗ cửa thật, khung/trim, mái có thickness/eaves/ridge, foundation, motif và attachments nhìn thấy ở input. Giải giao khối/mái, bỏ mặt coplanar trùng, tránh phần nổi không có support. Không dùng texture vẽ cửa để giả mở geometry.
+- **Topology theo [topology-rules.md](references/topology-rules.md).** Trước khi dựng mỗi bộ phận, xác định nó là mức A (phẳng, cứng) hay mức B (cong, subdivide, sculpt). Dựng liền từ đầu thay vì ghép khối chạm nhau rồi Boolean; khi phải Boolean thì hai khối kín, chồng nhau thật sự, không có mặt đồng phẳng trùng nhau. Chi tiết nhỏ dùng topology cục bộ (inset quanh lỗ), không kéo loop hay lưới qua cả bộ phận. Bevel là bước gỡ được, nằm sau mọi scale.
 - Định nghĩa normals, UV theo module/material family, tên/group hoặc `name` ổn định cho parts, material IDs; có vật liệu preview tự chứa. Bevel phải dựa trên nhóm edge và kích thước feature; không dùng mức bevel/subdivision toàn cục khiến góc/mái bị bóp. Hoàn thiện geometry không đồng nghĩa sculpt tuyệt đối, texture final, nội thất hoặc runtime destruction nếu chưa thuộc scope.
 - Mọi topology/roof/footprint được expose phải có code, constraints và ít nhất một dataset kiểm chứng. Không âm thầm thay roof/footprint không hỗ trợ bằng box/gable.
 - Với custom ornament chưa có mesh, dựng approximation có hình khối phù hợp và đánh dấu; expose input thay thế. Thiếu mesh tùy chọn không làm mặc định thất bại; thiếu mesh thiết yếu phải báo đúng dependency.

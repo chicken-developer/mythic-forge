@@ -2,7 +2,7 @@
 
 Errors are counted on faces that can be seen from outside; the same offences on unseen faces are in
 qa_hidden / qa_hidden_<class> (stats only). The counters are numbers of FACES in the group of the same name on OUT_QA (display that node: offenders are red,
-buried faces orange). See the QA module in generators/building/build.py and vex/qa_*.vfl.
+buried faces orange). The QA nodes are inside /obj/building/generator of the master hip (QA module).
 """
 
 ERRORS = {

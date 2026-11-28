@@ -5,3 +5,9 @@ __pycache__/
 diagnostics/*.png
 diagnostics/after/
 diagnostics/iso/
+# The owner's reference ebook on topology: a copyrighted book, kept locally only. The rules drawn from it are in
+# skills/design-hda-building/references/topology-rules.md.
+Topology.pdf
+
+__pycache__/
+*.py[cod]
