@@ -104,6 +104,39 @@ struct GOLEMFRAMEWORK_API FGolemNightTuning
 	FGolemResult Validate() const;
 };
 
+/** DEV_SPEC section 12: how much Little Princess and the AI companions help by themselves. */
+USTRUCT(BlueprintType)
+struct GOLEMFRAMEWORK_API FGolemAssistTuning
+{
+	GENERATED_BODY()
+
+	/** Little Princess adds the last missing colour when a mixing window has less than this left. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Assist", meta = (ClampMin = "0.0", Units = "s"))
+	float PrincessBlendBelowSeconds = 1.0f;
+
+	/** How often she does that in one arena, and again in the guardian fight. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Assist", meta = (ClampMin = "0"))
+	int32 PrincessBlendsPerEncounter = 1;
+
+	/** Wrong colours in a row on one void before she says something. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Assist", meta = (ClampMin = "1"))
+	int32 PrincessReminderWrongHits = 2;
+
+	/** She does not repeat her reminder more often than this. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Assist", meta = (ClampMin = "0.0", Units = "s"))
+	float PrincessReminderCooldownSeconds = 20.0f;
+
+	/** An AI Golem drinks a healing book, or heals a team-mate, below this share of health. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Assist", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float CompanionHealBelowFraction = 0.5f;
+
+	/** Seconds between two looks of an AI Golem into its book bag. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Assist", meta = (ClampMin = "0.1", Units = "s"))
+	float CompanionBookInterval = 1.0f;
+
+	FGolemResult Validate() const;
+};
+
 /** What happens when all three Golems are down at once. */
 UENUM(BlueprintType)
 enum class EGolemWipeOutcome : uint8

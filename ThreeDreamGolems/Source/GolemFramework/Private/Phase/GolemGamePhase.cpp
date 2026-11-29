@@ -41,6 +41,18 @@ FGolemResult FGolemNightTuning::Validate() const
 	return FGolemResult::Success();
 }
 
+FGolemResult FGolemAssistTuning::Validate() const
+{
+	if (!FMath::IsFinite(PrincessBlendBelowSeconds) || PrincessBlendBelowSeconds < 0.0f || PrincessBlendsPerEncounter < 0
+		|| PrincessReminderWrongHits < 1 || !FMath::IsFinite(PrincessReminderCooldownSeconds) || PrincessReminderCooldownSeconds < 0.0f
+		|| !FMath::IsFinite(CompanionHealBelowFraction) || CompanionHealBelowFraction < 0.0f || CompanionHealBelowFraction > 1.0f
+		|| !FMath::IsFinite(CompanionBookInterval) || CompanionBookInterval < 0.1f)
+	{
+		return FGolemResult::Failure(EGolemError::InvalidData, TEXT("AssistTuning"), FText::GetEmpty());
+	}
+	return FGolemResult::Success();
+}
+
 EGolemWipeOutcome FGolemWipeTracker::OnPartyDown(const FGolemNightTuning& Tuning)
 {
 	if (RescuesUsed < Tuning.PrincessRescuesPerNight)

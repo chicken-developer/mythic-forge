@@ -9,7 +9,7 @@ public class GolemAI : ModuleRules
 		{
 			"Core", "CoreUObject", "Engine", "GolemCore", "AIModule",
 			"StateTreeModule", "GameplayStateTreeModule", "GameplayTags", "GolemAbilitySystem", "GameplayAbilities",
-			"GolemFramework"
+			"GolemFramework", "GolemItems"
 		});
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
