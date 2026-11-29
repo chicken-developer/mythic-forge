@@ -49,6 +49,18 @@ protected:
 	virtual FText GetRecoveryHelp() const;
 	virtual FText GetGolemLabel(const AGolemCharacter* InGolem) const;
 
+	/**
+	 * One HUD unit in pixels: 1 on a view 800 pixels high and larger on larger screens, so text and
+	 * markers keep their share of the screen instead of shrinking on a big monitor.
+	 */
+	float GetHudUnit() const;
+
+	/**
+	 * One line of HUD text on a dark strip, so it reads over sky and floor alike. X and Y are pixels;
+	 * Scale and Step (the height of the strip) are in HUD units. Empty text draws nothing.
+	 */
+	void DrawHudLine(const FString& Text, const FLinearColor& Color, float X, float Y, float Scale = 1.15f, float Step = 25.0f);
+
 private:
 	void BindSources();
 	void BindControlledGolem(AGolemCharacter* Previous, AGolemCharacter* Current);

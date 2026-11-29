@@ -210,12 +210,16 @@ void AGolemDreamHUD::DrawHUD()
 	const AGolemDreamCharacter* OwnGolem = Cast<AGolemDreamCharacter>(PlayerOwner->GetPawn());
 	const AGolemDreamPlayerState* PlayerState = PlayerOwner->GetPlayerState<AGolemDreamPlayerState>();
 	const UGolemEconomyDefinition* Economy = GetEconomy();
-	const float Right = FMath::Max(Canvas->SizeX - 560.0f, 25.0f);
-	float Y = 20.0f;
-	const auto DrawRight = [this, &Y, Right](const FString& Text, const FLinearColor Color = FLinearColor::White)
+	const float Unit = GetHudUnit();
+	const float Right = FMath::Max(Canvas->SizeX - 560.0f * Unit, 25.0f * Unit);
+	float Y = 20.0f * Unit;
+	const auto DrawRight = [this, &Y, Right, Unit](const FString& Text, const FLinearColor Color = FLinearColor::White)
 	{
-		DrawText(Text, Color, Right, Y, nullptr, 1.15f);
-		Y += 25.0f;
+		if (!Text.IsEmpty())
+		{
+			DrawHudLine(Text, Color, Right, Y);
+			Y += 25.0f * Unit;
+		}
 	};
 
 	// Free-hour slots: only by day, switched off as the hours are spent.
@@ -261,22 +265,22 @@ void AGolemDreamHUD::DrawHUD()
 	}
 
 	// What was said last: the host's notice and Little Princess's line.
-	float Bottom = Canvas->SizeY - 150.0f;
+	float Bottom = Canvas->SizeY - 150.0f * Unit;
 	if (!State->GetNotice().IsEmpty() && Now - State->GetNoticeServerTime() < GolemDreamLineSeconds)
 	{
-		DrawText(State->GetNotice().ToString(), FLinearColor::Yellow, 25.0f, Bottom, nullptr, 1.3f);
-		Bottom -= 30.0f;
+		DrawHudLine(State->GetNotice().ToString(), FLinearColor::Yellow, 25.0f * Unit, Bottom, 1.3f, 30.0f);
+		Bottom -= 30.0f * Unit;
 	}
 	const AGolemLittlePrincess* Princess = State->GetPrincess();
 	if (Princess != nullptr && !Princess->GetLine().IsEmpty() && Now - Princess->GetLineServerTime() < GolemDreamLineSeconds)
 	{
-		DrawText(FString::Printf(TEXT("Little Princess: %s"), *Princess->GetLine().ToString()), FLinearColor(1.0f, 0.95f, 0.7f),
-			25.0f, Bottom, nullptr, 1.3f);
+		DrawHudLine(FString::Printf(TEXT("Little Princess: %s"), *Princess->GetLine().ToString()), FLinearColor(1.0f, 0.95f, 0.7f),
+			25.0f * Unit, Bottom, 1.3f, 30.0f);
 	}
 
 	// Night result at Wake; the notebook on request.
 	float PanelY = Canvas->SizeY * 0.4f;
-	const auto DrawPanel = [this, &PanelY](const TArray<FText>& Lines, const FLinearColor Color)
+	const auto DrawPanel = [this, &PanelY, Unit](const TArray<FText>& Lines, const FLinearColor Color)
 	{
 		if (Lines.IsEmpty())
 		{
@@ -289,16 +293,17 @@ void AGolemDreamHUD::DrawHUD()
 		{
 			float Width = 0.0f;
 			float Height = 0.0f;
-			GetTextSize(Line.ToString(), Width, Height, nullptr, 1.3f);
+			GetTextSize(Line.ToString(), Width, Height, nullptr, 1.3f * Unit);
 			Widest = FMath::Max(Widest, Width);
 		}
-		DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.75f), Left - 18.0f, PanelY - 12.0f, Widest + 36.0f, Lines.Num() * 28.0f + 20.0f);
+		DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.75f), Left - 18.0f * Unit, PanelY - 12.0f * Unit, Widest + 36.0f * Unit,
+			(Lines.Num() * 28.0f + 20.0f) * Unit);
 		for (const FText& Line : Lines)
 		{
-			DrawText(Line.ToString(), Color, Left, PanelY, nullptr, 1.3f);
-			PanelY += 28.0f;
+			DrawText(Line.ToString(), Color, Left, PanelY, nullptr, 1.3f * Unit);
+			PanelY += 28.0f * Unit;
 		}
-		PanelY += 28.0f;
+		PanelY += 28.0f * Unit;
 	};
 	if (Phase == EGolemGamePhase::Wake)
 	{

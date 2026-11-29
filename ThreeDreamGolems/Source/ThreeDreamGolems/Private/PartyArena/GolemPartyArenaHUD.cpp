@@ -16,7 +16,34 @@
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "HAL/IConsoleManager.h"
 #include "TimerManager.h"
+
+namespace
+{
+	TAutoConsoleVariable<int32> CVarGolemHudAIDebug(TEXT("golem.HUD.AIDebug"), 0,
+		TEXT("1 shows the decision counters of companion and enemy AI on the HUD."));
+}
+
+float AGolemPartyArenaHUD::GetHudUnit() const
+{
+	return Canvas != nullptr ? FMath::Clamp(Canvas->SizeY / 800.0f, 1.0f, 3.0f) : 1.0f;
+}
+
+void AGolemPartyArenaHUD::DrawHudLine(const FString& Text, const FLinearColor& Color, const float X, const float Y,
+	const float Scale, const float Step)
+{
+	if (Canvas == nullptr || Text.IsEmpty())
+	{
+		return;
+	}
+	const float Unit = GetHudUnit();
+	float Width = 0.0f;
+	float Height = 0.0f;
+	GetTextSize(Text, Width, Height, nullptr, Scale * Unit);
+	DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.55f), X - 8.0f * Unit, Y - 2.0f * Unit, Width + 16.0f * Unit, Step * Unit);
+	DrawText(Text, Color, X, Y, nullptr, Scale * Unit);
+}
 
 void AGolemPartyArenaHUD::BeginPlay()
 {
@@ -264,11 +291,15 @@ void AGolemPartyArenaHUD::DrawHUD()
 	{
 		return;
 	}
-	float Y = 20.0f;
-	const auto DrawLine = [this, &Y](const FText& Text, const FLinearColor Color = FLinearColor::White)
+	const float Unit = GetHudUnit();
+	float Y = 20.0f * Unit;
+	const auto DrawLine = [this, &Y, Unit](const FText& Text, const FLinearColor Color = FLinearColor::White)
 	{
-		DrawText(Text.ToString(), Color, 25.0f, Y, nullptr, 1.15f);
-		Y += 25.0f;
+		if (!Text.IsEmpty())
+		{
+			DrawHudLine(Text.ToString(), Color, 25.0f * Unit, Y);
+			Y += 25.0f * Unit;
+		}
 	};
 	DrawLine(GetArenaTitle(), FLinearColor::Yellow);
 	DrawLine(FText::Format(NSLOCTEXT("GolemArena", "Resources", "{0} | Health {1}/{2}"),
@@ -282,7 +313,10 @@ void AGolemPartyArenaHUD::DrawHUD()
 	DrawLine(GetPartyHelp());
 	DrawLine(GetRecoveryHelp());
 	DrawLine(CommandFeedback, FLinearColor(0.0f, 1.0f, 1.0f));
-	DrawLine(FText::FromString(AIDebugFeedback), FLinearColor(0.6f, 0.8f, 1.0f));
+	if (CVarGolemHudAIDebug.GetValueOnGameThread() > 0)
+	{
+		DrawLine(FText::FromString(AIDebugFeedback), FLinearColor(0.6f, 0.8f, 1.0f));
+	}
 }
 
 const FGolemPartyArenaSnapshot& AGolemPartyArenaHUD::GetDisplayedArenaSnapshot() const

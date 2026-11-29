@@ -60,8 +60,11 @@ void AGolemColorArenaHUD::DrawHUD()
 		{
 			const FString Label = Host->IsRestored() ? FString(TEXT("RESTORED"))
 				: FString::Printf(TEXT("%d / %d"), Host->GetFilledCount(), Host->GetTotalFills());
-			DrawText(Label, Host->IsRestored() ? FLinearColor(0.85f, 0.75f, 0.45f) : FLinearColor::White,
-				Screen.X - 30.0f, Screen.Y, nullptr, 1.2f);
+			float Width = 0.0f;
+			float Height = 0.0f;
+			GetTextSize(Label, Width, Height, nullptr, 1.2f * GetHudUnit());
+			DrawHudLine(Label, Host->IsRestored() ? FLinearColor(0.85f, 0.75f, 0.45f) : FLinearColor::White,
+				Screen.X - Width * 0.5f, Screen.Y, 1.2f, 24.0f);
 		}
 	}
 	const AGolemCharacter* OwnGolem = PlayerOwner != nullptr ? Cast<AGolemCharacter>(PlayerOwner->GetPawn()) : nullptr;
@@ -70,18 +73,20 @@ void AGolemColorArenaHUD::DrawHUD()
 		const UGolemCombatComponent* OwnCombat = OwnGolem->GetCombatComponent();
 		const double HostNow = World->GetGameState() != nullptr
 			? World->GetGameState()->GetServerWorldTimeSeconds() : World->GetTimeSeconds();
+		const float Unit = GetHudUnit();
 		const float Cooldown = OwnCombat->GetDodgeCooldownRemaining(HostNow);
-		DrawText(Cooldown > 0.0f ? FString::Printf(TEXT("Dodge %.1f"), Cooldown) : FString(TEXT("Dodge ready")),
-			Cooldown > 0.0f ? FLinearColor(0.6f, 0.6f, 0.6f) : FLinearColor::Green, 25.0f, Canvas->SizeY - 60.0f, nullptr, 1.15f);
+		DrawHudLine(Cooldown > 0.0f ? FString::Printf(TEXT("Dodge %.1f"), Cooldown) : FString(TEXT("Dodge ready")),
+			Cooldown > 0.0f ? FLinearColor(0.6f, 0.6f, 0.6f) : FLinearColor::Green, 25.0f * Unit, Canvas->SizeY - 60.0f * Unit);
 		const TCHAR* MoveName = OwnCombat->GetHeroMoves().ClassMove == EGolemClassMove::BackflipShot ? TEXT("Backflip shot")
 			: OwnCombat->GetHeroMoves().ClassMove == EGolemClassMove::Barrier ? TEXT("Barrier") : TEXT("Guard");
 		const float MoveCooldown = OwnCombat->GetClassMoveCooldownRemaining(HostNow);
-		DrawText(MoveCooldown > 0.0f ? FString::Printf(TEXT("%s %.1f"), MoveName, MoveCooldown)
+		DrawHudLine(MoveCooldown > 0.0f ? FString::Printf(TEXT("%s %.1f"), MoveName, MoveCooldown)
 				: FString::Printf(TEXT("%s ready"), MoveName),
-			MoveCooldown > 0.0f ? FLinearColor(0.6f, 0.6f, 0.6f) : FLinearColor::Green, 25.0f, Canvas->SizeY - 85.0f, nullptr, 1.15f);
+			MoveCooldown > 0.0f ? FLinearColor(0.6f, 0.6f, 0.6f) : FLinearColor::Green, 25.0f * Unit, Canvas->SizeY - 85.0f * Unit);
 		if (OwnCombat->HasBarrierAt(HostNow))
 		{
-			DrawText(TEXT("BARRIER: the next hit is stopped"), FLinearColor(0.4f, 0.7f, 1.0f), 25.0f, Canvas->SizeY - 110.0f, nullptr, 1.15f);
+			DrawHudLine(TEXT("BARRIER: the next hit is stopped"), FLinearColor(0.4f, 0.7f, 1.0f), 25.0f * Unit,
+				Canvas->SizeY - 110.0f * Unit);
 		}
 	}
 }
@@ -107,30 +112,33 @@ void AGolemColorArenaHUD::DrawVoid(const UGolemColorVoidComponent* Void, const d
 		}
 		return;
 	}
+	// Markers on a void are sized in HUD units like the text, so they do not shrink on a large screen.
+	const float Unit = GetHudUnit();
 	float Width = 0.0f;
 	float Height = 0.0f;
-	GetTextSize(Label, Width, Height, nullptr, 1.6f);
-	DrawText(Label, FLinearColor::Black, Screen.X - Width * 0.5f + 1.5f, Screen.Y - Height * 0.5f + 1.5f, nullptr, 1.6f);
-	DrawText(Label, Color, Screen.X - Width * 0.5f, Screen.Y - Height * 0.5f, nullptr, 1.6f);
+	GetTextSize(Label, Width, Height, nullptr, 1.6f * Unit);
+	DrawText(Label, FLinearColor::Black, Screen.X - Width * 0.5f + 1.5f * Unit, Screen.Y - Height * 0.5f + 1.5f * Unit, nullptr, 1.6f * Unit);
+	DrawText(Label, Color, Screen.X - Width * 0.5f, Screen.Y - Height * 0.5f, nullptr, 1.6f * Unit);
 	if (Void->GetVoidState() == EGolemVoidState::Primed)
 	{
 		const FGolemVoidTuning& Tuning = Void->GetTuning();
 		const float Window = Void->GetRequiredMask() == GolemElements::AllMask ? Tuning.WhiteCoreWindowSeconds : Tuning.MixWindowSeconds;
 		const float Remaining = static_cast<float>(Void->GetTimerEndServerTime() - HostNow);
 		// ColorHold can make the window longer than the base value; the ring is simply full until then.
-		DrawCountdownRing(FVector2D(Screen.X, Screen.Y), 34.0f, FMath::Clamp(Remaining / FMath::Max(Window, 0.1f), 0.0f, 1.0f),
+		DrawCountdownRing(FVector2D(Screen.X, Screen.Y), 34.0f * Unit, FMath::Clamp(Remaining / FMath::Max(Window, 0.1f), 0.0f, 1.0f),
 			GolemElements::DisplayColor(Void->GetAppliedMask()));
 	}
 	if (bSignaled)
 	{
 		// The marker: a white frame around the void and the symbols still needed above it.
-		const float Half = 46.0f;
-		DrawLine(Screen.X - Half, Screen.Y - Half, Screen.X + Half, Screen.Y - Half, FLinearColor::White, 3.0f);
-		DrawLine(Screen.X + Half, Screen.Y - Half, Screen.X + Half, Screen.Y + Half, FLinearColor::White, 3.0f);
-		DrawLine(Screen.X + Half, Screen.Y + Half, Screen.X - Half, Screen.Y + Half, FLinearColor::White, 3.0f);
-		DrawLine(Screen.X - Half, Screen.Y + Half, Screen.X - Half, Screen.Y - Half, FLinearColor::White, 3.0f);
+		const float Half = 46.0f * Unit;
+		const float Thick = 3.0f * Unit;
+		DrawLine(Screen.X - Half, Screen.Y - Half, Screen.X + Half, Screen.Y - Half, FLinearColor::White, Thick);
+		DrawLine(Screen.X + Half, Screen.Y - Half, Screen.X + Half, Screen.Y + Half, FLinearColor::White, Thick);
+		DrawLine(Screen.X + Half, Screen.Y + Half, Screen.X - Half, Screen.Y + Half, FLinearColor::White, Thick);
+		DrawLine(Screen.X - Half, Screen.Y + Half, Screen.X - Half, Screen.Y - Half, FLinearColor::White, Thick);
 		DrawText(FString::Printf(TEXT("! %s"), *GolemElements::SymbolText(Void->GetMissingMask())), FLinearColor::White,
-			Screen.X - 22.0f, Screen.Y - Half - 28.0f, nullptr, 1.5f);
+			Screen.X - 22.0f * Unit, Screen.Y - Half - 28.0f * Unit, nullptr, 1.5f * Unit);
 	}
 }
 
@@ -145,7 +153,7 @@ void AGolemColorArenaHUD::DrawCountdownRing(const FVector2D& Center, const float
 		const float A = -UE_HALF_PI + UE_TWO_PI * Index / Segments;
 		const float B = -UE_HALF_PI + UE_TWO_PI * (Index + 1) / Segments;
 		DrawLine(Center.X + Radius * FMath::Cos(A), Center.Y + Radius * FMath::Sin(A),
-			Center.X + Radius * FMath::Cos(B), Center.Y + Radius * FMath::Sin(B), Color, 4.0f);
+			Center.X + Radius * FMath::Cos(B), Center.Y + Radius * FMath::Sin(B), Color, 4.0f * GetHudUnit());
 	}
 }
 
@@ -167,17 +175,19 @@ void AGolemColorArenaHUD::DrawEdgeArrow(const FVector& WorldLocation, const FLin
 	}
 	Direction.Normalize();
 	const FVector2D Center(Canvas->SizeX * 0.5f, Canvas->SizeY * 0.5f);
-	const float Margin = 60.0f;
+	const float Unit = GetHudUnit();
+	const float Margin = 60.0f * Unit;
 	const float Scale = FMath::Min((Center.X - Margin) / FMath::Max(FMath::Abs(Direction.X), 0.001),
 		(Center.Y - Margin) / FMath::Max(FMath::Abs(Direction.Y), 0.001));
 	const FVector2D Tip = Center + Direction * Scale;
-	const FVector2D Back = Tip - Direction * 28.0f;
-	const FVector2D Side(-Direction.Y * 12.0f, Direction.X * 12.0f);
-	DrawLine(Tip.X, Tip.Y, Back.X + Side.X, Back.Y + Side.Y, FLinearColor::White, 3.0f);
-	DrawLine(Tip.X, Tip.Y, Back.X - Side.X, Back.Y - Side.Y, FLinearColor::White, 3.0f);
-	DrawLine(Back.X + Side.X, Back.Y + Side.Y, Back.X - Side.X, Back.Y - Side.Y, FLinearColor::White, 3.0f);
-	DrawText(FString::Printf(TEXT("! %s"), *Label), Color, Back.X - Direction.X * 30.0f - 14.0f, Back.Y - Direction.Y * 30.0f - 10.0f,
-		nullptr, 1.4f);
+	const FVector2D Back = Tip - Direction * 28.0f * Unit;
+	const FVector2D Side(-Direction.Y * 12.0f * Unit, Direction.X * 12.0f * Unit);
+	const float Thick = 3.0f * Unit;
+	DrawLine(Tip.X, Tip.Y, Back.X + Side.X, Back.Y + Side.Y, FLinearColor::White, Thick);
+	DrawLine(Tip.X, Tip.Y, Back.X - Side.X, Back.Y - Side.Y, FLinearColor::White, Thick);
+	DrawLine(Back.X + Side.X, Back.Y + Side.Y, Back.X - Side.X, Back.Y - Side.Y, FLinearColor::White, Thick);
+	DrawText(FString::Printf(TEXT("! %s"), *Label), Color, Back.X - (Direction.X * 30.0f + 14.0f) * Unit,
+		Back.Y - (Direction.Y * 30.0f + 10.0f) * Unit, nullptr, 1.4f * Unit);
 }
 
 FText AGolemColorArenaHUD::GetArenaTitle() const
