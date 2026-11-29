@@ -9,6 +9,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "Status/GolemStatusComponent.h"
 #include "Tags/GolemGameplayTags.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Voids/GolemColorVoidComponent.h"
@@ -36,6 +37,7 @@ AGolemXenon::AGolemXenon()
 	Life = CreateDefaultSubobject<UGolemLifeComponent>(TEXT("Life"));
 	VoidHost = CreateDefaultSubobject<UGolemVoidHostComponent>(TEXT("VoidHost"));
 	Brain = CreateDefaultSubobject<UGolemXenonBrainComponent>(TEXT("Brain"));
+	Status = CreateDefaultSubobject<UGolemStatusComponent>(TEXT("Status"));
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
@@ -94,6 +96,7 @@ void AGolemXenon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 	DOREPLIFETIME(AGolemXenon, DefinitionId);
 	DOREPLIFETIME(AGolemXenon, XenonId);
 	DOREPLIFETIME(AGolemXenon, ReplicatedBodyScale);
+	DOREPLIFETIME(AGolemXenon, bGuardian);
 }
 
 void AGolemXenon::BeginPlay()
@@ -131,6 +134,65 @@ bool AGolemXenon::IsRestored() const
 FGolemResult AGolemXenon::InitializeXenon(const UGolemXenonDefinition* InDefinition, const int32 Seed,
 	const float MixedChanceOverride)
 {
+	return InitializeXenon(InDefinition, Seed, MixedChanceOverride, FGolemXenonScale());
+}
+
+FGolemResult AGolemXenon::InitializeXenon(const UGolemXenonDefinition* InDefinition, const int32 Seed,
+	const float MixedChanceOverride, const FGolemXenonScale& Scale)
+{
+	if (!IsValid(InDefinition))
+	{
+		return FGolemResult::Failure(EGolemError::InvalidData, TEXT("XenonDefinition"), FText::GetEmpty());
+	}
+	return InitializeBody(InDefinition, InDefinition->GetVoidTuning(), InDefinition->GetVoidSlots(),
+		InDefinition->BuildColorPlan(Seed, MixedChanceOverride), InDefinition->GetBehavior(), Scale);
+}
+
+FGolemResult AGolemXenon::InitializeGuardian(const UGolemXenonDefinition* InFrame, const FGolemGuardianBuild& Build,
+	const FGolemXenonScale& Scale)
+{
+	if (!IsValid(InFrame))
+	{
+		return FGolemResult::Failure(EGolemError::InvalidData, TEXT("GuardianFrame"), FText::GetEmpty());
+	}
+	const FGolemResult BuildResult = InFrame->ValidateGuardianBuild(Build);
+	if (!BuildResult.IsSuccess())
+	{
+		return BuildResult;
+	}
+	const FGolemGuardianFrame& Frame = InFrame->GetGuardianFrame();
+	// The guardian fights with the two moves the generator picked, and takes them in turn.
+	FGolemXenonBehavior GuardianBehavior = InFrame->GetBehavior();
+	GuardianBehavior.Moves = { InFrame->GetBehavior().Moves[Build.FirstMove], InFrame->GetBehavior().Moves[Build.SecondMove] };
+	GuardianBehavior.bCycleMoves = true;
+	if (Build.bMovesKnown)
+	{
+		for (FGolemXenonMove& Move : GuardianBehavior.Moves)
+		{
+			Move.TelegraphSeconds += Frame.ClueTelegraphBonus;
+		}
+	}
+	const FGolemResult Result = InitializeBody(InFrame, InFrame->GetVoidTuning(), Frame.WeakLayouts[Build.WeakLayout].Slots,
+		Frame.ColorSets[Build.ColorSet].Masks, GuardianBehavior, Scale);
+	if (!Result.IsSuccess())
+	{
+		return Result;
+	}
+	const FGolemResult PhaseTwo = Brain->SetPhaseTwoMove(Frame.PhaseTwoMove, Frame.PhaseTwoMoveEvery);
+	if (!PhaseTwo.IsSuccess())
+	{
+		return PhaseTwo;
+	}
+	VoidHost->SetHiddenVoidsMarked(Build.bLayoutKnown);
+	bGuardian = true;
+	ForceNetUpdate();
+	return FGolemResult::Success();
+}
+
+FGolemResult AGolemXenon::InitializeBody(const UGolemXenonDefinition* InDefinition, const FGolemVoidHostTuning& Tuning,
+	const TArray<FGolemXenonVoidSlot>& SlotData, const TArray<uint8>& ColorPlan, const FGolemXenonBehavior& InBehavior,
+	const FGolemXenonScale& Scale)
+{
 	if (!HasAuthority())
 	{
 		return FGolemResult::Failure(EGolemError::NotAuthority, TEXT("InitializeXenon"), FText::GetEmpty());
@@ -148,9 +210,14 @@ FGolemResult AGolemXenon::InitializeXenon(const UGolemXenonDefinition* InDefinit
 	{
 		return Validation;
 	}
+	if (!FMath::IsFinite(Scale.Health) || Scale.Health <= 0.0f || !FMath::IsFinite(Scale.Damage) || Scale.Damage <= 0.0f
+		|| SlotData.Num() > VoidPool.Num())
+	{
+		return FGolemResult::Failure(EGolemError::InvalidData, TEXT("XenonScale"), FText::GetEmpty());
+	}
 	FGolemAttributeDefaults Defaults;
-	Defaults.MaxHealth = InDefinition->GetMaxHealth();
-	Defaults.Power = InDefinition->GetContactDamage();
+	Defaults.MaxHealth = InDefinition->GetMaxHealth() * Scale.Health;
+	Defaults.Power = InDefinition->GetContactDamage() * Scale.Damage;
 	const FGolemEntityId NewId = FGolemEntityId::Create();
 	const FGolemResult AbilityResult = AbilitySystem->InitializeGolemActor(this, Attributes, Life, NewId, Defaults, false);
 	if (!AbilityResult.IsSuccess())
@@ -159,7 +226,6 @@ FGolemResult AGolemXenon::InitializeXenon(const UGolemXenonDefinition* InDefinit
 	}
 	AbilitySystem->SetLooseGameplayTagCount(GolemGameplayTags::Role_Enemy, 1, EGameplayTagReplicationState::TagAndCountToAll);
 
-	const TArray<FGolemXenonVoidSlot>& SlotData = InDefinition->GetVoidSlots();
 	TArray<UGolemColorVoidComponent*> Slots;
 	for (int32 Index = 0; Index < SlotData.Num(); ++Index)
 	{
@@ -169,13 +235,12 @@ FGolemResult AGolemXenon::InitializeXenon(const UGolemXenonDefinition* InDefinit
 	}
 	CoreVoid->SetRelativeLocation(InDefinition->GetCoreSlot().Offset);
 	CoreVoid->SetSphereRadius(InDefinition->GetCoreSlot().Radius);
-	const FGolemResult HostResult = VoidHost->InitializeHost(AbilitySystem, InDefinition->GetVoidTuning(), Slots,
-		InDefinition->BuildColorPlan(Seed, MixedChanceOverride), CoreVoid);
+	const FGolemResult HostResult = VoidHost->InitializeHost(AbilitySystem, Tuning, Slots, ColorPlan, CoreVoid);
 	if (!HostResult.IsSuccess())
 	{
 		return HostResult;
 	}
-	const FGolemResult BrainResult = Brain->InitializeBrain(AbilitySystem, VoidHost, InDefinition->GetBehavior());
+	const FGolemResult BrainResult = Brain->InitializeBrain(AbilitySystem, VoidHost, InBehavior);
 	if (!BrainResult.IsSuccess())
 	{
 		return BrainResult;
@@ -204,7 +269,16 @@ void AGolemXenon::HandleVoidChanged(UGolemColorVoidComponent* Void)
 	}
 	const EGolemVoidState State = Void->GetVoidState();
 	UStaticMeshComponent* Visual = VoidVisuals[Index];
-	Visual->SetVisibility(State != EGolemVoidState::Hidden);
+	// A void that is assigned but not shown yet is drawn small and grey when the weak layout is known.
+	const bool bMarked = State == EGolemVoidState::Hidden && Void != CoreVoid && Void->GetRequiredMask() != 0
+		&& VoidHost != nullptr && VoidHost->AreHiddenVoidsMarked() && !VoidHost->IsRestored();
+	Visual->SetVisibility(State != EGolemVoidState::Hidden || bMarked);
+	if (bMarked)
+	{
+		Visual->SetRelativeScale3D(FVector(Void->GetUnscaledSphereRadius() * 0.8f / 100.0f));
+		VoidMaterials[Index]->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.45f, 0.45f, 0.5f));
+		return;
+	}
 	// The engine sphere is 100 cm wide; match it to the collision radius, and swell a primed void a little.
 	const float Diameter = Void->GetUnscaledSphereRadius() * 2.0f / 100.0f;
 	Visual->SetRelativeScale3D(FVector(Diameter * (State == EGolemVoidState::Primed ? 1.25f : 1.0f)));
@@ -218,6 +292,10 @@ void AGolemXenon::HandleVoidChanged(UGolemColorVoidComponent* Void)
 void AGolemXenon::HandleHostChanged()
 {
 	RefreshBody();
+	for (UGolemColorVoidComponent* Void : VoidPool)
+	{
+		HandleVoidChanged(Void);
+	}
 }
 
 void AGolemXenon::HandleBrainChanged()

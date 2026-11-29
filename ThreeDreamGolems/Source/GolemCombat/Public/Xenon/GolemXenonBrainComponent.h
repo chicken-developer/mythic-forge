@@ -28,10 +28,11 @@ enum class EGolemXenonAction : uint8
 DECLARE_MULTICAST_DELEGATE(FOnGolemXenonActionChanged);
 
 /**
- * The whole behaviour of an ordinary Xenon in M0: walk at the nearest Golem, show an attack for
- * its telegraph time, hit everything inside the shown zone, stand still, repeat. A fill stuns it
- * and cancels a telegraphed attack; a restored Xenon stops for good. The host decides; clients
- * get the action, its end time and the zone, enough to draw the warning.
+ * The whole behaviour of a Xenon: walk at a Golem, show an attack for its warning time, hit
+ * everything inside the shown zone, stand still, repeat. A fill stuns it and cancels a shown attack;
+ * a restored Xenon stops for good. A guardian takes its two moves in turn, gets faster with every
+ * filled void and adds its wide attack once the white core is out. The host decides; clients get the
+ * action, its end time and the zone, enough to draw the warning.
  */
 UCLASS(ClassGroup = Golem, meta = (BlueprintSpawnableComponent))
 class GOLEMCOMBAT_API UGolemXenonBrainComponent : public UActorComponent
@@ -48,7 +49,10 @@ public:
 	FGolemResult InitializeBrain(UGolemAbilitySystemComponent* InAbilitySystem, UGolemVoidHostComponent* InHost,
 		const FGolemXenonBehavior& InBehavior);
 
-	/** A disabled brain stands idle. Tests and scripted moments use it. */
+	/** Authority only, after InitializeBrain. The wide attack a guardian adds while its white core is shown. */
+	FGolemResult SetPhaseTwoMove(const FGolemXenonMove& InMove, int32 InEvery);
+
+	/** A disabled brain stands idle. An arena switches its Xenons on when the fight starts. */
 	void SetBrainEnabled(bool bEnabled);
 	bool IsBrainEnabled() const { return bBrainEnabled; }
 
@@ -63,6 +67,13 @@ public:
 	int32 GetStrikeCount() const { return StrikeCount; }
 	AActor* GetTarget() const { return Target.Get(); }
 
+	/** Id of the move being shown or just used; None before the first attack. */
+	FName GetCurrentMoveId() const { return CurrentMove.MoveId; }
+	const FGolemXenonBehavior& GetBehavior() const { return Behavior; }
+
+	/** 1 plus the gain of every filled void. */
+	float GetSpeedFactor() const;
+
 	/** True while Location is inside the zone of an attack this Xenon is telegraphing. */
 	bool IsThreatening(const FVector& Location) const;
 
@@ -76,6 +87,10 @@ private:
 	AActor* FindTarget() const;
 	void Strike();
 	bool IsInsideZone(const FVector& Location) const;
+	bool IsPhaseTwo() const;
+
+	/** The move to start now, or nullptr when none is in reach. OutIndex is -1 for the phase-two move. */
+	const FGolemXenonMove* ChooseMove(float Distance, int32& OutIndex) const;
 
 	UFUNCTION()
 	void OnRep_Action();
@@ -99,11 +114,20 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Golem|Xenon")
 	FGolemXenonBehavior Behavior;
 
+	UPROPERTY(Transient)
+	FGolemXenonMove PhaseTwoMove;
+
+	UPROPERTY(Transient)
+	FGolemXenonMove CurrentMove;
+
 	TWeakObjectPtr<UGolemAbilitySystemComponent> AbilitySystem;
 	TWeakObjectPtr<UGolemVoidHostComponent> Host;
 	TWeakObjectPtr<AActor> Target;
-	int32 MoveIndex = INDEX_NONE;
+	int32 LastMoveIndex = INDEX_NONE;
+	int32 PhaseTwoEvery = 0;
+	int32 PhaseTwoAttacks = 0;
 	int32 StrikeCount = 0;
+	bool bMoveActive = false;
 	bool bInitialized = false;
 	bool bBrainEnabled = true;
 };

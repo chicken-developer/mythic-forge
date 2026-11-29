@@ -82,7 +82,104 @@ struct GOLEMCOMBAT_API FGolemXenonBehavior
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon|Behavior")
 	TArray<FGolemXenonMove> Moves;
 
+	/** Guardians: take the moves in turn instead of always the first one in reach. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon|Behavior")
+	bool bCycleMoves = false;
+
+	/** Guardians: every filled void makes the Xenon this much faster (0.1 is 10%). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon|Behavior", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float SpeedGainPerFill = 0.0f;
+
 	FGolemResult Validate() const;
+};
+
+/** One choice of colours for the ordinary voids of a guardian, in the order they appear. */
+USTRUCT(BlueprintType)
+struct GOLEMCOMBAT_API FGolemGuardianColorSet
+{
+	GENERATED_BODY()
+
+	/** One GolemElements mask per void to fill. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon|Guardian")
+	TArray<uint8> Masks;
+};
+
+/** One way of placing the ordinary voids on the body of a guardian. */
+USTRUCT(BlueprintType)
+struct GOLEMCOMBAT_API FGolemGuardianLayout
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon|Guardian")
+	TArray<FGolemXenonVoidSlot> Slots;
+};
+
+/**
+ * What makes a Xenon definition a guardian frame (DEV_SPEC section 7): the colour sets and weak
+ * layouts the generator picks from, and the wide attack of phase 2. The frame's four moves are the
+ * Moves of its behaviour; the generator picks two of them.
+ */
+USTRUCT(BlueprintType)
+struct GOLEMCOMBAT_API FGolemGuardianFrame
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon|Guardian")
+	TArray<FGolemGuardianColorSet> ColorSets;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon|Guardian")
+	TArray<FGolemGuardianLayout> WeakLayouts;
+
+	/** The fixed wide attack the guardian adds once its white core is out. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon|Guardian")
+	FGolemXenonMove PhaseTwoMove;
+
+	/** In phase 2 every this-many-th attack is the wide one. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon|Guardian", meta = (ClampMin = "1"))
+	int32 PhaseTwoMoveEvery = 2;
+
+	/** Extra warning seconds on the two moves when the team found out the move set by day. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon|Guardian", meta = (ClampMin = "0.0", Units = "s"))
+	float ClueTelegraphBonus = 0.3f;
+
+	bool IsEmpty() const
+	{
+		return ColorSets.IsEmpty() && WeakLayouts.IsEmpty();
+	}
+};
+
+/** One generated guardian: indices into its frame, and what the team knows about it from the day. */
+USTRUCT(BlueprintType)
+struct GOLEMCOMBAT_API FGolemGuardianBuild
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Xenon|Guardian")
+	int32 ColorSet = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Xenon|Guardian")
+	int32 FirstMove = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Xenon|Guardian")
+	int32 SecondMove = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Xenon|Guardian")
+	int32 WeakLayout = 0;
+
+	/** Weak layout clue: voids are marked before they open. */
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Xenon|Guardian")
+	bool bLayoutKnown = false;
+
+	/** Move set clue: both moves warn for longer. */
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Xenon|Guardian")
+	bool bMovesKnown = false;
+};
+
+/** Difficulty multipliers the encounter applies to a Xenon when it places it. */
+struct GOLEMCOMBAT_API FGolemXenonScale
+{
+	float Health = 1.0f;
+	float Damage = 1.0f;
 };
 
 /**
@@ -110,6 +207,16 @@ public:
 	const FGolemXenonVoidSlot& GetCoreSlot() const { return CoreSlot; }
 	const FGolemXenonBehavior& GetBehavior() const { return Behavior; }
 	FGolemResult TrySetBehavior(const FGolemXenonBehavior& InBehavior);
+
+	/** Empty for an ordinary Xenon. */
+	const FGolemGuardianFrame& GetGuardianFrame() const { return Guardian; }
+	bool IsGuardianFrame() const { return !Guardian.IsEmpty(); }
+
+	/** Authoring API: needs a white core, colour sets as long as VoidsToFill and layouts with enough slots. */
+	FGolemResult TrySetGuardianFrame(const FGolemGuardianFrame& InFrame);
+
+	/** Checks that a generated guardian points at data this frame has. */
+	FGolemResult ValidateGuardianBuild(const FGolemGuardianBuild& Build) const;
 
 	FGolemResult ValidateXenon() const;
 
@@ -151,6 +258,9 @@ private:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon", meta = (AllowPrivateAccess = "true"))
 	FGolemXenonBehavior Behavior;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon", meta = (AllowPrivateAccess = "true"))
+	FGolemGuardianFrame Guardian;
 
 	/** Share of voids that need two elements; 0.3 at difficulty 1. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Xenon", meta = (AllowPrivateAccess = "true", ClampMin = "0.0", ClampMax = "1.0"))

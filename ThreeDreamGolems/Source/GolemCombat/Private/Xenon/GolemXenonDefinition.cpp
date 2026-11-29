@@ -10,6 +10,52 @@ namespace
 		return !Slot.Offset.ContainsNaN() && Slot.Offset.Size() <= 1000.0 && FMath::IsFinite(Slot.Radius)
 			&& Slot.Radius >= 5.0f && Slot.Radius <= 300.0f;
 	}
+
+	FGolemResult GolemValidateGuardianFrame(const FGolemGuardianFrame& Frame, const FGolemVoidHostTuning& Voids,
+		const int32 MoveCount)
+	{
+		if (Frame.IsEmpty())
+		{
+			return FGolemResult::Success();
+		}
+		// A guardian always ends on its white core, picks two of at least two moves and has something to pick from.
+		if (!Voids.bHasWhiteCore || MoveCount < 2 || Frame.ColorSets.IsEmpty() || Frame.WeakLayouts.IsEmpty()
+			|| Frame.PhaseTwoMoveEvery < 1 || !FMath::IsFinite(Frame.ClueTelegraphBonus) || Frame.ClueTelegraphBonus < 0.0f
+			|| Frame.ClueTelegraphBonus > 10.0f)
+		{
+			return FGolemResult::Failure(EGolemError::InvalidData, TEXT("GuardianFrame"), FText::GetEmpty());
+		}
+		for (const FGolemGuardianColorSet& Set : Frame.ColorSets)
+		{
+			if (Set.Masks.Num() != Voids.VoidsToFill)
+			{
+				return FGolemResult::Failure(EGolemError::InvalidData, TEXT("GuardianColorSet"), FText::GetEmpty());
+			}
+			for (const uint8 Mask : Set.Masks)
+			{
+				// The three-element mask belongs to the white core alone.
+				if (!GolemElements::IsValidMask(Mask) || Mask == GolemElements::AllMask)
+				{
+					return FGolemResult::Failure(EGolemError::InvalidData, TEXT("GuardianColorMask"), FText::GetEmpty());
+				}
+			}
+		}
+		for (const FGolemGuardianLayout& Layout : Frame.WeakLayouts)
+		{
+			if (Layout.Slots.Num() < Voids.MaxOpenVoids || Layout.Slots.Num() > UGolemXenonDefinition::MaxVoidSlots)
+			{
+				return FGolemResult::Failure(EGolemError::InvalidData, TEXT("GuardianLayout"), FText::GetEmpty());
+			}
+			for (const FGolemXenonVoidSlot& Slot : Layout.Slots)
+			{
+				if (!GolemXenonSlotValid(Slot))
+				{
+					return FGolemResult::Failure(EGolemError::InvalidData, TEXT("GuardianLayoutSlot"), FText::GetEmpty());
+				}
+			}
+		}
+		return Frame.PhaseTwoMove.Validate();
+	}
 }
 
 FGolemResult FGolemXenonMove::Validate() const
@@ -32,7 +78,8 @@ FGolemResult FGolemXenonBehavior::Validate() const
 {
 	if (!FMath::IsFinite(MoveSpeed) || MoveSpeed < 0.0f || MoveSpeed > 3000.0f
 		|| !FMath::IsFinite(TurnRateDegrees) || TurnRateDegrees < 1.0f || TurnRateDegrees > 3600.0f
-		|| !FMath::IsFinite(AggroRange) || AggroRange < 100.0f || AggroRange > 100000.0f || Moves.Num() > 8)
+		|| !FMath::IsFinite(AggroRange) || AggroRange < 100.0f || AggroRange > 100000.0f || Moves.Num() > 8
+		|| !FMath::IsFinite(SpeedGainPerFill) || SpeedGainPerFill < 0.0f || SpeedGainPerFill > 1.0f)
 	{
 		return FGolemResult::Failure(EGolemError::InvalidData, TEXT("XenonBehavior"), FText::GetEmpty());
 	}
@@ -80,7 +127,33 @@ FGolemResult UGolemXenonDefinition::ValidateXenon() const
 		}
 	}
 	const FGolemResult BehaviorResult = Behavior.Validate();
-	return BehaviorResult.IsSuccess() ? Voids.Validate() : BehaviorResult;
+	if (!BehaviorResult.IsSuccess())
+	{
+		return BehaviorResult;
+	}
+	const FGolemResult VoidResult = Voids.Validate();
+	return VoidResult.IsSuccess() ? GolemValidateGuardianFrame(Guardian, Voids, Behavior.Moves.Num()) : VoidResult;
+}
+
+FGolemResult UGolemXenonDefinition::TrySetGuardianFrame(const FGolemGuardianFrame& InFrame)
+{
+	const FGolemResult Result = GolemValidateGuardianFrame(InFrame, Voids, Behavior.Moves.Num());
+	if (Result.IsSuccess())
+	{
+		Guardian = InFrame;
+	}
+	return Result;
+}
+
+FGolemResult UGolemXenonDefinition::ValidateGuardianBuild(const FGolemGuardianBuild& Build) const
+{
+	if (!IsGuardianFrame() || !Guardian.ColorSets.IsValidIndex(Build.ColorSet) || !Guardian.WeakLayouts.IsValidIndex(Build.WeakLayout)
+		|| !Behavior.Moves.IsValidIndex(Build.FirstMove) || !Behavior.Moves.IsValidIndex(Build.SecondMove)
+		|| Build.FirstMove == Build.SecondMove)
+	{
+		return FGolemResult::Failure(EGolemError::InvalidData, TEXT("GuardianBuild"), FText::GetEmpty());
+	}
+	return FGolemResult::Success();
 }
 
 FGolemResult UGolemXenonDefinition::TrySetBehavior(const FGolemXenonBehavior& InBehavior)

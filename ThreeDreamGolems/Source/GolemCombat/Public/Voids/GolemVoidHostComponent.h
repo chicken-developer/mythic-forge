@@ -36,6 +36,13 @@ struct GOLEMCOMBAT_API FGolemVoidHostTuning
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Combat|Voids", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float GrayBodyDamageFraction = 0.1f;
 
+	/**
+	 * Guardians: voids are shown only for this many seconds after each of the Xenon's attacks, so the
+	 * team has to dodge first and mix afterwards (DEV_SPEC section 7). 0 keeps voids shown all the time.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Combat|Voids", meta = (ClampMin = "0.0", Units = "s"))
+	float ExposeSecondsAfterMove = 0.0f;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Combat|Voids")
 	FGolemVoidTuning Void;
 
@@ -77,6 +84,29 @@ public:
 	/** Runs stagger and reveal timers, and the timers of every void, up to Now. */
 	void AdvanceTo(double Now);
 
+	/** Authority only. The Xenon finished an attack: a host with an exposure time shows its voids now. */
+	void NotifyMoveFinished(double Now);
+
+	/**
+	 * Authority only. Shows every void still to come at once for Seconds, the white core excepted
+	 * (the Eagle Eye book). Afterwards the usual number of voids stays shown.
+	 */
+	void RevealAllFor(float Seconds, double Now);
+
+	/** Authority only. Stuns the Xenon without a fill, for Little Princess's rescue and stunning books. */
+	void StunFor(float Seconds);
+
+	/** True while the voids of a host with an exposure time are shown. A host without one is always exposed. */
+	bool IsExposedAt(double Now) const;
+	double GetExposureEndServerTime() const { return ExposureEndServerTime; }
+
+	/**
+	 * The team found the weak layout by day: clients draw a mark on voids that are assigned but not
+	 * shown yet, so nobody has to search for them in the fight.
+	 */
+	void SetHiddenVoidsMarked(bool bMarked);
+	bool AreHiddenVoidsMarked() const { return bHiddenVoidsMarked; }
+
 	virtual void ResolveIncomingDamage(AActor* Source, float InDamage, bool bCanDefend, float& OutHealthDamage) override;
 
 	int32 GetFilledCount() const { return FilledCount; }
@@ -102,9 +132,11 @@ private:
 	void HandleVoidFilled(UGolemColorVoidComponent* Void, AActor* InstigatorActor);
 	void HandleLifeChanged(EGolemLifeState Previous, EGolemLifeState Current);
 	void RevealUpToCapacity();
+	void RefreshVisibility(double Now);
 	void Restore(AActor* InstigatorActor);
 	void EndStagger();
 	int32 CountActiveSlots() const;
+	int32 VisibleCapacity(double Now) const;
 	double HostNow() const;
 
 	UFUNCTION()
@@ -119,6 +151,12 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_HostState)
 	double StaggerEndServerTime = 0.0;
 
+	UPROPERTY(ReplicatedUsing = OnRep_HostState)
+	double ExposureEndServerTime = 0.0;
+
+	UPROPERTY(ReplicatedUsing = OnRep_HostState)
+	bool bHiddenVoidsMarked = false;
+
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UGolemColorVoidComponent>> Slots;
 
@@ -132,6 +170,11 @@ private:
 	FGolemVoidHostTuning Tuning;
 
 	TArray<uint8> ColorPlan;
+
+	/** Order in which each slot got its current void; 0 for a slot with none. Lower numbers are shown first. */
+	TArray<int32> SlotSequence;
+	int32 NextSequence = 1;
+	double RevealAllEndServerTime = 0.0;
 	FDelegateHandle LifeHandle;
 	int32 NextPlanIndex = 0;
 	int32 LastFilledSlot = INDEX_NONE;

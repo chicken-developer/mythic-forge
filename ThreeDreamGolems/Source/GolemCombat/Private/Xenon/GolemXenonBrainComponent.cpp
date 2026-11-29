@@ -9,6 +9,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Status/GolemStatusComponent.h"
 #include "Tags/GolemGameplayTags.h"
 #include "UObject/UObjectIterator.h"
 #include "Voids/GolemVoidHostComponent.h"
@@ -68,6 +69,21 @@ FGolemResult UGolemXenonBrainComponent::InitializeBrain(UGolemAbilitySystemCompo
 	return FGolemResult::Success();
 }
 
+FGolemResult UGolemXenonBrainComponent::SetPhaseTwoMove(const FGolemXenonMove& InMove, const int32 InEvery)
+{
+	if (!bInitialized || GetOwner() == nullptr || !GetOwner()->HasAuthority() || InEvery < 1)
+	{
+		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("XenonPhaseTwoMove"), FText::GetEmpty());
+	}
+	const FGolemResult Result = InMove.Validate();
+	if (Result.IsSuccess())
+	{
+		PhaseTwoMove = InMove;
+		PhaseTwoEvery = InEvery;
+	}
+	return Result;
+}
+
 void UGolemXenonBrainComponent::SetBrainEnabled(const bool bEnabled)
 {
 	bBrainEnabled = bEnabled;
@@ -109,11 +125,22 @@ void UGolemXenonBrainComponent::OnRep_Action()
 	OnActionChanged.Broadcast();
 }
 
+float UGolemXenonBrainComponent::GetSpeedFactor() const
+{
+	return 1.0f + Behavior.SpeedGainPerFill * (Host.IsValid() ? Host->GetFilledCount() : 0);
+}
+
+bool UGolemXenonBrainComponent::IsPhaseTwo() const
+{
+	return PhaseTwoEvery > 0 && Host.IsValid() && Host->IsWhiteCoreRevealed();
+}
+
 AActor* UGolemXenonBrainComponent::FindTarget() const
 {
 	const UWorld* World = GetWorld();
 	AActor* Owner = GetOwner();
 	AActor* Best = nullptr;
+	bool bBestTaunts = false;
 	double BestDistance = FMath::Square(static_cast<double>(Behavior.AggroRange));
 	if (World == nullptr || Owner == nullptr)
 	{
@@ -124,16 +151,27 @@ AActor* UGolemXenonBrainComponent::FindTarget() const
 	{
 		const UGolemAbilitySystemComponent* Candidate = *It;
 		AActor* Actor = IsValid(Candidate) ? Candidate->GetOwner() : nullptr;
-		if (!IsValid(Actor) || Actor->GetWorld() != World || !UGolemCombatComponent::AreHostile(Owner, Actor))
+		if (!IsValid(Actor) || Actor->GetWorld() != World || !UGolemCombatComponent::AreHostile(Owner, Actor)
+			|| UGolemStatusComponent::ActorHas(Actor, EGolemStatus::Untargetable))
 		{
 			continue;
 		}
 		const double Distance = FVector::DistSquared2D(Owner->GetActorLocation(), Actor->GetActorLocation());
-		// Ties go to the lower path name so host runs repeat.
-		if (Distance < BestDistance || (Distance == BestDistance && Best != nullptr && Actor->GetPathName() < Best->GetPathName()))
+		if (Distance > FMath::Square(static_cast<double>(Behavior.AggroRange)))
+		{
+			continue;
+		}
+		// A taunting Golem is chosen before any other; among equals the nearest wins, then the lower
+		// path name so host runs repeat.
+		const bool bTaunts = UGolemStatusComponent::ActorHas(Actor, EGolemStatus::Taunting);
+		const bool bBetter = Best == nullptr || (bTaunts && !bBestTaunts)
+			|| (bTaunts == bBestTaunts && (Distance < BestDistance
+				|| (Distance == BestDistance && Actor->GetPathName() < Best->GetPathName())));
+		if (bBetter)
 		{
 			BestDistance = Distance;
 			Best = Actor;
+			bBestTaunts = bTaunts;
 		}
 	}
 	return Best;
@@ -184,11 +222,11 @@ void UGolemXenonBrainComponent::Strike()
 {
 	AActor* Owner = GetOwner();
 	const UWorld* World = GetWorld();
-	if (Owner == nullptr || World == nullptr || !AbilitySystem.IsValid() || !Behavior.Moves.IsValidIndex(MoveIndex))
+	if (Owner == nullptr || World == nullptr || !AbilitySystem.IsValid() || !bMoveActive)
 	{
 		return;
 	}
-	const FGolemXenonMove Move = Behavior.Moves[MoveIndex];
+	const FGolemXenonMove Move = CurrentMove;
 	const float Damage = AbilitySystem->GetGolemAttributes() != nullptr
 		? AbilitySystem->GetGolemAttributes()->GetPower() * Move.DamageScale : 0.0f;
 	++StrikeCount;
@@ -226,6 +264,29 @@ void UGolemXenonBrainComponent::Strike()
 	}
 }
 
+const FGolemXenonMove* UGolemXenonBrainComponent::ChooseMove(const float Distance, int32& OutIndex) const
+{
+	OutIndex = INDEX_NONE;
+	// With its white core out a guardian uses its wide attack on every PhaseTwoEvery-th turn.
+	if (IsPhaseTwo() && (PhaseTwoAttacks % PhaseTwoEvery) == PhaseTwoEvery - 1 && Distance <= PhaseTwoMove.StartRange)
+	{
+		OutIndex = -1;
+		return &PhaseTwoMove;
+	}
+	const int32 Count = Behavior.Moves.Num();
+	const int32 Start = Behavior.bCycleMoves && LastMoveIndex != INDEX_NONE ? LastMoveIndex + 1 : 0;
+	for (int32 Offset = 0; Offset < Count; ++Offset)
+	{
+		const int32 Index = (Start + Offset) % Count;
+		if (Distance <= Behavior.Moves[Index].StartRange)
+		{
+			OutIndex = Index;
+			return &Behavior.Moves[Index];
+		}
+	}
+	return nullptr;
+}
+
 void UGolemXenonBrainComponent::Step(const float DeltaSeconds, const double Now)
 {
 	AActor* Owner = GetOwner();
@@ -237,6 +298,7 @@ void UGolemXenonBrainComponent::Step(const float DeltaSeconds, const double Now)
 	if (Host->IsRestored())
 	{
 		Target.Reset();
+		bMoveActive = false;
 		SetAction(EGolemXenonAction::Restored, 0.0);
 		return;
 	}
@@ -244,20 +306,28 @@ void UGolemXenonBrainComponent::Step(const float DeltaSeconds, const double Now)
 	{
 		// A fill interrupts whatever the Xenon was doing, including an attack it had already shown.
 		Target.Reset();
+		bMoveActive = false;
 		SetAction(EGolemXenonAction::Staggered, Host->GetStaggerEndServerTime());
 		return;
 	}
 	if (!bBrainEnabled)
 	{
+		bMoveActive = false;
 		SetAction(EGolemXenonAction::Idle, 0.0);
 		return;
 	}
+	// A mist slows every attack: its warning and its recovery both take longer.
+	const float ActionTimeScale = FMath::Max(UGolemStatusComponent::ActorScale(Owner, EGolemStatus::ActionTime), 0.1f);
+	const float SpeedFactor = GetSpeedFactor();
 	if (Action == EGolemXenonAction::Telegraph)
 	{
 		if (Now >= ActionEnd)
 		{
 			Strike();
-			const float Recover = Behavior.Moves.IsValidIndex(MoveIndex) ? Behavior.Moves[MoveIndex].RecoverSeconds : 0.0f;
+			const float Recover = bMoveActive ? CurrentMove.RecoverSeconds * ActionTimeScale / SpeedFactor : 0.0f;
+			bMoveActive = false;
+			// A guardian's voids open for a short time after each of its attacks.
+			Host->NotifyMoveFinished(Now);
 			SetAction(EGolemXenonAction::Recover, Now + Recover);
 		}
 		return;
@@ -273,27 +343,41 @@ void UGolemXenonBrainComponent::Step(const float DeltaSeconds, const double Now)
 		return;
 	}
 	SetAction(EGolemXenonAction::Chase, 0.0);
+	const float MoveSpeedScale = FMath::Max(UGolemStatusComponent::ActorScale(Owner, EGolemStatus::MoveSpeed), 0.0f);
+	if (IsValid(Character))
+	{
+		Character->GetCharacterMovement()->MaxWalkSpeed = Behavior.MoveSpeed * SpeedFactor * MoveSpeedScale;
+	}
 	const FVector ToTarget = Target->GetActorLocation() - Owner->GetActorLocation();
 	const float Distance = static_cast<float>(ToTarget.Size2D());
 	const float WantedYaw = ToTarget.GetSafeNormal2D().IsNearlyZero() ? Owner->GetActorRotation().Yaw
 		: static_cast<float>(ToTarget.Rotation().Yaw);
 	const float CurrentYaw = static_cast<float>(Owner->GetActorRotation().Yaw);
-	const float NewYaw = FMath::FixedTurn(CurrentYaw, WantedYaw, Behavior.TurnRateDegrees * FMath::Max(DeltaSeconds, 0.0f));
+	const float NewYaw = FMath::FixedTurn(CurrentYaw, WantedYaw,
+		Behavior.TurnRateDegrees * SpeedFactor * FMath::Max(DeltaSeconds, 0.0f));
 	Owner->SetActorRotation(FRotator(0.0, NewYaw, 0.0));
 	const float FacingError = FMath::Abs(FMath::FindDeltaAngleDegrees(NewYaw, WantedYaw));
-	for (int32 Index = 0; Index < Behavior.Moves.Num(); ++Index)
+	int32 MoveIndex = INDEX_NONE;
+	const FGolemXenonMove* Move = FacingError <= GolemXenonAttackFacingDegrees ? ChooseMove(Distance, MoveIndex) : nullptr;
+	if (Move != nullptr)
 	{
-		const FGolemXenonMove& Move = Behavior.Moves[Index];
-		if (Distance <= Move.StartRange && FacingError <= GolemXenonAttackFacingDegrees)
+		// The zone is fixed now: a Golem that steps out of it during the warning is not hit.
+		CurrentMove = *Move;
+		bMoveActive = true;
+		if (MoveIndex >= 0)
 		{
-			// The zone is fixed now: a Golem that steps out of it during the warning is not hit.
-			MoveIndex = Index;
-			ZoneRange = Move.Range;
-			ZoneHalfAngle = Move.HalfAngleDegrees;
-			ZoneYaw = NewYaw;
-			SetAction(EGolemXenonAction::Telegraph, Now + Move.TelegraphSeconds);
-			return;
+			LastMoveIndex = MoveIndex;
 		}
+		if (IsPhaseTwo())
+		{
+			++PhaseTwoAttacks;
+		}
+		ZoneRange = Move->Range;
+		ZoneHalfAngle = Move->HalfAngleDegrees;
+		ZoneYaw = NewYaw;
+		// The warning itself never gets shorter with speed: a faster guardian must stay readable.
+		SetAction(EGolemXenonAction::Telegraph, Now + Move->TelegraphSeconds * ActionTimeScale);
+		return;
 	}
 	const float StopDistance = Behavior.Moves.IsEmpty() ? 200.0f : Behavior.Moves[0].StartRange * 0.8f;
 	if (IsValid(Character) && Distance > StopDistance)

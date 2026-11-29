@@ -11,11 +11,17 @@ class UGolemAbilitySystemComponent;
 class UGolemAttributeSet;
 class UGolemColorVoidComponent;
 class UGolemLifeComponent;
+class UGolemStatusComponent;
 class UGolemVoidHostComponent;
 class UGolemXenonBrainComponent;
 class UGolemXenonDefinition;
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
+struct FGolemGuardianBuild;
+struct FGolemVoidHostTuning;
+struct FGolemXenonBehavior;
+struct FGolemXenonScale;
+struct FGolemXenonVoidSlot;
 
 /**
  * A dark Xenon: a grey body that barely takes damage and a set of glowing voids that take colour.
@@ -35,11 +41,25 @@ public:
 	/** Authority only, once. Seed picks the colour of each void; MixedChanceOverride follows the encounter difficulty. */
 	FGolemResult InitializeXenon(const UGolemXenonDefinition* InDefinition, int32 Seed, float MixedChanceOverride = -1.0f);
 
+	/** Same, with the health and damage multipliers of the night's difficulty. */
+	FGolemResult InitializeXenon(const UGolemXenonDefinition* InDefinition, int32 Seed, float MixedChanceOverride,
+		const FGolemXenonScale& Scale);
+
+	/**
+	 * Authority only, once. A guardian of the day (DEV_SPEC section 7): colours, weak layout and two
+	 * of the frame's moves come from Build; the white core and the wide attack of phase 2 from the frame.
+	 */
+	FGolemResult InitializeGuardian(const UGolemXenonDefinition* InFrame, const FGolemGuardianBuild& Build,
+		const FGolemXenonScale& Scale);
+
+	bool IsGuardian() const { return bGuardian; }
+
 	UGolemAbilitySystemComponent* GetGolemAbilitySystem() const { return AbilitySystem; }
 	UGolemAttributeSet* GetGolemAttributeSet() const { return Attributes; }
 	UGolemLifeComponent* GetLifeComponent() const { return Life; }
 	UGolemVoidHostComponent* GetVoidHost() const { return VoidHost; }
 	UGolemXenonBrainComponent* GetBrain() const { return Brain; }
+	UGolemStatusComponent* GetStatus() const { return Status; }
 	FPrimaryAssetId GetDefinitionId() const { return DefinitionId; }
 	FGolemEntityId GetXenonId() const { return XenonId; }
 	bool IsRestored() const;
@@ -51,6 +71,9 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	FGolemResult InitializeBody(const UGolemXenonDefinition* InDefinition, const FGolemVoidHostTuning& Tuning,
+		const TArray<FGolemXenonVoidSlot>& SlotData, const TArray<uint8>& ColorPlan, const FGolemXenonBehavior& InBehavior,
+		const FGolemXenonScale& Scale);
 	void HandleVoidChanged(UGolemColorVoidComponent* Void);
 	void HandleHostChanged();
 	void HandleBrainChanged();
@@ -73,6 +96,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Golem|Xenon")
 	TObjectPtr<UGolemXenonBrainComponent> Brain;
+
+	UPROPERTY(VisibleAnywhere, Category = "Golem|Xenon")
+	TObjectPtr<UGolemStatusComponent> Status;
 
 	UPROPERTY(VisibleAnywhere, Category = "Golem|Xenon")
 	TObjectPtr<UStaticMeshComponent> Body;
@@ -108,6 +134,9 @@ private:
 
 	UPROPERTY(Replicated)
 	float ReplicatedBodyScale = 1.0f;
+
+	UPROPERTY(Replicated)
+	bool bGuardian = false;
 
 	bool bInitialized = false;
 };

@@ -13,7 +13,8 @@ FGolemResult FGolemVoidHostTuning::Validate() const
 {
 	if (VoidsToFill < 1 || VoidsToFill > 32 || MaxOpenVoids < 1 || MaxOpenVoids > VoidsToFill ||
 		!FMath::IsFinite(StaggerSeconds) || StaggerSeconds < 0.0f || StaggerSeconds > 600.0f ||
-		!FMath::IsFinite(GrayBodyDamageFraction) || GrayBodyDamageFraction < 0.0f || GrayBodyDamageFraction > 1.0f)
+		!FMath::IsFinite(GrayBodyDamageFraction) || GrayBodyDamageFraction < 0.0f || GrayBodyDamageFraction > 1.0f ||
+		!FMath::IsFinite(ExposeSecondsAfterMove) || ExposeSecondsAfterMove < 0.0f || ExposeSecondsAfterMove > 600.0f)
 	{
 		return FGolemResult::Failure(EGolemError::InvalidData, TEXT("VoidHostTuning"), FText::GetEmpty());
 	}
@@ -33,6 +34,8 @@ void UGolemVoidHostComponent::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UGolemVoidHostComponent, FilledCount);
 	DOREPLIFETIME(UGolemVoidHostComponent, bRestored);
 	DOREPLIFETIME(UGolemVoidHostComponent, StaggerEndServerTime);
+	DOREPLIFETIME(UGolemVoidHostComponent, ExposureEndServerTime);
+	DOREPLIFETIME(UGolemVoidHostComponent, bHiddenVoidsMarked);
 }
 
 void UGolemVoidHostComponent::TickComponent(const float DeltaTime, const ELevelTick TickType,
@@ -142,6 +145,10 @@ FGolemResult UGolemVoidHostComponent::InitializeHost(UGolemAbilitySystemComponen
 	FilledCount = 0;
 	bRestored = false;
 	StaggerEndServerTime = 0.0;
+	ExposureEndServerTime = 0.0;
+	RevealAllEndServerTime = 0.0;
+	SlotSequence.Init(0, Slots.Num());
+	NextSequence = 1;
 	LastTime = HostNow();
 	bInitialized = true;
 	RevealUpToCapacity();
@@ -174,12 +181,21 @@ TArray<UGolemColorVoidComponent*> UGolemVoidHostComponent::GetOpenVoids() const
 int32 UGolemVoidHostComponent::CountActiveSlots() const
 {
 	int32 Active = 0;
-	for (const UGolemColorVoidComponent* Slot : Slots)
+	for (const int32 Sequence : SlotSequence)
 	{
-		const EGolemVoidState State = Slot->GetVoidState();
-		Active += State == EGolemVoidState::Open || State == EGolemVoidState::Primed || State == EGolemVoidState::Dulled ? 1 : 0;
+		Active += Sequence > 0 ? 1 : 0;
 	}
 	return Active;
+}
+
+bool UGolemVoidHostComponent::IsExposedAt(const double Now) const
+{
+	return Tuning.ExposeSecondsAfterMove <= 0.0f || Now < ExposureEndServerTime || Now < RevealAllEndServerTime;
+}
+
+int32 UGolemVoidHostComponent::VisibleCapacity(const double Now) const
+{
+	return Now < RevealAllEndServerTime ? Slots.Num() : Tuning.MaxOpenVoids;
 }
 
 void UGolemVoidHostComponent::RevealUpToCapacity()
@@ -188,7 +204,8 @@ void UGolemVoidHostComponent::RevealUpToCapacity()
 	{
 		return;
 	}
-	while (NextPlanIndex < ColorPlan.Num() && CountActiveSlots() < Tuning.MaxOpenVoids)
+	const double Now = FMath::Max(LastTime, HostNow());
+	while (NextPlanIndex < ColorPlan.Num() && CountActiveSlots() < VisibleCapacity(Now))
 	{
 		// Start after the slot that was just filled so the next void appears somewhere else when it can.
 		int32 Chosen = INDEX_NONE;
@@ -196,28 +213,117 @@ void UGolemVoidHostComponent::RevealUpToCapacity()
 		for (int32 Offset = 0; Offset < Slots.Num(); ++Offset)
 		{
 			const int32 Index = (Start + Offset) % Slots.Num();
-			const EGolemVoidState State = Slots[Index]->GetVoidState();
-			const bool bFree = State == EGolemVoidState::Hidden || State == EGolemVoidState::Filled;
-			if (bFree && (Index != LastFilledSlot || Slots.Num() == 1))
+			if (SlotSequence[Index] == 0 && (Index != LastFilledSlot || Slots.Num() == 1))
 			{
 				Chosen = Index;
 				break;
 			}
 		}
-		if (Chosen == INDEX_NONE && LastFilledSlot != INDEX_NONE)
+		if (Chosen == INDEX_NONE && LastFilledSlot != INDEX_NONE && SlotSequence[LastFilledSlot] == 0)
 		{
-			const EGolemVoidState State = Slots[LastFilledSlot]->GetVoidState();
-			Chosen = State == EGolemVoidState::Hidden || State == EGolemVoidState::Filled ? LastFilledSlot : INDEX_NONE;
+			Chosen = LastFilledSlot;
 		}
-		if (Chosen == INDEX_NONE || !Slots[Chosen]->ConfigureVoid(ColorPlan[NextPlanIndex], Tuning.Void, false).IsSuccess())
+		// A void starts hidden while the Xenon is not exposed; RefreshVisibility shows it when its time comes.
+		if (Chosen == INDEX_NONE
+			|| !Slots[Chosen]->ConfigureVoid(ColorPlan[NextPlanIndex], Tuning.Void, !IsExposedAt(Now)).IsSuccess())
 		{
 			break;
 		}
+		SlotSequence[Chosen] = NextSequence++;
 		++NextPlanIndex;
 	}
 	if (CoreSlot != nullptr && FilledCount >= Tuning.VoidsToFill && CoreSlot->GetVoidState() == EGolemVoidState::Hidden)
 	{
 		CoreSlot->SetRevealed(true);
+	}
+}
+
+void UGolemVoidHostComponent::RefreshVisibility(const double Now)
+{
+	if (bRestored)
+	{
+		return;
+	}
+	TArray<int32> Assigned;
+	for (int32 Index = 0; Index < Slots.Num(); ++Index)
+	{
+		if (SlotSequence[Index] > 0)
+		{
+			Assigned.Add(Index);
+		}
+	}
+	Assigned.Sort([this](const int32 Left, const int32 Right)
+	{
+		return SlotSequence[Left] < SlotSequence[Right];
+	});
+	const bool bExposed = IsExposedAt(Now);
+	const int32 Capacity = VisibleCapacity(Now);
+	for (int32 Rank = 0; Rank < Assigned.Num(); ++Rank)
+	{
+		UGolemColorVoidComponent* Slot = Slots[Assigned[Rank]];
+		const EGolemVoidState State = Slot->GetVoidState();
+		const bool bShow = bExposed && Rank < Capacity;
+		if (bShow && State == EGolemVoidState::Hidden)
+		{
+			Slot->SetRevealed(true);
+		}
+		else if (!bShow && (State == EGolemVoidState::Open || State == EGolemVoidState::Dulled))
+		{
+			// A void that is being mixed stays until its window closes; an untouched one goes dark again.
+			Slot->SetRevealed(false);
+		}
+	}
+}
+
+void UGolemVoidHostComponent::NotifyMoveFinished(const double Now)
+{
+	if (!bInitialized || bRestored || GetOwner() == nullptr || !GetOwner()->HasAuthority() || Tuning.ExposeSecondsAfterMove <= 0.0f)
+	{
+		return;
+	}
+	LastTime = FMath::Max(LastTime, Now);
+	ExposureEndServerTime = Now + Tuning.ExposeSecondsAfterMove;
+	RevealUpToCapacity();
+	RefreshVisibility(Now);
+	GetOwner()->ForceNetUpdate();
+	OnHostChanged.Broadcast();
+}
+
+void UGolemVoidHostComponent::RevealAllFor(const float Seconds, const double Now)
+{
+	if (!bInitialized || bRestored || GetOwner() == nullptr || !GetOwner()->HasAuthority() || !FMath::IsFinite(Seconds)
+		|| Seconds <= 0.0f)
+	{
+		return;
+	}
+	LastTime = FMath::Max(LastTime, Now);
+	RevealAllEndServerTime = FMath::Max(RevealAllEndServerTime, Now + Seconds);
+	RevealUpToCapacity();
+	RefreshVisibility(Now);
+	OnHostChanged.Broadcast();
+}
+
+void UGolemVoidHostComponent::StunFor(const float Seconds)
+{
+	if (!bInitialized || bRestored || GetOwner() == nullptr || !GetOwner()->HasAuthority() || !AbilitySystem.IsValid()
+		|| !FMath::IsFinite(Seconds) || Seconds <= 0.0f)
+	{
+		return;
+	}
+	StaggerEndServerTime = FMath::Max(StaggerEndServerTime, FMath::Max(LastTime, HostNow()) + Seconds);
+	AbilitySystem->SetLooseGameplayTagCount(GolemGameplayTags::State_Combat_Staggered, 1,
+		EGameplayTagReplicationState::TagAndCountToAll);
+	GetOwner()->ForceNetUpdate();
+	OnHostChanged.Broadcast();
+}
+
+void UGolemVoidHostComponent::SetHiddenVoidsMarked(const bool bMarked)
+{
+	if (GetOwner() != nullptr && GetOwner()->HasAuthority() && bHiddenVoidsMarked != bMarked)
+	{
+		bHiddenVoidsMarked = bMarked;
+		GetOwner()->ForceNetUpdate();
+		OnHostChanged.Broadcast();
 	}
 }
 
@@ -240,6 +346,7 @@ void UGolemVoidHostComponent::AdvanceTo(const double Now)
 	{
 		EndStagger();
 	}
+	RefreshVisibility(Now);
 }
 
 void UGolemVoidHostComponent::EndStagger()
@@ -269,6 +376,7 @@ void UGolemVoidHostComponent::HandleVoidFilled(UGolemColorVoidComponent* Void, A
 	if (SlotIndex != INDEX_NONE)
 	{
 		LastFilledSlot = SlotIndex;
+		SlotSequence[SlotIndex] = 0;
 	}
 	const UGolemAttributeSet* Attributes = AbilitySystem->GetGolemAttributes();
 	const bool bLastFill = FilledCount >= Tuning.TotalFills();
