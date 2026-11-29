@@ -7,7 +7,8 @@ public class GolemUI : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
-			"Core", "CoreUObject", "Engine", "GolemCore", "GolemAbilitySystem", "CommonUI", "UMG", "InputCore"
+			"Core", "CoreUObject", "Engine", "GolemCore", "GolemAbilitySystem", "CommonUI", "UMG", "InputCore",
+			"GolemWorld", "GolemQuest", "GolemItems"
 		});
 		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "CommonInput" });
 	}
