@@ -137,11 +137,11 @@ Số thiết kế nằm trong asset và được Bootstrap ghi lại mỗi lần
 
 **Đạt khi:** 5 người, mỗi người chơi 5 ngày-đêm. Ít nhất 3 người có dò manh mối từ ngày thứ 3 trở đi mà không bị nhắc, và ít nhất 3 người muốn chơi ngày thứ 6.
 
-**Tiến độ ngày 2026-11-30** (nhánh `feature/m1-core-loop`, lượt test `M1-full-4`: 85 test, 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng; log ở `Saved/Evidence/ContinuousRun/M1-full-4-test.log`). Phần code của cả 13 việc đã có và có test; M1 vẫn là Đang làm vì điều kiện đạt là playtest.
+**Tiến độ ngày 2026-11-30** (nhánh `feature/m1-core-loop`, lượt test `M1-full-5`: 85 test, 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng; log ở `Saved/Evidence/ContinuousRun/M1-full-5-test.log`). Phần code của cả 13 việc đã có và có test; M1 vẫn là Đang làm vì điều kiện đạt là playtest.
 
 Mọi cảnh báo của lượt này là cùng một dòng của engine (`LogCrowdFollowing: Unable to find RecastNavMesh`), vì các map thử không có navmesh; lượt nền trước khi làm M1 cũng có dòng này.
 
-**Một test cũ chập chờn: `Golem.AI.Arena.Playthrough`** (sân PartyArena, trận boss với hai đồng đội AI). Trong ngày 2026-11-30 nó chạy 12 lần trên code của M1: riêng một mình 5 lần và cùng test đứng trước nó 3 lần đều đạt; trong bốn lượt đầy đủ thì `M1-full-2` và `M1-full-4` đạt, còn `M1-full-1` và `M1-full-3` hỏng, mỗi lần một kiểu (hai đồng đội chết trước pha hai; một đồng đội gục đúng lúc test ra lệnh Hold). Diễn biến trận này khác nhau giữa các lần chạy vì phụ thuộc thời gian từng khung hình, và suốt buổi đó một phiên khác chạy Houdini và Unreal trên cùng máy nên tải máy thay đổi liên tục. Nguyên nhân chưa được chứng minh: chưa loại trừ được việc code M1 làm test này dễ hỏng hơn (lượt nền trước M1 đạt, nhưng chỉ chạy một lần). Luật "người cứu bị đánh thì thanh giữ chạy lại" đã được chuyển thành luật riêng của đêm để các sân cũ giữ đúng cách cứu cũ; riêng điều đó không làm test hết chập chờn.
+**Một test cũ chập chờn: `Golem.AI.Arena.Playthrough`** (sân PartyArena, trận boss với hai đồng đội AI). Trong ngày 2026-11-30 nó chạy 13 lần trên code của M1: riêng một mình 5 lần và cùng test đứng trước nó 3 lần đều đạt; trong năm lượt đầy đủ thì `M1-full-2`, `M1-full-4` và `M1-full-5` đạt, còn `M1-full-1` và `M1-full-3` hỏng, mỗi lần một kiểu (hai đồng đội chết trước pha hai; một đồng đội gục đúng lúc test ra lệnh Hold). Diễn biến trận này khác nhau giữa các lần chạy vì phụ thuộc thời gian từng khung hình, và suốt buổi đó một phiên khác chạy Houdini và Unreal trên cùng máy nên tải máy thay đổi liên tục. Nguyên nhân chưa được chứng minh: chưa loại trừ được việc code M1 làm test này dễ hỏng hơn (lượt nền trước M1 đạt, nhưng chỉ chạy một lần). Luật "người cứu bị đánh thì thanh giữ chạy lại" đã được chuyển thành luật riêng của đêm để các sân cũ giữ đúng cách cứu cũ; riêng điều đó không làm test hết chập chờn.
 
 | Việc | Trạng thái | Đã kiểm bằng gì |
 |---|---|---|
@@ -181,12 +181,12 @@ Ba test chơi thật chạy trên map `L_M1_Market` trong PIE, có file lưu ri�
 
 Ảnh cho thấy vòng chơi hiện đúng thứ tự: buổi sáng ở điểm thức dậy, ô giờ tự do, dòng báo manh mối, lò rèn, sảnh mơ, sân 1 và sân 3 có rào và Xenon với khoảng trống, điểm nghỉ, kẻ canh giữ mở hai khoảng trống, bảng kết quả đêm, sổ tay, kệ sách có cuốn đã bán.
 
-Hai lỗi lộ ra trong lượt chụp đầu và đã sửa (commit `86f9e489`): chữ trên cột và trên sân đọc ngược khi nhìn từ phía sau và che gần hết màn hình khi đứng sát cột; bảng kết quả đêm và sổ tay vẽ đè thẳng lên Golem. Giờ chữ luôn quay về camera và chỉ ghi tên, hai bảng có nền tối.
+Hai lỗi lộ ra trong lượt chụp đầu và đã sửa ngay (commit `86f9e489`): chữ trên cột và trên sân đọc ngược khi nhìn từ phía sau và che gần hết màn hình khi đứng sát cột; bảng kết quả đêm và sổ tay vẽ đè thẳng lên Golem. Giờ chữ luôn quay về camera và chỉ ghi tên, hai bảng có nền tối.
+
+Sau đó chữ HUD cũng được sửa (commit `cae8819d`), vì trong ảnh nó chỉ cao khoảng 11 điểm ảnh trên cửa sổ 3274 × 1354 và dòng màu xanh lá chìm vào nền trời. Giờ chữ, các dấu trên khoảng trống và mũi tên chỉ hướng to theo chiều cao màn hình (một đơn vị HUD = chiều cao / 800, không nhỏ hơn 1), và mỗi dòng nằm trên một dải nền tối. HUD của sân M0 và sân PartyArena dùng chung lớp gốc nên cũng đổi theo. Dòng gỡ lỗi của AI chỉ còn hiện khi bật biến console `golem.HUD.AIDebug 1`. Đã chụp lại 12 ảnh với HUD mới.
 
 Còn thấy trong ảnh, chưa sửa:
 
-- **Chữ HUD nhỏ và khó đọc.** Cửa sổ chơi lúc chụp rộng 3274 × 1354 điểm ảnh; chữ không to theo độ phân giải nên chỉ cao khoảng 11 điểm ảnh. Dòng hướng dẫn màu xanh lá gần như chìm vào nền trời. HUD của sân M0 dùng chung cách vẽ này nên cũng vậy.
-- **Dòng gỡ lỗi của AI** (`AI slot ... cmd0 LOD0 tick...`) vẫn hiện ở góc trái.
 - **Sổ tay hiện mã cờ cốt truyện** (`Story_Market_Elder`) thay vì một câu cho người đọc.
 - **Ba Golem trông giống hệt nhau** (cùng một hình nộm trắng, vũ khí là khối xám), Xenon là trụ xám, Little Princess là quả cầu trắng: đúng mức khối xám, nhưng người chơi thử sẽ khó biết ai là Mars, Jupiter, Neptune nếu không nhìn vũ khí.
 - **Sảnh mơ và điểm nghỉ nằm chung một mặt sàn với khu chợ**, không có gì ngăn cách; chữ của các cột ở xa chồng lên nhau khi thẳng hàng.

@@ -23,7 +23,7 @@ Khi hai tài liệu mâu thuẫn: chỉ dẫn trực tiếp của chủ dự án
 
 - **Mốc đang làm:** M0 (luật trộn màu) và M1 (core loop). Phần code của cả hai đã xong và có test; cả hai còn chờ playtest với người chơi thật, là điều kiện đạt của từng mốc. R0 và R1 đã đạt. Tiến độ từng việc, cái gì đã kiểm bằng gì và cái gì chưa kiểm được ở [Docs/MILESTONES.md](Docs/MILESTONES.md).
 - **Chơi được gì:** một ngày-đêm trọn vẹn trên khu chợ dạng khối xám (`L_M1_Market`, map mặc định): buổi sáng, 3 giờ tự do (dò manh mối, lò rèn, trò chuyện), cổng mơ, sảnh mơ với cửa hàng sách, 3 sân Xenon, điểm nghỉ, kẻ canh giữ sinh theo seed với lõi trắng, màn kết quả, rồi sang ngày kế. Có DreamCoin, 11 sách bậc 1, 6 lá tarot, vũ khí tới bậc 3, Little Princess, lưu game. Sân M0 (`L_M0_ColorArena`) vẫn mở được.
-- **Mã nguồn:** 14 module C++ trên GAS, StateTree, Enhanced Input; 85 test tự động, lượt gần nhất `M1-full-4` ngày 2026-11-30: 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng. Chi tiết ở [Docs/CODE_BASELINE.md](Docs/CODE_BASELINE.md).
+- **Mã nguồn:** 14 module C++ trên GAS, StateTree, Enhanced Input; 85 test tự động, lượt gần nhất `M1-full-5` ngày 2026-11-30: 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng. Chi tiết ở [Docs/CODE_BASELINE.md](Docs/CODE_BASELINE.md).
 - **Chưa có:** art, giao diện CommonUI, phiên chơi qua Steam, tinh anh và hai loại Xenon còn lại, dream stone, độ khó 2 và 3, bốn khu còn lại, màn mở đầu.
 
 ## Nguyên tắc làm việc
