@@ -1,8 +1,10 @@
 # Building generator — `bldg::building_generator::2.0`
 
+> NETWORK TIDIED on 2026-11-29: the modules, their boxes and the reading order are in the section "Network" below
+> (nine rows in two columns, one box per module, no box named `nb_native_*` any more). Node names did not change.
+
 > MASTER HIP since 2026-11-28: the generator is no HDA any more. The network described below (the 2.0 network
-> plus the native fixes: network boxes `nb_mod_w`, `nb_mod_d`, `nb_native_canopy`, `nb_native_courses`,
-> `nb_native_game`; switches in the tab "Native") is plain nodes in the subnet `/obj/building/generator` of
+> plus the native fixes; switches in the tab "Native") is plain nodes in the subnet `/obj/building/generator` of
 > `Assets/Houdini/hip/building_master.hip`; the wall bay and window modules are subnets inside it (three copies
 > of each: window bay, ground-floor window bay, door bay). It is edited in Houdini and saved with the hip. A
 > building is a file in `presets/`, chosen in the tab "Building" (defaults, then the file); there is no hip per
@@ -44,6 +46,70 @@ Never edit the VEX only inside the HDA: port the change back into the `.vfl` and
 | 2 | HIGH: LOW + PolyBevel (`bevel_w`, `bevel_div`) on the parts listed in `bevel_parts` (frames, timber, trims, posts, buttresses, chimneys ...). Walls, roof planes, glass and fabric are never bevelled — their detail comes from Substance Designer. A part with an edge collapsed to zero length by the roof clip is not bevelled (PolyBevel writes NaN there), and HIGH / `finite` repairs any non-finite position left (average of its neighbours). |
 
 ## Network (one network box per module, each ends in `OUT_<MODULE>`)
+
+Layout of 2026-11-29 (picture: `building_generator_network.png`, a screenshot of the network editor). Read rows
+1 .. 5 down the left column (the parts), then rows 6 .. 9 down the right column (weld, bevel, deliver); inside a
+row left to right, inside a box top to bottom. The sticky note `readme` in the network says the same.
+
+| row | boxes (module = first word of the box title) | result |
+|---|---|---|
+| 1 PLAN | FOOTPRINT, WING_PLAN, CANOPY_PLAN, LAYOUT | outlines, where canopies hang, one point per bay |
+| 2 FACADE BAYS | MOD_W0, MOD_W, MOD_D, MOD_S, MOD_WA, MOD_DA, MOD_WR | `OUT_MOD_*` |
+| 3 BODY | CORE, WINGS, ROOF, DORMERS | volumes and roofs |
+| 4 ATTACHED PARTS | TRIMS, TIMBER, CANOPY, BALCONY, TOWER, BUTTRESS | what hangs on the body |
+| 5 ASSEMBLE | ASSEMBLE (`output_merge`), ROOF_TRIM 1 .. 4 (`rtrim_*`) | `OUT_ASSEMBLE`, `OUT_ROOF_TRIM` |
+| 6 LOW | CLIP (pieces, canopy clear, roof clip), SOLIDS (closed, inflated pieces), OUTPUT (weld, look, UV) | `OUT_CLIP`, `OUT_SOLIDS`, `OUT_OUTPUT` = output 1 |
+| 7 HIGH SHELL | BEVEL 1 .. 6: weld each part, bevel each solid, weld all, self-union, slivers, concave | `OUT_BEVEL` |
+| 8 HIGH FINISH | ROOF_TILES, ROOF_COURSES, HIGH (chooses tiles or courses: `courses_select_tiles`) | `OUT_ROOF_TILES`, `OUT_ROOF_COURSES`, `OUT_HIGH` |
+| 9 DELIVER | GAME (`game_*`), PUBLISH (outputs 0 / 1 / 2, `OUT`), QA | `OUT_GAME`, `OUT_QA` |
+
+Rules the layout keeps, checked by `hython tools/hb.py validate --hip hip/building_master.hip --node
+/obj/building/generator` (0 errors, no "reads ... from inside module" warning):
+- every node is in exactly one box; boxes do not overlap and are not nested; "NAME 1", "NAME 2" are the steps of
+  one module;
+- a module reads another module only at its `OUT_<MODULE>` null (the nulls `OUT_ASSEMBLE`, `OUT_ROOF_TRIM`,
+  `OUT_CLIP`, `OUT_SOLIDS`, `OUT_ROOF_COURSES`, `OUT_GAME`, `OUT_CANOPY_PLAN` were added for this; before, BEVEL
+  and QA read `output_weld_inflate` inside OUTPUT, the roof trim sat between two halves of OUTPUT, and so on);
+- a switch shows the parameter that drives it (its comment);
+- NO SEMICOLON in the comment of a network box. The hip stores a box as `key := value;` lines; with a `;` in the
+  comment the box is loaded without comment, position and size (2.5 x 2.5 on the origin) and auto-fit then
+  stretches it from the origin to its nodes. This is what laid the boxes `nb_native_game` and
+  `nb_native_roof_trim` over the whole network.
+Adding a node: put it in the box of its module (drag it in), keep the chain top to bottom; a new module gets its
+own box and its own `OUT_` null.
+
+### Canopy on a wing (CANOPY_PLAN, 2026-11-29)
+`canopy_plan_geo` decides where each canopy slot hangs and writes one polygon per canopy (`s@slot`, `i@host` 0 =
+main body / k + 1 = wing k, `i@edge`, `f@off`, `v@c`, `v@X`, `v@n`, `f@w`, `f@d`, `f@h`, `f@drop`, `i@kind`,
+`i@posts`). LAYOUT (input 3) and CANOPY (input 1) read these polygons, not the canopy parameters. Rule
+(`canopy_host`, tab Native): a canopy hangs on the wall that stands in front of it. When at least
+`canopy_host_part` (0.5) of its width lies in front of a wing of the same side, and that wing is as tall as the
+canopy, it hangs on the wing's outer wall: no wider than that wall plus `canopy_host_over` (0.15 m) at each end,
+outer edge where `d` from the main wall put it (the depth shrinks by the wing's depth; when that leaves less than
+`canopy_host_min` 0.6 m it keeps `d`). Before, the canopy always started at the main wall and `canopy_cut` cut
+it around the wing, so it looked as if the awning ran through the wing (med_tavern: awning 5.2 m wide over a
+wing 3.8 m wide and 0.8 m deep). `canopy_cut` stays for a canopy that only touches a wing beside it. Only
+med_tavern changes: awning 5.2 x 2.4 m on the main wall -> 4.1 x 1.6 m on the wing, 7 stripes, 3 posts.
+
+### Lean-to under the storey above (WING_PLAN `f@top` / `f@eave`, 2026-11-29)
+A wing with a shed roof (`wing_<s>_roof` 1) on a body that is taller than the wing. Before, the wing's wall top was
+the storey line and the roof rose from it INTO the storey above: on med_tavern (`wing_b`, 2.0 m deep, 7 degrees)
+its upper edge met the gable wall at 4.10 m, across the timber plate of the upper storey (3.86 .. 4.18 m) and
+0.17 m under the window sills, which then sat on the shingles. Rule `wing_shed_under` (tab Native, on): the
+roof's upper edge meets the main wall at the top of the wing's storey (`f@top`, 3.86 m: under the plate) and the
+outer wall is lower by the rise, depth x tan(pitch) (`f@eave`, 3.61 m). `wing_plan_geo` writes both heights;
+`wings_geo` builds the roof from `f@eave` and ends the wing's ceiling (or core) under it; `canopy_plan_geo` takes
+`f@eave` as the height of the wing's outer wall. The facade bays of the wing still reach `f@top` (same module,
+same window heights as the main wall beside them); CLIP pulls their tops under the roof, so the side walls follow
+the slope. For that, `output_roof_clip` changed: next to a lean-to it used to leave every point at or above the
+roof's high edge alone; now only a point within `roof_clip_shared` (0.3 m) of the high edge LINE stays (the wall
+the roof leans against and what is on it), a point further out is a wall top of the lean-to itself and goes
+under the roof. Limit: the clip moves points up to `roof_clip` (0.6 m) above the roof, so a lean-to that rises
+more than that would leave its outer wall through the roof (none exists; med_tavern rises 0.25 m). A wing as tall
+as the body keeps the old shed (roof rising from the wall top). Only med_tavern has a shed wing.
+
+Modules in detail (the table is older than the layout above; its `row` column is the row of the 2.0 network):
+
 | row | module | job |
 |---|---|---|
 | 0 | FOOTPRINT | rectangle or input curve -> prim 0 ground outline, prim 1 upper outline (jetty) |
