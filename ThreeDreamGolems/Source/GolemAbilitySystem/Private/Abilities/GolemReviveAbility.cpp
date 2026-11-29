@@ -61,8 +61,9 @@ void UGolemReviveAbility::InputReleased(const FGameplayAbilitySpecHandle Handle,
 
 void UGolemReviveAbility::HandleReviverHealthChanged(const FOnAttributeChangeData& Change)
 {
-	// Being hit does not cancel the rescue, but the hold has to be done again from the start.
-	if (!IsActive() || Change.NewValue >= Change.OldValue || !TargetLife.IsValid() || GetWorld() == nullptr)
+	// Being hit does not cancel the rescue, but where the mode's rules say so the hold starts over.
+	if (!IsActive() || Change.NewValue >= Change.OldValue || !TargetLife.IsValid() || GetWorld() == nullptr
+		|| !TargetLife->DoesHitRestartRevive())
 	{
 		return;
 	}

@@ -132,6 +132,7 @@ bool FGolemNightRulesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The starting values are valid"), Night.Validate().IsSuccess());
 	TestEqual(TEXT("20 s to be rescued"), Night.BleedoutSeconds, 20.0f);
 	TestEqual(TEXT("3 s hold"), Night.ReviveHoldSeconds, 3.0f);
+	TestTrue(TEXT("A hit on the rescuer starts the hold over"), Night.bHitOnRescuerRestartsHold);
 	TestEqual(TEXT("Raised with 30%"), Night.ReviveHealthFraction, 0.3f);
 	TestEqual(TEXT("Back at the next arena with 30%"), Night.RestReturnHealthFraction, 0.3f);
 	TestEqual(TEXT("Little Princess raises the team to 50%"), Night.PrincessRescueHealthFraction, 0.5f);

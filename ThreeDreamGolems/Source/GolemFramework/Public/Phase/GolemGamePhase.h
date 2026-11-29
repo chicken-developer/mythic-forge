@@ -75,6 +75,10 @@ struct GOLEMFRAMEWORK_API FGolemNightTuning
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "0.1", Units = "s"))
 	float ReviveHoldSeconds = 3.0f;
 
+	/** A hit on the rescuer starts the hold over (it never cancels the rescue). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night")
+	bool bHitOnRescuerRestartsHold = true;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "1.0", Units = "cm"))
 	float ReviveRange = 300.0f;
 

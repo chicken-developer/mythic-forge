@@ -58,6 +58,13 @@ public:
 	FGolemResult RestartRevive(AActor* Reviver, const FGuid& Token);
 
 	/**
+	 * Whether a hit on the rescuer starts the hold over. Off unless the rules of the mode turn it on:
+	 * the night does (FGolemNightTuning), the older test yards keep an uninterrupted hold.
+	 */
+	void SetHitRestartsRevive(bool bInRestart);
+	bool DoesHitRestartRevive() const { return bHitRestartsRevive; }
+
+	/**
 	 * Authority only. A Golem that is down, or resting after nobody came, stands up with this share
 	 * of its health: the next arena, Little Princess's rescue, the Get Up book.
 	 */
@@ -104,6 +111,8 @@ private:
 	float ReviveRange = 300.0f;
 	UPROPERTY(EditDefaultsOnly, Category = "Golem|GAS|Life", meta = (ClampMin = "0.01", ClampMax = "1"))
 	float ReviveHealthFraction = 0.35f;
+	UPROPERTY(EditDefaultsOnly, Category = "Golem|GAS|Life")
+	bool bHitRestartsRevive = false;
 
 	FGuid ReviveToken;
 	double ReviveStartedServerTime = 0.0;

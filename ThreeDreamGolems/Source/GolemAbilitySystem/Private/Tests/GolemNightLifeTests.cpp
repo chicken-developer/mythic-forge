@@ -119,6 +119,9 @@ bool FGolemNightDownTest::RunTest(const FString& Parameters)
 	FGolem Mars = SpawnGolem(World, FVector::ZeroVector, 140.0f);
 	// DEV_SPEC section 10: 20 s to be rescued, 3 s hold, up with 30% health.
 	TestTrue(TEXT("The night's numbers are accepted"), Mars.Life->TrySetLifeTuning(20.0f, 3.0f, 300.0f, 0.3f).IsSuccess());
+	TestFalse(TEXT("Outside the night a hit on the rescuer leaves the hold alone"), Mars.Life->DoesHitRestartRevive());
+	Mars.Life->SetHitRestartsRevive(true);
+	TestTrue(TEXT("The night's rule can be turned on"), Mars.Life->DoesHitRestartRevive());
 
 	UGolemAbilitySystemComponent::ApplyDamage(Mars.Actor, Mars.Actor, 500.0f);
 	TestTrue(TEXT("A Golem out of health goes down"), Mars.Life->IsDowned());

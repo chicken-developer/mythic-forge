@@ -309,6 +309,14 @@ FGolemResult UGolemLifeComponent::CancelRevive(AActor* Reviver, const FGuid& Tok
 	return FGolemResult::Success();
 }
 
+void UGolemLifeComponent::SetHitRestartsRevive(const bool bInRestart)
+{
+	if (GetOwner() != nullptr && GetOwner()->HasAuthority())
+	{
+		bHitRestartsRevive = bInRestart;
+	}
+}
+
 FGolemResult UGolemLifeComponent::RestartRevive(AActor* Reviver, const FGuid& Token)
 {
 	if (GetOwner() == nullptr || !GetOwner()->HasAuthority() || GetWorld() == nullptr)

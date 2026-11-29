@@ -223,6 +223,7 @@ void AGolemDreamGameMode::InitGameState()
 		// The night's rules for going down (DEV_SPEC section 10) and the Golem's bag for the dream.
 		FGolemResult Result = Golem->GetLifeComponent()->TrySetLifeTuning(NightTuning.BleedoutSeconds, NightTuning.ReviveHoldSeconds,
 			NightTuning.ReviveRange, NightTuning.ReviveHealthFraction);
+		Golem->GetLifeComponent()->SetHitRestartsRevive(NightTuning.bHitOnRescuerRestartsHold);
 		if (Result.IsSuccess())
 		{
 			Result = Golem->GetKit()->ConfigureKit(Economy);
