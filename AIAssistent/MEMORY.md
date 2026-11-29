@@ -24,6 +24,25 @@ The Houdini tools take `Assets/Houdini` as `<project_root>` and are run from it:
 reference in code or active manifests as retired.
 Sections below written before 2026-11-24 keep the paths of their day where they tell history.
 
+## Game: M1 core loop in code (2026-11-30)
+
+Branch `feature/m1-core-loop` (not pushed, not merged). The code of milestone M1 is written and tested; M0 and M1
+both stay "Đang làm" because each passes only on a playtest with people. The progress table, what was checked and
+what was not are in `ThreeDreamGolems/Docs/MILESTONES.md`; the current code is described in
+`ThreeDreamGolems/Docs/CODE_BASELINE.md`.
+
+- Default map: `/Game/Golem/Maps/Playables/L_M1_Market` (grey-box market, the day and night loop, game mode
+  `AGolemDreamGameMode` in `Source/ThreeDreamGolems/Dream`). The M0 yard `L_M0_ColorArena` still opens.
+- Design numbers of M1 are assets under `/Game/Golem/Definitions/Dream/` written by
+  `Source/GolemDeveloper/Private/Commandlets/GolemDreamAssetAuthoring.cpp`:
+  `Scripts\ContinuousRun.ps1 -Action Bootstrap -Milestone 11` rewrites them and the map.
+- Tests: `Scripts\ContinuousRun.ps1 -Action Test -TestFilter 'Golem.'` (several groups: `'Golem.Dream+Golem.Phase'`).
+  Last full run `M1-full-2`: 85 tests, 0 failed; log in `ThreeDreamGolems/Saved/Evidence/ContinuousRun/`.
+- Validation limits: every run was headless (`-NullRHI`), nobody has looked at the map or the HUD; multiplayer was
+  checked in one editor process only (listen server); no playtest has happened.
+- The old PartyArena test `Golem.AI.Arena.Playthrough` failed once in a full run while another session ran Unreal
+  imports, and passed alone and in the next full run. Run heavy jobs one at a time before trusting a failure there.
+
 ## Canopy on a wing, network tidied (2026-11-29 evening, current)
 
 Owner: "chỉ còn nhà tavern đang bị lỗi mái đâm ra từ tường" (with an Unreal close-up of the striped awning running

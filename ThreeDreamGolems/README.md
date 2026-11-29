@@ -1,6 +1,6 @@
 # Three Dream Golems
 
-Cập nhật 2026-11-13 (Asia/Saigon).
+Cập nhật 2026-11-30 (Asia/Saigon).
 
 Game co-op hành động cho 1–3 người, góc nhìn thứ ba, Unreal Engine 5.8, phát hành trên Steam (PC). Ban ngày ba Golem học trò dò la và chuẩn bị trong Thành Golem; ban đêm cả ba trở về trận chiến ngàn năm trước trong giấc mơ để giữ cho thế giới hiện tại khỏi phai màu.
 
@@ -21,9 +21,10 @@ Khi hai tài liệu mâu thuẫn: chỉ dẫn trực tiếp của chủ dự án
 
 ## Trạng thái hiện tại
 
-- **Mốc đang làm:** M0, luật trộn màu. R0 và R1 đã đạt, xem [Docs/REFACTOR_REPORT.md](Docs/REFACTOR_REPORT.md) và [Docs/R1_REPORT.md](Docs/R1_REPORT.md). Thứ tự các mốc ở [Docs/MILESTONES.md](Docs/MILESTONES.md).
-- **Mã nguồn:** 14 module C++ trên GAS, StateTree, Enhanced Input. Có đội ba Golem (Mars, Jupiter, Neptune), combat cận chiến, AI đồng đội, gục và hồi sinh, boss hai pha và 38 test tự động. Chi tiết ở [Docs/CODE_BASELINE.md](Docs/CODE_BASELINE.md).
-- **Chưa có:** luật trộn màu, Xenon, vòng ngày-đêm, bộ sinh kẻ canh giữ, sách kỹ năng, tarot, DreamCoin, lưu game, giao diện trong trận, phiên chơi qua Steam.
+- **Mốc đang làm:** M0 (luật trộn màu) và M1 (core loop). Phần code của cả hai đã xong và có test; cả hai còn chờ playtest với người chơi thật, là điều kiện đạt của từng mốc. R0 và R1 đã đạt. Tiến độ từng việc, cái gì đã kiểm bằng gì và cái gì chưa kiểm được ở [Docs/MILESTONES.md](Docs/MILESTONES.md).
+- **Chơi được gì:** một ngày-đêm trọn vẹn trên khu chợ dạng khối xám (`L_M1_Market`, map mặc định): buổi sáng, 3 giờ tự do (dò manh mối, lò rèn, trò chuyện), cổng mơ, sảnh mơ với cửa hàng sách, 3 sân Xenon, điểm nghỉ, kẻ canh giữ sinh theo seed với lõi trắng, màn kết quả, rồi sang ngày kế. Có DreamCoin, 11 sách bậc 1, 6 lá tarot, vũ khí tới bậc 3, Little Princess, lưu game. Sân M0 (`L_M0_ColorArena`) vẫn mở được.
+- **Mã nguồn:** 14 module C++ trên GAS, StateTree, Enhanced Input; 85 test tự động, lượt gần nhất `M1-full-2` ngày 2026-11-30: 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng. Chi tiết ở [Docs/CODE_BASELINE.md](Docs/CODE_BASELINE.md).
+- **Chưa có:** art, giao diện CommonUI, phiên chơi qua Steam, tinh anh và hai loại Xenon còn lại, dream stone, độ khó 2 và 3, bốn khu còn lại, màn mở đầu.
 
 ## Nguyên tắc làm việc
 
@@ -36,6 +37,6 @@ Khi hai tài liệu mâu thuẫn: chỉ dẫn trực tiếp của chủ dự án
 
 ## Chạy project
 
-- Engine: Unreal Engine 5.8 (bản đã cài theo báo cáo cũ là 5.8.3). Không tự nâng engine.
+- Engine: Unreal Engine 5.8 (bản đang cài và đã chạy test là 5.8.4). Không tự nâng engine.
 - Mở file `.uproject` trong thư mục này. Sau khi đổi tên hoặc thêm module, tạo lại project file rồi build cấu hình Development Editor, Win64.
 - Bản đồ mặc định và phím điều khiển hiện tại ghi ở [Docs/CODE_BASELINE.md](Docs/CODE_BASELINE.md).
