@@ -51,6 +51,10 @@ protected:
 	UPROPERTY(Config, EditDefaultsOnly, Category = "Golem|Framework|Composition")
 	FPrimaryAssetId PartyDefinitionId;
 
+	/** Modes that run the day and night flow refuse logins outside Day, DreamHall and RestPoint. */
+	UPROPERTY(EditDefaultsOnly, Category = "Golem|Framework|Composition")
+	bool bEnforcePhaseJoinRule = false;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Golem|Framework|Spawn", meta = (Units = "cm"))
 	FVector SpawnOrigin = FVector(-1100.0, 0.0, 150.0);
 

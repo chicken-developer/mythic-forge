@@ -14,6 +14,7 @@ void AGolemGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AGolemGameState, PartyState);
 	DOREPLIFETIME(AGolemGameState, TrainingProgress);
+	DOREPLIFETIME(AGolemGameState, Phase);
 }
 
 AGolemPartyState* AGolemGameState::GetPartyState() const
@@ -145,6 +146,28 @@ void AGolemGameState::CommitTrainingProgress()
 	++TrainingProgress.Revision;
 	ForceNetUpdate();
 	OnTrainingProgressChanged.Broadcast(TrainingProgress);
+}
+
+FGolemResult AGolemGameState::CommitPhase(const FGolemPhaseSnapshot& InPhase)
+{
+	if (!HasAuthority())
+	{
+		return FGolemResult::Failure(EGolemError::NotAuthority, TEXT("CommitPhase"), FText::GetEmpty());
+	}
+	if (InPhase.Revision != Phase.Revision + 1)
+	{
+		return FGolemResult::Failure(EGolemError::InvalidRevision, TEXT("CommitPhase"), FText::GetEmpty());
+	}
+	const FGolemPhaseSnapshot Previous = Phase;
+	Phase = InPhase;
+	ForceNetUpdate();
+	OnPhaseChanged.Broadcast(Previous, Phase);
+	return FGolemResult::Success();
+}
+
+void AGolemGameState::OnRep_Phase(const FGolemPhaseSnapshot& Previous)
+{
+	OnPhaseChanged.Broadcast(Previous, Phase);
 }
 
 void AGolemGameState::OnRep_PartyState()

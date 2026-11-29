@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameStateBase.h"
+#include "Phase/GolemGamePhase.h"
 #include "Types/GolemResult.h"
 #include "GolemGameState.generated.h"
 
@@ -28,6 +29,7 @@ struct GOLEMFRAMEWORK_API FGolemTrainingProgress
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnGolemPartyStateChanged, AGolemPartyState*);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnGolemTrainingProgressChanged, const FGolemTrainingProgress&);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FOnGolemPhaseChanged, const FGolemPhaseSnapshot&, const FGolemPhaseSnapshot&);
 
 UCLASS()
 class GOLEMFRAMEWORK_API AGolemGameState : public AGameStateBase
@@ -42,6 +44,15 @@ public:
 	FGolemResult RecordControlledSlot(APlayerController* Player, int32 Slot);
 	FGolemResult RecordTrainingMarker(APlayerController* Player, int32 MarkerIndex);
 	FGolemResult ResetTrainingProgress(APlayerController* Player);
+
+	/** The day and night phase the host is in (DEV_SPEC section 2). Clients receive every change. */
+	const FGolemPhaseSnapshot& GetPhase() const { return Phase; }
+
+	/** Authority only. The new snapshot must carry the next revision. */
+	FGolemResult CommitPhase(const FGolemPhaseSnapshot& InPhase);
+
+	/** Previous snapshot, then the new one. */
+	FOnGolemPhaseChanged OnPhaseChanged;
 	FOnGolemPartyStateChanged OnPartyStateChanged;
 	FOnGolemTrainingProgressChanged OnTrainingProgressChanged;
 
@@ -57,9 +68,15 @@ private:
 	UFUNCTION()
 	void OnRep_TrainingProgress();
 
+	UFUNCTION()
+	void OnRep_Phase(const FGolemPhaseSnapshot& Previous);
+
 	UPROPERTY(ReplicatedUsing = OnRep_PartyState)
 	TObjectPtr<AGolemPartyState> PartyState;
 
 	UPROPERTY(ReplicatedUsing = OnRep_TrainingProgress)
 	FGolemTrainingProgress TrainingProgress;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Phase)
+	FGolemPhaseSnapshot Phase;
 };

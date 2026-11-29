@@ -103,6 +103,14 @@ void AGolemPartyGameMode::PreLogin(const FString& Options, const FString& Addres
 		ErrorMessage = TEXT("GolemPartyFull: the campaign supports at most three humans.");
 		return;
 	}
+	const AGolemGameState* PhaseState = GetGameState<AGolemGameState>();
+	// The host itself is already in before the first phase; only later arrivals are held to the rule.
+	if (bEnforcePhaseJoinRule && PhaseState != nullptr && PartyState->GetHumanCount() > 0
+		&& !GolemPhaseFlow::AllowsJoin(PhaseState->GetPhase().Phase))
+	{
+		ErrorMessage = TEXT("GolemPhaseClosed: the room can be entered during the day, in the dream hall and at the rest point.");
+		return;
+	}
 	const FString SlotOption = UGameplayStatics::ParseOption(Options, TEXT("GolemSlot"));
 	if (!SlotOption.IsEmpty())
 	{

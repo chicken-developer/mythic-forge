@@ -8,7 +8,7 @@ param(
 	[string]$Configuration = 'Development',
 	[ValidateSet(0, 1, 2, 4, 10)]
 	[int]$Milestone = 0,
-	[ValidatePattern('^[A-Za-z0-9_.]+$')]
+	[ValidatePattern('^[A-Za-z0-9_.+]+$')]
 	[string]$TestFilter = 'Golem.',
 	[string]$ConsoleCommands = '',
 	[switch]$Rendered,
