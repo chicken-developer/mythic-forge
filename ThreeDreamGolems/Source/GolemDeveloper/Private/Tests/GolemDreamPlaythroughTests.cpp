@@ -27,19 +27,28 @@
 
 #include "Editor.h"
 #include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "EngineUtils.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "FileHelpers.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "ImageUtils.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
 #include "Misc/PackageName.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
 #include "PlayInEditorDataTypes.h"
 #include "Settings/LevelEditorPlaySettings.h"
 #include "Tests/AutomationEditorCommon.h"
+#include "UnrealClient.h"
 #include "UObject/StrongObjectPtr.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogGolemDreamPlaythrough, Log, All);
@@ -65,6 +74,33 @@ namespace GolemDreamPlaythrough
 		{
 			SetCVars(SaveSlot, 20261129);
 			DeleteSaves();
+			// Captures are evidence for people: only a rendered run that names a directory takes them.
+			if (FParse::Value(FCommandLine::Get(), TEXT("GolemDreamShots="), ShotDirectory) && !FApp::CanEverRender())
+			{
+				ShotDirectory.Reset();
+			}
+			if (!ShotDirectory.IsEmpty())
+			{
+				FPaths::NormalizeDirectoryName(ShotDirectory);
+				IFileManager::Get().MakeDirectory(*ShotDirectory, true);
+				ShotHandle = UGameViewportClient::OnScreenshotCaptured().AddLambda(
+					[Pending = ShotPending](const int32 Width, const int32 Height, const TArray<FColor>& Colors)
+					{
+						if (Pending->IsEmpty() || Width <= 0 || Height <= 0 || Colors.Num() != Width * Height)
+						{
+							return;
+						}
+						TArray<FColor> Opaque = Colors;
+						for (FColor& Color : Opaque)
+						{
+							Color.A = 255;
+						}
+						TArray64<uint8> Png;
+						FImageUtils::PNGCompressImageArray(Width, Height, TArrayView64<const FColor>(Opaque.GetData(), Opaque.Num()), Png);
+						FFileHelper::SaveArrayToFile(Png, **Pending);
+						Pending->Reset();
+					});
+			}
 		}
 
 		virtual ~FSession() override
@@ -83,6 +119,10 @@ namespace GolemDreamPlaythrough
 			}
 			DeleteSaves();
 			SetCVars(TEXT("Golem"), 0);
+			if (ShotHandle.IsValid())
+			{
+				UGameViewportClient::OnScreenshotCaptured().Remove(ShotHandle);
+			}
 		}
 
 		virtual bool Update() override
@@ -200,6 +240,68 @@ namespace GolemDreamPlaythrough
 				return;
 			}
 			MoveMarsTo(Where->GetActorLocation());
+		}
+
+		bool WantsShots() const
+		{
+			return !ShotDirectory.IsEmpty();
+		}
+
+		/** Turns the player's camera towards a place, a little from above. */
+		void Face(const FVector& Target)
+		{
+			FRotator Look = (Target - Golem(0)->GetActorLocation()).Rotation();
+			Look.Pitch = -14.0;
+			Look.Roll = 0.0;
+			Controller->SetControlRotation(Look);
+		}
+
+		/**
+		 * The body of a capture step. Without -GolemDreamShots it is done at once. With it: arrange the
+		 * view once, let the picture settle, take one capture of the game viewport (HUD included), wait
+		 * for the file, then put back what the arrangement moved.
+		 */
+		bool Shot(const TCHAR* Name, const TFunction<void()>& Arrange = nullptr, const TFunction<void()>& After = nullptr)
+		{
+			if (!WantsShots())
+			{
+				return true;
+			}
+			const double Now = FPlatformTime::Seconds();
+			const FString File = ShotDirectory / (FString(Name) + TEXT(".png"));
+			if (ShotName != Name)
+			{
+				ShotName = Name;
+				ShotStarted = Now;
+				bShotRequested = false;
+				IFileManager::Get().Delete(*File, false, true, true);
+				if (Arrange)
+				{
+					Arrange();
+				}
+				return false;
+			}
+			if (!bShotRequested)
+			{
+				if (Now - ShotStarted >= 1.5)
+				{
+					*ShotPending = File;
+					FScreenshotRequest::RequestScreenshot(ShotDirectory / TEXT("_request.png"), false, false);
+					bShotRequested = true;
+				}
+				return false;
+			}
+			if (!IFileManager::Get().FileExists(*File))
+			{
+				return false;
+			}
+			UE_LOG(LogGolemDreamPlaythrough, Display, TEXT("Capture written: %s"), *File);
+			if (After)
+			{
+				After();
+			}
+			ShotName.Reset();
+			return true;
 		}
 
 		void MoveMarsTo(const FVector& Location)
@@ -339,6 +441,13 @@ namespace GolemDreamPlaythrough
 		TWeakObjectPtr<AGolemDreamPlayerController> ClientController;
 
 	private:
+		FString ShotDirectory;
+		FString ShotName;
+		double ShotStarted = 0.0;
+		bool bShotRequested = false;
+		TSharedRef<FString> ShotPending = MakeShared<FString>();
+		FDelegateHandle ShotHandle;
+
 		enum class EStage : uint8
 		{
 			Navigation,
@@ -402,7 +511,7 @@ namespace GolemDreamPlaythrough
 				Settings->SetRunUnderOneProcess(true);
 				Settings->bLaunchSeparateServer = false;
 				Settings->EnableGameSound = false;
-				Settings->SetClientWindowSize(FIntPoint(1280, 960));
+				Settings->SetClientWindowSize(WantsShots() ? FIntPoint(1600, 900) : FIntPoint(1280, 960));
 			}
 			FRequestPlaySessionParams Request;
 			Request.EditorPlaySettings = Settings.Get();
@@ -572,28 +681,79 @@ namespace GolemDreamPlaythrough
 		explicit FWonNight(FAutomationTestBase& InTest)
 			: FSession(InTest)
 		{
+			// The capture steps do nothing unless the run asks for captures (-GolemDreamShots=<directory>).
+			Add(TEXT("capture: morning at the wake point"), 20.0, [this]()
+				{ return Shot(TEXT("01_morning"), [this]() { FaceKind(EGolemWorldPointKind::StoryNpc); }); });
 			Add(TEXT("morning of day 1"), 20.0, [this]() { return Morning(); });
 			Add(TEXT("day starts when the player leaves the wake point"), 10.0, [this]() { return Phase() == EGolemGamePhase::Day; });
+			Add(TEXT("capture: the day and its free hours"), 20.0, [this]()
+				{ return Shot(TEXT("02_day_free_hours"), [this]() { FaceKind(EGolemWorldPointKind::Forge); }); });
 			Add(TEXT("a clue through the interact request"), 10.0, [this]() { return Clue(); });
+			Add(TEXT("capture: a clue was found"), 20.0, [this]()
+				{ return Shot(TEXT("03_clue_found"), [this]() { FaceKind(EGolemWorldPointKind::StoryNpc); }); });
 			Add(TEXT("talk, and a forge visit without DreamCoin"), 10.0, [this]() { return TalkAndForge(); });
+			Add(TEXT("capture: standing at the forge"), 20.0, [this]()
+				{ return Shot(TEXT("04_at_the_forge"), [this]() { StandNear(EGolemWorldPointKind::Forge); }); });
 			Add(TEXT("the host opens the dream gate"), 15.0, [this]() { return Gate(); });
+			Add(TEXT("capture: the dream hall"), 20.0, [this]()
+				{ return Shot(TEXT("05_dream_hall"), [this]() { FaceKind(EGolemWorldPointKind::WitchShop); }); });
 			Add(TEXT("dream hall: free books, the shelf, ready"), 15.0, [this]() { return Hall(); });
 			Add(TEXT("arena 1 starts sealed and its Xenon wakes"), 15.0, [this]() { return ArenaStarts(0, 1); });
+			Add(TEXT("capture: the first arena"), 20.0, [this]()
+				{ return Shot(TEXT("06_arena_1"), [this]() { FaceXenon(); }); });
 			Add(TEXT("arena 1 is cleared"), 40.0, [this]() { return ArenaCleared(0); });
 			Add(TEXT("arena 2 starts"), 15.0, [this]() { return ArenaStarts(1, 2); });
 			Add(TEXT("arena 2 is cleared"), 50.0, [this]() { return ArenaCleared(1); });
 			Add(TEXT("arena 3 starts"), 15.0, [this]() { return ArenaStarts(2, 1); });
+			Add(TEXT("capture: the third arena and its mixed void"), 20.0, [this]()
+				{ return Shot(TEXT("07_arena_3_mixed_void"), [this]() { FaceXenon(); }); });
 			Add(TEXT("arena 3 is cleared and a card drops"), 50.0, [this]() { return ArenaCleared(2); });
+			Add(TEXT("capture: the rest point"), 20.0, [this]()
+				{ return Shot(TEXT("08_rest_point"), [this]() { FaceKind(EGolemWorldPointKind::WitchShop, 1); }); });
 			Add(TEXT("rest point: health, second shelf, ready"), 15.0, [this]() { return Rest(); });
 			Add(TEXT("the guardian opens its voids with its own first attack"), 45.0, [this]() { return GuardianFirstMove(); });
+			Add(TEXT("capture: the guardian with open voids"), 20.0, [this]()
+				{ return Shot(TEXT("09_guardian_open_voids"), [this]() { FaceXenon(); }); });
 			Add(TEXT("four voids, then the white core"), 60.0, [this]() { return GuardianRestored(); });
+			Add(TEXT("capture: the result of the night"), 20.0, [this]() { return Shot(TEXT("10_night_result")); });
 			Add(TEXT("wake: result, DreamCoin, district, notebook, saves"), 10.0, [this]() { return Wake(); });
 			Add(TEXT("morning of day 2 with a new guardian"), 50.0, [this]() { return SecondMorning(); });
 			Add(TEXT("the forge raises a weapon tier"), 10.0, [this]() { return Forge(); });
+			Add(TEXT("capture: the notebook"), 20.0, [this]()
+				{
+					return Shot(TEXT("11_notebook"), [this]() { Controller->ToggleNotebook(); }, [this]() { Controller->ToggleNotebook(); });
+				});
 			Add(TEXT("a book bought at the shelf on the second night"), 30.0, [this]() { return SecondNightShelf(); });
+			Add(TEXT("capture: the shelf with a sold book"), 20.0, [this]() { return Shot(TEXT("12_shelf_with_a_sold_book")); });
 		}
 
 	private:
+		void FaceKind(const EGolemWorldPointKind Kind, const int32 Occurrence = 0)
+		{
+			if (const AGolemWorldPoint* Where = Point(Kind, Occurrence))
+			{
+				Face(Where->GetActorLocation());
+			}
+		}
+
+		/** A few steps in front of a post, looking at it. */
+		void StandNear(const EGolemWorldPointKind Kind)
+		{
+			if (const AGolemWorldPoint* Where = Point(Kind))
+			{
+				MoveMarsTo(Where->GetActorLocation() - FVector(0.0, 150.0, 0.0));
+				Face(Where->GetActorLocation());
+			}
+		}
+
+		void FaceXenon()
+		{
+			if (!Mode->GetEncounterXenons().IsEmpty() && IsValid(Mode->GetEncounterXenons()[0]))
+			{
+				Face(Mode->GetEncounterXenons()[0]->GetActorLocation());
+			}
+		}
+
 		bool Morning()
 		{
 			const FGolemWorldProgress& Progress = Mode->GetWorldProgress();
