@@ -1,5 +1,7 @@
 #include "Sites/GolemArenaVolume.h"
 
+#include "Sites/GolemWorldLabel.h"
+
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -19,7 +21,9 @@ namespace
 
 AGolemArenaVolume::AGolemArenaVolume()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	// Ticks only to turn its label towards the local camera.
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bAllowTickOnDedicatedServer = false;
 	bReplicates = true;
 	bAlwaysRelevant = true;
 
@@ -49,6 +53,12 @@ AGolemArenaVolume::AGolemArenaVolume()
 	Label->SetHorizontalAlignment(EHTA_Center);
 	Label->SetWorldSize(90.0f);
 	Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void AGolemArenaVolume::Tick(const float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	GolemWorldLabel::FaceViewer(Label);
 }
 
 void AGolemArenaVolume::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

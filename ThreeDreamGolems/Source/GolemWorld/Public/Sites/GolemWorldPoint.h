@@ -42,6 +42,7 @@ public:
 
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void PostInitializeComponents() override;
+	virtual void Tick(float DeltaSeconds) override;
 
 	/** Authoring API of the Bootstrap commandlet. */
 	void ConfigurePoint(EGolemWorldPointKind InKind, FName InDistrictId, FName InPointId, const FText& InLabel, float InRange);

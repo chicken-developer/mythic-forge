@@ -1,5 +1,7 @@
 #include "Sites/GolemWorldPoint.h"
 
+#include "Sites/GolemWorldLabel.h"
+
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
@@ -11,7 +13,9 @@
 
 AGolemWorldPoint::AGolemWorldPoint()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	// The only thing that changes at run time is which way the label faces: towards the local camera.
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bAllowTickOnDedicatedServer = false;
 	// Points are part of the map on every machine and never change at run time.
 	bReplicates = false;
 
@@ -53,6 +57,12 @@ void AGolemWorldPoint::BeginPlay()
 	}
 }
 
+void AGolemWorldPoint::Tick(const float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	GolemWorldLabel::FaceViewer(Label);
+}
+
 void AGolemWorldPoint::ConfigurePoint(const EGolemWorldPointKind InKind, const FName InDistrictId, const FName InPointId,
 	const FText& InLabel, const float InRange)
 {
@@ -73,8 +83,16 @@ void AGolemWorldPoint::RefreshPresentation()
 		Label->SetRelativeScale3D(FVector(1.0 / FMath::Max(Scale.X, 0.01), 1.0 / FMath::Max(Scale.Y, 0.01),
 			1.0 / FMath::Max(Scale.Z, 0.01)));
 		Label->SetRelativeLocation(FVector(0.0, 0.0, 240.0 / FMath::Max(Scale.Z, 0.01)));
-		Label->SetWorldSize(60.0f);
-		Label->SetText(LabelText);
+		Label->SetWorldSize(40.0f);
+		// The sign above the post carries the name only; the HUD shows the whole line, with its key
+		// and its price, to a player who stands at the post.
+		FString Name = LabelText.ToString();
+		int32 Hint = INDEX_NONE;
+		if (Name.FindChar(TEXT('('), Hint) && Hint > 0)
+		{
+			Name = Name.Left(Hint).TrimEnd();
+		}
+		Label->SetText(FText::FromString(Name));
 		Label->SetTextRenderColor(ColorOf(Kind).ToFColor(true));
 	}
 }

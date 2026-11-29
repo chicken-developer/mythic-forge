@@ -34,6 +34,7 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void PostInitializeComponents() override;
+	virtual void Tick(float DeltaSeconds) override;
 
 	/** Authoring API of the Bootstrap commandlet. */
 	void ConfigureVolume(FName InDistrictId, int32 InVolumeIndex, EGolemArenaVolumeKind InKind, const FVector& InHalfExtent);

@@ -278,11 +278,27 @@ void AGolemDreamHUD::DrawHUD()
 	float PanelY = Canvas->SizeY * 0.4f;
 	const auto DrawPanel = [this, &PanelY](const TArray<FText>& Lines, const FLinearColor Color)
 	{
+		if (Lines.IsEmpty())
+		{
+			return;
+		}
+		// A dark sheet behind the lines: the panel lies over the Golems and the floor.
+		const float Left = Canvas->SizeX * 0.3f;
+		float Widest = 0.0f;
 		for (const FText& Line : Lines)
 		{
-			DrawText(Line.ToString(), Color, Canvas->SizeX * 0.3f, PanelY, nullptr, 1.3f);
+			float Width = 0.0f;
+			float Height = 0.0f;
+			GetTextSize(Line.ToString(), Width, Height, nullptr, 1.3f);
+			Widest = FMath::Max(Widest, Width);
+		}
+		DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.75f), Left - 18.0f, PanelY - 12.0f, Widest + 36.0f, Lines.Num() * 28.0f + 20.0f);
+		for (const FText& Line : Lines)
+		{
+			DrawText(Line.ToString(), Color, Left, PanelY, nullptr, 1.3f);
 			PanelY += 28.0f;
 		}
+		PanelY += 28.0f;
 	};
 	if (Phase == EGolemGamePhase::Wake)
 	{
