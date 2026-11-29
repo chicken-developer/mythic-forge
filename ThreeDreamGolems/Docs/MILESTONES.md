@@ -137,9 +137,11 @@ Số thiết kế nằm trong asset và được Bootstrap ghi lại mỗi lần
 
 **Đạt khi:** 5 người, mỗi người chơi 5 ngày-đêm. Ít nhất 3 người có dò manh mối từ ngày thứ 3 trở đi mà không bị nhắc, và ít nhất 3 người muốn chơi ngày thứ 6.
 
-**Tiến độ ngày 2026-11-30** (nhánh `feature/m1-core-loop`, lượt test `M1-full-2`: 85 test, 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng; log ở `Saved/Evidence/ContinuousRun/M1-full-2-test.log`). Phần code của cả 13 việc đã có và có test; M1 vẫn là Đang làm vì điều kiện đạt là playtest.
+**Tiến độ ngày 2026-11-30** (nhánh `feature/m1-core-loop`, lượt test `M1-full-4`: 85 test, 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng; log ở `Saved/Evidence/ContinuousRun/M1-full-4-test.log`). Phần code của cả 13 việc đã có và có test; M1 vẫn là Đang làm vì điều kiện đạt là playtest.
 
-Cả 22 cảnh báo của lượt này là cùng một dòng của engine (`LogCrowdFollowing: Unable to find RecastNavMesh`), vì các map thử không có navmesh; lượt nền trước khi làm M1 cũng có dòng này. Lượt đầy đủ ngay trước đó, `M1-full-1`, hỏng 1 test cũ là `Golem.AI.Arena.Playthrough` (sân PartyArena: hai đồng đội chết trong trận boss nên không còn ai cứu người chơi). Chạy lại riêng test đó thì đạt (`M1-arena-r1`). Sau đó luật "người cứu bị đánh thì thanh giữ chạy lại" được chuyển thành luật riêng của đêm, để các sân thử cũ giữ đúng cách cứu cũ, và lượt `M1-full-2` đạt cả 85. Chưa chứng minh được lần hỏng kia là do luật đó hay do máy đang bận (lúc ấy một phiên khác chạy Unreal nhập asset): nếu test này hỏng lại thì cần xem tiếp.
+Mọi cảnh báo của lượt này là cùng một dòng của engine (`LogCrowdFollowing: Unable to find RecastNavMesh`), vì các map thử không có navmesh; lượt nền trước khi làm M1 cũng có dòng này.
+
+**Một test cũ chập chờn: `Golem.AI.Arena.Playthrough`** (sân PartyArena, trận boss với hai đồng đội AI). Trong ngày 2026-11-30 nó chạy 12 lần trên code của M1: riêng một mình 5 lần và cùng test đứng trước nó 3 lần đều đạt; trong bốn lượt đầy đủ thì `M1-full-2` và `M1-full-4` đạt, còn `M1-full-1` và `M1-full-3` hỏng, mỗi lần một kiểu (hai đồng đội chết trước pha hai; một đồng đội gục đúng lúc test ra lệnh Hold). Diễn biến trận này khác nhau giữa các lần chạy vì phụ thuộc thời gian từng khung hình, và suốt buổi đó một phiên khác chạy Houdini và Unreal trên cùng máy nên tải máy thay đổi liên tục. Nguyên nhân chưa được chứng minh: chưa loại trừ được việc code M1 làm test này dễ hỏng hơn (lượt nền trước M1 đạt, nhưng chỉ chạy một lần). Luật "người cứu bị đánh thì thanh giữ chạy lại" đã được chuyển thành luật riêng của đêm để các sân cũ giữ đúng cách cứu cũ; riêng điều đó không làm test hết chập chờn.
 
 | Việc | Trạng thái | Đã kiểm bằng gì |
 |---|---|---|
@@ -147,7 +149,7 @@ Cả 22 cảnh báo của lượt này là cùng một dòng của engine (`LogC
 | Khu khối xám, 5 `ArenaVolume`, mỗi đêm 3 theo seed | Xong | Map `L_M1_Market` do Bootstrap ghi; test chọn 3 trong 5 và test nội dung map. Đội được dịch chuyển từ sân này sang sân kế; chưa có đường đi nối các sân |
 | Một khung kẻ canh giữ, bộ sinh, lõi trắng ở pha 2 | Xong | Khung `Sentinel`: 4 bộ màu × 6 cặp chiêu × 3 cách đặt điểm yếu. Test bộ sinh (cùng seed cùng kết quả, hai ngày liền không trùng), 3 test `Golem.Guardian.*`, và trận thật trong test chơi cả đêm |
 | 3 giờ tự do, ba hành động ban ngày, manh mối | Xong | 2 test `Golem.Day.*`; trong test chơi thật: dò manh mối qua đúng lệnh của phím F, trò chuyện, lò rèn |
-| Trạng thái khu 4 mức, độ bão hoà màu | Xong | Test luật lên xuống bậc và test chuyển màu 3 giây. Chạy không có màn hình, nên mới kiểm con số, chưa ai nhìn màu bằng mắt |
+| Trạng thái khu 4 mức, độ bão hoà màu | Xong | Test luật lên xuống bậc và test chuyển màu 3 giây. Trong ảnh chụp, khu chợ khối xám không có gì mang màu nên không thấy được khác biệt giữa 60% và 100%: mới kiểm con số |
 | DreamCoin | Xong | Test nguồn tiền (106 / 36 / 15), ví trả tiền kiểu được ăn cả ngã về không; trong test chơi thật host nhận 318 sau một đêm thắng |
 | Cửa hàng Princess phù thủy, 11 sách bậc 1, túi 4 sách, sách miễn phí | Xong | Test kệ 6 cuốn (3 class, 2 chung, 1 bất kỳ), túi, mua, dùng; 3 test `Golem.Books.*` chạy cả 11 hiệu ứng trên Xenon thật |
 | 6 lá tarot: rơi, giữ 3, bật 30 giây | Xong | The Empress, The Chariot, Strength, The Hermit, The Star, The Sun. Test rơi 35% / 100%, người nhận, giữ 3, một lá bật một lúc, hết 30 giây |
@@ -167,10 +169,28 @@ Ba test chơi thật chạy trên map `L_M1_Market` trong PIE, có file lưu ri�
 **Chưa kiểm được nếu không có người ngồi chơi:**
 
 - Vòng ngày-đêm có vui, có dễ hiểu không, và mọi con số (giờ, giá, máu kẻ canh giữ, thời lượng từng pha): đây chính là câu hỏi của M1.
-- Chưa ai nhìn map, HUD, màu khu hay rào sân bằng mắt: mọi lượt test chạy không có màn hình (`-NullRHI`).
+- Chưa ai cầm chuột và bàn phím chơi. Map và HUD mới được xem qua 12 ảnh chụp tự động (xem "Ảnh chụp" bên dưới); mọi lượt test khác chạy không có màn hình (`-NullRHI`).
+- Màu của khu (60% khi Suy yếu, 100% khi Bình thường) chưa nhìn thấy được, vì bản khối xám chưa có vật gì mang màu.
 - Phím bấm (F1–F4 dùng sách, F5–F7 bật bài, 5–0 mua sách, G mở sổ tay) mới được gọi qua hàm, chưa ai bấm thật; tay cầm chưa có phím cho các việc này.
 - AI đồng đội trong một trận dài với Xenon giờ đã biết đi; trong test chơi thật Xenon bị tắt não sau khi kiểm xong.
 - Hai máy thật, Steam, độ trễ mạng.
+
+**Ảnh chụp ngày 2026-11-30.** Test `Golem.Dream.DayNightPlaythrough` chạy có hình (`-Rendered`, thêm `-GolemDreamShots=<thư mục>`) ghi 12 ảnh đúng cái người chơi thấy, có cả HUD, từ buổi sáng ngày 1 tới kệ sách đêm thứ hai. Ảnh nằm ở `Saved/Evidence/ContinuousRun/M1-shots/`; thư mục `Saved` không nằm trong git, nên ảnh chỉ có trên máy đã chạy. Lệnh:
+
+    Scripts\ContinuousRun.ps1 -Action Test -Rendered -TestFilter 'Golem.Dream.DayNightPlaythrough' -EvidenceName M1-shots-test -AdditionalEngineArguments @('-GameUserSettingsINI=<repo>/ThreeDreamGolems/Saved/R0/RegressionSettings.ini', '-GolemDreamShots=<repo>/ThreeDreamGolems/Saved/Evidence/ContinuousRun/M1-shots')
+
+Ảnh cho thấy vòng chơi hiện đúng thứ tự: buổi sáng ở điểm thức dậy, ô giờ tự do, dòng báo manh mối, lò rèn, sảnh mơ, sân 1 và sân 3 có rào và Xenon với khoảng trống, điểm nghỉ, kẻ canh giữ mở hai khoảng trống, bảng kết quả đêm, sổ tay, kệ sách có cuốn đã bán.
+
+Hai lỗi lộ ra trong lượt chụp đầu và đã sửa (commit `86f9e489`): chữ trên cột và trên sân đọc ngược khi nhìn từ phía sau và che gần hết màn hình khi đứng sát cột; bảng kết quả đêm và sổ tay vẽ đè thẳng lên Golem. Giờ chữ luôn quay về camera và chỉ ghi tên, hai bảng có nền tối.
+
+Còn thấy trong ảnh, chưa sửa:
+
+- **Chữ HUD nhỏ và khó đọc.** Cửa sổ chơi lúc chụp rộng 3274 × 1354 điểm ảnh; chữ không to theo độ phân giải nên chỉ cao khoảng 11 điểm ảnh. Dòng hướng dẫn màu xanh lá gần như chìm vào nền trời. HUD của sân M0 dùng chung cách vẽ này nên cũng vậy.
+- **Dòng gỡ lỗi của AI** (`AI slot ... cmd0 LOD0 tick...`) vẫn hiện ở góc trái.
+- **Sổ tay hiện mã cờ cốt truyện** (`Story_Market_Elder`) thay vì một câu cho người đọc.
+- **Ba Golem trông giống hệt nhau** (cùng một hình nộm trắng, vũ khí là khối xám), Xenon là trụ xám, Little Princess là quả cầu trắng: đúng mức khối xám, nhưng người chơi thử sẽ khó biết ai là Mars, Jupiter, Neptune nếu không nhìn vũ khí.
+- **Sảnh mơ và điểm nghỉ nằm chung một mặt sàn với khu chợ**, không có gì ngăn cách; chữ của các cột ở xa chồng lên nhau khi thẳng hàng.
+- **Hai khoảng trống của kẻ canh giữ nằm sát nhau** tới mức chồng mép lên nhau.
 
 **Chỗ làm khác hoặc tự chọn so với DEV_SPEC, cần chủ dự án xem:**
 

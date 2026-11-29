@@ -10,7 +10,7 @@ Cập nhật 2026-11-30, sau phần code của mốc M1. Mọi con số dưới 
 | Công nghệ | C++, Gameplay Ability System, StateTree, Enhanced Input, CommonUI |
 | Online | Plugin OnlineSubsystemNull, OnlineSubsystemSteam và SteamSockets đã bật; chưa có code phiên chơi |
 | Quy mô | Khoảng 53.700 dòng C++ trong 289 file, 14 module (giữa M0: 41.900 dòng; sau R1: 36.200 dòng) |
-| Test | 85 test tự động, lượt `M1-full-2` ngày 2026-11-30: 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng. Log và báo cáo ở `Saved/Evidence/ContinuousRun/M1-full-2-test*`. Có 5 phiên chơi thật trong PIE: 2 trên map M0, 3 trên map M1 |
+| Test | 85 test tự động, lượt `M1-full-4` ngày 2026-11-30: 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng. Log và báo cáo ở `Saved/Evidence/ContinuousRun/M1-full-4-test*`. Test cũ `Golem.AI.Arena.Playthrough` chập chờn trong lượt đầy đủ, xem [MILESTONES.md](MILESTONES.md) mục M1. Có 5 phiên chơi thật trong PIE: 2 trên map M0, 3 trên map M1 |
 | Nội dung | 77 asset: 6 map, 3 hero, 1 party, 3 Xenon (Lính, Khiên, khung kẻ canh giữ Sentinel), luật pha, luật thế giới, khu chợ, kinh tế cùng hai DataTable sách và tarot, định nghĩa AI và combat, StateTree, 1 EQS, animation, Mannequin, 5 asset âm thanh |
 
 ## Module
@@ -102,7 +102,8 @@ Xenon loại Ném và Húc, tinh anh, hai khung kẻ canh giữ còn lại, sác
 - **Sách và tarot tác động qua `UGolemStatusComponent`** (khiêu khích, không bị nhắm, hệ số sát thương nhận, tốc độ đi, làm chậm đòn, không bị `Dulled`, hồi máu). Golem và Xenon đều có component này. Lá tarot đổi chỉ số (Strength, The Star) dùng một GameplayEffect chung `UGolemTarotEffect` với số lấy từ dòng dữ liệu.
 - **Luật của vòng M1 là hàm thuần, không cần world:** `GolemPhaseFlow`, `GolemWorldRules`, `GolemGuardianGenerator`, `GolemNightPlan`, `GolemDayActions`, `GolemEconomyRules`, `GolemBookShop`, `GolemTarotRules`, `GolemWeaponRules`, `GolemPrincessRules`. Sửa luật thì sửa ở đó và ở test của nó; `AGolemDreamGameMode` không chứa con số thiết kế nào.
 - **Ví và bậc vũ khí của người chơi** nằm ở `UGolemProfileComponent` trên player state; phần của Golem do AI điều khiển về ví host. Hiện chỉ hồ sơ của host được đọc và ghi vào `PlayerSave`.
-- **Test chơi thật của M1** (`GolemDreamPlaythroughTests.cpp`) dùng file lưu riêng qua `golem.SaveSlot` và tự xoá sau khi chạy.
+- **Test chơi thật của M1** (`GolemDreamPlaythroughTests.cpp`) dùng file lưu riêng qua `golem.SaveSlot` và tự xoá sau khi chạy. Chạy có hình (`-Rendered`) với `-GolemDreamShots=<thư mục>` thì test đêm thắng ghi thêm 12 ảnh chụp màn hình; lệnh đầy đủ ở [MILESTONES.md](MILESTONES.md) mục M1.
+- **Chữ trong thế giới của bản khối xám** (cột, sân) quay về camera của người chơi tại máy đó mỗi khung hình (`GolemWorldLabel::FaceViewer`); chữ của `UTextRenderComponent` chỉ đọc được từ một phía.
 - **Choáng chỉ đến từ khoảng trống.** `UGolemVoidHostComponent` gắn tag `State.Combat.Staggered` cho Xenon trong `StaggerSeconds` sau mỗi lần lấp. Tag này vẫn chặn ability combat và AI của bất kỳ actor nào mang nó, nên sách kỹ năng gây choáng ở M1 dùng lại được.
 - **Khung campaign cũ trong `GolemWorld` và `GolemQuest` đã xoá ngày 2026-11-29** (thế giới cốt truyện, bản đồ vùng, ping, anchor, gate, quest campaign) cùng 6 test của nó; bản cũ nằm trong lịch sử git. Test hội thoại và test cài đặt được giữ, đổi tên thành `Golem.Dialogue.*` và `Golem.UI.LocalPreferencesAndSemanticRemap`. `GolemDialogue` còn nguyên và chưa có ai gọi.
 - **Asset âm thanh** (`SC_Golem_*`, `SMix_Golem_User`) do commandlet campaign cũ tạo. Commandlet đó đã bị xoá, nên không dựng lại được nếu mất.

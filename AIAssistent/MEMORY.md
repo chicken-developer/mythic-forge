@@ -37,11 +37,15 @@ what was not are in `ThreeDreamGolems/Docs/MILESTONES.md`; the current code is d
   `Source/GolemDeveloper/Private/Commandlets/GolemDreamAssetAuthoring.cpp`:
   `Scripts\ContinuousRun.ps1 -Action Bootstrap -Milestone 11` rewrites them and the map.
 - Tests: `Scripts\ContinuousRun.ps1 -Action Test -TestFilter 'Golem.'` (several groups: `'Golem.Dream+Golem.Phase'`).
-  Last full run `M1-full-2`: 85 tests, 0 failed; log in `ThreeDreamGolems/Saved/Evidence/ContinuousRun/`.
-- Validation limits: every run was headless (`-NullRHI`), nobody has looked at the map or the HUD; multiplayer was
-  checked in one editor process only (listen server); no playtest has happened.
-- The old PartyArena test `Golem.AI.Arena.Playthrough` failed once in a full run while another session ran Unreal
-  imports, and passed alone and in the next full run. Run heavy jobs one at a time before trusting a failure there.
+  Last full run `M1-full-4`: 85 tests, 0 failed; log in `ThreeDreamGolems/Saved/Evidence/ContinuousRun/`.
+- Captures: the same runner with `-Rendered`, filter `Golem.Dream.DayNightPlaythrough` and the engine argument
+  `-GolemDreamShots=<directory>` writes twelve captures of what the player sees (HUD included). The last set is in
+  `ThreeDreamGolems/Saved/Evidence/ContinuousRun/M1-shots/` (`Saved` is not in git).
+- Validation limits: nobody has played by hand; the map and the HUD were looked at through those captures only;
+  multiplayer was checked in one editor process only (listen server); no playtest has happened.
+- The old PartyArena test `Golem.AI.Arena.Playthrough` is flaky inside a full run: on 2026-11-30 it passed 5 of 5
+  alone, 3 of 3 with its neighbour, and 2 of 4 full runs, while another session kept the machine busy. The cause
+  is not proven; rerun it alone before reading a failure as a regression.
 
 ## Canopy on a wing, network tidied (2026-11-29 evening, current)
 
