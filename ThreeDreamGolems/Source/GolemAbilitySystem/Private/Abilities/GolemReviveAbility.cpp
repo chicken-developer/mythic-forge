@@ -45,6 +45,8 @@ void UGolemReviveAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 	}
 	ASC->AddGameplayCue(GolemGameplayTags::GameplayCue_Revive);
 	bChannelCueActive = true;
+	ReviverHealthHandle = ASC->GetGameplayAttributeValueChangeDelegate(UGolemAttributeSet::GetHealthAttribute())
+		.AddUObject(this, &ThisClass::HandleReviverHealthChanged);
 	GetWorld()->GetTimerManager().SetTimer(ReviveTimer, this, &ThisClass::CompleteRevive,
 		Life->GetReviveDuration(), false);
 	ReportResult(FGolemResult::Success());
@@ -55,6 +57,20 @@ void UGolemReviveAbility::InputReleased(const FGameplayAbilitySpecHandle Handle,
 {
 	Super::InputReleased(Handle, ActorInfo, ActivationInfo);
 	EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+}
+
+void UGolemReviveAbility::HandleReviverHealthChanged(const FOnAttributeChangeData& Change)
+{
+	// Being hit does not cancel the rescue, but the hold has to be done again from the start.
+	if (!IsActive() || Change.NewValue >= Change.OldValue || !TargetLife.IsValid() || GetWorld() == nullptr)
+	{
+		return;
+	}
+	if (TargetLife->RestartRevive(GetAvatarActorFromActorInfo(), ReservationToken).IsSuccess())
+	{
+		GetWorld()->GetTimerManager().SetTimer(ReviveTimer, this, &ThisClass::CompleteRevive,
+			TargetLife->GetReviveDuration(), false);
+	}
 }
 
 void UGolemReviveAbility::CompleteRevive()
@@ -78,6 +94,14 @@ void UGolemReviveAbility::EndAbility(const FGameplayAbilitySpecHandle Handle,
 	if (GetWorld() != nullptr)
 	{
 		GetWorld()->GetTimerManager().ClearTimer(ReviveTimer);
+	}
+	if (ReviverHealthHandle.IsValid())
+	{
+		if (UGolemAbilitySystemComponent* ASC = GetGolemAbilitySystem())
+		{
+			ASC->GetGameplayAttributeValueChangeDelegate(UGolemAttributeSet::GetHealthAttribute()).Remove(ReviverHealthHandle);
+		}
+		ReviverHealthHandle.Reset();
 	}
 	if (TargetLife.IsValid() && ReservationToken.IsValid())
 	{

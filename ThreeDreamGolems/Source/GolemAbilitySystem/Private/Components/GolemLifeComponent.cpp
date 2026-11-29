@@ -309,6 +309,67 @@ FGolemResult UGolemLifeComponent::CancelRevive(AActor* Reviver, const FGuid& Tok
 	return FGolemResult::Success();
 }
 
+FGolemResult UGolemLifeComponent::RestartRevive(AActor* Reviver, const FGuid& Token)
+{
+	if (GetOwner() == nullptr || !GetOwner()->HasAuthority() || GetWorld() == nullptr)
+	{
+		return GolemLifeFailure(EGolemError::NotAuthority, TEXT("RestartRevive"));
+	}
+	if (!Token.IsValid() || Token != ReviveToken || ActiveReviver != Reviver)
+	{
+		return GolemLifeFailure(EGolemError::NotOwned, TEXT("RestartReviveToken"));
+	}
+	ReviveStartedServerTime = GetWorld()->GetTimeSeconds();
+	return FGolemResult::Success();
+}
+
+FGolemResult UGolemLifeComponent::RestoreToLife(const float HealthFraction)
+{
+	if (!IsValid(GetOwner()) || !GetOwner()->HasAuthority() || !AbilitySystem.IsValid() || GetWorld() == nullptr
+		|| GetWorld()->bIsTearingDown || AbilitySystem->GetGolemAttributes() == nullptr)
+	{
+		return GolemLifeFailure(EGolemError::InvalidState, TEXT("RestoreToLife"));
+	}
+	if (!FMath::IsFinite(HealthFraction) || HealthFraction <= 0.0f || HealthFraction > 1.0f)
+	{
+		return GolemLifeFailure(EGolemError::InvalidData, TEXT("RestoreToLifeFraction"));
+	}
+	if (IsAlive())
+	{
+		return GolemLifeFailure(EGolemError::InvalidState, TEXT("RestoreToLifeStanding"));
+	}
+	ReleaseReviveReservation(true);
+	AbilitySystem->SetNumericAttributeBase(UGolemAttributeSet::GetHealthAttribute(),
+		AbilitySystem->GetGolemAttributes()->GetMaxHealth() * HealthFraction);
+	ChangeLifeState(EGolemLifeState::Alive);
+	AbilitySystem->ExecuteGameplayCue(GolemGameplayTags::GameplayCue_Revive);
+	return FGolemResult::Success();
+}
+
+FGolemResult UGolemLifeComponent::EnsureHealthFraction(const float HealthFraction)
+{
+	if (!IsValid(GetOwner()) || !GetOwner()->HasAuthority() || !AbilitySystem.IsValid()
+		|| AbilitySystem->GetGolemAttributes() == nullptr)
+	{
+		return GolemLifeFailure(EGolemError::InvalidState, TEXT("EnsureHealth"));
+	}
+	if (!FMath::IsFinite(HealthFraction) || HealthFraction <= 0.0f || HealthFraction > 1.0f)
+	{
+		return GolemLifeFailure(EGolemError::InvalidData, TEXT("EnsureHealthFraction"));
+	}
+	if (!IsAlive())
+	{
+		return GolemLifeFailure(EGolemError::InvalidState, TEXT("EnsureHealthDown"));
+	}
+	const UGolemAttributeSet* Attributes = AbilitySystem->GetGolemAttributes();
+	const float Wanted = Attributes->GetMaxHealth() * HealthFraction;
+	if (Attributes->GetHealth() < Wanted)
+	{
+		AbilitySystem->SetNumericAttributeBase(UGolemAttributeSet::GetHealthAttribute(), Wanted);
+	}
+	return FGolemResult::Success();
+}
+
 void UGolemLifeComponent::ReleaseReviveReservation(bool bCancelSourceAbility)
 {
 	AActor* Source = ActiveReviver.Get();

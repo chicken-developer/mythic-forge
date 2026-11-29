@@ -24,6 +24,33 @@ FGolemResult FGolemPhaseTuning::Validate() const
 	return FGolemResult::Success();
 }
 
+FGolemResult FGolemNightTuning::Validate() const
+{
+	const auto IsShare = [](const float Value)
+	{
+		return FMath::IsFinite(Value) && Value > 0.0f && Value <= 1.0f;
+	};
+	if (!FMath::IsFinite(BleedoutSeconds) || BleedoutSeconds < 0.1f || !FMath::IsFinite(ReviveHoldSeconds) || ReviveHoldSeconds < 0.1f
+		|| !FMath::IsFinite(ReviveRange) || ReviveRange < 1.0f || !IsShare(ReviveHealthFraction) || !IsShare(RestReturnHealthFraction)
+		|| !IsShare(PrincessRescueHealthFraction) || !IsShare(RestPointMinHealthFraction) || PrincessRescuesPerNight < 0
+		|| !FMath::IsFinite(PrincessRescueStunSeconds) || PrincessRescueStunSeconds < 0.0f
+		|| !FMath::IsFinite(PrincessRescueKnockback) || PrincessRescueKnockback < 0.0f)
+	{
+		return FGolemResult::Failure(EGolemError::InvalidData, TEXT("NightTuning"), FText::GetEmpty());
+	}
+	return FGolemResult::Success();
+}
+
+EGolemWipeOutcome FGolemWipeTracker::OnPartyDown(const FGolemNightTuning& Tuning)
+{
+	if (RescuesUsed < Tuning.PrincessRescuesPerNight)
+	{
+		++RescuesUsed;
+		return EGolemWipeOutcome::PrincessRescue;
+	}
+	return EGolemWipeOutcome::NightLost;
+}
+
 bool GolemPhaseFlow::AllowsJoin(const EGolemGamePhase Phase)
 {
 	return Phase == EGolemGamePhase::Day || Phase == EGolemGamePhase::DreamHall || Phase == EGolemGamePhase::RestPoint;

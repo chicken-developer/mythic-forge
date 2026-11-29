@@ -53,6 +53,19 @@ public:
 	FGolemResult TryBeginRevive(AActor* Reviver, FGuid& OutToken);
 	FGolemResult TryCompleteRevive(AActor* Reviver, const FGuid& Token);
 	FGolemResult CancelRevive(AActor* Reviver, const FGuid& Token);
+
+	/** Authority only. The reviver was hit: the hold starts over (DEV_SPEC section 10). */
+	FGolemResult RestartRevive(AActor* Reviver, const FGuid& Token);
+
+	/**
+	 * Authority only. A Golem that is down, or resting after nobody came, stands up with this share
+	 * of its health: the next arena, Little Princess's rescue, the Get Up book.
+	 */
+	FGolemResult RestoreToLife(float HealthFraction);
+
+	/** Authority only. A standing Golem below this share of its health is raised to it (the rest point). */
+	FGolemResult EnsureHealthFraction(float HealthFraction);
+	float GetReviveHealthFraction() const { return ReviveHealthFraction; }
 	FGolemResult ResetForCheckpoint();
 	/** Composition restores every party member and AI context before explicitly restarting decisions. */
 	FGolemResult ResetForCheckpointWithDeferredControllerRestart();

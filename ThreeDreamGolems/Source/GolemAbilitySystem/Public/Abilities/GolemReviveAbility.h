@@ -5,6 +5,7 @@
 #include "GolemReviveAbility.generated.h"
 
 class UGolemLifeComponent;
+struct FOnAttributeChangeData;
 
 /** A held, server-only channel with an exclusive target reservation and validation at both ends. */
 UCLASS()
@@ -23,6 +24,8 @@ public:
 
 private:
 	void CompleteRevive();
+	void HandleReviverHealthChanged(const FOnAttributeChangeData& Change);
+	FDelegateHandle ReviverHealthHandle;
 	UPROPERTY(Transient)
 	TWeakObjectPtr<UGolemLifeComponent> TargetLife;
 	FGuid ReservationToken;

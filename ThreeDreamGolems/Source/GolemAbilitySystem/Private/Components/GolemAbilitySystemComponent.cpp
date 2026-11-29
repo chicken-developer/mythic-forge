@@ -234,7 +234,42 @@ void UGolemAbilitySystemComponent::OnRep_ReplicatedAnimMontage()
 	}
 }
 
-FGolemResult UGolemAbilitySystemComponent::ApplyAttributeDefaults()
+FGolemResult UGolemAbilitySystemComponent::SetAttributeDefaults(const FGolemAttributeDefaults& InDefaults)
+{
+	if (!IsValid(GetOwner()) || !GetOwner()->HasAuthority() || Attributes == nullptr || !bAttributesInitialized)
+	{
+		return GolemGASFailure(EGolemError::NotAuthority, TEXT("SetAttributeDefaults"));
+	}
+	const FGolemResult Validation = InDefaults.Validate();
+	if (!Validation.IsSuccess())
+	{
+		return Validation;
+	}
+	const float MaxHealth = Attributes->GetMaxHealth();
+	const float Fraction = MaxHealth > 0.0f ? FMath::Clamp(Attributes->GetHealth() / MaxHealth, 0.0f, 1.0f) : 1.0f;
+	InitialDefaults = InDefaults;
+	return ApplyAttributeDefaults(Fraction);
+}
+
+FGolemResult UGolemAbilitySystemComponent::ApplyHeal(AActor* Target, const float Amount)
+{
+	UGolemAbilitySystemComponent* TargetASC = IsValid(Target) ? Cast<UGolemAbilitySystemComponent>(
+		UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Target, true)) : nullptr;
+	if (TargetASC == nullptr || !Target->HasAuthority() || !FMath::IsFinite(Amount) || Amount <= 0.0f)
+	{
+		return GolemGASFailure(EGolemError::InvalidData, TEXT("HealRequest"));
+	}
+	const UGolemAttributeSet* TargetAttributes = TargetASC->GetGolemAttributes();
+	if (TargetAttributes == nullptr || TargetASC->GetLifeComponent() == nullptr || !TargetASC->GetLifeComponent()->IsAlive())
+	{
+		return GolemGASFailure(EGolemError::InvalidState, TEXT("HealTargetUnavailable"));
+	}
+	TargetASC->SetNumericAttributeBase(UGolemAttributeSet::GetHealthAttribute(),
+		FMath::Min(TargetAttributes->GetMaxHealth(), TargetAttributes->GetHealth() + Amount));
+	return FGolemResult::Success();
+}
+
+FGolemResult UGolemAbilitySystemComponent::ApplyAttributeDefaults(const float HealthFraction)
 {
 	if (!IsValid(GetOwner()) || !GetOwner()->HasAuthority() || Attributes == nullptr)
 	{
@@ -250,7 +285,7 @@ FGolemResult UGolemAbilitySystemComponent::ApplyAttributeDefaults()
 		Modifier.ModifierMagnitude = FScalableFloat(Value);
 	};
 	AddOverride(UGolemAttributeSet::GetMaxHealthAttribute(), InitialDefaults.MaxHealth);
-	AddOverride(UGolemAttributeSet::GetHealthAttribute(), InitialDefaults.MaxHealth);
+	AddOverride(UGolemAttributeSet::GetHealthAttribute(), InitialDefaults.MaxHealth * FMath::Clamp(HealthFraction, 0.0f, 1.0f));
 	AddOverride(UGolemAttributeSet::GetPowerAttribute(), InitialDefaults.Power);
 	AddOverride(UGolemAttributeSet::GetAgilityAttribute(), InitialDefaults.Agility);
 	AddOverride(UGolemAttributeSet::GetColorHoldAttribute(), InitialDefaults.ColorHold);

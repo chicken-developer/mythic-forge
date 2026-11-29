@@ -57,6 +57,77 @@ struct GOLEMFRAMEWORK_API FGolemPhaseTuning
 	FGolemResult Validate() const;
 };
 
+/** DEV_SPEC section 10: going down, being raised, and the team's one rescue. Starting values. */
+USTRUCT(BlueprintType)
+struct GOLEMFRAMEWORK_API FGolemNightTuning
+{
+	GENERATED_BODY()
+
+	/** Seconds a downed Golem waits for a rescue before it rests until the next arena. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "0.1", Units = "s"))
+	float BleedoutSeconds = 20.0f;
+
+	/** Seconds a team-mate holds the button; a hit on the rescuer starts the hold over. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "0.1", Units = "s"))
+	float ReviveHoldSeconds = 3.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "1.0", Units = "cm"))
+	float ReviveRange = 300.0f;
+
+	/** Health of a Golem raised by a team-mate. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "0.01", ClampMax = "1.0"))
+	float ReviveHealthFraction = 0.3f;
+
+	/** Health of a Golem that rested and returns at the next arena. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "0.01", ClampMax = "1.0"))
+	float RestReturnHealthFraction = 0.3f;
+
+	/** How often per night Little Princess pulls a fallen team up. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "0"))
+	int32 PrincessRescuesPerNight = 1;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "0.01", ClampMax = "1.0"))
+	float PrincessRescueHealthFraction = 0.5f;
+
+	/** Seconds enemies are stunned by the rescue. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "0.0", Units = "s"))
+	float PrincessRescueStunSeconds = 2.0f;
+
+	/** Speed enemies are thrown back with by the rescue. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "0.0", Units = "cm/s"))
+	float PrincessRescueKnockback = 900.0f;
+
+	/** At the rest point every Golem is brought up to at least this share of its health. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (ClampMin = "0.01", ClampMax = "1.0"))
+	float RestPointMinHealthFraction = 0.5f;
+
+	FGolemResult Validate() const;
+};
+
+/** What happens when all three Golems are down at once. */
+UENUM(BlueprintType)
+enum class EGolemWipeOutcome : uint8
+{
+	/** Little Princess pulls the team up; enemies are thrown back and stunned. */
+	PrincessRescue,
+	/** The night is lost. */
+	NightLost
+};
+
+/** Counts the team's falls in one night: the first is answered by Little Princess, the second ends it. */
+struct GOLEMFRAMEWORK_API FGolemWipeTracker
+{
+	int32 RescuesUsed = 0;
+
+	/** Call when no Golem is standing. A rescue is used up by this call. */
+	EGolemWipeOutcome OnPartyDown(const FGolemNightTuning& Tuning);
+
+	void ResetForNight()
+	{
+		RescuesUsed = 0;
+	}
+};
+
 /** What the host holds and every client receives. */
 USTRUCT(BlueprintType)
 struct GOLEMFRAMEWORK_API FGolemPhaseSnapshot

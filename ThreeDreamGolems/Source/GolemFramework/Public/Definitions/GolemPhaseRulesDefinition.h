@@ -15,6 +15,8 @@ public:
 	UGolemPhaseRulesDefinition();
 
 	const FGolemPhaseTuning& GetTuning() const { return Tuning; }
+	const FGolemNightTuning& GetNightTuning() const { return Night; }
+	FGolemResult TrySetNightTuning(const FGolemNightTuning& InNight);
 	FGolemResult ValidateRules() const;
 
 	/** Authoring API; rejected values leave the definition unchanged. */
@@ -27,4 +29,7 @@ public:
 private:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Phase", meta = (AllowPrivateAccess = "true"))
 	FGolemPhaseTuning Tuning;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Night", meta = (AllowPrivateAccess = "true"))
+	FGolemNightTuning Night;
 };

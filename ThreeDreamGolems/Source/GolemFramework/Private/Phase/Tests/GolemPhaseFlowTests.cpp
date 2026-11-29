@@ -123,6 +123,47 @@ bool FGolemPhaseLossTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGolemNightRulesTest, "Golem.Phase.NightNumbersAndSecondFallLoses", GolemPhaseFlowTests::Flags)
+
+bool FGolemNightRulesTest::RunTest(const FString& Parameters)
+{
+	// DEV_SPEC section 10, as the starting values of the rules asset.
+	const FGolemNightTuning Night;
+	TestTrue(TEXT("The starting values are valid"), Night.Validate().IsSuccess());
+	TestEqual(TEXT("20 s to be rescued"), Night.BleedoutSeconds, 20.0f);
+	TestEqual(TEXT("3 s hold"), Night.ReviveHoldSeconds, 3.0f);
+	TestEqual(TEXT("Raised with 30%"), Night.ReviveHealthFraction, 0.3f);
+	TestEqual(TEXT("Back at the next arena with 30%"), Night.RestReturnHealthFraction, 0.3f);
+	TestEqual(TEXT("Little Princess raises the team to 50%"), Night.PrincessRescueHealthFraction, 0.5f);
+	TestEqual(TEXT("Enemies are stunned 2 s by the rescue"), Night.PrincessRescueStunSeconds, 2.0f);
+	TestEqual(TEXT("The rest point tops up to 50%"), Night.RestPointMinHealthFraction, 0.5f);
+
+	// All three down: the first time Little Princess pulls the team up, the second time the night is lost.
+	FGolemWipeTracker Tracker;
+	TestEqual(TEXT("First fall of the night"), Tracker.OnPartyDown(Night), EGolemWipeOutcome::PrincessRescue);
+	TestEqual(TEXT("Second fall of the night"), Tracker.OnPartyDown(Night), EGolemWipeOutcome::NightLost);
+	TestEqual(TEXT("And every one after it"), Tracker.OnPartyDown(Night), EGolemWipeOutcome::NightLost);
+	Tracker.ResetForNight();
+	TestEqual(TEXT("A new night has its rescue again"), Tracker.OnPartyDown(Night), EGolemWipeOutcome::PrincessRescue);
+	FGolemNightTuning NoRescue = Night;
+	NoRescue.PrincessRescuesPerNight = 0;
+	FGolemWipeTracker Harsh;
+	TestEqual(TEXT("With no rescue in the data the first fall loses"), Harsh.OnPartyDown(NoRescue), EGolemWipeOutcome::NightLost);
+
+	FGolemNightTuning Bad = Night;
+	Bad.ReviveHealthFraction = 0.0f;
+	TestFalse(TEXT("A Golem cannot be raised with no health"), Bad.Validate().IsSuccess());
+	UGolemPhaseRulesDefinition* Rules = NewObject<UGolemPhaseRulesDefinition>();
+	Rules->TrySetIdentity(TEXT("NightRules"), TEXT("GolemPhaseRules"));
+	TestFalse(TEXT("The asset refuses it"), Rules->TrySetNightTuning(Bad).IsSuccess());
+	TestEqual(TEXT("And keeps its values"), Rules->GetNightTuning().ReviveHealthFraction, 0.3f);
+	FGolemNightTuning Longer = Night;
+	Longer.BleedoutSeconds = 25.0f;
+	TestTrue(TEXT("A designer can change a number"), Rules->TrySetNightTuning(Longer).IsSuccess());
+	TestEqual(TEXT("The asset holds it"), Rules->GetNightTuning().BleedoutSeconds, 25.0f);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGolemPhaseHostTest, "Golem.Phase.HostCommitsAndRulesAsset", GolemPhaseFlowTests::Flags)
 
 bool FGolemPhaseHostTest::RunTest(const FString& Parameters)

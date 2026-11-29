@@ -79,6 +79,16 @@ public:
 	static FGolemResult ApplyCombatDamage(AActor* Source, AActor* Target, float Amount,
 		bool bCanDefend = true, const FHitResult* Hit = nullptr);
 	FGolemResult ResetAttributesForCheckpoint();
+
+	/**
+	 * Authority only. New base stats, for a weapon tier: the actor keeps the share of health it had.
+	 * A later checkpoint reset returns to these values.
+	 */
+	FGolemResult SetAttributeDefaults(const FGolemAttributeDefaults& InDefaults);
+	const FGolemAttributeDefaults& GetAttributeDefaults() const { return InitialDefaults; }
+
+	/** Authority only. Restores health to a standing actor, up to its maximum. */
+	static FGolemResult ApplyHeal(AActor* Target, float Amount);
 	float GetInitialPower() const;
 
 	void GetAdditionalActivationTagRequirements(const FGameplayTagContainer& AbilityTags,
@@ -100,7 +110,7 @@ protected:
 	virtual void OnRep_ReplicatedAnimMontage() override;
 
 private:
-	FGolemResult ApplyAttributeDefaults();
+	FGolemResult ApplyAttributeDefaults(float HealthFraction = 1.0f);
 	static void RegisterNativeGameplayCues();
 	UFUNCTION()
 	void OnRep_OwnedGrantCount();

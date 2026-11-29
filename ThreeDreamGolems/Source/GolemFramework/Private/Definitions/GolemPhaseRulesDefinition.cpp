@@ -18,7 +18,18 @@ FGolemResult UGolemPhaseRulesDefinition::ValidateRules() const
 	{
 		return FGolemResult::Failure(EGolemError::TypeMismatch, GetDefinitionId(), FText::GetEmpty());
 	}
-	return Tuning.Validate();
+	const FGolemResult TuningResult = Tuning.Validate();
+	return TuningResult.IsSuccess() ? Night.Validate() : TuningResult;
+}
+
+FGolemResult UGolemPhaseRulesDefinition::TrySetNightTuning(const FGolemNightTuning& InNight)
+{
+	const FGolemResult Result = InNight.Validate();
+	if (Result.IsSuccess())
+	{
+		Night = InNight;
+	}
+	return Result;
 }
 
 FGolemResult UGolemPhaseRulesDefinition::TrySetTuning(const FGolemPhaseTuning& InTuning)
