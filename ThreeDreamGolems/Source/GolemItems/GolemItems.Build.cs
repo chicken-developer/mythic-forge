@@ -7,8 +7,7 @@ public class GolemItems : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
-			"Core", "CoreUObject", "Engine", "NetCore", "GolemCore", "GolemAbilitySystem", "GameplayTags"
+			"Core", "CoreUObject", "Engine", "NetCore", "GolemCore", "GolemAbilitySystem", "GameplayTags", "GameplayAbilities"
 		});
-		PrivateDependencyModuleNames.AddRange(new string[] { "GameplayAbilities" });
 	}
 }

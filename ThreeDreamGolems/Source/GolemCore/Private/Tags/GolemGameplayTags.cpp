@@ -53,6 +53,11 @@ namespace GolemGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(Class_Warrior, "Class.Warrior");
 	UE_DEFINE_GAMEPLAY_TAG(Class_Hunter, "Class.Hunter");
 	UE_DEFINE_GAMEPLAY_TAG(Class_Mage, "Class.Mage");
+	UE_DEFINE_GAMEPLAY_TAG(Class_Any, "Class.Any");
+	UE_DEFINE_GAMEPLAY_TAG(Data_Tarot_Duration, "Data.Tarot.Duration");
+	UE_DEFINE_GAMEPLAY_TAG(Data_Tarot_PowerScale, "Data.Tarot.PowerScale");
+	UE_DEFINE_GAMEPLAY_TAG(Data_Tarot_ColorHoldBonus, "Data.Tarot.ColorHoldBonus");
+	UE_DEFINE_GAMEPLAY_TAG(State_Tarot_Active, "State.Tarot.Active");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Foundation_Started, "Event.Foundation.Started");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Foundation_AssetLoaded, "Event.Foundation.AssetLoaded");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Foundation_Stopped, "Event.Foundation.Stopped");
