@@ -24,7 +24,86 @@ The Houdini tools take `Assets/Houdini` as `<project_root>` and are run from it:
 reference in code or active manifests as retired.
 Sections below written before 2026-11-24 keep the paths of their day where they tell history.
 
-## Review fixes in the master hip (2026-11-29, current)
+## Canopy on a wing, network tidied (2026-11-29 evening, current)
+
+Owner: "chỉ còn nhà tavern đang bị lỗi mái đâm ra từ tường" (with an Unreal close-up of the striped awning running
+through the stone bay) and "logic trong generator đang rối và lồng vào nhau, rất khó để review: cleanup và
+refactor lại để dễ đọc hơn" (with a screenshot of the network: boxes lying over each other).
+
+Fix of the awning, in `building_master.hip`: new module CANOPY_PLAN (`canopy_plan_geo` -> `OUT_CANOPY_PLAN`, row 1)
+decides where each canopy hangs; `layout_points` (input 3) and `canopy_geo` (input 1) read its polygons instead
+of the canopy parameters. Rule `canopy_host` (tab Native, with `canopy_host_part` 0.5, `canopy_host_over` 0.15,
+`canopy_host_min` 0.6): a canopy whose width lies mostly in front of a wing of the same side, a wing as tall as
+the canopy, hangs on the wing's outer wall, no wider than that wall + the overhang, outer edge unchanged. Only
+med_tavern has such a canopy (`canopy_a` 5.2 m over `wing_a` 3.8 x 0.8 m): awning 5.2 x 2.4 m on the main wall ->
+4.1 x 1.6 m on the wing, 7 stripes, 3 posts (a post no longer stands in front of the door). No preset was edited.
+`canopy_cut` stays for a canopy beside a wing. Details: `docs/building_generator.md`, "Canopy on a wing".
+
+Network: nine rows in two columns (1 PLAN, 2 FACADE BAYS, 3 BODY, 4 ATTACHED PARTS, 5 ASSEMBLE on the left;
+6 LOW, 7 HIGH SHELL, 8 HIGH FINISH, 9 DELIVER on the right), 41 boxes, none overlapping or nested, a sticky note
+per row and a `readme`. No node was renamed or deleted and no snippet changed; seven pass-through nulls were
+added so that a module reads another one only at an `OUT_` null (`OUT_ASSEMBLE`, `OUT_ROOF_TRIM`, `OUT_CLIP`,
+`OUT_SOLIDS`, `OUT_ROOF_COURSES`, `OUT_GAME`, `OUT_CANOPY_PLAN`; `OUT_ROOF_TILES` now ends the instanced tiles and
+`courses_select_tiles` sits in HIGH). The old box names `nb_native_*` are gone: `nb_roof_trim_1..4`,
+`nb_roof_courses`, `nb_game`, `nb_canopy` (holds the cut and the window glass too), `nb_bevel_1..6`, `nb_clip`,
+`nb_solids`, `nb_assemble`. Table and rules: `docs/building_generator.md`, section "Network"; picture
+`docs/building_generator_network.png` (a screenshot of the real network editor).
+THE MEASURE of "tidy" is the project's own lint: `MSYS_NO_PATHCONV=1 hython ../../AIAssistent/tools/hb.py validate
+--hip hip/building_master.hip --node /obj/building/generator` (from Git Bash the variable is needed, or
+`/obj/...` is rewritten to a Windows path). Before: 3 errors (nodes outside a box), 11 "reads ... from inside
+module", 2 modules without an OUT null. After: 0 / 0 / 0. Left: 18 "default name" warnings (`*_inline1`, ...)
+and 142 "hard-coded" ones (not touched).
+ROOT CAUSE of the boxes over the whole network: a SEMICOLON in the comment of a network box. The hip stores the
+box as `key := value;` lines; with `;` in the comment the box loads without comment, position and size (2.5 x 2.5
+on the origin) and auto-fit stretches it from the origin to its nodes. It only shows after the hip is loaded
+again, so check boxes after a reload, never in the session that made them.
+
+Verified: geometry fingerprints (sorted points of outputs 1, 2 and the game variant, exact floats) of all 15
+buildings. Fix against the hip of this morning: 14 identical, med_tavern different. Tidy against the fix: 15 of
+15 identical. `qa_report.py` on all 15 + `qa_gate.py`: 14 of 14 medieval pass (tavern 5 unbevelled faces, as
+before), example_townhouse fails as before. `check_timber.py` med_tavern: nothing. `check_roof_poke.py`
+med_tavern: timber_plate / sill / timber_post over the lean-to of wing_b, the same lines as before the fix (not
+caused by it, not fixed). Houdini captures: `Assets/Houdini/renders/med_tavern/` (5 views + `awning/` close-ups).
+Game FBX of med_tavern exported: 53944 triangles (54125 before). `audit_paths.py`: 0 failures.
+Unreal: the owner's editor had TDKProps open during the work, so only the FBX was exported at first. After they
+closed Houdini and Unreal ("Đã tắt toàn bộ Unreal và Houdini, hãy kiểm tra lại"), `python
+TDGAssets/Tools/HBuild/run_game_batch.py --assets med_tavern --skip-export` ran: pass, 53944 triangles in Unreal
+= exported, size ok, 5 captures in `TDGAssets/RenderTests/HBuildGame/med_tavern/` (`persp_b` shows the awning on
+the wing's front wall). The other 13 buildings were not re-imported: their geometry did not change.
+The owner's Houdini had the hip open (since 18:35) while I worked on a copy; they chose "Ghi đè ngay" and the real
+file was replaced at 19:16. Checked again after they closed it: the file still had the hash I wrote (their stale
+session did not save over it), boxes fine after load, lint 0 errors, the 15 fingerprints unchanged.
+LEAN-TO of med_tavern (same evening; owner, to my note that the sills of the upper storey still sat on the
+lean-to of `wing_b`: "Sửa lại lỗi trên luôn"). What was wrong: a shed roof of a wing rose from the wing's wall
+top INTO the storey above (upper edge at 4.10 m, across the timber plate 3.86 .. 4.18 m, 0.17 m under the sills).
+Rule `wing_shed_under` (tab Native, on): on a wing lower than the body the shed's upper edge meets the main wall
+at the top of the wing's storey and the outer wall is lower by the rise. `wing_plan_geo` writes `f@top` and
+`f@eave`; `wings_geo` and `canopy_plan_geo` read them; `output_roof_clip` now keeps only points within
+`roof_clip_shared` of a lean-to's high edge line (the wall it leans against), so the wing's own wall tops go
+under the roof and its side walls follow the slope (window heights of the wing unchanged). Details and the limit
+(rise up to `roof_clip` 0.6 m): `docs/building_generator.md`, "Lean-to under the storey above".
+Verified: fingerprints, 14 of 15 identical to the tidy hip, med_tavern different; gate 14 of 14 medieval pass
+(tavern 6 unbevelled faces, 5 before); `check_timber.py` nothing; lint 0 errors, boxes fine after reload; game
+FBX 53904 triangles (53944); Unreal import pass, 53904 triangles (`persp_c` shows the roof under the plate);
+Houdini close-ups `renders/med_tavern/leanto/`. The editors were closed, so the real hip was written directly.
+`check_roof_poke.py` CHANGED: it no longer lists what is on the wall above a lean-to's high edge (the roof-clip
+rule), so med_tavern reports nothing. It reported nothing for the OLD lean-to with that rule too: the check
+works on points of the welded LOW mesh and cannot see a roof that cuts across a part. For such a joint measure
+the heights (roof edge against plate and sill) or look at a capture; do not quote this check as proof.
+
+Not refactored, seen on the way: every `*_geo` wrangle carries the same 610 lines of helper functions before its
+own rules (20 copies), the weld clean-up wrangles (`*_inline*`, `*_spike`, `*_split`, 120 - 160 lines each) exist
+about 20 times, and the tab Native mixes the switches of five modules. A plain hip has no place for shared VEX
+other than a file on disk or an expression on the snippet parameter: the owner's call.
+How it was done (scratch scripts, not kept): work copy of hip + presets under `Assets/Houdini/temp/work` (a
+folder with `hip/` and `presets/` is a valid project root for every tool), HOM edits there, fingerprints per
+building in one hython each, then the copy over the real file. A screenshot of the network editor: own Houdini
+GUI process with a `456.py` hook, `NetworkEditor.setVisibleBounds` + `QScreen.grabWindow(mainWindow.winId())`.
+HOM facts: `hou.NetworkBox` auto-fit is on by default for boxes made by HOM; `layoutChildren` was not needed (a
+layered layout in Python: longest path = depth, side inputs one layer above their reader); a displayed node
+comment longer than about 32 characters wraps over the node below.
+
+## Review fixes in the master hip (2026-11-29 morning)
 
 The owner sent seven Unreal close-ups with a list; all were fixed as nodes / rules in `building_master.hip` (HOM
 edits from scratch scripts, then saved; the scripts are not kept). Switches and numbers are in the tab Native.

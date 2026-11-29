@@ -5,7 +5,12 @@
 For every building (master hip, preset <asset>): takes the LOW output of the generator, shoots a vertical ray at every
 point of every non-roof primitive and measures how far it sits ABOVE the upper face of a roof slab (parts
 slope / hip) right over it. Points 1 mm .. 0.6 m above count as poking through (further up = standing on the
-roof on purpose, e.g. chimneys). Prints one JSON line: {asset: {part: [prims, max_excess_m, sample_xyz]}}.
+roof on purpose, e.g. chimneys). Not counted since 2026-11-29: what is on the wall a lean-to leans against, at or
+above the lean-to's high edge (sills and timber of the storey above it; before, these were listed although nothing
+of them passed through the roof). LIMIT: the check looks at points, on the welded LOW output. It does not see a
+roof that cuts ACROSS a part (points under it and points over its high edge), e.g. the lean-to of med_tavern that
+ran through the timber plate of the storey above until 2026-11-29: measure such a joint, or look at a capture.
+Prints one JSON line: {asset: {part: [prims, max_excess_m, sample_xyz]}}.
 """
 import json
 import os
@@ -31,12 +36,43 @@ foreach (int pt; primpoints(0, @primnum)) {
     vector hp[]; int hpr[]; vector huv[];
     int n = intersect_all(1, "", P - down * (lim + 1.0), down * (2 * lim + 2.0), hp, hpr, huv, 0.0001, 0.00001);
     float top = -1e30;
+    int best = -1;
     for (int i = 0; i < n; i++) {
         vector nn = prim_normal(1, hpr[i], huv[i].x, huv[i].y);
         if (nn.y <= 0.05) continue;
-        top = max(top, hp[i].y);
+        if (hp[i].y > top) { top = hp[i].y; best = hpr[i]; }
     }
-    if (top < -1e29) continue;
+    if (best < 0) continue;
+    // A lean-to: what is ON the wall it leans against, at or above its high edge, is not poking through it (the
+    // same rule as the generator's roof clip, output_roof_clip): the high edge is not a ridge (no other upper
+    // roof face reaches further than `reach` from it) and the point is within `reach` of the high edge line.
+    float reach = chf("reach");
+    int vp[] = primpoints(1, best);
+    float ymax = -1e30;
+    foreach (int q; vp) ymax = max(ymax, vector(point(1, "P", q)).y);
+    if (P.y >= ymax - 0.02) {
+        vector hi[];
+        foreach (int q; vp) { vector pq = point(1, "P", q); if (pq.y >= ymax - 0.01) append(hi, pq); }
+        if (len(hi) >= 2) {
+            vector edir = normalize(hi[1] - hi[0]);
+            int shared = 0;
+            foreach (vector pq; hi) foreach (int o; pcfind(1, "P", pq, 0.01, 16)) foreach (int op; pointprims(1, o)) {
+                if (op == best) continue;
+                vector on = prim_normal(1, op, 0.5, 0.5);
+                if (on.y <= 0.05) continue;
+                foreach (int r; primpoints(1, op)) {
+                    vector dd = vector(point(1, "P", r)) - pq;
+                    dd -= edir * dot(dd, edir);
+                    if (length(dd) > reach) shared = 1;
+                }
+            }
+            vector e2 = normalize(set(edir.x, 0, edir.z));
+            vector dq = P - hi[0];
+            dq.y = 0;
+            dq -= e2 * dot(dq, e2);
+            if (!shared && length(dq) <= reach) continue;
+        }
+    }
     float ex = P.y - top;
     if (ex > 0.001 && ex < lim && ex > worst) { worst = ex; where = P; }
 }
@@ -64,6 +100,10 @@ def check(root, asset):
     ptg.append(tg)
     w.setParmTemplateGroup(ptg)
     w.parm("skip").set(gen.evalParm("roof_clip_skip") if gen.parm("roof_clip_skip") else SKIP)
+    ptg = w.parmTemplateGroup()
+    ptg.append(hou.FloatParmTemplate("reach", "reach", 1))
+    w.setParmTemplateGroup(ptg)
+    w.parm("reach").set(gen.evalParm("roof_clip_shared") if gen.parm("roof_clip_shared") else 0.3)
     g = w.geometry()
     res = {}
     for p in g.prims():
