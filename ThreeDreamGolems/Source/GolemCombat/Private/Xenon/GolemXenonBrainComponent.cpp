@@ -63,6 +63,10 @@ FGolemResult UGolemXenonBrainComponent::InitializeBrain(UGolemAbilitySystemCompo
 		Character->GetCharacterMovement()->MaxWalkSpeed = Behavior.MoveSpeed;
 		// A Xenon has no controller; its brain feeds movement input directly.
 		Character->GetCharacterMovement()->bRunPhysicsWithNoController = true;
+		if (Character->GetCharacterMovement()->MovementMode == MOVE_None)
+		{
+			Character->GetCharacterMovement()->SetDefaultMovementMode();
+		}
 		Character->GetCharacterMovement()->bOrientRotationToMovement = false;
 		Character->bUseControllerRotationYaw = false;
 	}

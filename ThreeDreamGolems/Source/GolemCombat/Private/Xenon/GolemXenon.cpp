@@ -2,6 +2,7 @@
 
 #include "Attributes/GolemAttributeSet.h"
 #include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Components/GolemAbilitySystemComponent.h"
 #include "Components/GolemLifeComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -29,6 +30,9 @@ AGolemXenon::AGolemXenon()
 	bReplicates = true;
 	SetNetUpdateFrequency(30.0f);
 	AutoPossessAI = EAutoPossessAI::Disabled;
+	// A Xenon has no controller. The engine picks a movement mode for such a character only when this
+	// flag is already set while its components initialise; set later, the Xenon would never walk.
+	GetCharacterMovement()->bRunPhysicsWithNoController = true;
 
 	AbilitySystem = CreateDefaultSubobject<UGolemAbilitySystemComponent>(TEXT("AbilitySystem"));
 	AbilitySystem->SetIsReplicated(true);
