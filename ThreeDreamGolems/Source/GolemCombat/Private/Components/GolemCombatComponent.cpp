@@ -1,5 +1,7 @@
 #include "Components/GolemCombatComponent.h"
 
+#include "Status/GolemStatusComponent.h"
+
 #include "Types/GolemElement.h"
 #include "Voids/GolemColorVoidComponent.h"
 
@@ -257,8 +259,23 @@ FGolemResult UGolemCombatComponent::RefreshBaseWalkSpeed(float BaseSpeed)
 	const float Agility = ASC != nullptr && ASC->GetGolemAttributes() != nullptr
 		? ASC->GetGolemAttributes()->GetAgility() : 100.0f;
 	BaseWalkSpeed = BaseSpeed;
-	Character->GetCharacterMovement()->MaxWalkSpeed = BaseSpeed * FMath::Clamp(Agility, 10.0f, 400.0f) / 100.0f;
+	// A tarot card or a trap can scale the speed for a while; the status list replicates, so clients agree.
+	UGolemStatusComponent* Status = UGolemStatusComponent::Find(Character);
+	if (Status != nullptr && !StatusHandle.IsValid())
+	{
+		StatusHandle = Status->OnStatusChanged.AddUObject(this, &UGolemCombatComponent::HandleStatusChanged);
+	}
+	const float StatusScale = Status != nullptr ? FMath::Clamp(Status->GetStatusScale(EGolemStatus::MoveSpeed), 0.0f, 10.0f) : 1.0f;
+	Character->GetCharacterMovement()->MaxWalkSpeed = BaseSpeed * FMath::Clamp(Agility, 10.0f, 400.0f) / 100.0f * StatusScale;
 	return FGolemResult::Success();
+}
+
+void UGolemCombatComponent::HandleStatusChanged()
+{
+	if (!bEndingPlay && BaseWalkSpeed > 0.0f)
+	{
+		RefreshBaseWalkSpeed(BaseWalkSpeed);
+	}
 }
 
 FGolemResult UGolemCombatComponent::SetHeroMoves(const FGolemHeroMoveTuning& InMoves)
@@ -1057,6 +1074,8 @@ void UGolemCombatComponent::ResolveIncomingDamage(AActor* Source, float InDamage
 	{
 		return;
 	}
+	// Stone Skin and the like: a timed multiplier on everything this Golem takes.
+	OutHealthDamage *= FMath::Clamp(UGolemStatusComponent::ActorScale(GetOwner(), EGolemStatus::DamageTaken), 0.0f, 10.0f);
 	const FGolemCombatTuning& Tuning = Profile->GetTuning();
 	if (bCanDefend && Snapshot.bDodging)
 	{
@@ -1206,6 +1225,14 @@ void UGolemCombatComponent::EndPlay(EEndPlayReason::Type EndPlayReason)
 {
 	bEndingPlay = true;
 	ClearTransientActions();
+	if (StatusHandle.IsValid())
+	{
+		if (UGolemStatusComponent* Status = UGolemStatusComponent::Find(GetOwner()))
+		{
+			Status->OnStatusChanged.Remove(StatusHandle);
+		}
+		StatusHandle.Reset();
+	}
 	if (AbilitySystem.IsValid())
 	{
 		AbilitySystem->RegisterGameplayTagEvent(GolemGameplayTags::State_Life_Downed).Remove(DownedTagHandle);

@@ -188,6 +188,7 @@ private:
 	bool IsTraceCapabilityCurrent(uint64 Generation, FName WindowId,
 		const TWeakObjectPtr<UGolemGameplayAbility>& Ability, int32 Index) const;
 	void HandleLifeTagChanged(const FGameplayTag Tag, int32 Count);
+	void HandleStatusChanged();
 	bool IsAuthorityAlive() const;
 	bool IsColorHitAllowed(const UGolemColorVoidComponent* Void) const;
 	bool PlaceColor(UGolemColorVoidComponent* Void);
@@ -231,6 +232,7 @@ private:
 	float DodgeStartedAt = 0.0f;
 	float TargetValidationElapsed = 0.0f;
 	FDelegateHandle DownedTagHandle;
+	FDelegateHandle StatusHandle;
 	FDelegateHandle DeadTagHandle;
 	FGuid AttackActivationId;
 	int32 WindowHitIndex = 0;

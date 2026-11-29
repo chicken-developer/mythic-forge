@@ -20,6 +20,7 @@ class UGolemAttributeSet;
 class UGolemLifeComponent;
 class UGolemCombatComponent;
 class UGolemCameraModeComponent;
+class UGolemStatusComponent;
 class UMaterialInstanceDynamic;
 class USpringArmComponent;
 class UStaticMeshComponent;
@@ -48,6 +49,7 @@ public:
 	UGolemLifeComponent* GetLifeComponent() const;
 	UGolemCombatComponent* GetCombatComponent() const;
 	UGolemCameraModeComponent* GetCameraModeComponent() const;
+	UGolemStatusComponent* GetStatusComponent() const { return StatusComponent; }
 	const FGolemResult& GetAbilityInitializationResult() const;
 	virtual bool CanTransferControl() const;
 	void ResetControlInput();
@@ -96,6 +98,9 @@ private:
 	TObjectPtr<UGolemCombatComponent> CombatComponent;
 	UPROPERTY(VisibleAnywhere, Category = "Golem|Character|Camera")
 	TObjectPtr<UGolemCameraModeComponent> CameraModeComponent;
+
+	UPROPERTY(VisibleAnywhere, Category = "Golem|Character|Status")
+	TObjectPtr<UGolemStatusComponent> StatusComponent;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UGolemAbilitySetDefinition> DefaultAbilitySet;

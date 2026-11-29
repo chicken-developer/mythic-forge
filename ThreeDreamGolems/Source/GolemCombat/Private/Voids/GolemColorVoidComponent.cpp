@@ -5,6 +5,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "UObject/UObjectIterator.h"
 #include "Net/UnrealNetwork.h"
+#include "Status/GolemStatusComponent.h"
 
 UGolemColorVoidComponent::UGolemColorVoidComponent()
 {
@@ -99,6 +100,12 @@ EGolemVoidHit UGolemColorVoidComponent::ApplyElementAt(const EGolemElement Eleme
 	AActor* InstigatorActor, const double Now)
 {
 	if (GetOwner() == nullptr || !GetOwner()->HasAuthority())
+	{
+		return EGolemVoidHit::Ignored;
+	}
+	// The Sun (DEV_SPEC section 9): a wrong colour from this actor does not lock the void.
+	if ((Runtime.RequiredMask & GolemElements::Mask(Element)) == 0 && Runtime.AcceptsHits()
+		&& UGolemStatusComponent::ActorHas(InstigatorActor, EGolemStatus::NoDull))
 	{
 		return EGolemVoidHit::Ignored;
 	}

@@ -192,6 +192,10 @@ struct GOLEMITEMS_API FGolemSkillBookRow : public FTableRowBase
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Items|Books", meta = (ClampMin = "0.0", Units = "s"))
 	float Duration = 0.0f;
 
+	/** Seconds a trap waits on the ground before it fades unused. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Items|Books", meta = (ClampMin = "0.0", Units = "s"))
+	float Lifetime = 0.0f;
+
 	/** Meaning depends on Effect: a share of health, a damage or speed multiplier. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Items|Books")
 	float Magnitude = 0.0f;

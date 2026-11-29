@@ -1,5 +1,7 @@
 #include "Character/GolemCharacter.h"
 
+#include "Status/GolemStatusComponent.h"
+
 #include "AIController.h"
 #include "Assets/GolemAssetManager.h"
 #include "Attributes/GolemAttributeSet.h"
@@ -47,6 +49,7 @@ AGolemCharacter::AGolemCharacter()
 	LifeComponent = CreateDefaultSubobject<UGolemLifeComponent>(TEXT("GolemLife"));
 	CombatComponent = CreateDefaultSubobject<UGolemCombatComponent>(TEXT("GolemCombat"));
 	CameraModeComponent = CreateDefaultSubobject<UGolemCameraModeComponent>(TEXT("GolemCameraModes"));
+	StatusComponent = CreateDefaultSubobject<UGolemStatusComponent>(TEXT("GolemStatus"));
 	AbilityInitializationResult = FGolemResult::Failure(EGolemError::InvalidState, TEXT("InitializeGolemAbilities"),
 		NSLOCTEXT("GolemCharacter", "AbilitiesPending", "Golem identity and ability defaults are not initialized yet."));
 

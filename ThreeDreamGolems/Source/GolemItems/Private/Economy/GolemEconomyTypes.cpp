@@ -55,7 +55,8 @@ FGolemResult FGolemSkillBookRow::Validate() const
 	const bool bClass = ClassTag == GolemGameplayTags::Class_Warrior || ClassTag == GolemGameplayTags::Class_Hunter
 		|| ClassTag == GolemGameplayTags::Class_Mage || ClassTag == GolemGameplayTags::Class_Any;
 	if (BookId.IsNone() || !bClass || Tier < 1 || Tier > 3 || !FMath::IsFinite(Radius) || Radius < 0.0f
-		|| !FMath::IsFinite(Range) || Range < 0.0f || !FMath::IsFinite(Duration) || Duration < 0.0f || !FMath::IsFinite(Magnitude))
+		|| !FMath::IsFinite(Range) || Range < 0.0f || !FMath::IsFinite(Duration) || Duration < 0.0f || !FMath::IsFinite(Magnitude)
+		|| !FMath::IsFinite(Lifetime) || Lifetime < 0.0f)
 	{
 		return FGolemResult::Failure(EGolemError::InvalidData, BookId, FText::GetEmpty());
 	}
