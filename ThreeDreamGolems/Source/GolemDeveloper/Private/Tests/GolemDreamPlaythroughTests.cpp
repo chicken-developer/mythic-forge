@@ -26,6 +26,8 @@
 #include "Xenon/GolemXenonBrainComponent.h"
 
 #include "Editor.h"
+#include "Engine/Engine.h"
+#include "EngineUtils.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "FileHelpers.h"
@@ -55,8 +57,9 @@ namespace GolemDreamPlaythrough
 	class FSession : public IAutomationLatentCommand
 	{
 	public:
-		explicit FSession(FAutomationTestBase& InTest)
+		explicit FSession(FAutomationTestBase& InTest, const bool bInListenServer = false)
 			: Test(InTest)
+			, bListenServer(bInListenServer)
 			, SaveSlot(TEXT("GolemAutomation_") + FGuid::NewGuid().ToString(EGuidFormats::Digits))
 			, PhaseStarted(FPlatformTime::Seconds())
 		{
@@ -99,7 +102,7 @@ namespace GolemDreamPlaythrough
 			case EStage::Ready:
 				if (Elapsed > 40.0)
 				{
-					Fail(TEXT("The M1 map did not become ready."));
+					Fail(FString::Printf(TEXT("The M1 map did not become ready (%s)."), *ReadyNote));
 				}
 				else if (IsReady())
 				{
@@ -178,6 +181,14 @@ namespace GolemDreamPlaythrough
 		AGolemWorldPoint* Point(const EGolemWorldPointKind Kind, const int32 Occurrence = 0) const
 		{
 			return AGolemWorldPoint::FindByKind(World.Get(), Kind, NAME_None, Occurrence);
+		}
+
+		/** What the host answers a second player who tries to enter the room right now; empty when they may. */
+		FString JoinAnswer() const
+		{
+			FString Error;
+			Mode->PreLogin(FString(), TEXT("127.0.0.1"), FUniqueNetIdRepl(), Error);
+			return Error;
 		}
 
 		/** Puts the player's Golem on a post, as if it had walked there. */
@@ -323,6 +334,10 @@ namespace GolemDreamPlaythrough
 		TWeakObjectPtr<AGolemDreamGameMode> Mode;
 		TWeakObjectPtr<AGolemDreamPlayerController> Controller;
 
+		/** The second player's own world and controller in a listen-server session. */
+		TWeakObjectPtr<UWorld> ClientWorld;
+		TWeakObjectPtr<AGolemDreamPlayerController> ClientController;
+
 	private:
 		enum class EStage : uint8
 		{
@@ -382,8 +397,8 @@ namespace GolemDreamPlaythrough
 				OriginalWidth = Defaults->NewWindowWidth;
 				OriginalHeight = Defaults->NewWindowHeight;
 				Settings.Reset(DuplicateObject<ULevelEditorPlaySettings>(Defaults, GetTransientPackage()));
-				Settings->SetPlayNetMode(PIE_Standalone);
-				Settings->SetPlayNumberOfClients(1);
+				Settings->SetPlayNetMode(bListenServer ? PIE_ListenServer : PIE_Standalone);
+				Settings->SetPlayNumberOfClients(bListenServer ? 2 : 1);
 				Settings->SetRunUnderOneProcess(true);
 				Settings->bLaunchSeparateServer = false;
 				Settings->EnableGameSound = false;
@@ -399,11 +414,22 @@ namespace GolemDreamPlaythrough
 
 		bool IsReady()
 		{
-			UWorld* PIEWorld = GEditor != nullptr ? GEditor->PlayWorld.Get() : nullptr;
+			// The host's world is the PIE world that is not a client; with one player it is the only one.
+			UWorld* PIEWorld = nullptr;
+			for (const FWorldContext& Context : GEngine->GetWorldContexts())
+			{
+				if (Context.WorldType == EWorldType::PIE && Context.World() != nullptr && Context.World()->GetNetMode() != NM_Client)
+				{
+					PIEWorld = Context.World();
+					break;
+				}
+			}
+			ReadyNote = TEXT("no host world");
 			if (PIEWorld == nullptr || !PIEWorld->HasBegunPlay())
 			{
 				return false;
 			}
+			ReadyNote = TEXT("host world without mode, controller, party or phase");
 			World = PIEWorld;
 			Mode = PIEWorld->GetAuthGameMode<AGolemDreamGameMode>();
 			Controller = Cast<AGolemDreamPlayerController>(PIEWorld->GetFirstPlayerController());
@@ -418,7 +444,33 @@ namespace GolemDreamPlaythrough
 					*Mode->GetDreamInitializationResult().Context.ToString()));
 				return false;
 			}
-			return true;
+			if (!bListenServer)
+			{
+				return true;
+			}
+			// The second player runs in a world of its own inside the same editor process.
+			ReadyNote = FString::Printf(TEXT("no guest world; humans on the host %d"), Mode->GetPartyState()->GetHumanCount());
+			for (const FWorldContext& Context : GEngine->GetWorldContexts())
+			{
+				UWorld* Candidate = Context.World();
+				if (Context.WorldType == EWorldType::PIE && Candidate != nullptr && Candidate->GetNetMode() == NM_Client)
+				{
+					ReadyNote = FString::Printf(TEXT("guest world not ready: controller %d pawn %d state %d; humans on the host %d"),
+						Candidate->GetFirstPlayerController() != nullptr,
+						Candidate->GetFirstPlayerController() != nullptr && Candidate->GetFirstPlayerController()->GetPawn() != nullptr,
+						Candidate->GetGameState<AGolemDreamGameState>() != nullptr, Mode->GetPartyState()->GetHumanCount());
+					AGolemDreamPlayerController* Remote = Cast<AGolemDreamPlayerController>(Candidate->GetFirstPlayerController());
+					const AGolemDreamGameState* RemoteState = Candidate->GetGameState<AGolemDreamGameState>();
+					if (Remote != nullptr && Remote->GetPawn() != nullptr && Remote->GetPlayerState<AGolemDreamPlayerState>() != nullptr
+						&& RemoteState != nullptr && RemoteState->GetPhase().Revision > 0 && Mode->GetPartyState()->GetHumanCount() == 2)
+					{
+						ClientWorld = Candidate;
+						ClientController = Remote;
+						return true;
+					}
+				}
+			}
+			return false;
 		}
 
 		void RunStep()
@@ -493,6 +545,8 @@ namespace GolemDreamPlaythrough
 			}
 		}
 
+		bool bListenServer = false;
+		FString ReadyNote;
 		FString SaveSlot;
 		TArray<FStep> Steps;
 		int32 StepIndex = 0;
@@ -564,6 +618,7 @@ namespace GolemDreamPlaythrough
 			Test.TestEqual(TEXT("A new profile has no DreamCoin"), Wallet()->GetDreamCoin(), 0);
 			Test.TestTrue(TEXT("The loop's HUD is in use"), Cast<AGolemDreamHUD>(Controller->GetHUD()) != nullptr);
 			Test.TestEqual(TEXT("No Xenon exists by day"), Mode->GetEncounterXenons().Num(), 0);
+			Test.TestTrue(TEXT("While the room forms after the host opened it, a player may enter"), JoinAnswer().IsEmpty());
 			const AGolemWorldPoint* WakePoint = Point(EGolemWorldPointKind::WakePoint);
 			if (WakePoint != nullptr)
 			{
@@ -587,6 +642,7 @@ namespace GolemDreamPlaythrough
 			}
 			bRequested = false;
 			Test.TestEqual(TEXT("A clue costs one hour"), Mode->GetWorldProgress().HoursLeft, 2);
+			Test.TestTrue(TEXT("By day a player may enter the room"), JoinAnswer().IsEmpty());
 			Test.TestTrue(TEXT("The first clue is the colour set"), Mode->GetWorldProgress().KnowsPart(Market, EGolemCluePart::ColorSet)
 				&& !Mode->GetWorldProgress().KnowsPart(Market, EGolemCluePart::WeakLayout));
 			Test.TestTrue(TEXT("Everybody is told what was found"), State()->GetNotice().ToString().Contains(TEXT("CLUE")));
@@ -619,6 +675,7 @@ namespace GolemDreamPlaythrough
 				Test.TestEqual(TEXT("The phase is DreamGate"), Phase(), EGolemGamePhase::DreamGate);
 				Test.TestTrue(TEXT("The night counts as in progress from here"), Mode->GetWorldProgress().bNightInProgress);
 				Test.TestTrue(TEXT("The night seed is sent"), State()->GetPhase().NightSeed != 0);
+				Test.TestTrue(TEXT("At the dream gate the room is closed"), JoinAnswer().Contains(TEXT("GolemPhaseClosed")));
 				const TArray<int32>& Volumes = State()->GetNight().ArenaVolumes;
 				Test.TestTrue(TEXT("Three different arena volumes of five are chosen"), Volumes.Num() == 3 && Volumes[0] != Volumes[1]
 					&& Volumes[0] != Volumes[2] && Volumes[1] != Volumes[2] && Volumes[0] >= 0 && Volumes[0] < 5);
@@ -639,6 +696,7 @@ namespace GolemDreamPlaythrough
 				Test.TestEqual(TEXT("Every Golem has a shelf of six"), Kit->GetShopOffer().Num(), 6);
 			}
 			Test.TestTrue(TEXT("The gate was passed: 15 DreamCoin are earned"), Mode->GetWorldProgress().NightEarnings.bGatePassed);
+			Test.TestTrue(TEXT("In the dream hall a player may enter the room"), JoinAnswer().IsEmpty());
 			Test.TestTrue(TEXT("The team stands in the dream hall"), Point(EGolemWorldPointKind::DreamHall) != nullptr
 				&& Point(EGolemWorldPointKind::DreamHall)->IsInRange(Golem(1)->GetActorLocation()));
 			Test.TestEqual(TEXT("Away from the shelf nothing can be bought"), Mode->RequestBuyBook(Controller.Get(), 0).Error, EGolemError::OutOfRange);
@@ -665,6 +723,7 @@ namespace GolemDreamPlaythrough
 				Test.TestTrue(TEXT("The arena is the one the seed chose"), Volume != nullptr && State()->GetNight().ArenaVolumes.IsValidIndex(Ordinal)
 					&& Volume->GetVolumeIndex() == State()->GetNight().ArenaVolumes[Ordinal]);
 				Test.TestTrue(TEXT("The barrier of night is up"), Volume != nullptr && Volume->IsSealed());
+				Test.TestTrue(TEXT("Nobody enters the room in the middle of an arena"), JoinAnswer().Contains(TEXT("GolemPhaseClosed")));
 				Test.TestTrue(TEXT("The team is inside"), Volume != nullptr && Volume->ContainsLocation(Golem(0)->GetActorLocation())
 					&& Volume->ContainsLocation(Golem(2)->GetActorLocation()));
 				for (const AGolemXenon* Xenon : Mode->GetEncounterXenons())
@@ -723,6 +782,7 @@ namespace GolemDreamPlaythrough
 		bool Rest()
 		{
 			Test.TestEqual(TEXT("After the third arena comes the rest point"), Phase(), EGolemGamePhase::RestPoint);
+			Test.TestTrue(TEXT("At the rest point a player may enter the room"), JoinAnswer().IsEmpty());
 			Test.TestEqual(TEXT("Three arenas are counted"), State()->GetPhase().ArenasCleared, 3);
 			Test.TestEqual(TEXT("The arena's Xenons are gone"), Mode->GetEncounterXenons().Num(), 0);
 			for (int32 Slot = 0; Slot < 3; ++Slot)
@@ -750,6 +810,7 @@ namespace GolemDreamPlaythrough
 			{
 				bRequested = true;
 				Test.TestTrue(TEXT("It is a guardian"), Guardian->IsGuardian());
+				Test.TestTrue(TEXT("Nobody enters the room during the guardian fight"), JoinAnswer().Contains(TEXT("GolemPhaseClosed")));
 				Test.TestTrue(TEXT("Its place is sealed"), Mode->GetEncounterVolume() != nullptr && Mode->GetEncounterVolume()->IsSealed()
 					&& Mode->GetEncounterVolume()->GetKind() == EGolemArenaVolumeKind::Guardian);
 				Test.TestEqual(TEXT("Before its first attack no void is open"), Guardian->GetVoidHost()->GetOpenVoids().Num(), 0);
@@ -1032,6 +1093,202 @@ namespace GolemDreamPlaythrough
 		bool bRequested = false;
 	};
 
+	/** Host and one guest in the same process: what the host decides has to arrive in the guest's world. */
+	class FTwoPlayers final : public FSession
+	{
+	public:
+		explicit FTwoPlayers(FAutomationTestBase& InTest)
+			: FSession(InTest, true)
+		{
+			Add(TEXT("the guest receives the phase"), 20.0, [this]() { return GuestSeesDay(); });
+			Add(TEXT("the guest receives hours and clues"), 15.0, [this]() { return GuestSeesClue(); });
+			Add(TEXT("the guest receives the night and its own kit"), 30.0, [this]() { return GuestSeesHall(); });
+			Add(TEXT("a guest's request is answered by the host"), 15.0, [this]() { return GuestIsRefused(); });
+			Add(TEXT("the guest receives its wallet"), 15.0, [this]() { return GuestSeesWallet(); });
+			Add(TEXT("the guest sees the sealed arena and its Xenon"), 20.0, [this]() { return GuestSeesArena(); });
+		}
+
+	private:
+		const AGolemDreamGameState* GuestState() const
+		{
+			return ClientWorld.IsValid() ? ClientWorld->GetGameState<AGolemDreamGameState>() : nullptr;
+		}
+
+		/** The guest's Golem as the host knows it. */
+		AGolemDreamCharacter* GuestGolemOnHost() const
+		{
+			for (const FGolemRosterEntry& Entry : Mode->GetPartyState()->GetRoster())
+			{
+				if (Entry.OwnerKind == EGolemControllerOwner::Human && Entry.Golem->GetController() != Controller.Get())
+				{
+					return Cast<AGolemDreamCharacter>(Entry.Golem);
+				}
+			}
+			return nullptr;
+		}
+
+		void MoveHumansTo(const FVector& Location)
+		{
+			MoveMarsTo(Location);
+			if (AGolemDreamCharacter* Guest = GuestGolemOnHost())
+			{
+				Guest->GetCharacterMovement()->StopMovementImmediately();
+				Guest->SetActorLocation(FVector(Location.X + 150.0, Location.Y, 100.0), false, nullptr, ETeleportType::TeleportPhysics);
+			}
+		}
+
+		bool GuestSeesDay()
+		{
+			if (GuestState() == nullptr || GuestGolemOnHost() == nullptr)
+			{
+				return false;
+			}
+			if (Phase() == EGolemGamePhase::Morning)
+			{
+				if (const AGolemWorldPoint* WakePoint = Point(EGolemWorldPointKind::WakePoint))
+				{
+					MoveMarsTo(WakePoint->GetActorLocation() + FVector(900.0, 0.0, 0.0));
+				}
+				return false;
+			}
+			if (GuestState()->GetPhase().Phase != EGolemGamePhase::Day)
+			{
+				return false;
+			}
+			Test.TestEqual(TEXT("Host and guest are in the same revision of the phase"), GuestState()->GetPhase().Revision, State()->GetPhase().Revision);
+			Test.TestEqual(TEXT("The guest knows the day"), GuestState()->GetPhase().DayNumber, 1);
+			Test.TestEqual(TEXT("The guest sees the district's state"), GuestState()->GetWorldProgress().Districts.Num(), 1);
+			Test.TestEqual(TEXT("The guest got the morning's hint"), GuestState()->GetNight().SuggestedDistrict, Market);
+			Test.TestTrue(TEXT("Two humans are in the room"), Mode->GetPartyState()->GetHumanCount() == 2);
+			return true;
+		}
+
+		bool GuestSeesClue()
+		{
+			if (!bRequested)
+			{
+				bRequested = true;
+				StandAt(Point(EGolemWorldPointKind::CluePoint));
+				Test.TestTrue(TEXT("The host investigates"), Mode->TryInteract(Controller.Get()).IsSuccess());
+			}
+			if (GuestState()->GetWorldProgress().HoursLeft != 2 || GuestState()->GetWorldProgress().GetCluesKnown(Market) != 1)
+			{
+				return false;
+			}
+			bRequested = false;
+			Test.TestTrue(TEXT("The guest reads what was found"), GuestState()->GetNotice().ToString().Contains(TEXT("CLUE")));
+			// The hour came out of the one pool the team shares, and only the host may call the team to the gate.
+			AGolemDreamCharacter* Guest = GuestGolemOnHost();
+			const AGolemWorldPoint* Gate = Point(EGolemWorldPointKind::DreamGate);
+			APlayerController* GuestOnHost = Guest != nullptr ? Cast<APlayerController>(Guest->GetController()) : nullptr;
+			if (Guest != nullptr && Gate != nullptr && GuestOnHost != nullptr)
+			{
+				Guest->SetActorLocation(Gate->GetActorLocation() + FVector(0.0, 0.0, 100.0), false, nullptr, ETeleportType::TeleportPhysics);
+				Test.TestEqual(TEXT("A guest cannot open the dream gate"), Mode->TryInteract(GuestOnHost).Error, EGolemError::NotOwned);
+			}
+			return true;
+		}
+
+		bool GuestSeesHall()
+		{
+			const AGolemWorldPoint* Gate = Point(EGolemWorldPointKind::DreamGate);
+			if (Phase() == EGolemGamePhase::Day && Gate != nullptr)
+			{
+				MoveHumansTo(Gate->GetActorLocation());
+				Mode->TryInteract(Controller.Get());
+				return false;
+			}
+			const AGolemDreamCharacter* GuestGolem = ClientController.IsValid() ? Cast<AGolemDreamCharacter>(ClientController->GetPawn()) : nullptr;
+			if (Phase() != EGolemGamePhase::DreamHall || GuestState()->GetPhase().Phase != EGolemGamePhase::DreamHall || GuestGolem == nullptr
+				|| GuestGolem->GetKit()->GetBooks().Num() != 1 || GuestGolem->GetKit()->GetShopOffer().Num() != 6
+				|| GuestState()->GetNight().ArenaVolumes.Num() != 3)
+			{
+				return false;
+			}
+			Test.TestEqual(TEXT("The night seed arrived"), GuestState()->GetPhase().NightSeed, State()->GetPhase().NightSeed);
+			Test.TestTrue(TEXT("The guest knows tonight's arenas"), GuestState()->GetNight().ArenaVolumes == State()->GetNight().ArenaVolumes);
+			Test.TestTrue(TEXT("The guest's own Golem shows its free book and its shelf"),
+				GuestGolem->GetKit()->GetBooks() == GuestGolemOnHost()->GetKit()->GetBooks()
+				&& GuestGolem->GetKit()->GetShopOffer() == GuestGolemOnHost()->GetKit()->GetShopOffer());
+			Test.TestEqual(TEXT("The guest's screen lists the shelf"), AGolemDreamHUD::DescribeShelf(GuestGolem, Mode->GetEconomy()).Num(), 6);
+			Test.TestTrue(TEXT("Little Princess exists in the guest's world and has spoken"), GuestState()->GetPrincess() != nullptr
+				&& !GuestState()->GetPrincess()->GetLine().IsEmpty());
+			return true;
+		}
+
+		bool GuestIsRefused()
+		{
+			if (!bRequested)
+			{
+				bRequested = true;
+				// Sent from the guest's machine: the host checks place and wallet and answers.
+				ClientController->RequestBuyBook(0);
+				return false;
+			}
+			if (ClientController->GetLastDreamResult().Context.IsNone())
+			{
+				return false;
+			}
+			bRequested = false;
+			Test.TestEqual(TEXT("The host refuses a purchase away from the shelf"), ClientController->GetLastDreamResult().Error, EGolemError::OutOfRange);
+			Test.TestEqual(TEXT("And the guest's bag is unchanged on the host"), GuestGolemOnHost()->GetKit()->GetBooks().Num(), 1);
+			return true;
+		}
+
+		bool GuestSeesWallet()
+		{
+			const AGolemDreamPlayerState* GuestProfile = ClientController->GetPlayerState<AGolemDreamPlayerState>();
+			APlayerController* GuestOnHost = GuestGolemOnHost() != nullptr ? Cast<APlayerController>(GuestGolemOnHost()->GetController()) : nullptr;
+			AGolemDreamPlayerState* GuestStateOnHost = GuestOnHost != nullptr ? GuestOnHost->GetPlayerState<AGolemDreamPlayerState>() : nullptr;
+			if (GuestProfile == nullptr || GuestStateOnHost == nullptr)
+			{
+				return false;
+			}
+			if (!bRequested)
+			{
+				bRequested = true;
+				GuestStateOnHost->GetProfile()->Earn(22, TEXT("Test"));
+			}
+			if (GuestProfile->GetProfile()->GetDreamCoin() != 22)
+			{
+				return false;
+			}
+			bRequested = false;
+			Test.TestEqual(TEXT("The host's own wallet is another one"), Wallet()->GetDreamCoin(), 0);
+			return true;
+		}
+
+		bool GuestSeesArena()
+		{
+			if (Phase() == EGolemGamePhase::DreamHall)
+			{
+				StandAt(Point(EGolemWorldPointKind::ReadyGate, 0));
+				Mode->TryInteract(Controller.Get());
+				return false;
+			}
+			if (Phase() != EGolemGamePhase::Arena || Mode->GetEncounterVolume() == nullptr || GuestState()->GetPhase().Phase != EGolemGamePhase::Arena)
+			{
+				return false;
+			}
+			QuietXenons();
+			const AGolemArenaVolume* GuestVolume = AGolemArenaVolume::Find(ClientWorld.Get(), Market, EGolemArenaVolumeKind::Arena,
+				Mode->GetEncounterVolume()->GetVolumeIndex());
+			int32 GuestXenons = 0;
+			for (TActorIterator<AGolemXenon> It(ClientWorld.Get()); It; ++It)
+			{
+				++GuestXenons;
+			}
+			if (GuestVolume == nullptr || !GuestVolume->IsSealed() || GuestXenons != Mode->GetEncounterXenons().Num())
+			{
+				return false;
+			}
+			Test.TestEqual(TEXT("The guest knows which arena of the night it is"), GuestState()->GetPhase().ArenaIndex, 0);
+			return true;
+		}
+
+		bool bRequested = false;
+	};
+
 	bool Prepare(FAutomationTestBase& Test)
 	{
 		if (GEditor == nullptr || GEditor->IsPlaySessionInProgress() || !FPackageName::DoesPackageExist(MapPath)
@@ -1071,6 +1328,20 @@ bool FGolemDreamLostNightsTest::RunTest(const FString& Parameters)
 	}
 	AddInfo(TEXT("Two PIE sessions on the same save files: the first is ended in the middle of a night, the second must open on Wake."));
 	AddCommand(new GolemDreamPlaythrough::FLostNights(*this));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGolemDreamTwoPlayersTest, "Golem.Dream.ListenServerGuestReceivesTheLoop",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FGolemDreamTwoPlayersTest::RunTest(const FString& Parameters)
+{
+	if (!GolemDreamPlaythrough::Prepare(*this))
+	{
+		return false;
+	}
+	AddInfo(TEXT("A host and one guest in one editor process, no added latency. Not checked: two machines, Steam, a guest's own save file."));
+	AddCommand(new GolemDreamPlaythrough::FTwoPlayers(*this));
 	return true;
 }
 
