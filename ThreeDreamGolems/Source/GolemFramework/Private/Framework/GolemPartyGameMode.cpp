@@ -105,7 +105,7 @@ void AGolemPartyGameMode::PreLogin(const FString& Options, const FString& Addres
 	}
 	const AGolemGameState* PhaseState = GetGameState<AGolemGameState>();
 	// The host itself is already in before the first phase; only later arrivals are held to the rule.
-	if (bEnforcePhaseJoinRule && PhaseState != nullptr && PartyState->GetHumanCount() > 0
+	if (bEnforcePhaseJoinRule && !bRoomForming && PhaseState != nullptr && PartyState->GetHumanCount() > 0
 		&& !GolemPhaseFlow::AllowsJoin(PhaseState->GetPhase().Phase))
 	{
 		ErrorMessage = TEXT("GolemPhaseClosed: the room can be entered during the day, in the dream hall and at the rest point.");

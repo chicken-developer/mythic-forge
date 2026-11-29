@@ -50,6 +50,10 @@ struct GOLEMFRAMEWORK_API FGolemPhaseTuning
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Phase", meta = (ClampMin = "0.0", Units = "s"))
 	float WakeSeconds = 30.0f;
 
+	/** Seconds the team stays in a cleared arena before the next sector starts. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Phase", meta = (ClampMin = "0.0", Units = "s"))
+	float ArenaExitSeconds = 3.0f;
+
 	/** Arenas fought before the rest point. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Phase", meta = (ClampMin = "1", ClampMax = "8"))
 	int32 ArenaCount = 3;

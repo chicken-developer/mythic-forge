@@ -208,6 +208,9 @@ public:
 	const FGolemXenonBehavior& GetBehavior() const { return Behavior; }
 	FGolemResult TrySetBehavior(const FGolemXenonBehavior& InBehavior);
 
+	/** Authoring API: where the white core sits. */
+	FGolemResult TrySetCoreSlot(const FGolemXenonVoidSlot& InCoreSlot);
+
 	/** Empty for an ordinary Xenon. */
 	const FGolemGuardianFrame& GetGuardianFrame() const { return Guardian; }
 	bool IsGuardianFrame() const { return !Guardian.IsEmpty(); }

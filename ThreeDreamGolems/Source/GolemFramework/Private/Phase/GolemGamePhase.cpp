@@ -17,7 +17,7 @@ FGolemResult FGolemPhaseTuning::Validate() const
 {
 	if (!FMath::IsFinite(MorningSeconds) || MorningSeconds < 0.0f || !FMath::IsFinite(DreamGateSeconds)
 		|| DreamGateSeconds < 0.0f || !FMath::IsFinite(WakeSeconds) || WakeSeconds < 0.0f
-		|| ArenaCount < 1 || ArenaCount > 8)
+		|| !FMath::IsFinite(ArenaExitSeconds) || ArenaExitSeconds < 0.0f || ArenaCount < 1 || ArenaCount > 8)
 	{
 		return FGolemResult::Failure(EGolemError::InvalidData, TEXT("PhaseTuning"), FText::GetEmpty());
 	}

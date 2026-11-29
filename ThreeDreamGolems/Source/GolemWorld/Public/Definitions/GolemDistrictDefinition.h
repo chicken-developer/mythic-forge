@@ -17,6 +17,10 @@ struct GOLEMWORLD_API FGolemArenaXenon
 	/** Counts as an elite for the tarot drop (100% instead of 35%). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|World|Arena")
 	bool bElite = false;
+
+	/** Share of two-element voids on this Xenon; negative takes the difficulty's value. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|World|Arena", meta = (ClampMax = "1.0"))
+	float MixedVoidChance = -1.0f;
 };
 
 /** The Xenons of one arena of the night (DEV_SPEC section 6, "Thành phần mỗi sân"). */

@@ -135,6 +135,16 @@ FGolemResult UGolemXenonDefinition::ValidateXenon() const
 	return VoidResult.IsSuccess() ? GolemValidateGuardianFrame(Guardian, Voids, Behavior.Moves.Num()) : VoidResult;
 }
 
+FGolemResult UGolemXenonDefinition::TrySetCoreSlot(const FGolemXenonVoidSlot& InCoreSlot)
+{
+	if (!GolemXenonSlotValid(InCoreSlot))
+	{
+		return FGolemResult::Failure(EGolemError::InvalidData, TEXT("XenonCoreSlot"), FText::GetEmpty());
+	}
+	CoreSlot = InCoreSlot;
+	return FGolemResult::Success();
+}
+
 FGolemResult UGolemXenonDefinition::TrySetGuardianFrame(const FGolemGuardianFrame& InFrame)
 {
 	const FGolemResult Result = GolemValidateGuardianFrame(InFrame, Voids, Behavior.Moves.Num());

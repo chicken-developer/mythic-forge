@@ -1,6 +1,10 @@
 #include "Commandlets/GolemBootstrapCommandlet.h"
 
 #include "Commandlets/GolemCombatAssetAuthoring.h"
+#include "Commandlets/GolemDreamAssetAuthoring.h"
+#include "Sites/GolemArenaVolume.h"
+#include "Sites/GolemDistrictActor.h"
+#include "Sites/GolemWorldPoint.h"
 #include "Commandlets/GolemAIAssetAuthoring.h"
 #include "Assets/GolemDefinition.h"
 #include "Abilities/GolemReviveAbility.h"
@@ -71,6 +75,9 @@ namespace GolemBootstrap
 	const TCHAR* ArenaGameModePath = TEXT("/Script/ThreeDreamGolems.GolemPartyArenaGameMode");
 	const TCHAR* ColorArenaMapPackageName = TEXT("/Game/Golem/Maps/Playables/L_M0_ColorArena");
 	const TCHAR* ColorArenaGameModePath = TEXT("/Script/ThreeDreamGolems.GolemColorArenaGameMode");
+	const TCHAR* DreamMapPackageName = TEXT("/Game/Golem/Maps/Playables/L_M1_Market");
+	const TCHAR* DreamGameModePath = TEXT("/Script/ThreeDreamGolems.GolemDreamGameMode");
+	constexpr double DreamHalfSize = 6200.0;
 	const TCHAR* FollowTreePackageName = TEXT("/Game/Golem/AI/ST_Golem_Follow");
 	const FName FoundationId(TEXT("Foundation"));
 	const FVector FloorScale(30.0, 30.0, 0.25);
@@ -469,7 +476,7 @@ namespace GolemBootstrap
 		return SaveAsset(Tree->GetPackage(), Tree, FPackageName::GetAssetPackageExtension());
 	}
 
-	bool CreateTrainingNavigation(UWorld* World)
+	bool CreateTrainingNavigation(UWorld* World, const float BoundsSize = 3900.0f)
 	{
 		ANavMeshBoundsVolume* Bounds = FindOrCreateActor<ANavMeshBoundsVolume>(World,
 			FName(TEXT("GolemTraining_NavBounds")), FTransform(FVector(0.0, 0.0, 200.0)));
@@ -480,8 +487,8 @@ namespace GolemBootstrap
 		if (Bounds->Brush == nullptr)
 		{
 			UCubeBuilder* Builder = NewObject<UCubeBuilder>();
-			Builder->X = 3900.0f;
-			Builder->Y = 3900.0f;
+			Builder->X = BoundsSize;
+			Builder->Y = BoundsSize;
 			Builder->Z = 600.0f;
 			UActorFactory::CreateBrushForVolumeActor(Bounds, Builder);
 		}
@@ -731,6 +738,116 @@ namespace GolemBootstrap
 		return true;
 	}
 
+	/**
+	 * The grey-box market district of milestone M1: one flat piece of city used by day and, with the
+	 * same geometry, as the dream. Day posts around the wake point, the dream hall, five arena volumes
+	 * of which three are fought each night, the rest point and the guardian's place.
+	 */
+	bool CreateDreamSites(UWorld* World, UStaticMesh* WallMesh)
+	{
+		const FName District(TEXT("Market"));
+		const TArray<FName> WallNames = { TEXT("GolemDream_WallEast"), TEXT("GolemDream_WallWest"), TEXT("GolemDream_WallNorth"),
+			TEXT("GolemDream_WallSouth") };
+		const TArray<FVector> WallLocations = { FVector(DreamHalfSize, 0.0, 200.0), FVector(-DreamHalfSize, 0.0, 200.0),
+			FVector(0.0, DreamHalfSize, 200.0), FVector(0.0, -DreamHalfSize, 200.0) };
+		const double Span = DreamHalfSize * 2.0 / 100.0;
+		const TArray<FVector> WallScales = { FVector(1.0, Span, 4.0), FVector(1.0, Span, 4.0), FVector(Span, 1.0, 4.0),
+			FVector(Span, 1.0, 4.0) };
+		for (int32 Index = 0; Index < WallNames.Num(); ++Index)
+		{
+			AStaticMeshActor* Wall = FindOrCreateActor<AStaticMeshActor>(World, WallNames[Index],
+				FTransform(FQuat::Identity, WallLocations[Index], WallScales[Index]));
+			if (Wall == nullptr)
+			{
+				return false;
+			}
+			Wall->GetStaticMeshComponent()->SetStaticMesh(WallMesh);
+			Wall->GetStaticMeshComponent()->SetCollisionProfileName(FName(TEXT("BlockAll")));
+			Wall->SetMobility(EComponentMobility::Static);
+		}
+
+		AGolemDistrictActor* DistrictActor = FindOrCreateActor<AGolemDistrictActor>(World, TEXT("GolemDream_District_Market"),
+			FTransform(FVector(0.0, 0.0, 1000.0)));
+		if (DistrictActor == nullptr)
+		{
+			return false;
+		}
+		DistrictActor->ConfigureDistrict(District, FVector(DreamHalfSize, DreamHalfSize, 1500.0));
+
+		struct FPointSeed
+		{
+			const TCHAR* Name;
+			EGolemWorldPointKind Kind;
+			FVector Location;
+			float Yaw;
+			FName PointId;
+			FText Label;
+			float Range;
+		};
+		const FPointSeed Points[] =
+		{
+			{ TEXT("GolemDream_Wake"), EGolemWorldPointKind::WakePoint, FVector(0.0, -600.0, 0.0), 90.0f, NAME_None,
+				NSLOCTEXT("GolemDream", "PointWake", "WAKE POINT"), 300.0f },
+			{ TEXT("GolemDream_Clue"), EGolemWorldPointKind::CluePoint, FVector(-1200.0, 400.0, 0.0), 0.0f, NAME_None,
+				NSLOCTEXT("GolemDream", "PointClue", "CLUE: strange stains (F, one hour)"), 300.0f },
+			{ TEXT("GolemDream_Forge"), EGolemWorldPointKind::Forge, FVector(1200.0, 400.0, 0.0), 0.0f, NAME_None,
+				NSLOCTEXT("GolemDream", "PointForge", "FORGE of Master Boro (F, one hour and DreamCoin)"), 300.0f },
+			{ TEXT("GolemDream_Elder"), EGolemWorldPointKind::StoryNpc, FVector(0.0, 1300.0, 0.0), 0.0f, TEXT("Story_Market_Elder"),
+				NSLOCTEXT("GolemDream", "PointElder", "An old Golem remembers the market in full colour (F, one hour)"), 300.0f },
+			{ TEXT("GolemDream_Gate"), EGolemWorldPointKind::DreamGate, FVector(0.0, 2400.0, 0.0), 0.0f, NAME_None,
+				NSLOCTEXT("GolemDream", "PointGate", "DREAM GATE (host: F to call the team)"), 450.0f },
+			{ TEXT("GolemDream_Hall"), EGolemWorldPointKind::DreamHall, FVector(0.0, 4300.0, 0.0), 90.0f, NAME_None,
+				NSLOCTEXT("GolemDream", "PointHall", "DREAM HALL"), 250.0f },
+			{ TEXT("GolemDream_HallShelf"), EGolemWorldPointKind::WitchShop, FVector(-600.0, 4800.0, 0.0), 0.0f, NAME_None,
+				NSLOCTEXT("GolemDream", "PointShelf", "SHELF of the witch Princess (keys 5-0)"), 300.0f },
+			{ TEXT("GolemDream_HallReady"), EGolemWorldPointKind::ReadyGate, FVector(600.0, 4800.0, 0.0), 0.0f, NAME_None,
+				NSLOCTEXT("GolemDream", "PointReady", "READY (host: F)"), 300.0f },
+			{ TEXT("GolemDream_Rest"), EGolemWorldPointKind::RestPoint, FVector(4300.0, 2600.0, 0.0), 90.0f, NAME_None,
+				NSLOCTEXT("GolemDream", "PointRest", "REST POINT"), 250.0f },
+			{ TEXT("GolemDream_RestShelf"), EGolemWorldPointKind::WitchShop, FVector(3700.0, 3100.0, 0.0), 0.0f, NAME_None,
+				NSLOCTEXT("GolemDream", "PointShelf", "SHELF of the witch Princess (keys 5-0)"), 300.0f },
+			{ TEXT("GolemDream_RestReady"), EGolemWorldPointKind::ReadyGate, FVector(4900.0, 3100.0, 0.0), 0.0f, NAME_None,
+				NSLOCTEXT("GolemDream", "PointReady", "READY (host: F)"), 300.0f }
+		};
+		for (const FPointSeed& Seed : Points)
+		{
+			AGolemWorldPoint* Point = FindOrCreateActor<AGolemWorldPoint>(World, FName(Seed.Name),
+				FTransform(FRotator(0.0, Seed.Yaw, 0.0), Seed.Location + FVector(0.0, 0.0, 8.0)));
+			if (Point == nullptr)
+			{
+				return false;
+			}
+			Point->SetActorLocationAndRotation(Seed.Location + FVector(0.0, 0.0, 8.0), FRotator(0.0, Seed.Yaw, 0.0));
+			Point->ConfigurePoint(Seed.Kind, District, Seed.PointId, Seed.Label, Seed.Range);
+		}
+
+		// Five marked arena places (DEV_SPEC section 10) and the fixed place of the guardian.
+		const FVector ArenaCentres[] = { FVector(-4300.0, -3300.0, 300.0), FVector(-4300.0, -700.0, 300.0), FVector(-4300.0, 1900.0, 300.0),
+			FVector(4300.0, -3300.0, 300.0), FVector(4300.0, -700.0, 300.0) };
+		for (int32 Index = 0; Index < UE_ARRAY_COUNT(ArenaCentres); ++Index)
+		{
+			AGolemArenaVolume* Arena = FindOrCreateActor<AGolemArenaVolume>(World,
+				FName(*FString::Printf(TEXT("GolemDream_Arena%d"), Index)), FTransform(ArenaCentres[Index]));
+			if (Arena == nullptr)
+			{
+				return false;
+			}
+			Arena->SetActorLocation(ArenaCentres[Index]);
+			Arena->ConfigureVolume(District, Index, EGolemArenaVolumeKind::Arena, FVector(900.0, 900.0, 300.0));
+		}
+		const FVector GuardianCentre(0.0, -3800.0, 300.0);
+		AGolemArenaVolume* GuardianPlace = FindOrCreateActor<AGolemArenaVolume>(World, TEXT("GolemDream_Guardian"), FTransform(GuardianCentre));
+		if (GuardianPlace == nullptr)
+		{
+			return false;
+		}
+		GuardianPlace->SetActorLocation(GuardianCentre);
+		GuardianPlace->ConfigureVolume(District, 0, EGolemArenaVolumeKind::Guardian, FVector(1300.0, 1300.0, 300.0));
+		UE_LOG(LogGolemBootstrap, Display, TEXT("Market district placed: %d posts, %d arena volumes, one guardian place."),
+			static_cast<int32>(UE_ARRAY_COUNT(Points)), static_cast<int32>(UE_ARRAY_COUNT(ArenaCentres)));
+		return true;
+	}
+
 	/** DEV_SPEC section 6 starting values for the two Xenons of milestone M0. */
 	bool CreateXenonDefinitions()
 	{
@@ -830,9 +947,10 @@ namespace GolemBootstrap
 	{
 		const bool bTraining = Milestone > 0;
 		const bool bAbilityYard = Milestone == 2;
-		const bool bArena = Milestone >= 4;
+		const bool bDream = Milestone == 11;
+		const bool bArena = Milestone >= 4 && !bDream;
 		const bool bColorArena = Milestone == 10;
-		const TCHAR* GameModePath = bColorArena ? ColorArenaGameModePath : bArena ? ArenaGameModePath
+		const TCHAR* GameModePath = bDream ? DreamGameModePath : bColorArena ? ColorArenaGameModePath : bArena ? ArenaGameModePath
 			: (bAbilityYard ? AbilityGameModePath : (bTraining ? TrainingGameModePath : BootGameModePath));
 		UClass* BootGameMode = LoadClass<AGameModeBase>(nullptr, GameModePath);
 		UStaticMesh* FloorMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -842,7 +960,7 @@ namespace GolemBootstrap
 			return false;
 		}
 
-		const FString PackageName(bColorArena ? ColorArenaMapPackageName : bArena ? ArenaMapPackageName
+		const FString PackageName(bDream ? DreamMapPackageName : bColorArena ? ColorArenaMapPackageName : bArena ? ArenaMapPackageName
 			: (bAbilityYard ? AbilityMapPackageName : (bTraining ? TrainingMapPackageName : MapPackageName)));
 		const bool bPackageExists = FPackageName::DoesPackageExist(PackageName);
 		UPackage* Package = bPackageExists
@@ -921,12 +1039,14 @@ namespace GolemBootstrap
 		// InitWorld prepares a loaded world's systems but does not register its saved actor components.
 		World->UpdateWorldComponents(false, false);
 
-		const FString ActorPrefix(bTraining ? TEXT("GolemTraining") : TEXT("GolemBoot"));
+		const FString ActorPrefix(bDream ? TEXT("GolemDream") : bTraining ? TEXT("GolemTraining") : TEXT("GolemBoot"));
+		const double DreamFloorScale = DreamHalfSize * 2.0 / 100.0;
 		AStaticMeshActor* Floor = FindOrCreateActor<AStaticMeshActor>(World, FName(*(ActorPrefix + TEXT("_Floor"))),
-			FTransform(FQuat::Identity, FloorLocation, bTraining ? FVector(40.0, 40.0, 0.25) : FloorScale));
+			FTransform(FQuat::Identity, FloorLocation, bDream ? FVector(DreamFloorScale, DreamFloorScale, 0.25)
+				: bTraining ? FVector(40.0, 40.0, 0.25) : FloorScale));
 		APlayerStart* PlayerStart = FindOrCreateActor<APlayerStart>(World,
 			FName(*(ActorPrefix + TEXT("_PlayerStart"))),
-			FTransform(PlayerStartRotation, bTraining ? FVector(0.0, -900.0, 100.0) : PlayerStartLocation));
+			FTransform(PlayerStartRotation, bDream ? FVector(0.0, -600.0, 100.0) : bTraining ? FVector(0.0, -900.0, 100.0) : PlayerStartLocation));
 		ADirectionalLight* Sun = FindOrCreateActor<ADirectionalLight>(World, FName(*(ActorPrefix + TEXT("_Sun"))),
 			FTransform(SunRotation, FVector(0.0, 0.0, 500.0)));
 		ASkyLight* SkyLight = FindOrCreateActor<ASkyLight>(World, FName(*(ActorPrefix + TEXT("_SkyLight"))),
@@ -954,7 +1074,11 @@ namespace GolemBootstrap
 		SkyLight->GetLightComponent()->SetMobility(EComponentMobility::Movable);
 		SkyLight->GetLightComponent()->SetIntensity(SkyIntensity);
 		SkyLight->GetLightComponent()->bLowerHemisphereIsBlack = false;
-		if (bTraining && (!CreateTrainingBoundary(World, FloorMesh) || !CreateTrainingMarkers(World)))
+		if (bTraining && !bDream && (!CreateTrainingBoundary(World, FloorMesh) || !CreateTrainingMarkers(World)))
+		{
+			return false;
+		}
+		if (bDream && !CreateDreamSites(World, FloorMesh))
 		{
 			return false;
 		}
@@ -966,7 +1090,7 @@ namespace GolemBootstrap
 		{
 			return false;
 		}
-		if (bTraining && !CreateTrainingNavigation(World))
+		if (bTraining && !CreateTrainingNavigation(World, bDream ? static_cast<float>(DreamHalfSize * 2.0 - 200.0) : 3900.0f))
 		{
 			return false;
 		}
@@ -992,9 +1116,9 @@ int32 UGolemBootstrapCommandlet::Main(const FString& Params)
 {
 	int32 Milestone = 0;
 	FParse::Value(*Params, TEXT("Milestone="), Milestone);
-	if ((Milestone < 0 || Milestone > 4 || Milestone == 3) && Milestone != 10)
+	if ((Milestone < 0 || Milestone > 4 || Milestone == 3) && Milestone != 10 && Milestone != 11)
 	{
-		UE_LOG(LogGolemBootstrap, Error, TEXT("Supported bootstrap milestones are 0, 1, 2, 4 and 10 (colour arena)."));
+		UE_LOG(LogGolemBootstrap, Error, TEXT("Supported bootstrap milestones are 0, 1, 2, 4, 10 (colour arena) and 11 (market district)."));
 		return 3;
 	}
 	if (Milestone > 0)
@@ -1003,13 +1127,14 @@ int32 UGolemBootstrapCommandlet::Main(const FString& Params)
 			|| !GolemBootstrap::CreateFollowTree()
 			|| (Milestone >= 3 && !GolemCombatAssetAuthoring::CreateCombatAssets())
 			|| (Milestone >= 4 && !GolemAIAssetAuthoring::CreateAIAssets())
-			|| (Milestone == 10 && !GolemBootstrap::CreateXenonDefinitions())
+			|| (Milestone >= 10 && !GolemBootstrap::CreateXenonDefinitions())
+			|| (Milestone == 11 && !GolemDreamAssetAuthoring::CreateDreamAssets())
 			|| !GolemBootstrap::CreateMap(Milestone))
 		{
 			return 4;
 		}
 		UE_LOG(LogGolemBootstrap, Display, TEXT("Milestone %d bootstrap complete: %s, real ability set and follow StateTree."),
-			Milestone, Milestone == 10 ? GolemBootstrap::ColorArenaMapPackageName : Milestone == 4 ? GolemBootstrap::ArenaMapPackageName
+			Milestone, Milestone == 11 ? GolemBootstrap::DreamMapPackageName : Milestone == 10 ? GolemBootstrap::ColorArenaMapPackageName : Milestone == 4 ? GolemBootstrap::ArenaMapPackageName
 				: (Milestone == 2 ? GolemBootstrap::AbilityMapPackageName : GolemBootstrap::TrainingMapPackageName));
 		return 0;
 	}

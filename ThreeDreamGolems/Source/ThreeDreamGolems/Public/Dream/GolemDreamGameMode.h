@@ -1,0 +1,162 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Dream/GolemDreamState.h"
+#include "Dream/GolemDreamViews.h"
+#include "PartyArena/GolemPartyArenaGameMode.h"
+#include "Phase/GolemGamePhase.h"
+#include "Saves/GolemSaveSubsystem.h"
+#include "GolemDreamGameMode.generated.h"
+
+class AGolemArenaVolume;
+class AGolemDreamCharacter;
+class AGolemLittlePrincess;
+class AGolemWorldPoint;
+class AGolemXenon;
+class UGolemDistrictDefinition;
+class UGolemEconomyDefinition;
+class UGolemPhaseRulesDefinition;
+class UGolemProfileComponent;
+class UGolemWorldRulesDefinition;
+class UGolemXenonDefinition;
+struct FGolemGuardianBuild;
+
+/** Words for the parts of a guardian, from the frame's data; works on the host and on clients. */
+namespace GolemDreamText
+{
+	THREEDREAMGOLEMS_API FString ColorName(uint8 ElementMask);
+	THREEDREAMGOLEMS_API FGolemGuardianWords DescribeGuardian(const FGolemGuardianPlan& Plan);
+}
+
+/**
+ * The core loop of milestone M1 on one grey-box district (DEV_SPEC sections 2, 10 and 11): the host
+ * walks the eight phases, runs the day's actions, opens the dream, places the Xenons of each arena
+ * and the guardian of the day, pays DreamCoin, moves the district's colour and saves. Every rule it
+ * applies lives in a domain module with its own tests; this class only connects them to the map.
+ */
+UCLASS()
+class THREEDREAMGOLEMS_API AGolemDreamGameMode : public AGolemPartyArenaGameMode
+{
+	GENERATED_BODY()
+
+public:
+	AGolemDreamGameMode();
+
+	virtual void InitGameState() override;
+	virtual void PostLogin(APlayerController* NewPlayer) override;
+	virtual void Tick(float DeltaSeconds) override;
+	virtual FGolemResult TryInteract(APlayerController* Player) override;
+	virtual FGolemResult TryRestartDrill(APlayerController* Player) override;
+
+	/** Host-side commands of a player's controller; each checks phase, place and ownership. */
+	FGolemResult RequestBuyBook(APlayerController* Player, int32 OfferIndex);
+	FGolemResult RequestUseBook(APlayerController* Player, int32 BagSlot);
+	FGolemResult RequestActivateCard(APlayerController* Player, int32 HoldSlot);
+
+	/** One step of the flow at host time Now. The tick calls it. */
+	void StepFlow(double Now);
+
+	AGolemDreamGameState* GetDreamState() const;
+	const FGolemWorldProgress& GetWorldProgress() const { return Progress; }
+	const FGolemResult& GetDreamInitializationResult() const { return DreamInitializationResult; }
+	const TArray<TObjectPtr<AGolemXenon>>& GetEncounterXenons() const { return EncounterXenons; }
+	AGolemXenon* GetGuardian() const { return Guardian; }
+	AGolemLittlePrincess* GetPrincess() const { return Princess; }
+	AGolemArenaVolume* GetEncounterVolume() const { return EncounterVolume; }
+	const FGolemWipeTracker& GetWipeTracker() const { return WipeTracker; }
+	const UGolemEconomyDefinition* GetEconomy() const { return Economy; }
+	const UGolemPhaseRulesDefinition* GetPhaseRules() const { return PhaseRules; }
+
+	/** The player whose wallet pays for an AI Golem: the host. */
+	UGolemProfileComponent* GetHostProfile() const;
+
+	/** Writes both save files now. */
+	void SaveAll();
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	FGolemResult ResolveDefinitions();
+	void LoadWorld();
+	void LoadPlayerProfile(APlayerController* Player);
+
+	void CommitPhase(const FGolemPhaseSnapshot& NewPhase);
+	bool AdvancePhase(double Now);
+	void PushProgress();
+	void Notify(const FText& Message);
+
+	void BeginMorning(double Now);
+	FGolemResult BeginDreamGate(FName DistrictId, double Now);
+	void EnterDreamHall(double Now);
+	void SetupArena(int32 ArenaOrdinal, double Now);
+	void SetupRestPoint(double Now);
+	FGolemResult SetupGuardian(double Now);
+	void FinishNight(bool bWon, bool bInterrupted, double Now);
+
+	void StepEncounter(double Now);
+	void StepCompanionBooks(double Now);
+	void HandlePartyDown(double Now);
+	void HandleXenonRestored(AActor* InstigatorActor, int32 XenonIndex, bool bElite);
+	void ClearEncounter();
+
+	FGolemResult InteractDay(APlayerController* Player, AGolemWorldPoint* Point, double Now);
+	void GiveShelves(int32 Visit);
+	void ApplyWeaponStats();
+	void ApplyDistrictColours();
+	void ReturnRestingGolems();
+	void PlaceParty(const FVector& Center, float Yaw);
+	bool IsAnyHumanBeyond(const FVector& Location, float Distance) const;
+	bool AreAllHumansWithin(const AGolemWorldPoint* Point) const;
+	UGolemProfileComponent* ProfileOf(const APlayerController* Player) const;
+	UGolemProfileComponent* ProfileForSlot(int32 Slot) const;
+	AGolemDreamCharacter* DreamGolemOf(const APlayerController* Player) const;
+	const UGolemDistrictDefinition* FindDistrict(FName DistrictId) const;
+	TArray<FGolemDistrictSetup> MakeSetups() const;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Golem|Dream")
+	FPrimaryAssetId PhaseRulesId;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Golem|Dream")
+	FPrimaryAssetId WorldRulesId;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Golem|Dream")
+	FPrimaryAssetId EconomyId;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UGolemPhaseRulesDefinition> PhaseRules;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UGolemWorldRulesDefinition> WorldRules;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UGolemEconomyDefinition> Economy;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UGolemDistrictDefinition>> Districts;
+
+	UPROPERTY(Transient)
+	TObjectPtr<AGolemLittlePrincess> Princess;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AGolemXenon>> EncounterXenons;
+
+	UPROPERTY(Transient)
+	TObjectPtr<AGolemXenon> Guardian;
+
+	UPROPERTY(Transient)
+	TObjectPtr<AGolemArenaVolume> EncounterVolume;
+
+	FGolemWorldProgress Progress;
+
+	/** The host's player file as loaded, so parts this milestone does not touch are written back unchanged. */
+	FGolemPlayerSaveData HostSave;
+	FGolemDreamNight Night;
+	FGolemWipeTracker WipeTracker;
+	FGolemResult DreamInitializationResult;
+	double EncounterClearTime = -1.0;
+	double NextCompanionBookTime = 0.0;
+	bool bDreamReady = false;
+	bool bSessionStarted = false;
+	bool bGuardianMetTonight = false;
+};

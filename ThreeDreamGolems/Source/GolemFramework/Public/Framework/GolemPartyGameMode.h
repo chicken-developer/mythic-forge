@@ -55,6 +55,12 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Golem|Framework|Composition")
 	bool bEnforcePhaseJoinRule = false;
 
+	/**
+	 * Until the phase first changes after the host opened the world the room is still forming, and
+	 * joining is allowed whatever the phase. The room screen of M2 replaces this.
+	 */
+	bool bRoomForming = true;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Golem|Framework|Spawn", meta = (Units = "cm"))
 	FVector SpawnOrigin = FVector(-1100.0, 0.0, 150.0);
 

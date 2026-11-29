@@ -1,0 +1,134 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Day/GolemDayActions.h"
+#include "Districts/GolemDistrictTypes.h"
+#include "Dream/GolemDreamViews.h"
+#include "Framework/GolemGameState.h"
+#include "PartyArena/GolemArenaCharacter.h"
+#include "Player/GolemPlayerState.h"
+#include "GolemDreamState.generated.h"
+
+class AGolemLittlePrincess;
+class UGolemDreamKitComponent;
+class UGolemProfileComponent;
+
+/** What every machine needs to know about the night that is being played. */
+USTRUCT(BlueprintType)
+struct THREEDREAMGOLEMS_API FGolemDreamNight
+{
+	GENERATED_BODY()
+
+	/** District of tonight's dream; None by day. */
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Dream")
+	FName DistrictId;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Dream")
+	int32 Difficulty = 1;
+
+	/** The arena volumes of the night, in path order. */
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Dream")
+	TArray<int32> ArenaVolumes;
+
+	/** Little Princess's hint of the morning. */
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Dream")
+	FName SuggestedDistrict;
+};
+
+DECLARE_MULTICAST_DELEGATE(FOnGolemDreamStateChanged);
+
+/** Game state of the day and night loop: the phase of the base class plus the world everybody plays in. */
+UCLASS()
+class THREEDREAMGOLEMS_API AGolemDreamGameState : public AGolemGameState
+{
+	GENERATED_BODY()
+
+public:
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	const FGolemWorldProgress& GetWorldProgress() const { return WorldProgress; }
+	const FGolemDreamNight& GetNight() const { return Night; }
+	const FGolemNightResult& GetLastResult() const { return LastResult; }
+	AGolemLittlePrincess* GetPrincess() const { return Princess; }
+	int32 GetHoursPerDay() const { return HoursPerDay; }
+
+	/** The last thing that happened that every player should read, and when the host said it. */
+	const FText& GetNotice() const { return Notice; }
+	double GetNoticeServerTime() const { return NoticeServerTime; }
+
+	/** Authority only. */
+	void SetWorldProgress(const FGolemWorldProgress& InProgress, int32 InHoursPerDay);
+	void SetNight(const FGolemDreamNight& InNight);
+	void SetLastResult(const FGolemNightResult& InResult);
+	void SetPrincess(AGolemLittlePrincess* InPrincess);
+	void SetNotice(const FText& InNotice);
+
+	FOnGolemDreamStateChanged OnDreamStateChanged;
+
+private:
+	UFUNCTION()
+	void OnRep_Dream();
+
+	UPROPERTY(ReplicatedUsing = OnRep_Dream)
+	FGolemWorldProgress WorldProgress;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Dream)
+	FGolemDreamNight Night;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Dream)
+	FGolemNightResult LastResult;
+
+	UPROPERTY(Replicated)
+	TObjectPtr<AGolemLittlePrincess> Princess;
+
+	UPROPERTY(Replicated)
+	int32 HoursPerDay = 3;
+
+	UPROPERTY(Replicated)
+	FText Notice;
+
+	UPROPERTY(Replicated)
+	double NoticeServerTime = 0.0;
+};
+
+/** A player in the room: connection identity of the base class plus wallet, weapons and notebook. */
+UCLASS()
+class THREEDREAMGOLEMS_API AGolemDreamPlayerState : public AGolemPlayerState
+{
+	GENERATED_BODY()
+
+public:
+	AGolemDreamPlayerState();
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	UGolemProfileComponent* GetProfile() const { return Profile; }
+	const FGolemNotebook& GetNotebook() const { return Notebook; }
+
+	/** Authority only. */
+	void SetNotebook(const FGolemNotebook& InNotebook);
+	void RecordGuardian(const FGolemGuardianPlan& Guardian, int32 PartsKnown, bool bDefeated);
+
+private:
+	UPROPERTY(VisibleAnywhere, Category = "Golem|Dream")
+	TObjectPtr<UGolemProfileComponent> Profile;
+
+	UPROPERTY(Replicated)
+	FGolemNotebook Notebook;
+};
+
+/** A Golem of the day and night loop: the arena Golem plus what it carries through a night. */
+UCLASS()
+class THREEDREAMGOLEMS_API AGolemDreamCharacter : public AGolemArenaCharacter
+{
+	GENERATED_BODY()
+
+public:
+	AGolemDreamCharacter();
+
+	UGolemDreamKitComponent* GetKit() const { return Kit; }
+
+private:
+	UPROPERTY(VisibleAnywhere, Category = "Golem|Dream")
+	TObjectPtr<UGolemDreamKitComponent> Kit;
+};
