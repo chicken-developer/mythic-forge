@@ -77,7 +77,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.9
+   "seconds": 3.3
   },
   "now": {
    "stats": {
@@ -156,7 +156,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 4.9
+   "seconds": 5.4
   },
   "size_change": 0.0016
  },
@@ -237,7 +237,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.8
+   "seconds": 3.3
   },
   "now": {
    "stats": {
@@ -314,7 +314,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 5.2
+   "seconds": 6.0
   },
   "size_change": 0.0002
  },
@@ -404,7 +404,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.0
+   "seconds": 2.7
   },
   "now": {
    "stats": {
@@ -489,7 +489,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 2.5
+   "seconds": 3.3
   },
   "size_change": 0.0102
  },
@@ -577,7 +577,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.8
+   "seconds": 3.6
   },
   "now": {
    "stats": {
@@ -659,7 +659,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 4.7
+   "seconds": 5.9
   },
   "size_change": 0.0016
  },
@@ -749,7 +749,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.0
+   "seconds": 2.8
   },
   "now": {
    "stats": {
@@ -833,7 +833,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 2.7
+   "seconds": 3.7
   },
   "size_change": 0.0001
  },
@@ -923,7 +923,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.0
+   "seconds": 2.7
   },
   "now": {
    "stats": {
@@ -1009,7 +1009,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 2.3
+   "seconds": 3.0
   },
   "size_change": 0.0008
  },
@@ -1087,7 +1087,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.0
+   "seconds": 2.7
   },
   "now": {
    "stats": {
@@ -1160,7 +1160,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 2.4
+   "seconds": 3.3
   },
   "size_change": 0.0065
  },
@@ -1243,7 +1243,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.3
+   "seconds": 3.3
   },
   "now": {
    "stats": {
@@ -1320,7 +1320,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 4.6
+   "seconds": 5.5
   },
   "size_change": 0.013
  },
@@ -1411,7 +1411,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.4
+   "seconds": 3.3
   },
   "now": {
    "stats": {
@@ -1496,7 +1496,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 4.5
+   "seconds": 5.7
   },
   "size_change": 0.0055
  },
@@ -1583,7 +1583,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.4
+   "seconds": 3.0
   },
   "now": {
    "stats": {
@@ -1663,7 +1663,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 4.0
+   "seconds": 4.6
   },
   "size_change": 0.0093
  },
@@ -1749,7 +1749,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.1
+   "seconds": 2.8
   },
   "now": {
    "stats": {
@@ -1830,7 +1830,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 4.3
+   "seconds": 5.1
   },
   "size_change": 0.0001
  },
@@ -1842,36 +1842,36 @@
     "qa_open": 0,
     "qa_nonmanifold": 0,
     "qa_zero_area": 0,
-    "qa_concave": 4,
-    "qa_zfight": 12,
+    "qa_concave": 2,
+    "qa_zfight": 11,
     "qa_backtoback": 66,
     "qa_unbevelled": 0,
-    "qa_no_material": 34,
+    "qa_no_material": 9,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 13510,
-    "qa_ngon": 410
+    "qa_buried": 13412,
+    "qa_ngon": 406
    },
    "errors": 4,
-   "error_faces": 116,
-   "faces": 27881,
-   "tris": 56728,
+   "error_faces": 88,
+   "faces": 27706,
+   "tris": 56360,
    "instances": 0,
    "creases": 0,
-   "hidden": 1944,
+   "hidden": 1895,
    "thin": 10,
-   "bevel_m": 2541.24,
+   "bevel_m": 2524.47,
    "unbev_m": 0.0,
    "thin_m": 9.86,
    "bevel_share": 1.0,
    "coarse": 81,
-   "coarse_m": 131.29,
+   "coarse_m": 130.31,
    "hidden_by_class": {
     "zero_area": 28,
     "concave": 24,
-    "zfight": 45,
-    "backtoback": 346,
-    "unbevelled": 1487,
+    "zfight": 36,
+    "backtoback": 326,
+    "unbevelled": 1467,
     "zero_uv": 14
    },
    "size": [
@@ -1913,20 +1913,20 @@
      0.5
     ],
     "fabric": [
-     0.4986,
+     0.4999,
+     0.5001
+    ],
+    "": [
+     0.4992,
      0.5
     ],
     "fabric2": [
-     0.4986,
-     0.5
-    ],
-    "": [
-     0.5,
-     0.7314
+     0.4999,
+     0.5001
     ]
    },
    "node_errors": [],
-   "seconds": 1.6
+   "seconds": 3.5
   },
   "now": {
    "stats": {
@@ -1937,31 +1937,30 @@
     "qa_concave": 0,
     "qa_zfight": 0,
     "qa_backtoback": 0,
-    "qa_unbevelled": 5,
+    "qa_unbevelled": 6,
     "qa_no_material": 0,
     "qa_zero_uv": 0,
     "qa_far": 0,
-    "qa_buried": 40180,
-    "qa_ngon": 1380
+    "qa_buried": 41419,
+    "qa_ngon": 1500
    },
    "errors": 1,
-   "error_faces": 5,
-   "faces": 102300,
-   "tris": 201128,
+   "error_faces": 6,
+   "faces": 103559,
+   "tris": 202568,
    "instances": 1434,
-   "creases": 5365,
-   "hidden": 154,
-   "thin": 74,
-   "bevel_m": 1865.59,
-   "unbev_m": 0.76,
-   "thin_m": 13.65,
+   "creases": 6053,
+   "hidden": 105,
+   "thin": 76,
+   "bevel_m": 1932.42,
+   "unbev_m": 0.83,
+   "thin_m": 13.63,
    "bevel_share": 0.9996,
-   "coarse": 22,
-   "coarse_m": 2.56,
+   "coarse": 36,
+   "coarse_m": 1.17,
    "hidden_by_class": {
-    "nonmanifold": 2,
-    "backtoback": 17,
-    "unbevelled": 135
+    "backtoback": 3,
+    "unbevelled": 102
    },
    "size": [
     13.548,
@@ -1970,19 +1969,23 @@
    ],
    "texel": {
     "fabric": [
-     0.4999,
+     0.4995,
      0.5001
     ],
     "fabric2": [
      0.4999,
-     0.5001
+     0.5
     ],
     "timber": [
-     0.4962,
-     0.5001
+     0.4959,
+     0.5002
+    ],
+    "roof": [
+     0.5,
+     0.5
     ],
     "stone": [
-     0.489,
+     0.4946,
      0.5
     ],
     "frame": [
@@ -1993,25 +1996,21 @@
      0.5,
      0.5
     ],
+    "trim": [
+     0.498,
+     0.5008
+    ],
+    "wall": [
+     0.4946,
+     0.5001
+    ],
     "door": [
      0.494,
      0.5001
-    ],
-    "trim": [
-     0.4981,
-     0.5008
-    ],
-    "roof": [
-     0.5,
-     0.5
-    ],
-    "wall": [
-     0.494,
-     0.5002
     ]
    },
    "node_errors": [],
-   "seconds": 6.2
+   "seconds": 7.4
   },
   "size_change": 0.0057
  },
@@ -2098,7 +2097,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.8
+   "seconds": 3.2
   },
   "now": {
    "stats": {
@@ -2181,7 +2180,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 4.5
+   "seconds": 5.5
   },
   "size_change": 0.0007
  },
@@ -2273,7 +2272,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 1.8
+   "seconds": 3.5
   },
   "now": {
    "stats": {
@@ -2357,7 +2356,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 6.1
+   "seconds": 6.8
   },
   "size_change": 0.0067
  },
@@ -2431,7 +2430,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 2.8
+   "seconds": 2.9
   },
   "now": {
    "stats": {
@@ -2502,7 +2501,7 @@
     ]
    },
    "node_errors": [],
-   "seconds": 3.5
+   "seconds": 3.7
   },
   "size_change": 0.0244
  }
