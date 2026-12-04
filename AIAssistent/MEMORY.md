@@ -28,8 +28,15 @@ Sections below written before 2026-11-24 keep the paths of their day where they 
 
 Branch `feature/m1-core-loop` (not pushed, not merged). The code of milestone M1 is written and tested; M0 and M1
 both stay "Đang làm" because each passes only on a playtest with people. The progress table, what was checked and
-what was not are in `ThreeDreamGolems/Docs/MILESTONES.md`; the current code is described in
+what was not are in `ThreeDreamGolems/Docs/DEV_MILESTONES.md`; the current code is described in
 `ThreeDreamGolems/Docs/CODE_BASELINE.md`.
+
+- Milestones are two independent tracks since 2026-12-04 (owner: "chia thành các dev_milestone và art_milestone
+  độc lập"): `DEV_MILESTONES.md` (R0, R1, DEV_M0..DEV_M4; the code part of the old M0..M4, same numbers) and
+  `ART_MILESTONES.md` (ART_M0..ART_M5, a proposal the owner has not approved yet). `MILESTONES.md` is the index:
+  the contract between the tracks (slots with grey-box defaults against sizes and timings), the joints J1..J4 and
+  the release gates G1, G2. A dev milestone never waits for art and is accepted on the grey-box; an art
+  milestone is accepted in `TDGAssets`. `DEV_SPEC.md` section 17 still says M0..M4 (the owner's draft).
 
 - Default map: `/Game/Golem/Maps/Playables/L_M1_Market` (grey-box market, the day and night loop, game mode
   `AGolemDreamGameMode` in `Source/ThreeDreamGolems/Dream`). The M0 yard `L_M0_ColorArena` still opens.

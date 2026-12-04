@@ -1,0 +1,278 @@
+# Milestone của luồng dev
+
+Cập nhật 2026-12-04. Đây là một trong hai luồng độc lập; luồng kia là [ART_MILESTONES.md](ART_MILESTONES.md). Quy tắc chung, hợp đồng ghép giữa hai luồng và các cổng phát hành nằm ở [MILESTONES.md](MILESTONES.md). Đặc tả của từng hệ thống nằm ở [DEV_SPEC.md](DEV_SPEC.md).
+
+**Luồng dev không chờ art.** Mọi mốc dưới đây làm và nghiệm thu trên bản khối xám: Mannequin, khối cơ bản, chữ. Thứ gì người chơi nhìn thấy đều có một bản khối xám mặc định, nên game luôn chạy được dù luồng art đang ở đâu.
+
+**Tên mốc.** Trước ngày 2026-12-04 các mốc tên là M0–M4 và gộp cả code lẫn art. Phần code của chúng nay là DEV_M0–DEV_M4, giữ nguyên số. Các ghi chép tiến độ của R0, R1, DEV_M0 và DEV_M1 bên dưới được giữ nguyên văn như lúc viết: trong đó "M0", "M1" là DEV_M0, DEV_M1, còn "M2", "M3", "M4" là phần code của mốc cũ, tức DEV_M2, DEV_M3, DEV_M4. Tên test, tên nhánh, tên lượt chạy (`M1-full-5`) và số mốc của Bootstrap (`-Milestone 10`, `11`) không đổi.
+
+## Bảng tổng
+
+| Mốc | Tên | Mục đích | Trạng thái |
+|---|---|---|---|
+| R0 | Dọn repo và đổi tên | Xoá tài liệu cũ, đổi Knight thành Golem, build và test lại | Đạt |
+| R1 | Tắt hệ thống cũ | Đưa những hệ thống thiết kế mới không dùng ra khỏi build | Đạt |
+| DEV_M0 | Luật trộn màu | Biết luật trộn màu có vui hay không | Đang làm: code xong, chờ playtest |
+| DEV_M1 | Core loop | Biết vòng ngày-đêm có khiến người chơi quay lại hay không | Đang làm: code xong, chờ playtest |
+| DEV_M2 | Chơi qua Steam, giao diện đầy đủ, mở đầu | Ba người ở ba nơi chơi được trọn vòng trên bản khối xám | Chưa bắt đầu |
+| DEV_M3 | Đủ hệ thống và nội dung | Đi được từ mở đầu tới kết bản Early Access trên bản khối xám | Chưa bắt đầu |
+| DEV_M4 | Sẵn sàng phát hành | Cân bằng, ngôn ngữ, Steam Cloud, tối ưu, sửa lỗi | Chưa bắt đầu |
+
+Trạng thái dùng một trong bốn giá trị: Chưa bắt đầu, Đang làm, Đạt, Bị chặn. Chỉ ghi Đạt khi mọi điều kiện đạt đã được kiểm tra thật, có log hoặc kết quả playtest kèm theo.
+
+Quy tắc về thứ tự trong luồng dev, lấy từ DEV_SPEC mục 17: **không làm DEV_M2 khi DEV_M0 và DEV_M1 chưa đạt.** Nếu luật trộn màu không vui ở DEV_M0 thì sửa luật trước.
+
+## R0. Dọn repo và đổi tên
+
+Đã xong ngày 2026-11-12. Kết quả, lệnh đã chạy và những gì chưa chạy ghi ở [REFACTOR_REPORT.md](REFACTOR_REPORT.md). Còn một việc cho chủ dự án: mở editor có giao diện và chơi thử bản đồ mặc định.
+
+| Việc | Xong khi |
+|---|---|
+| Commit nguyên trạng trước khi sửa | Có một commit checkpoint trên nhánh riêng |
+| Xoá tài liệu và nội dung cũ | Thư mục project chỉ còn `README.md`, `CODING_RULES.md` và `Docs/` là tài liệu |
+| Mở `.gitignore` cho tài liệu | `git status` thấy `README.md`, `CODING_RULES.md`, `Docs/**` |
+| Đổi tên project, module, class, file | Không còn chuỗi `Knight` trong `Source/`, `Config/`, `Scripts/`, trừ redirect |
+| Đổi thư mục nội dung `/Game/Knight` | Editor mở được bản đồ mặc định, không có lỗi thiếu asset |
+| Build và test | Editor build thành công; bộ test tự động chạy lại, kết quả ghi trong báo cáo |
+
+## R1. Tắt hệ thống cũ
+
+Đã xong ngày 2026-11-13, xem [R1_REPORT.md](R1_REPORT.md). Theo chỉ dẫn của chủ dự án, hệ thống cũ được xoá hẳn thay vì chỉ đưa ra khỏi build; bản cũ còn trong lịch sử git.
+
+Mục đích là để mã nguồn khớp với thiết kế mới trước khi viết thêm.
+
+| Việc | Module | Xong khi |
+|---|---|---|
+| Bỏ 9 spec và tài nguyên kiểu mana; mỗi nhân vật còn một class cố định | `GolemAbilitySystem`, `GolemItems` | Ba nhân vật vào trận chỉ với bộ động tác có sẵn |
+| Gán ba nhân vật chuẩn thành Mars, Jupiter, Neptune với nguyên tố Earth, Sky, Sea | `GolemCore`, `GolemFramework` | Definition và stable ID dùng tên mới |
+| Bỏ 12 ô trang bị, loot và các chỉ số Crit, Haste, Mastery, Versatility | `GolemItems`, `GolemAbilitySystem` | Còn 4 chỉ số: `MaxHealth`, `Power`, `Agility`, `ColorHold` |
+| Bỏ campaign cũ: hai nhiệm vụ demo, di chuyển nhanh giữa vùng, minimap | `GolemQuest`, `GolemWorld`, `GolemUI` | Menu chính không còn đường vào campaign cũ |
+| Gỡ các màn hình RPG cũ khỏi HUD | `GolemUI` | Không còn Specialization, Talents, Spellbook, Runes, Inventory |
+| Tắt test của hệ thống đã tắt | `GolemDeveloper` | Bộ test còn lại chạy PASS; số test trước và sau được ghi lại |
+| Cập nhật `CODING_RULES.md` nếu có quy tắc gắn với hệ thống đã bỏ | — | Không còn quy tắc nhắc tới spec, loot, campaign cũ |
+
+Giữ nguyên: lõi combat, AI đồng đội, gục và hồi sinh, khung boss hai pha, khung cửa hàng, khung lưu game, settings.
+
+## DEV_M0. Luật trộn màu
+
+Đặc tả: DEV_SPEC mục 4, 5, 6 và 12.
+
+| Việc | Module |
+|---|---|
+| Thêm `EElement` và GameplayTag `Element.Earth`, `Element.Sky`, `Element.Sea`; gán cho ba Golem | `GolemCore` |
+| Bộ động tác có sẵn cho ba class: đòn nhẹ, đòn nặng có cờ `bAppliesColor`, né, động tác class | `GolemAbilitySystem`, `GolemCombat` |
+| Đòn nặng tầm xa của Jupiter và Neptune: đạn bay thẳng 25 m, phải trúng đúng vùng khoảng trống. Code hiện chưa có đạn bay | `GolemCombat` |
+| `UColorVoidComponent` với 5 trạng thái và luật chuyển trạng thái; replicate `State`, `AppliedElements`, `TimerEndServerTime` | `GolemCombat` |
+| Thân xám nhận 10% sát thương; `VoidsToFill` và `MaxOpenVoids`: khoảng trống lộ lần lượt, mỗi lần lấp trừ `MaxHealth / VoidsToFill` và gây choáng; trạng thái `Restored` | `GolemCombat` |
+| Hai loại Xenon dùng Mannequin phóng to: Lính (lấp 3, luôn `Open`) và Khiên (lấp 4, xen kẽ khiên và lưng) | `GolemAI` |
+| Nút ra hiệu và dấu hiệu trên khoảng trống | `GolemCombat`, `GolemUI` |
+| AI đồng đội: đáp lại dấu ra hiệu, tự bồi màu vào khoảng trống đang `Primed`, không bao giờ đánh sai màu, không tự mở đầu khoảng trống nào | `GolemAI` |
+| Chỉ báo khoảng trống trong thế giới 3D: màu, ký hiệu nguyên tố, vòng đếm giờ | `GolemUI` |
+| Một sân đấu hình khối xám; chơi 3 người qua listen server bằng OnlineSubsystemNull | `GolemWorld`, `ThreeDreamGolems` |
+| Test tự động cho từng luật ở DEV_SPEC mục 5 | `GolemDeveloper` |
+
+**Đạt khi:** 5 nhóm ba người chơi 15 phút. Ít nhất 4 nhóm tự hiểu luật trong 5 phút đầu mà không cần giải thích, và ít nhất 4 nhóm muốn chơi tiếp.
+
+**Tiến độ ngày 2026-11-14** (nhánh `feature/r1-disable-legacy`, 56 test PASS, lượt `R1b-test-3`):
+
+| Việc | Trạng thái |
+|---|---|
+| `EGolemElement`, tag `Element.*` và `Class.*`, gán cho ba Golem | Xong, có test |
+| `UGolemColorVoidComponent`: 5 trạng thái, luật chuyển, replicate | Xong, 5 test luật |
+| Thân xám 10%, lấp lần lượt theo `VoidsToFill`/`MaxOpenVoids`, trừ máu theo phần, choáng, `Restored`, lõi trắng | Xong, 3 test |
+| `AGolemXenon` và `UGolemXenonDefinition`; màu khoảng trống sinh từ seed | Xong, có test |
+| Chỉ số riêng của từng Golem (140/12/90/0, 90/10/110/0, 80/9/100/0,5) | Xong, nằm trong hero definition; `Agility` nhân vào tốc độ đi và thời gian hồi né |
+| Đòn nhẹ 1,0 × `Power`, đòn nặng 2,5 × `Power` | Xong (`PowerScale` trong combat profile) |
+| Lấy đà đòn nặng 0,8 giây, Mars 1,0 giây | Xong: phần lấy đà của animation được kéo cho đúng số giây, phần vung giữ tốc độ gốc. Đo trong phiên chơi thật: Mars bắt đầu vung sau khoảng 1,0 giây, búa chạm khoảng trống sau khoảng 1,65 giây |
+| Né: miễn sát thương 0,35 giây, hồi 1,5 giây ở `Agility` 100 | Xong, số nằm trong combat profile |
+| Đòn nặng cận chiến của Mars đặt màu | Xong, đã kiểm bằng cú vung thật trong PIE |
+| Đòn nặng tầm xa của Jupiter và Neptune: đạn bay thẳng 25 m, phải chạm đúng khoảng trống | Xong (`AGolemColorProjectile`), có test: thân che khoảng trống phía sau, đạn xuyên qua đồng đội, hết tầm thì tắt |
+| Nút ra hiệu (X hoặc D-pad Up) và dấu hiệu 6 giây trên khoảng trống | Xong, có test; nhắm rộng tay: lấy khoảng trống gần tâm màn hình nhất |
+| AI đồng đội: đáp dấu ra hiệu sau 0,5–1,0 giây, bồi vào khoảng trống `Primed` sau 1,5 giây, không sai màu, không tự mở đầu | Xong, 3 test luật và một phiên chơi thật |
+| AI đồng đội né đòn có vệt báo trước | Có, chưa có test riêng |
+| Chỉ báo khoảng trống: ký hiệu nguyên tố còn thiếu, vòng đếm giờ, dấu ra hiệu, mũi tên ở mép màn hình | Xong ở dạng vẽ trên HUD đúng vị trí khoảng trống (`AGolemColorArenaHUD`), chưa phải widget gắn trong thế giới 3D. Ký hiệu tạm: `^` Earth, `O` Sky, `~` Sea |
+| Hai Xenon Lính và Khiên: đuổi theo Golem gần nhất, báo trước vùng đánh rồi mới ra đòn | Xong (`UGolemXenonBrainComponent`), có test. Lính quét rộng 20 sát thương, báo trước 1,0 giây; Khiên đẩy lùi 25 sát thương, báo trước 0,8 giây, quay chậm để vòng ra lưng được. Xenon đi thẳng tới mục tiêu, chưa tìm đường vòng qua vật cản |
+| Sân `L_M0_ColorArena` với ba Golem và hai Xenon | Xong, là map mặc định |
+| Động tác class trên một nút (Q hoặc LB): Warrior đỡ 80% từ phía trước, tối đa 3 giây, hồi 6 giây; Hunter lộn lùi 5 m rồi bắn 1,5 × `Power` không đặt màu, hồi 8 giây; Mage tạo lá chắn chặn một đòn cho mọi Golem trong 4 m, tồn tại 2 giây, hồi 12 giây | Xong (`UGolemClassMoveAbility`), đã kiểm trong phiên chơi thật. AI đồng đội chưa tự dùng động tác class |
+| Bỏ parry, finisher, traversal, khoá mục tiêu, poise khỏi bộ động tác | Xong ngày 2026-11-14: code, tag, phím, montage và plugin MotionWarping đã xoá; ability set `Combat` còn đòn nhẹ, đòn nặng, né, động tác class. Chi tiết ở phần bổ sung của [R1_REPORT.md](R1_REPORT.md) |
+| Chơi 3 người qua listen server | Đã kiểm bằng test `Golem.Color.Arena.ListenServerThreePlayers`: một host và hai client trong cùng tiến trình editor, trễ gói 50–100 ms. Chưa kiểm trên ba máy thật và chưa qua Steam |
+| Playtest 5 nhóm | Chưa làm, cần người chơi thật |
+
+Phiên chơi thật trong test `Golem.Color.Arena.Playthrough` chạy trên map M0 và kiểm theo thứ tự: Mars vung đòn nặng thật vào khoảng trống cam; Jupiter (AI) tự bắn bồi màu trong cửa sổ 4 giây; khoảng trống xanh dương kế tiếp để yên 3 giây thì không AI nào đụng vào; người chơi ra hiệu thì Neptune (AI) vòng ra bắn; Khiên báo trước rồi đẩy lùi Mars; Mars giữ nút đỡ thì chỉ mất 5 thay vì 25 máu và thế đỡ tự hết sau 3 giây; lá chắn của Neptune chặn đúng một đòn; Jupiter lộn lùi khoảng 5 m rồi bắn. Test tự chọn màu của khoảng trống và chỗ đứng ban đầu; phần còn lại là game tự chạy.
+
+Test ba người chơi kiểm: người chơi Jupiter bắn và người chơi Mars vung búa từ hai máy khác nhau trộn được một khoảng trống cam trên host; cả hai client thấy cùng trạng thái `Primed`, cùng hạn giờ, cùng số khoảng trống đã lấp và cùng lượng máu Xenon; dấu ra hiệu của một người hiện ở mọi máy.
+
+Ba điểm thiết kế còn mở được xử lý tạm như sau, đều là dữ liệu hoặc một nhánh code dễ đổi: đòn đặt màu không gây sát thương riêng (chỉ lần lấp mới trừ máu); Golem đang nghỉ chưa được tính vì luật gục của đêm thuộc M1; tinh anh chưa làm.
+
+Xenon bắt đầu đuổi theo Golem ngay khi map mở, kể cả khi người chơi chưa kết nối xong; hai test phiên chơi vì vậy sinh lại Xenon ở vị trí gốc và tắt bộ não của chúng trước khi đo. Khi có luồng trạng thái của M1, Xenon nên chỉ bắt đầu khi sân đấu bắt đầu.
+
+Số thiết kế nằm trong asset và được Bootstrap ghi lại mỗi lần chạy: đổi bản nháp thì sửa số trong `GolemBootstrapCommandlet.cpp` hoặc `GolemCombatAssetAuthoring.cpp` rồi chạy `-Action Bootstrap -Milestone 10`.
+
+**Bổ sung ngày 2026-11-30, trong lúc làm M1:**
+
+- **Xenon trước đó chưa từng bước đi ngoài test.** Xenon không có controller; engine chỉ đặt chế độ di chuyển cho nhân vật như vậy nếu cờ `bRunPhysicsWithNoController` đã bật từ lúc khởi tạo component, còn code M0 bật sau. Xenon vì thế vẫn xoay, chọn mục tiêu và đánh ai lọt vào tầm, nhưng đứng yên một chỗ. Test M0 đặt Golem sát Xenon nên không lộ ra; test chơi thật của M1 (kẻ canh giữ phải tự đi tới đội) làm lộ. Đã sửa ở commit `b5979b9e`. **Việc này đổi cảm giác của sân M0:** từ nay Lính và Khiên thật sự đuổi theo Golem, nên buổi playtest M0 sẽ chơi khác bản trước ngày 2026-11-30.
+- **"Xenon chỉ bắt đầu khi sân đấu bắt đầu"** đã có trong vòng M1: Xenon của từng sân được sinh ra lúc sân đó bắt đầu, ban ngày không có con nào. Sân M0 `L_M0_ColorArena` giữ nguyên cách cũ (Xenon có sẵn khi map mở).
+- **Còn để lại, M1 không cần:** AI đồng đội chưa tự dùng động tác class; chỉ báo khoảng trống vẫn vẽ trên HUD chứ chưa là widget trong thế giới 3D; Xenon đi thẳng tới mục tiêu, chưa tìm đường vòng (các sân của M1 là ô trống nên chưa vướng).
+- M0 vẫn ở trạng thái Đang làm: điều kiện đạt là playtest 5 nhóm ba người, chưa ai chơi.
+
+
+## DEV_M1. Core loop
+
+Đặc tả: DEV_SPEC mục 2, 7, 8, 9, 10, 11 và 14.
+
+| Việc | Module |
+|---|---|
+| `EGamePhase` với 8 trạng thái, host giữ và báo cho client | `GolemFramework` |
+| Một khu dạng khối xám với 5 `ArenaVolume`, mỗi đêm chọn 3 theo seed | `GolemWorld` |
+| Một loại khung kẻ canh giữ; bộ sinh ghép bộ màu, 2 trong 4 chiêu, 1 trong 3 vị trí điểm yếu; lõi trắng ở pha 2 | `GolemAI`, `GolemWorld` |
+| 3 giờ tự do; ba hành động ban ngày; manh mối lộ dần ba phần của kẻ canh giữ | `GolemWorld`, `GolemQuest` |
+| Trạng thái khu 4 mức và độ bão hoà màu theo khu | `GolemWorld` |
+| DreamCoin: nguồn, chỗ tiêu, ví theo người chơi | `GolemItems` |
+| Cửa hàng của Princess phù thủy với 11 sách bậc 1; túi 4 sách mỗi Golem; sách miễn phí mỗi đêm | `GolemItems`, `GolemUI` |
+| 6 lá tarot: rơi, giữ 3, bật 30 giây | `GolemItems`, `GolemAbilitySystem` |
+| Vũ khí nâng tới bậc 3 ở lò rèn | `GolemItems`, `GolemUI` |
+| Little Princess: gợi ý khu, mở cổng mơ, mang bài, pha màu, kéo đội dậy | `GolemAI`, `GolemFramework` |
+| Gục và hồi sinh theo DEV_SPEC mục 10 | `GolemCombat` |
+| `PlayerSave` và `WorldSave`; cờ `bNightInProgress` | `GolemSave` |
+| Màn kết quả đêm, sổ tay, ô giờ tự do | `GolemUI` |
+
+**Đạt khi:** 5 người, mỗi người chơi 5 ngày-đêm. Ít nhất 3 người có dò manh mối từ ngày thứ 3 trở đi mà không bị nhắc, và ít nhất 3 người muốn chơi ngày thứ 6.
+
+**Việc code còn lại của DEV_M1 (ngày 2026-12-04):**
+
+- Little Princess ban ngày chỉ về điểm manh mối và NPC.
+- Sổ tay hiện mã cờ cốt truyện thay vì một câu cho người đọc.
+- Màu nhận diện cho ba Golem trên bản khối xám, để người chơi thử phân biệt Mars, Jupiter, Neptune.
+- Luật "người cứu bị đánh thì thanh giữ chạy lại" mới có test ở mức component, chưa có test chạy cả ability trong trận.
+- Test cũ `Golem.AI.Arena.Playthrough` chập chờn trong lượt đầy đủ, chưa rõ nguyên nhân.
+- HUD mới chưa được chụp trên sân DEV_M0 và trên màn hình 16:9 nhỏ.
+
+Các việc sau đã chuyển sang DEV_M2 vì thuộc phần chơi nhiều người và giao diện: file lưu riêng của khách, phím tay cầm cho các phím của vòng ngày-đêm, thoại qua `GolemDialogue`.
+
+**Tiến độ ngày 2026-11-30** (nhánh `feature/m1-core-loop`, lượt test `M1-full-5`: 85 test, 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng; log ở `Saved/Evidence/ContinuousRun/M1-full-5-test.log`). Phần code của cả 13 việc đã có và có test; M1 vẫn là Đang làm vì điều kiện đạt là playtest.
+
+Mọi cảnh báo của lượt này là cùng một dòng của engine (`LogCrowdFollowing: Unable to find RecastNavMesh`), vì các map thử không có navmesh; lượt nền trước khi làm M1 cũng có dòng này.
+
+**Một test cũ chập chờn: `Golem.AI.Arena.Playthrough`** (sân PartyArena, trận boss với hai đồng đội AI). Trong ngày 2026-11-30 nó chạy 13 lần trên code của M1: riêng một mình 5 lần và cùng test đứng trước nó 3 lần đều đạt; trong năm lượt đầy đủ thì `M1-full-2`, `M1-full-4` và `M1-full-5` đạt, còn `M1-full-1` và `M1-full-3` hỏng, mỗi lần một kiểu (hai đồng đội chết trước pha hai; một đồng đội gục đúng lúc test ra lệnh Hold). Diễn biến trận này khác nhau giữa các lần chạy vì phụ thuộc thời gian từng khung hình, và suốt buổi đó một phiên khác chạy Houdini và Unreal trên cùng máy nên tải máy thay đổi liên tục. Nguyên nhân chưa được chứng minh: chưa loại trừ được việc code M1 làm test này dễ hỏng hơn (lượt nền trước M1 đạt, nhưng chỉ chạy một lần). Luật "người cứu bị đánh thì thanh giữ chạy lại" đã được chuyển thành luật riêng của đêm để các sân cũ giữ đúng cách cứu cũ; riêng điều đó không làm test hết chập chờn.
+
+| Việc | Trạng thái | Đã kiểm bằng gì |
+|---|---|---|
+| `EGolemGamePhase` 8 trạng thái, host giữ và báo cho client | Xong | 4 test `Golem.Phase.*` (thứ tự, thua ở bước 5–7 nhảy tới `Wake`, luật vào phòng, thoát giữa đêm). Trong phiên hai người, khách nhận đúng pha và số revision của host |
+| Khu khối xám, 5 `ArenaVolume`, mỗi đêm 3 theo seed | Xong | Map `L_M1_Market` do Bootstrap ghi; test chọn 3 trong 5 và test nội dung map. Đội được dịch chuyển từ sân này sang sân kế; chưa có đường đi nối các sân |
+| Một khung kẻ canh giữ, bộ sinh, lõi trắng ở pha 2 | Xong | Khung `Sentinel`: 4 bộ màu × 6 cặp chiêu × 3 cách đặt điểm yếu. Test bộ sinh (cùng seed cùng kết quả, hai ngày liền không trùng), 3 test `Golem.Guardian.*`, và trận thật trong test chơi cả đêm |
+| 3 giờ tự do, ba hành động ban ngày, manh mối | Xong | 2 test `Golem.Day.*`; trong test chơi thật: dò manh mối qua đúng lệnh của phím F, trò chuyện, lò rèn |
+| Trạng thái khu 4 mức, độ bão hoà màu | Xong | Test luật lên xuống bậc và test chuyển màu 3 giây. Trong ảnh chụp, khu chợ khối xám không có gì mang màu nên không thấy được khác biệt giữa 60% và 100%: mới kiểm con số |
+| DreamCoin | Xong | Test nguồn tiền (106 / 36 / 15), ví trả tiền kiểu được ăn cả ngã về không; trong test chơi thật host nhận 318 sau một đêm thắng |
+| Cửa hàng Princess phù thủy, 11 sách bậc 1, túi 4 sách, sách miễn phí | Xong | Test kệ 6 cuốn (3 class, 2 chung, 1 bất kỳ), túi, mua, dùng; 3 test `Golem.Books.*` chạy cả 11 hiệu ứng trên Xenon thật |
+| 6 lá tarot: rơi, giữ 3, bật 30 giây | Xong | The Empress, The Chariot, Strength, The Hermit, The Star, The Sun. Test rơi 35% / 100%, người nhận, giữ 3, một lá bật một lúc, hết 30 giây |
+| Vũ khí tới bậc 3 ở lò rèn | Xong | Test giá và chỉ số 5 bậc, lò rèn tạm dừng ở bậc 3; trong test chơi thật búa của Mars lên bậc 2 (13,2 Sức đánh, 151,2 Máu) |
+| Little Princess | Gần xong | Gợi ý khu buổi sáng, bay theo host, gọi đội ra cổng mơ, mang bài, pha màu 1 lần mỗi sân, kéo đội dậy 1 lần mỗi đêm, nhắc khi sai màu 2 lần: 3 test `Golem.Princess.*` và hai test chơi thật. Chưa có: ban ngày chỉ về điểm manh mối và NPC |
+| Gục và hồi sinh theo DEV_SPEC mục 10 | Xong | 3 test `Golem.Night.*`, test đếm lần gục của cả đội, và test chơi thật (gục lần một được kéo dậy với 50% máu, lần hai thua) |
+| `PlayerSave`, `WorldSave`, cờ `bNightInProgress` | Xong cho host | 2 test `Golem.Save.*`; test chơi thật đóng phiên giữa đêm rồi mở lại: vào thẳng `Wake`, tính thua, trả 22 DreamCoin mỗi Golem. File riêng của khách chưa có |
+| Màn kết quả đêm, sổ tay, ô giờ tự do | Xong ở dạng chữ | Nội dung ba màn do `GolemDreamViews` dựng và có test; HUD vẽ chữ lên canvas. Chưa phải màn CommonUI |
+| Playtest 5 người × 5 ngày-đêm | Chưa làm | Cần người chơi thật |
+
+Ba test chơi thật chạy trên map `L_M1_Market` trong PIE, có file lưu riêng:
+
+- `Golem.Dream.DayNightPlaythrough`: từ sáng ngày 1 tới sáng ngày 2. Test đưa Golem của người chơi tới từng cột và đặt đúng màu khoảng trống đòi; còn pha, đồng hồ, Xenon, đòn đầu tiên của kẻ canh giữ, tiền, trạng thái khu và việc lưu là của game. Sau đó lên bậc vũ khí ở lò rèn và mua một cuốn sách ở đêm thứ hai. Test cũng hỏi host ở từng pha xem người thứ hai có vào phòng được không.
+- `Golem.Dream.InterruptedNightAndSecondFall`: hai phiên trên cùng file lưu. Phiên một bị đóng sau sân 1; phiên hai mở ra ở `Wake` với đêm thua, chơi tiếp sang ngày 2, cả đội gục hai lần.
+- `Golem.Dream.ListenServerGuestReceivesTheLoop`: host và một khách trong cùng tiến trình editor. Khách nhận pha, số giờ, manh mối, seed của đêm, ba sân, túi sách và kệ sách của Golem mình, ví, rào sân và Xenon; lệnh mua của khách do host kiểm và trả lời.
+
+**Chưa kiểm được nếu không có người ngồi chơi:**
+
+- Vòng ngày-đêm có vui, có dễ hiểu không, và mọi con số (giờ, giá, máu kẻ canh giữ, thời lượng từng pha): đây chính là câu hỏi của M1.
+- Chưa ai cầm chuột và bàn phím chơi. Map và HUD mới được xem qua 12 ảnh chụp tự động (xem "Ảnh chụp" bên dưới); mọi lượt test khác chạy không có màn hình (`-NullRHI`).
+- Màu của khu (60% khi Suy yếu, 100% khi Bình thường) chưa nhìn thấy được, vì bản khối xám chưa có vật gì mang màu.
+- Phím bấm (F1–F4 dùng sách, F5–F7 bật bài, 5–0 mua sách, G mở sổ tay) mới được gọi qua hàm, chưa ai bấm thật; tay cầm chưa có phím cho các việc này.
+- AI đồng đội trong một trận dài với Xenon giờ đã biết đi; trong test chơi thật Xenon bị tắt não sau khi kiểm xong.
+- Hai máy thật, Steam, độ trễ mạng.
+
+**Ảnh chụp ngày 2026-11-30.** Test `Golem.Dream.DayNightPlaythrough` chạy có hình (`-Rendered`, thêm `-GolemDreamShots=<thư mục>`) ghi 12 ảnh đúng cái người chơi thấy, có cả HUD, từ buổi sáng ngày 1 tới kệ sách đêm thứ hai. Ảnh nằm ở `Saved/Evidence/ContinuousRun/M1-shots/`; thư mục `Saved` không nằm trong git, nên ảnh chỉ có trên máy đã chạy. Lệnh:
+
+    Scripts\ContinuousRun.ps1 -Action Test -Rendered -TestFilter 'Golem.Dream.DayNightPlaythrough' -EvidenceName M1-shots-test -AdditionalEngineArguments @('-GameUserSettingsINI=<repo>/ThreeDreamGolems/Saved/R0/RegressionSettings.ini', '-GolemDreamShots=<repo>/ThreeDreamGolems/Saved/Evidence/ContinuousRun/M1-shots')
+
+Ảnh cho thấy vòng chơi hiện đúng thứ tự: buổi sáng ở điểm thức dậy, ô giờ tự do, dòng báo manh mối, lò rèn, sảnh mơ, sân 1 và sân 3 có rào và Xenon với khoảng trống, điểm nghỉ, kẻ canh giữ mở hai khoảng trống, bảng kết quả đêm, sổ tay, kệ sách có cuốn đã bán.
+
+Hai lỗi lộ ra trong lượt chụp đầu và đã sửa ngay (commit `86f9e489`): chữ trên cột và trên sân đọc ngược khi nhìn từ phía sau và che gần hết màn hình khi đứng sát cột; bảng kết quả đêm và sổ tay vẽ đè thẳng lên Golem. Giờ chữ luôn quay về camera và chỉ ghi tên, hai bảng có nền tối.
+
+Sau đó chữ HUD cũng được sửa (commit `cae8819d`), vì trong ảnh nó chỉ cao khoảng 11 điểm ảnh trên cửa sổ 3274 × 1354 và dòng màu xanh lá chìm vào nền trời. Giờ chữ, các dấu trên khoảng trống và mũi tên chỉ hướng to theo chiều cao màn hình (một đơn vị HUD = chiều cao / 800, không nhỏ hơn 1), và mỗi dòng nằm trên một dải nền tối. HUD của sân M0 và sân PartyArena dùng chung lớp gốc nên cũng đổi theo. Dòng gỡ lỗi của AI chỉ còn hiện khi bật biến console `golem.HUD.AIDebug 1`. Đã chụp lại 12 ảnh với HUD mới.
+
+Còn thấy trong ảnh, chưa sửa:
+
+- **Sổ tay hiện mã cờ cốt truyện** (`Story_Market_Elder`) thay vì một câu cho người đọc.
+- **Ba Golem trông giống hệt nhau** (cùng một hình nộm trắng, vũ khí là khối xám), Xenon là trụ xám, Little Princess là quả cầu trắng: đúng mức khối xám, nhưng người chơi thử sẽ khó biết ai là Mars, Jupiter, Neptune nếu không nhìn vũ khí.
+- **Sảnh mơ và điểm nghỉ nằm chung một mặt sàn với khu chợ**, không có gì ngăn cách; chữ của các cột ở xa chồng lên nhau khi thẳng hàng.
+- **Hai khoảng trống của kẻ canh giữ nằm sát nhau** tới mức chồng mép lên nhau.
+
+**Chỗ làm khác hoặc tự chọn so với DEV_SPEC, cần chủ dự án xem:**
+
+- **Tinh anh chưa có (thuộc M3).** Sân 3 ở độ khó 1 lẽ ra là 1 tinh anh; hiện là một Khiên có mọi khoảng trống là màu trộn và luôn rơi bài như tinh anh. Mới có dữ liệu cho độ khó 1.
+- **Hết 3 giờ thì game tự chuyển sang cổng mơ** của khu Little Princess gợi ý. Ở cổng mơ, hết 20 giây mà còn người chưa vào vòng phép thì cả đội vẫn được đưa đi.
+- **Buổi sáng** kết thúc khi một người chơi đi xa điểm thức dậy 4 m, hoặc sau 30 giây.
+- **"Một cuốn bất kỳ" trên kệ** là bất kỳ cuốn nào Golem đó dùng được (class của nó hoặc sách chung), không lấy sách của class khác.
+- **Trường `Ability` của sách để trống:** 11 sách bậc 1 là hiệu ứng tức thì chạy trên host theo trường `Effect`. Sách cần animation riêng sau này mới gắn `Ability`.
+- **Số tự chọn vì đặc tả chưa có:** máu (1.500), sát thương (30) và bốn chiêu của kẻ canh giữ; tầm của Bóng Nước, Giọt Hồi, Dậy Đi (25 m), Mắt Đại Bàng (30 m); bẫy rộng 2 m và nằm 60 giây. Tất cả nằm trong asset.
+- **Vào phòng:** đúng luật Day / DreamHall / RestPoint, cộng thêm khoảng "phòng đang hình thành" từ lúc host mở game tới lần đổi pha đầu tiên, để người thứ hai vào được trước khi có màn phòng chơi của M2.
+- **"Người cứu bị đánh thì thanh giữ chạy lại từ đầu"** chỉ bật trong vòng ngày-đêm (trường `bHitOnRescuerRestartsHold` của luật đêm). Sân M0 và các sân thử cũ vẫn giữ một mạch như trước.
+- **Trò chuyện** mới đặt cờ cốt truyện và hiện một dòng chữ; chưa dùng module `GolemDialogue`.
+- **Chức năng ban ngày của từng khu** (điểm mở số 1) chỉ có khung dữ liệu, chưa có tác dụng nào.
+
+Số thiết kế của M1 nằm trong asset do Bootstrap mốc 11 ghi lại mỗi lần chạy (`GolemDreamAssetAuthoring.cpp`): sửa số ở đó rồi chạy `Scripts\ContinuousRun.ps1 -Action Bootstrap -Milestone 11`.
+
+## DEV_M2. Chơi qua Steam, giao diện đầy đủ, mở đầu
+
+Đặc tả: DEV_SPEC mục 13, 14, 15 và ba dòng đầu của mục 16.
+
+| Việc | Module |
+|---|---|
+| Phiên chơi qua Steam: tạo phòng, mời bạn, vào phòng qua danh sách bạn bè, chọn một Golem chưa có người điều khiển | `GolemOnline`, `GolemFramework` |
+| Rời phòng và mất kết nối: AI nhận Golem của khách ngay, khách vào lại được ở `RestPoint`, host rời thì đêm kết thúc với mọi người | `GolemOnline`, `GolemFramework` |
+| `PlayerSave` riêng của khách; phần thưởng tính theo người chơi | `GolemSave` |
+| Đủ 10 màn hình của DEV_SPEC mục 15 bằng CommonUI, dùng kiểu dáng tạm | `GolemUI` |
+| Chỉ báo khoảng trống gắn trong thế giới 3D (việc tồn từ DEV_M0) | `GolemUI` |
+| Tay cầm và chuột-phím cho mọi hành động, gồm cả các phím của vòng ngày-đêm | `GolemFramework`, `GolemUI` |
+| Mọi chữ lấy từ bảng localization | `GolemUI` |
+| Thoại ngắn ban ngày qua `GolemDialogue` thay cho dòng chữ hiện nay | `GolemDialogue`, `GolemQuest` |
+| Màn mở đầu trong mơ, ngày đầu tiên được dẫn từng bước, đêm đầu ở khu chợ | `ThreeDreamGolems`, `GolemQuest` |
+| Chỗ cắm asset theo hợp đồng ghép: mỗi thứ nhìn thấy được trỏ tới asset qua definition và có bản khối xám mặc định; validator báo chỗ cắm trống hoặc sai quy cách | `GolemCore`, `GolemDeveloper` |
+| Khung hai thế giới: một tham số chuyển cả khu giữa đời thực và giấc mơ, để hình ảnh của luồng art cắm vào mà không sửa code | `GolemWorld` |
+
+**Đạt khi:** ba người ở ba nơi khác nhau chơi trọn 3 ngày-đêm qua Steam trên bản khối xám, không gặp lỗi chặn; mọi hành động làm được bằng tay cầm; validator chỗ cắm chạy sạch với bộ asset mặc định.
+
+Phần "bản build dùng được để quay trailer" của mốc M2 cũ cần cả art, nên nằm ở cổng G1 trong [MILESTONES.md](MILESTONES.md).
+
+## DEV_M3. Đủ hệ thống và nội dung
+
+Đặc tả: DEV_SPEC mục 6, 7, 8, 9, 10, 11 và 16.
+
+| Việc | Số lượng | Đã có sau DEV_M1 |
+|---|---|---|
+| Khu, dạng map khối xám theo kích thước sân của hợp đồng ghép; thứ tự mở khu; màn bản đồ thành | 5 | 1 (khu chợ) |
+| Loại Xenon bóng đêm, kèm bản tinh anh | 4 | 2 (Lính, Khiên), chưa có tinh anh |
+| Loại khung kẻ canh giữ | 3 | 1 (`Sentinel`) |
+| Trận Xeros ở cung điện và đoạn kết bản Early Access | 1 | 0 |
+| Sách kỹ năng | 22 | 11 |
+| Dream stone | 15 | 0 |
+| Lá tarot | 22 | 6 |
+| Độ khó mỗi khu | 3 | 1 |
+| Bậc vũ khí | 5 | Dữ liệu đủ 5 bậc, lò rèn dừng ở bậc 3 |
+| Mốc cốt truyện: cờ `StoryFlags`, phát đoạn cảnh trên host, host bỏ qua được. Bản khối xám dùng thẻ chữ thay cho hình | 4 đoạn nguồn gốc, mở đầu, kết | 0 |
+| Chức năng ban ngày của từng khu (điểm mở số 1 của DEV_SPEC) | 5 | Chỉ có khung dữ liệu |
+| Xenon tìm đường vòng qua vật cản (việc tồn từ DEV_M0) | — | Chưa có |
+| AI đồng đội tự dùng động tác class (việc tồn từ DEV_M0) | — | Chưa có |
+
+**Đạt khi:** một người chơi đi được từ màn mở đầu tới đoạn kết bản Early Access trên bản khối xám, và mọi con số thiết kế nằm trong dữ liệu.
+
+## DEV_M4. Sẵn sàng phát hành
+
+| Việc | Ghi chú |
+|---|---|
+| Cân bằng kinh tế và độ khó | Dựa trên số liệu playtest, chỉ sửa dữ liệu |
+| Ba ngôn ngữ: Anh, Việt, Trung giản thể | Bảng chữ và kiểm tràn chữ; font là việc của ART_M5 |
+| Steam Cloud cho hai file lưu, chuyển đổi theo số phiên bản; thành tựu | |
+| Tối ưu khởi động và PSO | Việc tồn từ P-04 trong [CODE_BASELINE.md](CODE_BASELINE.md) |
+| Build Shipping, chạy thử dài, sửa lỗi | |
+
+**Đạt khi:** build Shipping qua lượt chạy thử dài không còn lỗi chặn; file lưu đồng bộ đúng qua Steam Cloud giữa hai máy; ba ngôn ngữ hiện đủ, không tràn chữ.
+
+Điều kiện "một người chơi mới đi hết bản Early Access mà không cần hỗ trợ" của mốc M4 cũ cần cả art, nên nằm ở cổng G2 trong [MILESTONES.md](MILESTONES.md).

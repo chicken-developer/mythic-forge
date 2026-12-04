@@ -1,6 +1,6 @@
 # Mã nguồn hiện có
 
-Cập nhật 2026-11-30, sau phần code của mốc M1. Mọi con số dưới đây đo trực tiếp trên repo ở nhánh `feature/m1-core-loop`, không lấy từ báo cáo cũ. Lịch sử: [REFACTOR_REPORT.md](REFACTOR_REPORT.md) (R0), [R1_REPORT.md](R1_REPORT.md) (R1).
+Cập nhật 2026-11-30, sau phần code của mốc M1 (từ ngày 2026-12-04 các mốc code tên là DEV_M0–DEV_M4, xem [DEV_MILESTONES.md](DEV_MILESTONES.md); trong file này M0, M1, M2 và M4 là các mốc đó). Mọi con số dưới đây đo trực tiếp trên repo ở nhánh `feature/m1-core-loop`, không lấy từ báo cáo cũ. Lịch sử: [REFACTOR_REPORT.md](REFACTOR_REPORT.md) (R0), [R1_REPORT.md](R1_REPORT.md) (R1).
 
 ## Nền tảng
 
@@ -10,7 +10,7 @@ Cập nhật 2026-11-30, sau phần code của mốc M1. Mọi con số dưới 
 | Công nghệ | C++, Gameplay Ability System, StateTree, Enhanced Input, CommonUI |
 | Online | Plugin OnlineSubsystemNull, OnlineSubsystemSteam và SteamSockets đã bật; chưa có code phiên chơi |
 | Quy mô | Khoảng 53.700 dòng C++ trong 289 file, 14 module (giữa M0: 41.900 dòng; sau R1: 36.200 dòng) |
-| Test | 85 test tự động, lượt `M1-full-5` ngày 2026-11-30: 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng. Log và báo cáo ở `Saved/Evidence/ContinuousRun/M1-full-5-test*`. Test cũ `Golem.AI.Arena.Playthrough` chập chờn trong lượt đầy đủ, xem [MILESTONES.md](MILESTONES.md) mục M1. Có 5 phiên chơi thật trong PIE: 2 trên map M0, 3 trên map M1 |
+| Test | 85 test tự động, lượt `M1-full-5` ngày 2026-11-30: 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng. Log và báo cáo ở `Saved/Evidence/ContinuousRun/M1-full-5-test*`. Test cũ `Golem.AI.Arena.Playthrough` chập chờn trong lượt đầy đủ, xem [DEV_MILESTONES.md](DEV_MILESTONES.md) mục DEV_M1. Có 5 phiên chơi thật trong PIE: 2 trên map M0, 3 trên map M1 |
 | Nội dung | 77 asset: 6 map, 3 hero, 1 party, 3 Xenon (Lính, Khiên, khung kẻ canh giữ Sentinel), luật pha, luật thế giới, khu chợ, kinh tế cùng hai DataTable sách và tarot, định nghĩa AI và combat, StateTree, 1 EQS, animation, Mannequin, 5 asset âm thanh |
 
 ## Module
@@ -42,8 +42,8 @@ Module runtime không phụ thuộc vòng; `Scripts/AuditModules.ps1` kiểm tra
 - **AI:** StateTree quyết định, GAS thực thi; đồng đội theo đội hình và cứu người gục; ngân sách tấn công cho hai phe; boss hai pha.
 - **Gục và hồi sinh:** `GolemLifeComponent`, ability Revive giữ nút.
 - **Settings:** hiển thị, 4 bus âm thanh, đổi phím, cỡ chữ, giảm rung.
-- **Vòng ngày-đêm (M1, đang làm):** `AGolemDreamGameMode` (`ThreeDreamGolems/Dream`) đi qua 8 pha trên map `L_M1_Market`. Mọi luật nằm ở module miền và có test riêng; game mode chỉ nối chúng vào map. Tiến độ và những chỗ làm khác đặc tả ở [MILESTONES.md](MILESTONES.md).
-- **Luật trộn màu (M0, đang làm):** khoảng trống 5 trạng thái và dấu ra hiệu trong `GolemCombat/Voids`; đạn đặt màu trong `GolemCombat/Projectiles`; Xenon, hai loại Lính và Khiên cùng bộ não đuổi, báo trước, ra đòn trong `GolemCombat/Xenon`; AI đồng đội bồi màu trong `GolemAI/ColorAssist`; HUD chỉ báo trong `ThreeDreamGolems/ColorArena`. Tiến độ chi tiết ở [MILESTONES.md](MILESTONES.md).
+- **Vòng ngày-đêm (M1, đang làm):** `AGolemDreamGameMode` (`ThreeDreamGolems/Dream`) đi qua 8 pha trên map `L_M1_Market`. Mọi luật nằm ở module miền và có test riêng; game mode chỉ nối chúng vào map. Tiến độ và những chỗ làm khác đặc tả ở [DEV_MILESTONES.md](DEV_MILESTONES.md).
+- **Luật trộn màu (M0, đang làm):** khoảng trống 5 trạng thái và dấu ra hiệu trong `GolemCombat/Voids`; đạn đặt màu trong `GolemCombat/Projectiles`; Xenon, hai loại Lính và Khiên cùng bộ não đuổi, báo trước, ra đòn trong `GolemCombat/Xenon`; AI đồng đội bồi màu trong `GolemAI/ColorAssist`; HUD chỉ báo trong `ThreeDreamGolems/ColorArena`. Tiến độ chi tiết ở [DEV_MILESTONES.md](DEV_MILESTONES.md).
 
 ## Điểm vào
 
@@ -102,7 +102,7 @@ Xenon loại Ném và Húc, tinh anh, hai khung kẻ canh giữ còn lại, sác
 - **Sách và tarot tác động qua `UGolemStatusComponent`** (khiêu khích, không bị nhắm, hệ số sát thương nhận, tốc độ đi, làm chậm đòn, không bị `Dulled`, hồi máu). Golem và Xenon đều có component này. Lá tarot đổi chỉ số (Strength, The Star) dùng một GameplayEffect chung `UGolemTarotEffect` với số lấy từ dòng dữ liệu.
 - **Luật của vòng M1 là hàm thuần, không cần world:** `GolemPhaseFlow`, `GolemWorldRules`, `GolemGuardianGenerator`, `GolemNightPlan`, `GolemDayActions`, `GolemEconomyRules`, `GolemBookShop`, `GolemTarotRules`, `GolemWeaponRules`, `GolemPrincessRules`. Sửa luật thì sửa ở đó và ở test của nó; `AGolemDreamGameMode` không chứa con số thiết kế nào.
 - **Ví và bậc vũ khí của người chơi** nằm ở `UGolemProfileComponent` trên player state; phần của Golem do AI điều khiển về ví host. Hiện chỉ hồ sơ của host được đọc và ghi vào `PlayerSave`.
-- **Test chơi thật của M1** (`GolemDreamPlaythroughTests.cpp`) dùng file lưu riêng qua `golem.SaveSlot` và tự xoá sau khi chạy. Chạy có hình (`-Rendered`) với `-GolemDreamShots=<thư mục>` thì test đêm thắng ghi thêm 12 ảnh chụp màn hình; lệnh đầy đủ ở [MILESTONES.md](MILESTONES.md) mục M1.
+- **Test chơi thật của M1** (`GolemDreamPlaythroughTests.cpp`) dùng file lưu riêng qua `golem.SaveSlot` và tự xoá sau khi chạy. Chạy có hình (`-Rendered`) với `-GolemDreamShots=<thư mục>` thì test đêm thắng ghi thêm 12 ảnh chụp màn hình; lệnh đầy đủ ở [DEV_MILESTONES.md](DEV_MILESTONES.md) mục DEV_M1.
 - **HUD vẽ theo đơn vị HUD.** `AGolemPartyArenaHUD::GetHudUnit()` là chiều cao màn hình chia 800 (không nhỏ hơn 1, không quá 3); mọi cỡ chữ, khoảng cách và dấu trên khoảng trống của ba lớp HUD nhân với nó. Chữ đi qua `DrawHudLine`, là chữ trên một dải nền tối. Dòng gỡ lỗi của AI: `golem.HUD.AIDebug 1`.
 - **Chữ trong thế giới của bản khối xám** (cột, sân) quay về camera của người chơi tại máy đó mỗi khung hình (`GolemWorldLabel::FaceViewer`); chữ của `UTextRenderComponent` chỉ đọc được từ một phía.
 - **Choáng chỉ đến từ khoảng trống.** `UGolemVoidHostComponent` gắn tag `State.Combat.Staggered` cho Xenon trong `StaggerSeconds` sau mỗi lần lấp. Tag này vẫn chặn ability combat và AI của bất kỳ actor nào mang nó, nên sách kỹ năng gây choáng ở M1 dùng lại được.

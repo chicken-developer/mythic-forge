@@ -1,0 +1,110 @@
+# Milestone của luồng art
+
+Cập nhật 2026-12-04. Đây là một trong hai luồng độc lập; luồng kia là [DEV_MILESTONES.md](DEV_MILESTONES.md). Quy tắc chung, hợp đồng ghép giữa hai luồng và các cổng phát hành nằm ở [MILESTONES.md](MILESTONES.md).
+
+**Đây là bản đề xuất, chưa được chủ dự án duyệt.** Trước ngày 2026-12-04 chưa có tài liệu nào chia mốc cho art: kế hoạch cũ chỉ ghi "art làm song song và ghép vào từ M2". Phạm vi từng mốc dưới đây được suy ra từ GAME_DESIGN.md (nhân vật, thế giới, phạm vi bản Early Access), DEV_SPEC mục 15 và 16, và hai tài liệu hình ảnh giấc mơ ở `AIAssistent/design/` (`art_define_HSR_bong_bong_ky_uc.md`, `TECH_DREAM_VISUALS.md`).
+
+**Trạng thái được đọc từ repo, không kiểm lại.** Cột "Hiện có" lấy từ `AIAssistent/MEMORY.md` và các thư mục `Assets/`, `TDGAssets/` ngày 2026-12-04. Không có lượt Houdini hay Unreal nào được chạy lại để xác nhận.
+
+**Luồng art không chờ code của game.** Asset được làm trong `Assets/`, xuất và duyệt trong project `TDGAssets` (`TDKProps.uproject`) bằng cổng QA và map duyệt của nó. Không mốc nào dưới đây cần build game `ThreeDreamGolems`. Kích thước, tên socket và thời lượng animation mà asset phải theo nằm trong hợp đồng ghép ở [MILESTONES.md](MILESTONES.md).
+
+## Bảng tổng
+
+| Mốc | Tên | Mục đích | Trạng thái |
+|---|---|---|---|
+| ART_M0 | Hướng art và pipeline | Chốt hình ảnh hai thế giới; mỗi loại asset có một đường đi đã chạy thử | Đang làm |
+| ART_M1 | Khu chợ | Một khu trọn vẹn: bản đời thực và bản giấc mơ dùng chung hình khối | Đang làm |
+| ART_M2 | Nhân vật lõi | Ba Golem, Little Princess, hai loại Xenon, một kẻ canh giữ, ba nhân vật ban ngày, có animation | Chưa bắt đầu |
+| ART_M3 | Giao diện, hiệu ứng, âm thanh của lát cắt | Bộ hình cho 10 màn hình, ký hiệu nguyên tố, hiệu ứng trộn màu, ảnh trang Steam | Chưa bắt đầu |
+| ART_M4 | Đủ nội dung | Bốn khu còn lại, các loại Xenon và kẻ canh giữ còn lại, Xeros, icon, đoạn cảnh | Chưa bắt đầu |
+| ART_M5 | Hoàn thiện phát hành | LOD, collision, ngân sách hiệu năng, font ba ngôn ngữ, ảnh và trailer bản phát hành | Chưa bắt đầu |
+
+Trạng thái dùng một trong bốn giá trị: Chưa bắt đầu, Đang làm, Đạt, Bị chặn. Chỉ ghi Đạt khi mọi điều kiện đạt đã được kiểm tra thật và chủ dự án đã duyệt.
+
+Thứ tự trong luồng art: ART_M1, ART_M2 và ART_M3 không phụ thuộc nhau và làm song song được sau khi phần pipeline tương ứng của ART_M0 xong. ART_M4 nhân rộng những gì ba mốc đó đã chốt.
+
+## ART_M0. Hướng art và pipeline
+
+| Việc | Hiện có | Còn thiếu |
+|---|---|---|
+| Hình ảnh hai thế giới (đời thực và giấc mơ "Bong bóng ký ức") | Art define H và tài liệu kỹ thuật; demo Day, Night, Dream trên `L_Kingdom_Main` (`/Game/DreamDemo`) | Kết quả sáu bài thử T1–T6 của art define: repo không ghi. Repo cũng không ghi việc chủ dự án đã duyệt hướng này hay chưa |
+| Pipeline nhà | Master hip `building_master.hip`, 14 nhà medieval; cổng QA đạt 14 trên 14 (2026-11-29); đã nhập vào `/Game/HBuildGame` | — |
+| Pipeline tường thành | `fortification_master.hip`, 12 mảnh; QA đạt 12 trên 12; đã nhập vào `/Game/Fortification` (2026-11-30) | Collision, cầu thang, vòng thành đặt lên địa hình |
+| Vật liệu tiling | 7 bộ Substance: `stone_wall`, `plaster`, `roof_shingles`, `wood`, `castle_stone`, `castle_paving`, `castle_trim` | — |
+| Pipeline nhân vật: model, rig, quy cách xương, socket khoảng trống | Chỉ có Mannequin của engine | Toàn bộ |
+| Pipeline animation | Animation của Mannequin đang dùng trong game | Toàn bộ |
+| Ký hiệu nguyên tố và kiểu giao diện | Ký hiệu tạm bằng chữ (`^`, `O`, `~`) | Toàn bộ. DEV_SPEC mục 15: hình dạng cuối cùng do art quyết định |
+| Hiệu ứng | Hiệu ứng giấc mơ trong demo (vân gợn, bong bóng, bụi) | Hiệu ứng của trận đấu: trạng thái khoảng trống, đặt màu, Xenon lấy lại màu |
+| Âm thanh | Không có | Chưa nằm trong kế hoạch nào: cần chủ dự án quyết định có thuộc luồng này không |
+
+Thử nghiệm bên lề, không nằm trên đường chính: project Godot `TDGGodot` (đọc master hip qua HEGo), Maya làm trạm giữa Houdini và engine (đã thử, không khuyến nghị), Blender bake. Chi tiết ở `AIAssistent/MEMORY.md`.
+
+**Đạt khi:** mỗi loại asset (nhà, tường thành, nhân vật, animation, hiệu ứng, giao diện) có một mẫu đi trọn từ file nguồn tới `TDGAssets` qua cổng QA của loại đó; sáu bài thử T1–T6 có kết quả ghi lại; chủ dự án duyệt hướng hình ảnh.
+
+## ART_M1. Khu chợ
+
+Khu để học luật: gần Cổng Bắc, nhiều sạp hàng và vật cản (GAME_DESIGN.md, mục Thế giới).
+
+| Việc | Hiện có | Còn thiếu |
+|---|---|---|
+| Nhà của khu chợ | Lấy từ 14 nhà medieval đã có | Chọn nhà và bố trí cho khu |
+| Cổng Bắc và tường thành quanh khu | 12 mảnh tường, tháp, cổng | Đặt vào khu; collision; cầu thang |
+| Bố cục khu theo kích thước sân của hợp đồng ghép: 5 sân đấu, chỗ kẻ canh giữ, điểm thức dậy, cổng mơ, sảnh mơ, điểm nghỉ | Blockout cả thành trên `L_Kingdom_Main`, màu phẳng | Bố cục riêng của khu chợ với các khoảng trống đúng kích thước |
+| Mặt đất và địa hình | Vật liệu `castle_paving` | Địa hình và mặt đường của khu |
+| Sạp hàng, vật cản, đồ trang trí | Không có | Toàn bộ |
+| Bản đời thực (ban ngày) và bản giấc mơ dùng chung hình khối | Demo ba trạng thái trên quảng trường của `L_Kingdom_Main` | Áp cho khu chợ |
+| Bốn mức màu của khu (trạng thái khu) | Không có | Khu phải đọc được ở 4 mức bão hoà; bản khối xám hiện không có gì mang màu để thử |
+
+**Đạt khi:** có một map duyệt của khu chợ trong `TDGAssets`, đi lại được bằng Mannequin, xem được ở cả bản đời thực và bản giấc mơ; cổng QA của nhà và tường đạt; chi phí thêm của giấc mơ nằm trong ngân sách của `TECH_DREAM_VISUALS.md` mục 9; chủ dự án duyệt.
+
+## ART_M2. Nhân vật lõi
+
+| Việc | Số lượng | Hiện có |
+|---|---|---|
+| Ba Golem điều khiển: Mars (Warrior, Earth), Jupiter (Hunter, Sky), Neptune (Mage, Sea), kèm vũ khí | 3 | Mannequin |
+| Little Princess dạng tinh linh | 1 | Quả cầu trắng |
+| Xenon bóng đêm: Lính và Khiên, to gấp 2–3 lần Golem, có chỗ đặt khoảng trống | 2 | Trụ xám |
+| Kẻ canh giữ: khung `Sentinel` với bốn khoảng trống và lõi trắng | 1 | Trụ xám lớn |
+| Nhân vật ban ngày: Princess phù thủy, thầy Boro, Golem lai màu | 3 kiểu | Cột màu |
+| Animation theo thời lượng của hợp đồng ghép: đòn nhẹ, đòn nặng có lấy đà, né, động tác class, gục, cứu; Xenon báo trước, ra đòn, choáng, được trả màu | Một bộ cho mỗi nhân vật | Animation của Mannequin |
+
+**Đạt khi:** mọi nhân vật trên đứng được trong một map duyệt của `TDGAssets` với đủ bộ animation, đúng tỉ lệ và tên socket của hợp đồng ghép; bài thử T3 (đọc được bảy màu khoảng trống trên Xenon ở 25 m) và T4 đạt; chủ dự án duyệt.
+
+Hình dáng Xenon và kẻ canh giữ phụ thuộc cách khoảng trống hoạt động. Luật đó được playtest ở DEV_M0; nếu playtest buộc đổi luật thì phần này có thể phải làm lại.
+
+## ART_M3. Giao diện, hiệu ứng, âm thanh của lát cắt
+
+| Việc | Hiện có |
+|---|---|
+| Bộ hình cho 10 màn hình của DEV_SPEC mục 15 | Không có |
+| Ký hiệu ba nguyên tố (tam giác, tròn, sóng) đọc được với người mù màu, và bảy màu khoảng trống | Ký hiệu tạm bằng chữ |
+| Icon cho 11 sách bậc 1 và 6 lá tarot đầu | Không có |
+| Hiệu ứng trận đấu: khoảng trống mở, đang trộn, bị khoá, đã lấp; đặt màu; Xenon lấy lại màu; cổng mơ | Không có |
+| Âm thanh của lát cắt | Không có; chờ quyết định ở ART_M0 |
+| Ảnh cho trang Steam | Không có |
+
+**Đạt khi:** bộ hình, icon và hiệu ứng xem được trong `TDGAssets` theo quy cách của hợp đồng ghép; ký hiệu nguyên tố đọc được ở thang xám; chủ dự án duyệt.
+
+## ART_M4. Đủ nội dung
+
+| Việc | Số lượng | Hiện có |
+|---|---|---|
+| Khu còn lại: quảng trường, khu lò rèn, bến cảng, cung điện | 4 | Blockout cả thành; bộ nhà và tường dùng chung. Ô cung điện đang là khối thay thế: nhà gothic đã bị bỏ ngày 2026-11-28, cung điện chưa có thiết kế |
+| Xenon bóng đêm còn lại: Ném và Húc; bản tinh anh của cả bốn loại | 2 loại, 4 bản tinh anh | Không có |
+| Khung kẻ canh giữ còn lại | 2 | Không có |
+| Xeros, và Xeros phiên bản Fey cho cảnh kết | 2 | Không có |
+| Icon: 11 sách, 15 dream stone, 16 lá tarot còn lại | 42 | Không có |
+| Đoạn cảnh: mở đầu, 4 đoạn nguồn gốc Lithea, kết | 6 | Không có |
+
+**Đạt khi:** mọi mục trên xem được trong `TDGAssets` qua cổng QA của loại đó, và chủ dự án duyệt.
+
+## ART_M5. Hoàn thiện phát hành
+
+| Việc | Ghi chú |
+|---|---|
+| LOD, collision, ngân sách tam giác và texture cho mọi asset | Đo trong `TDGAssets` |
+| Font cho ba ngôn ngữ: Anh, Việt, Trung giản thể | Kiểm đủ ký tự |
+| Ảnh và trailer của bản phát hành | Trailer quay từ bản build đã ghép, xem cổng G2 |
+| Rà lại toàn bộ theo góp ý playtest | |
+
+**Đạt khi:** mọi asset qua cổng QA và nằm trong ngân sách hiệu năng; ba bộ font hiện đủ ký tự; chủ dự án duyệt.

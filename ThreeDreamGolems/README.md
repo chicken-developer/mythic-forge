@@ -1,6 +1,6 @@
 # Three Dream Golems
 
-Cập nhật 2026-11-30 (Asia/Saigon).
+Cập nhật 2026-12-04 (Asia/Saigon).
 
 Game co-op hành động cho 1–3 người, góc nhìn thứ ba, Unreal Engine 5.8, phát hành trên Steam (PC). Ban ngày ba Golem học trò dò la và chuẩn bị trong Thành Golem; ban đêm cả ba trở về trận chiến ngàn năm trước trong giấc mơ để giữ cho thế giới hiện tại khỏi phai màu.
 
@@ -12,23 +12,26 @@ Tên cũ của project là Three Dream Knights (`ThreeDreamingKnights`). Thiết
 |---|---|
 | [Docs/GAME_DESIGN.md](Docs/GAME_DESIGN.md) | Hiểu game: ý tưởng, cốt truyện, core loop, luật trộn màu |
 | [Docs/DEV_SPEC.md](Docs/DEV_SPEC.md) | Đặc tả chi tiết để code: trạng thái game, dữ liệu, con số khởi điểm |
-| [Docs/MILESTONES.md](Docs/MILESTONES.md) | Thứ tự làm, phạm vi và tiêu chí nghiệm thu của từng mốc |
+| [Docs/MILESTONES.md](Docs/MILESTONES.md) | Hai luồng mốc độc lập (dev và art), hợp đồng ghép giữa chúng, điểm ghép và cổng phát hành |
+| [Docs/DEV_MILESTONES.md](Docs/DEV_MILESTONES.md) | Luồng dev: phạm vi, tiêu chí nghiệm thu và tiến độ của R0, R1, DEV_M0–DEV_M4 |
+| [Docs/ART_MILESTONES.md](Docs/ART_MILESTONES.md) | Luồng art: ART_M0–ART_M5 (bản đề xuất, chờ chủ dự án duyệt) |
 | [Docs/CODE_BASELINE.md](Docs/CODE_BASELINE.md) | Mã nguồn hiện có gì, phần nào giữ, phần nào thay |
 | [Docs/REFACTOR_REPORT.md](Docs/REFACTOR_REPORT.md), [Docs/R1_REPORT.md](Docs/R1_REPORT.md) | Báo cáo mốc R0 (đổi tên) và R1 (xoá hệ thống cũ) |
 | [CODING_RULES.md](CODING_RULES.md) | Quy tắc code, bắt buộc đọc trước khi sửa mã nguồn |
 
-Khi hai tài liệu mâu thuẫn: chỉ dẫn trực tiếp của chủ dự án đứng trên hết, rồi tới `GAME_DESIGN.md`, `DEV_SPEC.md`, `MILESTONES.md`. `CODING_RULES.md` quyết định phong cách code.
+Khi hai tài liệu mâu thuẫn: chỉ dẫn trực tiếp của chủ dự án đứng trên hết, rồi tới `GAME_DESIGN.md`, `DEV_SPEC.md`, `MILESTONES.md` cùng hai file luồng của nó. `CODING_RULES.md` quyết định phong cách code.
 
 ## Trạng thái hiện tại
 
-- **Mốc đang làm:** M0 (luật trộn màu) và M1 (core loop). Phần code của cả hai đã xong và có test; cả hai còn chờ playtest với người chơi thật, là điều kiện đạt của từng mốc. R0 và R1 đã đạt. Tiến độ từng việc, cái gì đã kiểm bằng gì và cái gì chưa kiểm được ở [Docs/MILESTONES.md](Docs/MILESTONES.md).
+- **Mốc dev đang làm:** DEV_M0 (luật trộn màu) và DEV_M1 (core loop); trước ngày 2026-12-04 hai mốc này tên là M0 và M1. Phần code của cả hai đã xong và có test; cả hai còn chờ playtest với người chơi thật, là điều kiện đạt của từng mốc. R0 và R1 đã đạt. Tiến độ từng việc, cái gì đã kiểm bằng gì và cái gì chưa kiểm được ở [Docs/DEV_MILESTONES.md](Docs/DEV_MILESTONES.md).
+- **Mốc art đang làm:** ART_M0 (hướng art và pipeline) và ART_M1 (khu chợ), theo [Docs/ART_MILESTONES.md](Docs/ART_MILESTONES.md). Chưa asset nào của luồng art nằm trong game: game đang chạy hoàn toàn bằng bản khối xám.
 - **Chơi được gì:** một ngày-đêm trọn vẹn trên khu chợ dạng khối xám (`L_M1_Market`, map mặc định): buổi sáng, 3 giờ tự do (dò manh mối, lò rèn, trò chuyện), cổng mơ, sảnh mơ với cửa hàng sách, 3 sân Xenon, điểm nghỉ, kẻ canh giữ sinh theo seed với lõi trắng, màn kết quả, rồi sang ngày kế. Có DreamCoin, 11 sách bậc 1, 6 lá tarot, vũ khí tới bậc 3, Little Princess, lưu game. Sân M0 (`L_M0_ColorArena`) vẫn mở được.
 - **Mã nguồn:** 14 module C++ trên GAS, StateTree, Enhanced Input; 85 test tự động, lượt gần nhất `M1-full-5` ngày 2026-11-30: 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng. Chi tiết ở [Docs/CODE_BASELINE.md](Docs/CODE_BASELINE.md).
 - **Chưa có:** art, giao diện CommonUI, phiên chơi qua Steam, tinh anh và hai loại Xenon còn lại, dream stone, độ khó 2 và 3, bốn khu còn lại, màn mở đầu.
 
 ## Nguyên tắc làm việc
 
-1. **Chứng minh game vui trước khi làm nội dung.** Mốc M0 (luật trộn màu) và M1 (core loop một khu) phải đạt trước khi làm M2.
+1. **Chứng minh game vui trước khi làm nội dung.** Mốc DEV_M0 (luật trộn màu) và DEV_M1 (core loop một khu) phải đạt trước khi làm DEV_M2.
 2. **Mọi con số nằm trong dữ liệu.** Máu, sát thương, thời gian, giá và tỉ lệ rơi đặt trong DataTable hoặc DataAsset.
 3. **Host quyết định kết quả trận đấu.** Client chỉ dự đoán hiệu ứng hình ảnh và chuyển động của chính mình.
 4. **Hệ thống cũ không dùng nữa thì xoá hẳn.** Không giữ thư mục lưu hay bản sao; bản cũ nằm trong lịch sử git (chỉ dẫn của chủ dự án, 2026-11-13).
