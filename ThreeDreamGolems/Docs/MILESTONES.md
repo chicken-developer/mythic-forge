@@ -9,7 +9,7 @@ Cập nhật 2026-12-04. Từ ngày này kế hoạch chia thành hai luồng đ
 
 File này giữ những gì chung cho cả hai: quy tắc, hợp đồng ghép, các điểm ghép và các cổng phát hành. Đặc tả của từng hệ thống nằm ở [DEV_SPEC.md](DEV_SPEC.md).
 
-Luồng art là **bản đề xuất, chưa được chủ dự án duyệt**: trước ngày 2026-12-04 chưa có tài liệu nào chia mốc cho art.
+Chủ dự án duyệt cách chia này, gồm sáu mốc của luồng art, ngày 2026-12-04. Các điểm còn mở của luồng art ghi ở đầu [ART_MILESTONES.md](ART_MILESTONES.md).
 
 ## Bảng tổng
 

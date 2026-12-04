@@ -2,7 +2,7 @@
 
 Cập nhật 2026-12-04. Đây là một trong hai luồng độc lập; luồng kia là [DEV_MILESTONES.md](DEV_MILESTONES.md). Quy tắc chung, hợp đồng ghép giữa hai luồng và các cổng phát hành nằm ở [MILESTONES.md](MILESTONES.md).
 
-**Đây là bản đề xuất, chưa được chủ dự án duyệt.** Trước ngày 2026-12-04 chưa có tài liệu nào chia mốc cho art: kế hoạch cũ chỉ ghi "art làm song song và ghép vào từ M2". Phạm vi từng mốc dưới đây được suy ra từ GAME_DESIGN.md (nhân vật, thế giới, phạm vi bản Early Access), DEV_SPEC mục 15 và 16, và hai tài liệu hình ảnh giấc mơ ở `AIAssistent/design/` (`art_define_HSR_bong_bong_ky_uc.md`, `TECH_DREAM_VISUALS.md`).
+**Chủ dự án duyệt sáu mốc của luồng này ngày 2026-12-04.** Trước ngày đó chưa có tài liệu nào chia mốc cho art: kế hoạch cũ chỉ ghi "art làm song song và ghép vào từ M2". Phạm vi từng mốc dưới đây được suy ra từ GAME_DESIGN.md (nhân vật, thế giới, phạm vi bản Early Access), DEV_SPEC mục 15 và 16, và hai tài liệu hình ảnh giấc mơ ở `AIAssistent/design/` (`art_define_HSR_bong_bong_ky_uc.md`, `TECH_DREAM_VISUALS.md`).
 
 **Trạng thái được đọc từ repo, không kiểm lại.** Cột "Hiện có" lấy từ `AIAssistent/MEMORY.md` và các thư mục `Assets/`, `TDGAssets/` ngày 2026-12-04. Không có lượt Houdini hay Unreal nào được chạy lại để xác nhận.
 
@@ -22,6 +22,14 @@ Cập nhật 2026-12-04. Đây là một trong hai luồng độc lập; luồng
 Trạng thái dùng một trong bốn giá trị: Chưa bắt đầu, Đang làm, Đạt, Bị chặn. Chỉ ghi Đạt khi mọi điều kiện đạt đã được kiểm tra thật và chủ dự án đã duyệt.
 
 Thứ tự trong luồng art: ART_M1, ART_M2 và ART_M3 không phụ thuộc nhau và làm song song được sau khi phần pipeline tương ứng của ART_M0 xong. ART_M4 nhân rộng những gì ba mốc đó đã chốt.
+
+## Điểm còn mở
+
+Việc duyệt ngày 2026-12-04 là duyệt cách chia mốc. Ba điểm sau chưa được quyết định:
+
+1. **Âm thanh** có thuộc luồng art hay không. Nó đang được ghi ở ART_M0 và ART_M3 kèm ghi chú chờ quyết định.
+2. **Cung điện** chưa có thiết kế từ khi bỏ nhà gothic ngày 2026-11-28; việc này thuộc ART_M4.
+3. **Thời điểm làm Xenon và kẻ canh giữ** (ART_M2): làm ngay, hay chờ playtest DEV_M0 chốt luật trộn màu.
 
 ## ART_M0. Hướng art và pipeline
 

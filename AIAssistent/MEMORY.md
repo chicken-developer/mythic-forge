@@ -33,7 +33,7 @@ what was not are in `ThreeDreamGolems/Docs/DEV_MILESTONES.md`; the current code 
 
 - Milestones are two independent tracks since 2026-12-04 (owner: "chia thành các dev_milestone và art_milestone
   độc lập"): `DEV_MILESTONES.md` (R0, R1, DEV_M0..DEV_M4; the code part of the old M0..M4, same numbers) and
-  `ART_MILESTONES.md` (ART_M0..ART_M5, a proposal the owner has not approved yet). `MILESTONES.md` is the index:
+  `ART_MILESTONES.md` (ART_M0..ART_M5; the owner approved the split on 2026-12-04, "Duyệt"). `MILESTONES.md` is the index:
   the contract between the tracks (slots with grey-box defaults against sizes and timings), the joints J1..J4 and
   the release gates G1, G2. A dev milestone never waits for art and is accepted on the grey-box; an art
   milestone is accepted in `TDGAssets`. `DEV_SPEC.md` section 17 still says M0..M4 (the owner's draft).

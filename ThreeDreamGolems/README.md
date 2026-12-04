@@ -14,7 +14,7 @@ Tên cũ của project là Three Dream Knights (`ThreeDreamingKnights`). Thiết
 | [Docs/DEV_SPEC.md](Docs/DEV_SPEC.md) | Đặc tả chi tiết để code: trạng thái game, dữ liệu, con số khởi điểm |
 | [Docs/MILESTONES.md](Docs/MILESTONES.md) | Hai luồng mốc độc lập (dev và art), hợp đồng ghép giữa chúng, điểm ghép và cổng phát hành |
 | [Docs/DEV_MILESTONES.md](Docs/DEV_MILESTONES.md) | Luồng dev: phạm vi, tiêu chí nghiệm thu và tiến độ của R0, R1, DEV_M0–DEV_M4 |
-| [Docs/ART_MILESTONES.md](Docs/ART_MILESTONES.md) | Luồng art: ART_M0–ART_M5 (bản đề xuất, chờ chủ dự án duyệt) |
+| [Docs/ART_MILESTONES.md](Docs/ART_MILESTONES.md) | Luồng art: phạm vi, tiêu chí nghiệm thu và hiện trạng của ART_M0–ART_M5 |
 | [Docs/CODE_BASELINE.md](Docs/CODE_BASELINE.md) | Mã nguồn hiện có gì, phần nào giữ, phần nào thay |
 | [Docs/REFACTOR_REPORT.md](Docs/REFACTOR_REPORT.md), [Docs/R1_REPORT.md](Docs/R1_REPORT.md) | Báo cáo mốc R0 (đổi tên) và R1 (xoá hệ thống cũ) |
 | [CODING_RULES.md](CODING_RULES.md) | Quy tắc code, bắt buộc đọc trước khi sửa mã nguồn |
