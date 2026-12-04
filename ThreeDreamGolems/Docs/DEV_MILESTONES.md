@@ -4,7 +4,19 @@ Cập nhật 2026-12-04. Đây là một trong hai luồng độc lập; luồng
 
 **Luồng dev không chờ art.** Mọi mốc dưới đây làm và nghiệm thu trên bản khối xám: Mannequin, khối cơ bản, chữ. Thứ gì người chơi nhìn thấy đều có một bản khối xám mặc định, nên game luôn chạy được dù luồng art đang ở đâu.
 
-**Tên mốc.** Trước ngày 2026-12-04 các mốc tên là M0–M4 và gộp cả code lẫn art. Phần code của chúng nay là DEV_M0–DEV_M4, giữ nguyên số. Các ghi chép tiến độ của R0, R1, DEV_M0 và DEV_M1 bên dưới được giữ nguyên văn như lúc viết: trong đó "M0", "M1" là DEV_M0, DEV_M1, còn "M2", "M3", "M4" là phần code của mốc cũ, tức DEV_M2, DEV_M3, DEV_M4. Tên test, tên nhánh, tên lượt chạy (`M1-full-5`) và số mốc của Bootstrap (`-Milestone 10`, `11`) không đổi.
+**Tên mốc.** Trước ngày 2026-12-04 các mốc tên là M0–M4 và gộp cả code lẫn art. Phần code của chúng nay là các mốc DEV dưới đây:
+
+| Mốc cũ | Phần code nay là |
+|---|---|
+| M0 | DEV_M0 |
+| M1 | DEV_M1 |
+| M2 | DEV_M2, DEV_M3, DEV_M4, DEV_M5, và phần phiên chơi của DEV_STEAM |
+| M3 | DEV_M6 |
+| M4 | DEV_M7, và phần Steam Cloud, thành tựu của DEV_STEAM |
+
+Các ghi chép tiến độ của R0, R1, DEV_M0 và DEV_M1 bên dưới được giữ nguyên văn như lúc viết: trong đó "M0", "M1", "M2", "M3", "M4" là tên cũ, đọc theo bảng trên. Tên test, tên nhánh, tên lượt chạy (`M1-full-5`) và số mốc của Bootstrap (`-Milestone 10`, `11`) không đổi.
+
+**Steam là một mốc riêng** (theo yêu cầu của chủ dự án ngày 2026-12-04). Mọi thứ gọi tới Steam nằm ở DEV_STEAM; các mốc DEV_M0–DEV_M7 là logic game và không phụ thuộc Steam, mỗi mốc một mảng việc. Ranh giới trong code ghi ở mục "Ranh giới giữa logic game và Steam".
 
 ## Bảng tổng
 
@@ -14,13 +26,19 @@ Cập nhật 2026-12-04. Đây là một trong hai luồng độc lập; luồng
 | R1 | Tắt hệ thống cũ | Đưa những hệ thống thiết kế mới không dùng ra khỏi build | Đạt |
 | DEV_M0 | Luật trộn màu | Biết luật trộn màu có vui hay không | Đang làm: code xong, chờ playtest |
 | DEV_M1 | Core loop | Biết vòng ngày-đêm có khiến người chơi quay lại hay không | Đang làm: code xong, chờ playtest |
-| DEV_M2 | Chơi qua Steam, giao diện đầy đủ, mở đầu | Ba người ở ba nơi chơi được trọn vòng trên bản khối xám | Chưa bắt đầu |
-| DEV_M3 | Đủ hệ thống và nội dung | Đi được từ mở đầu tới kết bản Early Access trên bản khối xám | Chưa bắt đầu |
-| DEV_M4 | Sẵn sàng phát hành | Cân bằng, ngôn ngữ, Steam Cloud, tối ưu, sửa lỗi | Chưa bắt đầu |
+| DEV_M2 | Phiên chơi co-op | Ba máy chơi được trọn vòng với nhau, không cần Steam | Chưa bắt đầu |
+| DEV_M3 | Giao diện và điều khiển | Đủ màn hình, chơi được bằng tay cầm, chữ lấy từ bảng | Chưa bắt đầu |
+| DEV_M4 | Mở đầu, dẫn dắt và thoại | Người chơi mới được dẫn vào game | Chưa bắt đầu |
+| DEV_M5 | Chỗ cắm asset | Phần của dev trong hợp đồng ghép với luồng art | Chưa bắt đầu |
+| DEV_M6 | Đủ hệ thống và nội dung | Đi được từ mở đầu tới kết bản Early Access trên bản khối xám | Chưa bắt đầu |
+| DEV_M7 | Sẵn sàng phát hành | Cân bằng, ngôn ngữ, tối ưu, sửa lỗi | Chưa bắt đầu |
+| DEV_STEAM | Tích hợp Steam | Phòng, mời bạn, relay, Steam Cloud, thành tựu | Chưa bắt đầu |
 
 Trạng thái dùng một trong bốn giá trị: Chưa bắt đầu, Đang làm, Đạt, Bị chặn. Chỉ ghi Đạt khi mọi điều kiện đạt đã được kiểm tra thật, có log hoặc kết quả playtest kèm theo.
 
-Quy tắc về thứ tự trong luồng dev, lấy từ DEV_SPEC mục 17: **không làm DEV_M2 khi DEV_M0 và DEV_M1 chưa đạt.** Nếu luật trộn màu không vui ở DEV_M0 thì sửa luật trước.
+Quy tắc về thứ tự trong luồng dev, lấy từ DEV_SPEC mục 17 ("không làm M2 khi M0 và M1 chưa đạt"): **không làm mốc nào sau DEV_M1 khi DEV_M0 và DEV_M1 chưa đạt.** Nếu luật trộn màu không vui ở DEV_M0 thì sửa luật trước.
+
+Sau DEV_M1, các mốc DEV_M2, DEV_M3, DEV_M4 và DEV_M5 không phụ thuộc nhau, trừ một chỗ: màn "Phòng chơi" của DEV_M3 dùng giao diện phiên chơi của DEV_M2. DEV_M6 cần DEV_M1; DEV_M7 làm sau DEV_M6. DEV_STEAM cần DEV_M2 và phải xong trước khi phát hành; ngoài hai điều đó nó xếp vào lúc nào cũng được.
 
 ## R0. Dọn repo và đổi tên
 
@@ -147,7 +165,7 @@ Số thiết kế nằm trong asset và được Bootstrap ghi lại mỗi lần
 - Test cũ `Golem.AI.Arena.Playthrough` chập chờn trong lượt đầy đủ, chưa rõ nguyên nhân.
 - HUD mới chưa được chụp trên sân DEV_M0 và trên màn hình 16:9 nhỏ.
 
-Các việc sau đã chuyển sang DEV_M2 vì thuộc phần chơi nhiều người và giao diện: file lưu riêng của khách, phím tay cầm cho các phím của vòng ngày-đêm, thoại qua `GolemDialogue`.
+Các việc sau đã chuyển sang mốc khác: file lưu riêng của khách (DEV_M2), phím tay cầm cho các phím của vòng ngày-đêm (DEV_M3), thoại qua `GolemDialogue` (DEV_M4).
 
 **Tiến độ ngày 2026-11-30** (nhánh `feature/m1-core-loop`, lượt test `M1-full-5`: 85 test, 73 đạt, 12 đạt kèm cảnh báo, 0 hỏng; log ở `Saved/Evidence/ContinuousRun/M1-full-5-test.log`). Phần code của cả 13 việc đã có và có test; M1 vẫn là Đang làm vì điều kiện đạt là playtest.
 
@@ -219,29 +237,64 @@ Còn thấy trong ảnh, chưa sửa:
 
 Số thiết kế của M1 nằm trong asset do Bootstrap mốc 11 ghi lại mỗi lần chạy (`GolemDreamAssetAuthoring.cpp`): sửa số ở đó rồi chạy `Scripts\ContinuousRun.ps1 -Action Bootstrap -Milestone 11`.
 
-## DEV_M2. Chơi qua Steam, giao diện đầy đủ, mở đầu
+## DEV_M2. Phiên chơi co-op
 
-Đặc tả: DEV_SPEC mục 13, 14, 15 và ba dòng đầu của mục 16.
+Đặc tả: DEV_SPEC mục 13 và phần của khách trong mục 14. Không việc nào ở đây gọi tới Steam.
 
 | Việc | Module |
 |---|---|
-| Phiên chơi qua Steam: tạo phòng, mời bạn, vào phòng qua danh sách bạn bè, chọn một Golem chưa có người điều khiển | `GolemOnline`, `GolemFramework` |
-| Rời phòng và mất kết nối: AI nhận Golem của khách ngay, khách vào lại được ở `RestPoint`, host rời thì đêm kết thúc với mọi người | `GolemOnline`, `GolemFramework` |
-| `PlayerSave` riêng của khách; phần thưởng tính theo người chơi | `GolemSave` |
+| Giao diện phiên chơi: tạo phòng, tìm phòng, vào phòng. Hai bản cài: bản mạng LAN và bản giả chạy trong tiến trình cho test | `GolemOnline` |
+| Chọn một Golem chưa có người điều khiển khi vào phòng | `GolemFramework` |
+| Rời phòng và mất kết nối: AI nhận Golem của khách ngay, giữ nguyên máu, sách và bài; khách vào lại được ở `RestPoint`; host rời thì đêm kết thúc với mọi người | `GolemFramework`, `GolemOnline` |
+| `PlayerSave` riêng của khách; phần thưởng tính theo người chơi, nhận đúng một lần cho mỗi cặp khu và độ khó | `GolemSave` |
+| Chơi được bình thường ở độ trễ 150 ms | `GolemFramework` |
+
+Một service sổ phòng chạy cục bộ (Rust trong Docker) đã được bàn như một bản cài thứ ba của giao diện phiên chơi; chưa quyết định có làm hay không.
+
+**Đạt khi:** ba máy trong cùng mạng LAN chơi trọn 3 ngày-đêm không gặp lỗi chặn; một khách rời giữa đêm rồi vào lại ở điểm nghỉ; phần thưởng của khách nằm trong file lưu của chính họ; game build và chạy được khi tắt các plugin Steam.
+
+## DEV_M3. Giao diện và điều khiển
+
+Đặc tả: DEV_SPEC mục 15.
+
+| Việc | Module |
+|---|---|
 | Đủ 10 màn hình của DEV_SPEC mục 15 bằng CommonUI, dùng kiểu dáng tạm | `GolemUI` |
 | Chỉ báo khoảng trống gắn trong thế giới 3D (việc tồn từ DEV_M0) | `GolemUI` |
 | Tay cầm và chuột-phím cho mọi hành động, gồm cả các phím của vòng ngày-đêm | `GolemFramework`, `GolemUI` |
 | Mọi chữ lấy từ bảng localization | `GolemUI` |
+
+Màn "Phòng chơi" chỉ gọi giao diện phiên chơi của DEV_M2, nên chạy như nhau trên mạng LAN và trên Steam.
+
+**Đạt khi:** mọi màn hình dùng được bằng cả tay cầm lẫn chuột-phím; không còn chữ nào người chơi thấy mà nằm ngoài bảng localization; HUD chữ của bản khối xám không còn được dùng trong vòng ngày-đêm.
+
+## DEV_M4. Mở đầu, dẫn dắt và thoại
+
+Đặc tả: ba dòng đầu của DEV_SPEC mục 16.
+
+| Việc | Module |
+|---|---|
+| Màn mở đầu trong mơ: một đêm dựng sẵn dạy đòn nhẹ, đòn nặng, né, một khoảng trống một màu; Xeros xuất hiện và đội chắc chắn thua | `ThreeDreamGolems`, `GolemQuest` |
+| Ngày đầu tiên được dẫn từng bước: một lần dò manh mối, một lần trò chuyện, rồi cổng mơ | `GolemQuest`, `GolemAI` |
+| Đêm đầu ở khu chợ: dạy màu trộn ở sân 1, cửa hàng và cuốn sách miễn phí, lá tarot đầu tiên luôn rơi ở sân 1 | `ThreeDreamGolems` |
 | Thoại ngắn ban ngày qua `GolemDialogue` thay cho dòng chữ hiện nay | `GolemDialogue`, `GolemQuest` |
-| Màn mở đầu trong mơ, ngày đầu tiên được dẫn từng bước, đêm đầu ở khu chợ | `ThreeDreamGolems`, `GolemQuest` |
-| Chỗ cắm asset theo hợp đồng ghép: mỗi thứ nhìn thấy được trỏ tới asset qua definition và có bản khối xám mặc định; validator báo chỗ cắm trống hoặc sai quy cách | `GolemCore`, `GolemDeveloper` |
+
+**Đạt khi:** ba mốc cốt truyện trên chạy trọn từ đầu tới cuối và có test; một người chưa từng chơi đi hết mở đầu, ngày đầu và đêm đầu mà không cần ai giải thích. Ngưỡng thứ hai là đề xuất, DEV_SPEC chưa có.
+
+## DEV_M5. Chỗ cắm asset
+
+Đây là phần của dev trong hợp đồng ghép ở [MILESTONES.md](MILESTONES.md). Các điểm ghép J1–J3 cần mốc này.
+
+| Việc | Module |
+|---|---|
+| Mỗi thứ nhìn thấy được (nhân vật, vũ khí, Xenon, kẻ canh giữ, nhân vật ban ngày, khu, icon, hiệu ứng, âm thanh, kiểu giao diện) trỏ tới asset qua definition và có bản khối xám mặc định | `GolemCore` và các module miền |
+| Validator báo chỗ cắm trống hoặc asset sai quy cách | `GolemDeveloper` |
 | Khung hai thế giới: một tham số chuyển cả khu giữa đời thực và giấc mơ, để hình ảnh của luồng art cắm vào mà không sửa code | `GolemWorld` |
+| Tên socket, bộ xương và danh sách animation được viết ra và ghi vào bảng quy cách của hợp đồng ghép | Tài liệu |
 
-**Đạt khi:** ba người ở ba nơi khác nhau chơi trọn 3 ngày-đêm qua Steam trên bản khối xám, không gặp lỗi chặn; mọi hành động làm được bằng tay cầm; validator chỗ cắm chạy sạch với bộ asset mặc định.
+**Đạt khi:** validator chạy sạch với bộ asset mặc định; thay thử một nhân vật, một khu và một icon bằng asset giả chỉ bằng cách sửa dữ liệu, không sửa code.
 
-Phần "bản build dùng được để quay trailer" của mốc M2 cũ cần cả art, nên nằm ở cổng G1 trong [MILESTONES.md](MILESTONES.md).
-
-## DEV_M3. Đủ hệ thống và nội dung
+## DEV_M6. Đủ hệ thống và nội dung
 
 Đặc tả: DEV_SPEC mục 6, 7, 8, 9, 10, 11 và 16.
 
@@ -256,23 +309,51 @@ Phần "bản build dùng được để quay trailer" của mốc M2 cũ cần 
 | Lá tarot | 22 | 6 |
 | Độ khó mỗi khu | 3 | 1 |
 | Bậc vũ khí | 5 | Dữ liệu đủ 5 bậc, lò rèn dừng ở bậc 3 |
-| Mốc cốt truyện: cờ `StoryFlags`, phát đoạn cảnh trên host, host bỏ qua được. Bản khối xám dùng thẻ chữ thay cho hình | 4 đoạn nguồn gốc, mở đầu, kết | 0 |
+| Mốc cốt truyện: cờ `StoryFlags`, phát đoạn cảnh trên host, host bỏ qua được. Bản khối xám dùng thẻ chữ thay cho hình | 4 đoạn nguồn gốc, kết | 0 |
 | Chức năng ban ngày của từng khu (điểm mở số 1 của DEV_SPEC) | 5 | Chỉ có khung dữ liệu |
 | Xenon tìm đường vòng qua vật cản (việc tồn từ DEV_M0) | — | Chưa có |
 | AI đồng đội tự dùng động tác class (việc tồn từ DEV_M0) | — | Chưa có |
 
 **Đạt khi:** một người chơi đi được từ màn mở đầu tới đoạn kết bản Early Access trên bản khối xám, và mọi con số thiết kế nằm trong dữ liệu.
 
-## DEV_M4. Sẵn sàng phát hành
+## DEV_M7. Sẵn sàng phát hành
 
 | Việc | Ghi chú |
 |---|---|
 | Cân bằng kinh tế và độ khó | Dựa trên số liệu playtest, chỉ sửa dữ liệu |
 | Ba ngôn ngữ: Anh, Việt, Trung giản thể | Bảng chữ và kiểm tràn chữ; font là việc của ART_M5 |
-| Steam Cloud cho hai file lưu, chuyển đổi theo số phiên bản; thành tựu | |
 | Tối ưu khởi động và PSO | Việc tồn từ P-04 trong [CODE_BASELINE.md](CODE_BASELINE.md) |
 | Build Shipping, chạy thử dài, sửa lỗi | |
 
-**Đạt khi:** build Shipping qua lượt chạy thử dài không còn lỗi chặn; file lưu đồng bộ đúng qua Steam Cloud giữa hai máy; ba ngôn ngữ hiện đủ, không tràn chữ.
+**Đạt khi:** build Shipping qua lượt chạy thử dài không còn lỗi chặn; ba ngôn ngữ hiện đủ, không tràn chữ.
 
 Điều kiện "một người chơi mới đi hết bản Early Access mà không cần hỗ trợ" của mốc M4 cũ cần cả art, nên nằm ở cổng G2 trong [MILESTONES.md](MILESTONES.md).
+
+## DEV_STEAM. Tích hợp Steam
+
+Mọi thứ gọi tới Steam nằm ở mốc này và chỉ ở mốc này.
+
+| Việc | Ghi chú |
+|---|---|
+| Bản cài Steam của giao diện phiên chơi: tạo phòng, vào phòng qua danh sách bạn bè, mời bạn qua overlay | Dùng `OnlineSubsystemSteam` của engine. Chưa đối chiếu với tài liệu của engine 5.8 |
+| Nối người chơi ở các nơi khác nhau qua relay của Steam | Plugin `SteamSockets` đã bật trong `.uproject`, chưa có cấu hình |
+| App ID | App ID thử nghiệm 480 trong lúc phát triển. App ID riêng cần tài khoản Steamworks: việc của chủ dự án |
+| Steam Cloud cho `PlayerSave` và `WorldSave`; chuyển đổi theo số phiên bản | Game vẫn ghi file cục bộ như hiện nay |
+| Thành tựu | Danh sách là dữ liệu; mở theo cờ cốt truyện và sự kiện của game |
+| Build có Steam chỉ kiểm được ngoài editor: bản build riêng, mỗi máy một tài khoản Steam | Không có test tự động trong editor cho phần này |
+
+**Đạt khi:** ba người ở ba nơi khác nhau mời nhau qua danh sách bạn bè và chơi trọn 3 ngày-đêm qua Steam, không gặp lỗi chặn; file lưu đồng bộ đúng qua Steam Cloud giữa hai máy; thành tựu mở được trên Steam; cùng mã nguồn đó, tắt Steam đi, vẫn chơi được trên mạng LAN.
+
+## Ranh giới giữa logic game và Steam
+
+Mục đích là để logic game dễ quản lý và bảo trì: đổi hay gỡ Steam không chạm vào luật chơi, và sửa luật chơi không cần Steam.
+
+| Lớp | Ở đâu | Được phép gọi gì |
+|---|---|---|
+| Logic game | Mọi module trừ `GolemOnline` và module Steam | Không include header nào của Steam hay `OnlineSubsystemSteam`. Việc mạng đi qua giao diện phiên chơi của `GolemOnline` |
+| Phiên chơi | `GolemOnline` | Giao diện phiên chơi, bản mạng LAN và bản giả cho test. Không gọi Steam |
+| Steam | Một module riêng (tên đề xuất: `GolemOnlineSteam`), bật tắt bằng cấu hình | Nơi duy nhất gọi Steam: bản cài Steam của giao diện phiên chơi, thành tựu, Steam Cloud |
+
+Hai cách giữ ranh giới: điều kiện "tắt Steam vẫn chơi được" của DEV_M2 và DEV_STEAM, và một bước kiểm tĩnh báo lỗi khi module nào ngoài module Steam nhắc tới Steam. Bước kiểm đó là việc của DEV_M2.
+
+Hiện trạng ngày 2026-12-04: `GolemOnline` trống; không module nào gọi Steam; ba plugin `OnlineSubsystemNull`, `OnlineSubsystemSteam`, `SteamSockets` đã bật trong `.uproject` nhưng chưa có cấu hình nào trong `DefaultEngine.ini`.

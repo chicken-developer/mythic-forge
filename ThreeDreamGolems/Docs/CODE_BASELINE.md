@@ -1,6 +1,6 @@
 # Mã nguồn hiện có
 
-Cập nhật 2026-11-30, sau phần code của mốc M1 (từ ngày 2026-12-04 các mốc code tên là DEV_M0–DEV_M4, xem [DEV_MILESTONES.md](DEV_MILESTONES.md); trong file này M0, M1, M2 và M4 là các mốc đó). Mọi con số dưới đây đo trực tiếp trên repo ở nhánh `feature/m1-core-loop`, không lấy từ báo cáo cũ. Lịch sử: [REFACTOR_REPORT.md](REFACTOR_REPORT.md) (R0), [R1_REPORT.md](R1_REPORT.md) (R1).
+Cập nhật 2026-11-30, sau phần code của mốc M1 (từ ngày 2026-12-04 các mốc code có tên mới, xem bảng đối chiếu ở đầu [DEV_MILESTONES.md](DEV_MILESTONES.md); trong file này M0, M1, M2 và M4 là tên cũ). Mọi con số dưới đây đo trực tiếp trên repo ở nhánh `feature/m1-core-loop`, không lấy từ báo cáo cũ. Lịch sử: [REFACTOR_REPORT.md](REFACTOR_REPORT.md) (R0), [R1_REPORT.md](R1_REPORT.md) (R1).
 
 ## Nền tảng
 

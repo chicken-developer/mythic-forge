@@ -32,11 +32,15 @@ what was not are in `ThreeDreamGolems/Docs/DEV_MILESTONES.md`; the current code 
 `ThreeDreamGolems/Docs/CODE_BASELINE.md`.
 
 - Milestones are two independent tracks since 2026-12-04 (owner: "chia thành các dev_milestone và art_milestone
-  độc lập"): `DEV_MILESTONES.md` (R0, R1, DEV_M0..DEV_M4; the code part of the old M0..M4, same numbers) and
+  độc lập"): `DEV_MILESTONES.md` (R0, R1, DEV_M0..DEV_M7 and DEV_STEAM; its head maps the old M0..M4 onto them) and
   `ART_MILESTONES.md` (ART_M0..ART_M5; the owner approved the split on 2026-12-04, "Duyệt"). `MILESTONES.md` is the index:
   the contract between the tracks (slots with grey-box defaults against sizes and timings), the joints J1..J4 and
   the release gates G1, G2. A dev milestone never waits for art and is accepted on the grey-box; an art
   milestone is accepted in `TDGAssets`. `DEV_SPEC.md` section 17 still says M0..M4 (the owner's draft).
+- Steam is a milestone of its own, DEV_STEAM (owner, 2026-12-04: "tách Steam Integration thành 1 milestone
+  riêng"). DEV_M0..DEV_M7 are game logic and must not call Steam: networking goes through a session interface in
+  `GolemOnline` (LAN backend + an in-process fake for tests), Steam code goes into one module of its own
+  (proposed name `GolemOnlineSteam`). Nothing of this is written yet; `GolemOnline` is empty.
 
 - Default map: `/Game/Golem/Maps/Playables/L_M1_Market` (grey-box market, the day and night loop, game mode
   `AGolemDreamGameMode` in `Source/ThreeDreamGolems/Dream`). The M0 yard `L_M0_ColorArena` still opens.

@@ -13,7 +13,7 @@ Tên cũ của project là Three Dream Knights (`ThreeDreamingKnights`). Thiết
 | [Docs/GAME_DESIGN.md](Docs/GAME_DESIGN.md) | Hiểu game: ý tưởng, cốt truyện, core loop, luật trộn màu |
 | [Docs/DEV_SPEC.md](Docs/DEV_SPEC.md) | Đặc tả chi tiết để code: trạng thái game, dữ liệu, con số khởi điểm |
 | [Docs/MILESTONES.md](Docs/MILESTONES.md) | Hai luồng mốc độc lập (dev và art), hợp đồng ghép giữa chúng, điểm ghép và cổng phát hành |
-| [Docs/DEV_MILESTONES.md](Docs/DEV_MILESTONES.md) | Luồng dev: phạm vi, tiêu chí nghiệm thu và tiến độ của R0, R1, DEV_M0–DEV_M4 |
+| [Docs/DEV_MILESTONES.md](Docs/DEV_MILESTONES.md) | Luồng dev: phạm vi, tiêu chí nghiệm thu và tiến độ của R0, R1, DEV_M0–DEV_M7 và DEV_STEAM |
 | [Docs/ART_MILESTONES.md](Docs/ART_MILESTONES.md) | Luồng art: phạm vi, tiêu chí nghiệm thu và hiện trạng của ART_M0–ART_M5 |
 | [Docs/CODE_BASELINE.md](Docs/CODE_BASELINE.md) | Mã nguồn hiện có gì, phần nào giữ, phần nào thay |
 | [Docs/REFACTOR_REPORT.md](Docs/REFACTOR_REPORT.md), [Docs/R1_REPORT.md](Docs/R1_REPORT.md) | Báo cáo mốc R0 (đổi tên) và R1 (xoá hệ thống cũ) |
@@ -31,7 +31,7 @@ Khi hai tài liệu mâu thuẫn: chỉ dẫn trực tiếp của chủ dự án
 
 ## Nguyên tắc làm việc
 
-1. **Chứng minh game vui trước khi làm nội dung.** Mốc DEV_M0 (luật trộn màu) và DEV_M1 (core loop một khu) phải đạt trước khi làm DEV_M2.
+1. **Chứng minh game vui trước khi làm nội dung.** Mốc DEV_M0 (luật trộn màu) và DEV_M1 (core loop một khu) phải đạt trước khi làm mốc dev nào sau đó.
 2. **Mọi con số nằm trong dữ liệu.** Máu, sát thương, thời gian, giá và tỉ lệ rơi đặt trong DataTable hoặc DataAsset.
 3. **Host quyết định kết quả trận đấu.** Client chỉ dự đoán hiệu ứng hình ảnh và chuyển động của chính mình.
 4. **Hệ thống cũ không dùng nữa thì xoá hẳn.** Không giữ thư mục lưu hay bản sao; bản cũ nằm trong lịch sử git (chỉ dẫn của chủ dự án, 2026-11-13).
