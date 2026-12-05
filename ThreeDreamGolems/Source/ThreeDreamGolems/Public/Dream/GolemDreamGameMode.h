@@ -24,8 +24,17 @@ struct FGolemGuardianBuild;
 /** Words for the parts of a guardian, from the frame's data; works on the host and on clients. */
 namespace GolemDreamText
 {
+	/** Row of the text table that names a colour. */
+	THREEDREAMGOLEMS_API FName ColorKey(uint8 ElementMask);
 	THREEDREAMGOLEMS_API FString ColorName(uint8 ElementMask);
+
+	/** The three parts as arguments of a line (rows of the text table), for a notice every machine reads in its own language. */
+	THREEDREAMGOLEMS_API FGolemGuardianWords GuardianArgs(const FGolemGuardianPlan& Plan);
+
+	/** The three parts in this machine's language. */
 	THREEDREAMGOLEMS_API FGolemGuardianWords DescribeGuardian(const FGolemGuardianPlan& Plan);
+
+	THREEDREAMGOLEMS_API FString DistrictArg(FName DistrictId);
 }
 
 /**
@@ -84,7 +93,7 @@ private:
 	void CommitPhase(const FGolemPhaseSnapshot& NewPhase);
 	bool AdvancePhase(double Now);
 	void PushProgress();
-	void Notify(const FText& Message);
+	void Notify(const FGolemLine& Message);
 
 	void BeginMorning(double Now);
 	FGolemResult BeginDreamGate(FName DistrictId, double Now);
@@ -96,6 +105,7 @@ private:
 
 	void StepEncounter(double Now);
 	void StepCompanionBooks(double Now);
+	void StepDayGuide(double Now);
 	void HandlePartyDown(double Now);
 	void HandleXenonRestored(AActor* InstigatorActor, int32 XenonIndex, bool bElite);
 	void ClearEncounter();
@@ -156,6 +166,10 @@ private:
 	FGolemResult DreamInitializationResult;
 	double EncounterClearTime = -1.0;
 	double NextCompanionBookTime = 0.0;
+	double NextDayPointTime = 0.0;
+
+	/** Places Little Princess has already spoken about today. */
+	TSet<TWeakObjectPtr<const AGolemWorldPoint>> DayPointsNamed;
 	bool bDreamReady = false;
 	bool bSessionStarted = false;
 	bool bGuardianMetTonight = false;

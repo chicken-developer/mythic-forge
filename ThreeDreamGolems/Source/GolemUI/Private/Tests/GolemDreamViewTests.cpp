@@ -3,12 +3,16 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Misc/AutomationTest.h"
+#include "Text/GolemText.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGolemDreamViewsTest, "Golem.UI.NightResultNotebookAndHourSlots",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
 bool FGolemDreamViewsTest::RunTest(const FString& Parameters)
 {
+	// The lines come from the text table; the checks below read the English column.
+	const FString LanguageBefore = GolemText::GetLanguage();
+	GolemText::SetLanguage(TEXT("en"));
 	// Free-hour slots: one mark per hour, switched off as they are spent.
 	TestEqual(TEXT("A fresh day"), GolemDreamViews::HourSlots(3, 3), FString(TEXT("[#][#][#]")));
 	TestEqual(TEXT("One hour spent"), GolemDreamViews::HourSlots(2, 3), FString(TEXT("[#][#][ ]")));
@@ -91,11 +95,17 @@ bool FGolemDreamViewsTest::RunTest(const FString& Parameters)
 	}));
 	TestTrue(TEXT("Story heard is listed"), Lines.ContainsByPredicate([](const FText& Line)
 	{
-		return Line.ToString().Contains(TEXT("Story_Market_Elder"));
+		return Line.ToString().Contains(TEXT("old Golem remembers"));
 	}));
+	TestEqual(TEXT("A piece of story without a row shows its flag"), GolemDreamViews::StoryLine(TEXT("Story_Unwritten")).ToString(),
+		FString(TEXT("Story_Unwritten")));
+	GolemText::SetLanguage(TEXT("vi"));
+	TestTrue(TEXT("The same notebook reads in Vietnamese"), GolemDreamViews::NotebookLines(World, Notebook, Describe)[0].ToString().Contains(TEXT("SỔ TAY")));
+	GolemText::SetLanguage(TEXT("en"));
 	// With no describer the indices are shown instead of nothing.
 	Lines = GolemDreamViews::NotebookLines(World, Notebook, FGolemDescribeGuardian());
 	TestTrue(TEXT("Without frame data the page falls back to numbers"), Lines.Num() > 1 && Lines[1].ToString().Contains(TEXT("set ")));
+	GolemText::SetLanguage(LanguageBefore);
 	return true;
 }
 

@@ -142,6 +142,14 @@ struct GOLEMFRAMEWORK_API FGolemAssistTuning
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Assist", meta = (ClampMin = "0.1", Units = "s"))
 	float CompanionBookInterval = 1.0f;
 
+	/** By day: seconds between two times Little Princess points at a clue point or at a Golem with a story. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Assist", meta = (ClampMin = "1.0", Units = "s"))
+	float PrincessDayPointInterval = 12.0f;
+
+	/** How long she stays at the place she points at before she flies back to the host. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Framework|Assist", meta = (ClampMin = "0.5", Units = "s"))
+	float PrincessDayPointSeconds = 4.0f;
+
 	FGolemResult Validate() const;
 };
 

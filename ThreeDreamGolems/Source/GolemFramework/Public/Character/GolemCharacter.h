@@ -124,6 +124,13 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Golem|Character|Presentation")
 	TObjectPtr<UStaticMeshComponent> FacingMarker;
 
+	/**
+	 * A flat disc in the Golem's own colour at its feet. The three Golems share one grey-box body, so
+	 * this is what tells them apart until each has a model of its own.
+	 */
+	UPROPERTY(VisibleAnywhere, Category = "Golem|Presentation")
+	TObjectPtr<UStaticMeshComponent> IdentityDisc;
+
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> BodyMaterial;
 

@@ -58,7 +58,7 @@ void AGolemDreamGameState::SetPrincess(AGolemLittlePrincess* InPrincess)
 	}
 }
 
-void AGolemDreamGameState::SetNotice(const FText& InNotice)
+void AGolemDreamGameState::SetNotice(const FGolemLine& InNotice)
 {
 	if (HasAuthority() && GetWorld() != nullptr)
 	{

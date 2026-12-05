@@ -418,6 +418,109 @@ namespace GolemGASTests
 	};
 }
 
+namespace GolemGASTests
+{
+	/**
+	 * The night's rule through the real ability: while the rescuer holds, a hit on the rescuer starts
+	 * the hold again from zero; outside the night the same hit changes nothing.
+	 */
+	class FGolemReviveHitRestartCommand final : public IAutomationLatentCommand
+	{
+	public:
+		explicit FGolemReviveHitRestartCommand(FAutomationTestBase* InTest)
+			: Test(InTest), Set(MakeSet())
+		{
+			Source = SpawnFixture(Context.World.Get(), FVector::ZeroVector);
+			Target = SpawnFixture(Context.World.Get(), FVector(100, 0, 0));
+			Enemy = SpawnFixture(Context.World.Get(), FVector(200, 0, 0), false);
+			Source.ASC->GrantAbilitySet(Set.Get(), TEXT("HeroDefaults"), SourceGrant);
+			Target.Life->TrySetLifeTuning(30.0f, HoldSeconds, 500.0f, 0.35f);
+		}
+
+		virtual bool Update() override
+		{
+			if (FPlatformTime::Seconds() - StartedAt > 20.0 || !Source.ASC.IsValid() || !Target.ASC.IsValid() || !Enemy.ASC.IsValid())
+			{
+				Test->AddError(TEXT("The hit-restart scenario lost a fixture or exceeded its bounded execution time."));
+				return true;
+			}
+			Context.World->Tick(LEVELTICK_All, 0.05f);
+			const double Now = Context.World->GetTimeSeconds();
+			if (WaitingUntil > Now)
+			{
+				return false;
+			}
+			switch (Phase++)
+			{
+			case 0:
+				// Night rule on: start the hold, wait for most of it, then the rescuer is hit.
+				Target.Life->SetHitRestartsRevive(true);
+				UGolemAbilitySystemComponent::ApplyDamage(Enemy.Actor.Get(), Target.Actor.Get(), 200.0f);
+				Test->TestTrue(TEXT("The target is down"), Target.Life->IsDowned());
+				Test->TestTrue(TEXT("The rescuer starts the hold through the ability"), Source.ASC->RequestAbilityInput(
+					GolemGameplayTags::Input_Party_Revive, true, Target.Actor.Get()).IsSuccess());
+				WaitingUntil = Now + HoldSeconds * 0.7;
+				break;
+			case 1:
+				Test->TestTrue(TEXT("The hold is still running at 70%"), Target.Life->IsReviveInProgress() && Target.Life->IsDowned());
+				UGolemAbilitySystemComponent::ApplyDamage(Enemy.Actor.Get(), Source.Actor.Get(), 5.0f);
+				Test->TestTrue(TEXT("The hit does not cancel the rescue"), Target.Life->IsReviveInProgress()
+					&& Source.ASC->HasMatchingGameplayTag(GolemGameplayTags::State_Life_Reviving));
+				// Without the restart the hold would be over 0.3 holds from now; look after 0.6.
+				WaitingUntil = Now + HoldSeconds * 0.6;
+				break;
+			case 2:
+				Test->TestTrue(TEXT("1.3 holds after the start the target is still down: the hit restarted the hold"),
+					Target.Life->IsDowned() && Target.Life->IsReviveInProgress());
+				WaitingUntil = Now + HoldSeconds * 0.7;
+				break;
+			case 3:
+				Test->TestTrue(TEXT("A full hold after the hit the rescue completes"), Target.Life->IsAlive());
+				// Rule off (every mode but the night): the same hit leaves the hold alone.
+				Target.Life->SetHitRestartsRevive(false);
+				UGolemAbilitySystemComponent::ApplyDamage(Enemy.Actor.Get(), Target.Actor.Get(), 200.0f);
+				Test->TestTrue(TEXT("Down again"), Target.Life->IsDowned());
+				Test->TestTrue(TEXT("A second hold starts"), Source.ASC->RequestAbilityInput(
+					GolemGameplayTags::Input_Party_Revive, true, Target.Actor.Get()).IsSuccess());
+				WaitingUntil = Now + HoldSeconds * 0.7;
+				break;
+			case 4:
+				UGolemAbilitySystemComponent::ApplyDamage(Enemy.Actor.Get(), Source.Actor.Get(), 5.0f);
+				WaitingUntil = Now + HoldSeconds * 0.6;
+				break;
+			case 5:
+				Test->TestTrue(TEXT("Without the night's rule the hold ran through in one go"), Target.Life->IsAlive());
+				return true;
+			default:
+				return true;
+			}
+			return false;
+		}
+
+	private:
+		static constexpr float HoldSeconds = 1.0f;
+		FAutomationTestBase* Test;
+		FGolemTestWorld Context;
+		TStrongObjectPtr<UGolemAbilitySetDefinition> Set;
+		FGolemFixture Source;
+		FGolemFixture Target;
+		FGolemFixture Enemy;
+		FGolemAbilitySetHandle SourceGrant;
+		int32 Phase = 0;
+		double WaitingUntil = 0.0;
+		double StartedAt = FPlatformTime::Seconds();
+	};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGolemReviveHitRestartTest, "Golem.GAS.HeldReviveRestartsWhenTheRescuerIsHit",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FGolemReviveHitRestartTest::RunTest(const FString& Parameters)
+{
+	FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<GolemGASTests::FGolemReviveHitRestartCommand>(this));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGolemReviveLifecycleTest, "Golem.GAS.HeldReviveLifecycle",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 

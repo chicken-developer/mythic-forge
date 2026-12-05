@@ -77,6 +77,9 @@ namespace GolemDreamViews
 {
 	GOLEMUI_API FText StateName(EGolemDistrictState State);
 
+	/** What the notebook says about a piece of story that was heard: the row "Story.<flag>" of the text table. */
+	GOLEMUI_API FText StoryLine(FName StoryFlag);
+
 	/** The free-hour slots in the corner: one mark per hour of the day, the spent ones empty. */
 	GOLEMUI_API FString HourSlots(int32 HoursLeft, int32 HoursPerDay);
 

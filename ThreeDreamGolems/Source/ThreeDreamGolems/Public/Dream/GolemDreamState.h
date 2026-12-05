@@ -7,6 +7,7 @@
 #include "Framework/GolemGameState.h"
 #include "PartyArena/GolemArenaCharacter.h"
 #include "Player/GolemPlayerState.h"
+#include "Text/GolemText.h"
 #include "GolemDreamState.generated.h"
 
 class AGolemLittlePrincess;
@@ -53,7 +54,8 @@ public:
 	int32 GetHoursPerDay() const { return HoursPerDay; }
 
 	/** The last thing that happened that every player should read, and when the host said it. */
-	const FText& GetNotice() const { return Notice; }
+	FText GetNotice() const { return Notice.ToText(); }
+	const FGolemLine& GetNoticeLine() const { return Notice; }
 	double GetNoticeServerTime() const { return NoticeServerTime; }
 
 	/** Authority only. */
@@ -61,7 +63,7 @@ public:
 	void SetNight(const FGolemDreamNight& InNight);
 	void SetLastResult(const FGolemNightResult& InResult);
 	void SetPrincess(AGolemLittlePrincess* InPrincess);
-	void SetNotice(const FText& InNotice);
+	void SetNotice(const FGolemLine& InNotice);
 
 	FOnGolemDreamStateChanged OnDreamStateChanged;
 
@@ -85,7 +87,7 @@ private:
 	int32 HoursPerDay = 3;
 
 	UPROPERTY(Replicated)
-	FText Notice;
+	FGolemLine Notice;
 
 	UPROPERTY(Replicated)
 	double NoticeServerTime = 0.0;

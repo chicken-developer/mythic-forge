@@ -1,9 +1,19 @@
 #include "Dream/GolemDreamViews.h"
 
-#define LOCTEXT_NAMESPACE "GolemDreamViews"
+#include "Text/GolemText.h"
 
 namespace
 {
+	FString GolemNumber(const int32 Value)
+	{
+		return FString::FromInt(Value);
+	}
+
+	FString GolemDistrictName(const FName DistrictId)
+	{
+		return GolemText::GetOr(FName(*(FString(TEXT("District.")) + DistrictId.ToString())), DistrictId.ToString()).ToString();
+	}
+
 	FGolemGuardianWords GolemDescribe(const FGolemDescribeGuardian& Describe, const FGolemGuardianPlan& Plan)
 	{
 		if (Describe.IsBound())
@@ -12,9 +22,9 @@ namespace
 		}
 		// Without frame data the indices are still better than nothing.
 		FGolemGuardianWords Words;
-		Words.Colors = FString::Printf(TEXT("set %d"), Plan.ColorSet + 1);
-		Words.WeakLayout = FString::Printf(TEXT("layout %d"), Plan.WeakLayout + 1);
-		Words.Moves = FString::Printf(TEXT("move set %d"), Plan.MoveSet + 1);
+		Words.Colors = GolemText::Format(TEXT("View.Guardian.SetNumber"), { GolemNumber(Plan.ColorSet + 1) }).ToString();
+		Words.WeakLayout = GolemText::Format(TEXT("View.Guardian.LayoutNumber"), { GolemNumber(Plan.WeakLayout + 1) }).ToString();
+		Words.Moves = GolemText::Format(TEXT("View.Guardian.MoveSetNumber"), { GolemNumber(Plan.MoveSet + 1) }).ToString();
 		return Words;
 	}
 
@@ -22,11 +32,11 @@ namespace
 	{
 		const FGolemGuardianWords Words = GolemDescribe(Describe, Plan);
 		const FString Unknown(TEXT("?"));
-		return FText::Format(LOCTEXT("GuardianParts", "{0}: colours {1} | weak points {2} | moves {3}"),
-			FText::FromName(Plan.DistrictId),
-			FText::FromString(PartsKnown > static_cast<int32>(EGolemCluePart::ColorSet) ? Words.Colors : Unknown),
-			FText::FromString(PartsKnown > static_cast<int32>(EGolemCluePart::WeakLayout) ? Words.WeakLayout : Unknown),
-			FText::FromString(PartsKnown > static_cast<int32>(EGolemCluePart::MoveSet) ? Words.Moves : Unknown));
+		return GolemText::Format(TEXT("View.Notebook.Parts"), {
+			GolemDistrictName(Plan.DistrictId),
+			PartsKnown > static_cast<int32>(EGolemCluePart::ColorSet) ? Words.Colors : Unknown,
+			PartsKnown > static_cast<int32>(EGolemCluePart::WeakLayout) ? Words.WeakLayout : Unknown,
+			PartsKnown > static_cast<int32>(EGolemCluePart::MoveSet) ? Words.Moves : Unknown });
 	}
 }
 
@@ -35,13 +45,13 @@ FText GolemDreamViews::StateName(const EGolemDistrictState State)
 	switch (State)
 	{
 	case EGolemDistrictState::Normal:
-		return LOCTEXT("StateNormal", "Normal");
+		return GolemText::Get(TEXT("View.State.Normal"));
 	case EGolemDistrictState::Weakened:
-		return LOCTEXT("StateWeakened", "Weakened");
+		return GolemText::Get(TEXT("View.State.Weakened"));
 	case EGolemDistrictState::Critical:
-		return LOCTEXT("StateCritical", "Critical");
+		return GolemText::Get(TEXT("View.State.Critical"));
 	default:
-		return LOCTEXT("StateLocked", "Locked");
+		return GolemText::Get(TEXT("View.State.Locked"));
 	}
 }
 
@@ -57,6 +67,11 @@ FString GolemDreamViews::HourSlots(const int32 HoursLeft, const int32 HoursPerDa
 	return Slots;
 }
 
+FText GolemDreamViews::StoryLine(const FName StoryFlag)
+{
+	return GolemText::GetOr(FName(*(FString(TEXT("Story.")) + StoryFlag.ToString())), StoryFlag.ToString());
+}
+
 TArray<FText> GolemDreamViews::NightResultLines(const FGolemNightResult& Result)
 {
 	TArray<FText> Lines;
@@ -64,24 +79,20 @@ TArray<FText> GolemDreamViews::NightResultLines(const FGolemNightResult& Result)
 	{
 		return Lines;
 	}
-	Lines.Add(Result.bInterrupted
-		? LOCTEXT("ResultInterrupted", "The dream broke off: the game was closed during the night. It counts as lost.")
-		: Result.bWon ? LOCTEXT("ResultWon", "NIGHT WON: the guardian has its colour back.")
-		: LOCTEXT("ResultLost", "NIGHT LOST: the team fell twice."));
-	Lines.Add(FText::Format(LOCTEXT("ResultArenas", "Day {0} | arenas passed: {1} / {2}"), FText::AsNumber(Result.DayNumber),
-		FText::AsNumber(Result.ArenasCleared), FText::AsNumber(Result.ArenaCount)));
-	Lines.Add(FText::Format(LOCTEXT("ResultCoins", "DreamCoin for each Golem: {0}"), FText::AsNumber(Result.CoinsPerGolem)));
+	Lines.Add(GolemText::Get(Result.bInterrupted ? TEXT("View.Result.Interrupted") : Result.bWon ? TEXT("View.Result.Won") : TEXT("View.Result.Lost")));
+	Lines.Add(GolemText::Format(TEXT("View.Result.Arenas"), { GolemNumber(Result.DayNumber), GolemNumber(Result.ArenasCleared), GolemNumber(Result.ArenaCount) }));
+	Lines.Add(GolemText::Format(TEXT("View.Result.Coins"), { GolemNumber(Result.CoinsPerGolem) }));
 	Lines.Add(Result.StateBefore == Result.StateAfter
-		? FText::Format(LOCTEXT("ResultStateSame", "{0} stays {1}."), FText::FromName(Result.DistrictId), StateName(Result.StateAfter))
-		: FText::Format(LOCTEXT("ResultStateChange", "{0}: {1} -> {2}"), FText::FromName(Result.DistrictId),
-			StateName(Result.StateBefore), StateName(Result.StateAfter)));
+		? GolemText::Format(TEXT("View.Result.StateSame"), { GolemDistrictName(Result.DistrictId), StateName(Result.StateAfter).ToString() })
+		: GolemText::Format(TEXT("View.Result.StateChange"), { GolemDistrictName(Result.DistrictId), StateName(Result.StateBefore).ToString(),
+			StateName(Result.StateAfter).ToString() }));
 	if (!Result.UnlockedDistrict.IsNone())
 	{
-		Lines.Add(FText::Format(LOCTEXT("ResultUnlocked", "New district open: {0}"), FText::FromName(Result.UnlockedDistrict)));
+		Lines.Add(GolemText::Format(TEXT("View.Result.Unlocked"), { GolemDistrictName(Result.UnlockedDistrict) }));
 	}
 	if (Result.bGuardianMet)
 	{
-		Lines.Add(LOCTEXT("ResultNotebook", "New notebook page: the guardian you met tonight."));
+		Lines.Add(GolemText::Get(TEXT("View.Result.Notebook")));
 	}
 	return Lines;
 }
@@ -90,37 +101,35 @@ TArray<FText> GolemDreamViews::NotebookLines(const FGolemWorldProgress& World, c
 	const FGolemDescribeGuardian& Describe)
 {
 	TArray<FText> Lines;
-	Lines.Add(FText::Format(LOCTEXT("NotebookToday", "NOTEBOOK - day {0}, clues of today"), FText::AsNumber(World.DayNumber)));
+	Lines.Add(GolemText::Format(TEXT("View.Notebook.Today"), { GolemNumber(World.DayNumber) }));
 	for (const FGolemGuardianPlan& Plan : World.TodayGuardians)
 	{
 		Lines.Add(GolemGuardianLine(Plan, World.GetCluesKnown(Plan.DistrictId), Describe));
 	}
 	if (World.TodayGuardians.IsEmpty())
 	{
-		Lines.Add(LOCTEXT("NotebookNoGuardian", "No guardian is known for today."));
+		Lines.Add(GolemText::Get(TEXT("View.Notebook.NoGuardian")));
 	}
-	Lines.Add(LOCTEXT("NotebookMet", "Guardians met"));
+	Lines.Add(GolemText::Get(TEXT("View.Notebook.Met")));
 	if (Notebook.Pages.IsEmpty())
 	{
-		Lines.Add(LOCTEXT("NotebookNoneMet", "None yet."));
+		Lines.Add(GolemText::Get(TEXT("View.Notebook.NoneMet")));
 	}
 	for (const FGolemNotebookPage& Page : Notebook.Pages)
 	{
 		// A guardian that was fought is fully known afterwards; only its outcome differs.
-		Lines.Add(FText::Format(LOCTEXT("NotebookPage", "Day {0} - {1} - {2}"), FText::AsNumber(Page.Guardian.DayNumber),
-			GolemGuardianLine(Page.Guardian, GolemCluePartCount, Describe),
-			Page.bDefeated ? LOCTEXT("PageWon", "restored") : LOCTEXT("PageLost", "not restored")));
+		Lines.Add(GolemText::Format(TEXT("View.Notebook.Page"), { GolemNumber(Page.Guardian.DayNumber),
+			GolemGuardianLine(Page.Guardian, GolemCluePartCount, Describe).ToString(),
+			GolemText::GetString(Page.bDefeated ? TEXT("View.Notebook.PageWon") : TEXT("View.Notebook.PageLost")) }));
 	}
-	Lines.Add(LOCTEXT("NotebookStory", "Story"));
+	Lines.Add(GolemText::Get(TEXT("View.Notebook.Story")));
 	if (World.StoryFlags.IsEmpty())
 	{
-		Lines.Add(LOCTEXT("NotebookNoStory", "Nothing heard yet."));
+		Lines.Add(GolemText::Get(TEXT("View.Notebook.NoStory")));
 	}
 	for (const FName Flag : World.StoryFlags)
 	{
-		Lines.Add(FText::FromName(Flag));
+		Lines.Add(StoryLine(Flag));
 	}
 	return Lines;
 }
-
-#undef LOCTEXT_NAMESPACE

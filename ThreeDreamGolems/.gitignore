@@ -26,6 +26,8 @@
 # files if adding them here.
 !/Content/**/*.uasset
 !/Content/**/*.umap
+# The text table of the game (every word a player reads) is plain text, kept in git itself.
+!/Content/Golem/Text/*.csv
 #Ignore temp folder from Houdini
 Content/HoudiniEngine/Temp/*
 

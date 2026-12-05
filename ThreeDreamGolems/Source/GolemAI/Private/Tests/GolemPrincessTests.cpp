@@ -273,4 +273,34 @@ bool FGolemCompanionBooksTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGolemPrincessDayPointerTest, "Golem.Princess.PointsAtCluesThenStoriesByDay", GolemPrincessTests::Flags)
+
+bool FGolemPrincessDayPointerTest::RunTest(const FString& Parameters)
+{
+	// DEV_SPEC section 12, day: she points at clue points and at Golems with a story.
+	const auto Place = [](const bool bClue, const bool bUseful, const double Distance)
+	{
+		FGolemDayPointerCandidate Candidate;
+		Candidate.bClue = bClue;
+		Candidate.bUseful = bUseful;
+		Candidate.DistanceSquared = Distance * Distance;
+		return Candidate;
+	};
+	const TArray<FGolemDayPointerCandidate> Places = { Place(false, true, 100.0), Place(true, true, 900.0), Place(true, true, 400.0),
+		Place(true, false, 50.0) };
+	TestEqual(TEXT("A clue point with something left comes before a nearer story, and the nearer clue point wins"),
+		GolemPrincessRules::ChooseDayPointer(Places, 3), 2);
+	TestEqual(TEXT("With no free hour left she points nowhere"), GolemPrincessRules::ChooseDayPointer(Places, 0), INDEX_NONE);
+	const TArray<FGolemDayPointerCandidate> OnlyStories = { Place(true, false, 50.0), Place(false, true, 800.0), Place(false, true, 300.0) };
+	TestEqual(TEXT("Once every clue is known she points at the nearest story not heard yet"),
+		GolemPrincessRules::ChooseDayPointer(OnlyStories, 1), 2);
+	const TArray<FGolemDayPointerCandidate> Nothing = { Place(true, false, 50.0), Place(false, false, 80.0) };
+	TestEqual(TEXT("Nothing left to find or hear: she stays with the host"), GolemPrincessRules::ChooseDayPointer(Nothing, 2), INDEX_NONE);
+	TestEqual(TEXT("An empty district"), GolemPrincessRules::ChooseDayPointer(TArray<FGolemDayPointerCandidate>(), 2), INDEX_NONE);
+	FGolemAssistTuning Bad;
+	Bad.PrincessDayPointInterval = 0.0f;
+	TestFalse(TEXT("She cannot point without pause"), Bad.Validate().IsSuccess());
+	return true;
+}
+
 #endif

@@ -19,6 +19,7 @@
 #include "Sites/GolemArenaVolume.h"
 #include "Sites/GolemDistrictActor.h"
 #include "Sites/GolemWorldPoint.h"
+#include "Text/GolemText.h"
 #include "Types/GolemElement.h"
 #include "Voids/GolemColorVoidComponent.h"
 #include "Voids/GolemVoidHostComponent.h"
@@ -74,6 +75,9 @@ namespace GolemDreamPlaythrough
 		{
 			SetCVars(SaveSlot, 20261129);
 			DeleteSaves();
+			// The scenarios read notices and screens in the English column of the text table.
+			LanguageBefore = GolemText::GetLanguage();
+			GolemText::SetLanguage(TEXT("en"));
 			// Captures are evidence for people: only a rendered run that names a directory takes them.
 			if (FParse::Value(FCommandLine::Get(), TEXT("GolemDreamShots="), ShotDirectory) && !FApp::CanEverRender())
 			{
@@ -119,6 +123,7 @@ namespace GolemDreamPlaythrough
 			}
 			DeleteSaves();
 			SetCVars(TEXT("Golem"), 0);
+			GolemText::SetLanguage(LanguageBefore);
 			if (ShotHandle.IsValid())
 			{
 				UGameViewportClient::OnScreenshotCaptured().Remove(ShotHandle);
@@ -655,6 +660,7 @@ namespace GolemDreamPlaythrough
 		}
 
 		bool bListenServer = false;
+		FString LanguageBefore;
 		FString ReadyNote;
 		FString SaveSlot;
 		TArray<FStep> Steps;

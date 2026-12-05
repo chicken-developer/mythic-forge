@@ -30,6 +30,29 @@ bool GolemPrincessRules::ShouldBlend(const bool bPrimed, const uint8 RequiredMas
 	return true;
 }
 
+int32 GolemPrincessRules::ChooseDayPointer(const TConstArrayView<FGolemDayPointerCandidate> Candidates, const int32 HoursLeft)
+{
+	if (HoursLeft <= 0)
+	{
+		return INDEX_NONE;
+	}
+	int32 Best = INDEX_NONE;
+	for (int32 Index = 0; Index < Candidates.Num(); ++Index)
+	{
+		const FGolemDayPointerCandidate& Candidate = Candidates[Index];
+		if (!Candidate.bUseful)
+		{
+			continue;
+		}
+		if (Best == INDEX_NONE || (Candidate.bClue && !Candidates[Best].bClue)
+			|| (Candidate.bClue == Candidates[Best].bClue && Candidate.DistanceSquared < Candidates[Best].DistanceSquared))
+		{
+			Best = Index;
+		}
+	}
+	return Best;
+}
+
 bool FGolemPrincessReminder::OnWrongColor(const uint32 VoidKey, const double Now, const FGolemAssistTuning& Tuning)
 {
 	int32& Count = WrongInARow.FindOrAdd(VoidKey);
@@ -108,6 +131,7 @@ void AGolemLittlePrincess::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AGolemLittlePrincess, Line);
 	DOREPLIFETIME(AGolemLittlePrincess, LineServerTime);
+	DOREPLIFETIME(AGolemLittlePrincess, PointTarget);
 }
 
 void AGolemLittlePrincess::BeginPlay()
@@ -155,7 +179,7 @@ void AGolemLittlePrincess::SetEncounterActive(const bool bActive)
 	}
 }
 
-void AGolemLittlePrincess::Say(const FText& InLine)
+void AGolemLittlePrincess::Say(const FGolemLine& InLine)
 {
 	if (!HasAuthority() || GetWorld() == nullptr)
 	{
@@ -179,6 +203,16 @@ void AGolemLittlePrincess::VisitActor(AActor* InActor, const float Seconds)
 	}
 }
 
+void AGolemLittlePrincess::PointAt(AActor* InActor, const float Seconds)
+{
+	if (HasAuthority() && IsValid(InActor))
+	{
+		VisitActor(InActor, Seconds);
+		PointTarget = InActor;
+		ForceNetUpdate();
+	}
+}
+
 void AGolemLittlePrincess::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -188,6 +222,11 @@ void AGolemLittlePrincess::Tick(const float DeltaSeconds)
 		return;
 	}
 	const double Now = World->GetTimeSeconds();
+	if (PointTarget != nullptr && (Now >= VisitEndTime || VisitTarget.Get() != PointTarget))
+	{
+		PointTarget = nullptr;
+		ForceNetUpdate();
+	}
 	AActor* Beside = VisitTarget.IsValid() && Now < VisitEndTime ? VisitTarget.Get() : FollowTarget.Get();
 	if (IsValid(Beside))
 	{
@@ -232,7 +271,7 @@ void AGolemLittlePrincess::StepAssist(const double Now)
 				if (Reminder.OnWrongColor(Key, Now, Tuning))
 				{
 					++ReminderCount;
-					Say(LOCTEXT("WrongColour", "That void does not want that colour. Look at the symbols it shows."));
+					Say(FGolemLine(TEXT("Princess.WrongColour")));
 				}
 			}
 			else if (State == EGolemVoidState::Primed || State == EGolemVoidState::Filled)
@@ -250,7 +289,7 @@ void AGolemLittlePrincess::StepAssist(const double Now)
 			{
 				++BlendsThisEncounter;
 				LastVoidStates.Add(Key, static_cast<uint8>(Void->GetVoidState()) + 1);
-				Say(LOCTEXT("Blended", "I added the last colour. That is all I can do in this fight."));
+				Say(FGolemLine(TEXT("Princess.Blended")));
 			}
 		}
 	}

@@ -16,6 +16,7 @@
 #include "Dream/GolemDreamPlayerController.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/DateTime.h"
@@ -25,13 +26,12 @@
 #include "Sites/GolemDistrictActor.h"
 #include "Sites/GolemWorldPoint.h"
 #include "Status/GolemStatusComponent.h"
+#include "Text/GolemText.h"
 #include "Types/GolemSeed.h"
 #include "Voids/GolemVoidHostComponent.h"
 #include "Xenon/GolemXenon.h"
 #include "Xenon/GolemXenonBrainComponent.h"
 #include "Xenon/GolemXenonDefinition.h"
-
-#define LOCTEXT_NAMESPACE "GolemDream"
 
 DEFINE_LOG_CATEGORY_STATIC(LogGolemDream, Log, All);
 
@@ -59,41 +59,53 @@ namespace
 	{
 		const bool bSide = FMath::Abs(Offset.Y) > FMath::Abs(Offset.X) * 2.0;
 		const bool bStraight = FMath::Abs(Offset.X) > FMath::Abs(Offset.Y) * 2.0;
-		const TCHAR* Depth = Offset.X >= 0.0 ? TEXT("front") : TEXT("back");
-		const TCHAR* Side = Offset.Y >= 0.0 ? TEXT("right") : TEXT("left");
-		return bSide ? FString(Side) : bStraight ? FString(Depth) : FString::Printf(TEXT("%s-%s"), Depth, Side);
+		const TCHAR* Depth = Offset.X >= 0.0 ? TEXT("Front") : TEXT("Back");
+		const TCHAR* Side = Offset.Y >= 0.0 ? TEXT("Right") : TEXT("Left");
+		return bSide ? FString::Printf(TEXT("@Dir.%s"), Side) : bStraight ? FString::Printf(TEXT("@Dir.%s"), Depth)
+			: FString::Printf(TEXT("@Dir.%s%s"), Depth, Side);
+	}
+}
+
+FName GolemDreamText::ColorKey(const uint8 ElementMask)
+{
+	switch (ElementMask)
+	{
+	case GolemElements::Mask(EGolemElement::Earth):
+		return TEXT("Color.Red");
+	case GolemElements::Mask(EGolemElement::Sky):
+		return TEXT("Color.Yellow");
+	case GolemElements::Mask(EGolemElement::Sea):
+		return TEXT("Color.Blue");
+	case GolemElements::Mask(EGolemElement::Earth, EGolemElement::Sky):
+		return TEXT("Color.Orange");
+	case GolemElements::Mask(EGolemElement::Sky, EGolemElement::Sea):
+		return TEXT("Color.Green");
+	case GolemElements::Mask(EGolemElement::Earth, EGolemElement::Sea):
+		return TEXT("Color.Purple");
+	case GolemElements::AllMask:
+		return TEXT("Color.White");
+	default:
+		return TEXT("Color.Unknown");
 	}
 }
 
 FString GolemDreamText::ColorName(const uint8 ElementMask)
 {
-	switch (ElementMask)
-	{
-	case GolemElements::Mask(EGolemElement::Earth):
-		return TEXT("red");
-	case GolemElements::Mask(EGolemElement::Sky):
-		return TEXT("yellow");
-	case GolemElements::Mask(EGolemElement::Sea):
-		return TEXT("blue");
-	case GolemElements::Mask(EGolemElement::Earth, EGolemElement::Sky):
-		return TEXT("orange");
-	case GolemElements::Mask(EGolemElement::Sky, EGolemElement::Sea):
-		return TEXT("green");
-	case GolemElements::Mask(EGolemElement::Earth, EGolemElement::Sea):
-		return TEXT("purple");
-	case GolemElements::AllMask:
-		return TEXT("white");
-	default:
-		return TEXT("?");
-	}
+	return GolemText::GetString(ColorKey(ElementMask));
 }
 
-FGolemGuardianWords GolemDreamText::DescribeGuardian(const FGolemGuardianPlan& Plan)
+FString GolemDreamText::DistrictArg(const FName DistrictId)
 {
+	return FGolemLine::Ref(FName(*(FString(TEXT("District.")) + DistrictId.ToString())));
+}
+
+FGolemGuardianWords GolemDreamText::GuardianArgs(const FGolemGuardianPlan& Plan)
+{
+	// Without the frame's data the numbers of the plan are still better than nothing.
 	FGolemGuardianWords Words;
-	Words.Colors = FString::Printf(TEXT("set %d"), Plan.ColorSet + 1);
-	Words.WeakLayout = FString::Printf(TEXT("layout %d"), Plan.WeakLayout + 1);
-	Words.Moves = FString::Printf(TEXT("move set %d"), Plan.MoveSet + 1);
+	Words.Colors = FString::Printf(TEXT("#%d"), Plan.ColorSet + 1);
+	Words.WeakLayout = FString::Printf(TEXT("#%d"), Plan.WeakLayout + 1);
+	Words.Moves = FString::Printf(TEXT("#%d"), Plan.MoveSet + 1);
 	FGolemResult Result;
 	const UGolemXenonDefinition* Frame = GolemResolve<UGolemXenonDefinition>(FPrimaryAssetId(TEXT("GolemXenon"), Plan.FrameId), Result);
 	if (Frame == nullptr || !Frame->IsGuardianFrame())
@@ -106,9 +118,9 @@ FGolemGuardianWords GolemDreamText::DescribeGuardian(const FGolemGuardianPlan& P
 		TArray<FString> Names;
 		for (const uint8 Mask : Data.ColorSets[Plan.ColorSet].Masks)
 		{
-			Names.Add(ColorName(Mask));
+			Names.Add(FGolemLine::Ref(ColorKey(Mask)));
 		}
-		Words.Colors = FString::Join(Names, TEXT(", "));
+		Words.Colors = FString::Join(Names, TEXT("|, |"));
 	}
 	if (Data.WeakLayouts.IsValidIndex(Plan.WeakLayout))
 	{
@@ -117,15 +129,24 @@ FGolemGuardianWords GolemDreamText::DescribeGuardian(const FGolemGuardianPlan& P
 		{
 			Places.Add(GolemSlotDirection(Slot.Offset));
 		}
-		Words.WeakLayout = FString::Join(Places, TEXT(", "));
+		Words.WeakLayout = FString::Join(Places, TEXT("|, |"));
 	}
 	int32 First = INDEX_NONE;
 	int32 Second = INDEX_NONE;
 	const TArray<FGolemXenonMove>& Moves = Frame->GetBehavior().Moves;
 	if (GolemGuardianGenerator::MovesOfSet(Plan.MoveSet, Moves.Num(), First, Second))
 	{
-		Words.Moves = FString::Printf(TEXT("%s + %s"), *Moves[First].MoveId.ToString(), *Moves[Second].MoveId.ToString());
+		Words.Moves = FString::Printf(TEXT("@Move.%s| + |@Move.%s"), *Moves[First].MoveId.ToString(), *Moves[Second].MoveId.ToString());
 	}
+	return Words;
+}
+
+FGolemGuardianWords GolemDreamText::DescribeGuardian(const FGolemGuardianPlan& Plan)
+{
+	FGolemGuardianWords Words = GuardianArgs(Plan);
+	Words.Colors = GolemText::ResolveArg(Words.Colors);
+	Words.WeakLayout = GolemText::ResolveArg(Words.WeakLayout);
+	Words.Moves = GolemText::ResolveArg(Words.Moves);
 	return Words;
 }
 
@@ -380,13 +401,13 @@ void AGolemDreamGameMode::PushProgress()
 	}
 }
 
-void AGolemDreamGameMode::Notify(const FText& Message)
+void AGolemDreamGameMode::Notify(const FGolemLine& Message)
 {
 	if (AGolemDreamGameState* State = GetDreamState())
 	{
 		State->SetNotice(Message);
 	}
-	UE_LOG(LogGolemDream, Display, TEXT("%s"), *Message.ToString());
+	UE_LOG(LogGolemDream, Display, TEXT("Notice %s: %s"), *Message.Key.ToString(), *Message.ToText().ToString());
 }
 
 UGolemProfileComponent* AGolemDreamGameMode::ProfileOf(const APlayerController* Player) const
@@ -574,6 +595,9 @@ void AGolemDreamGameMode::BeginMorning(const double Now)
 	Night = FGolemDreamNight();
 	Night.SuggestedDistrict = GolemWorldRules::SuggestDistrict(Progress);
 	bGuardianMetTonight = false;
+	DayPointsNamed.Reset();
+	// She gives the team a moment to look around before she first points somewhere.
+	NextDayPointTime = Now + PhaseRules->GetAssistTuning().PrincessDayPointInterval;
 	ClearEncounter();
 	ApplyDistrictColours();
 	ApplyWeaponStats();
@@ -614,8 +638,7 @@ void AGolemDreamGameMode::BeginMorning(const double Now)
 		Princess->SetFollowTarget(Lead != nullptr ? Lead->Golem.Get() : nullptr);
 		if (!Night.SuggestedDistrict.IsNone())
 		{
-			Princess->Say(FText::Format(LOCTEXT("MorningHint", "Good morning. {0} needs us most tonight."),
-				FText::FromName(Night.SuggestedDistrict)));
+			Princess->Say(FGolemLine(TEXT("Princess.MorningHint"), { GolemDreamText::DistrictArg(Night.SuggestedDistrict) }));
 		}
 	}
 	PushProgress();
@@ -629,8 +652,7 @@ FGolemResult AGolemDreamGameMode::BeginDreamGate(const FName DistrictId, const d
 	if (District == nullptr || State == nullptr || !GolemDistrictRules::IsOpen(State->State) || Progress.FindGuardian(DistrictId) == nullptr
 		|| GetDreamState()->GetPhase().Phase != EGolemGamePhase::Day)
 	{
-		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("DreamGate"),
-			LOCTEXT("GateClosed", "The dream of this district cannot be opened now."));
+		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("DreamGate"), FText::GetEmpty());
 	}
 	Night.DistrictId = DistrictId;
 	// Only difficulty 1 has data in this milestone; the host's choice among unlocked ones comes with M3.
@@ -652,7 +674,7 @@ FGolemResult AGolemDreamGameMode::BeginDreamGate(const FName DistrictId, const d
 	{
 		AGolemWorldPoint* Gate = AGolemWorldPoint::FindByKind(GetWorld(), EGolemWorldPointKind::DreamGate, DistrictId);
 		Princess->SetFollowTarget(Gate);
-		Princess->Say(LOCTEXT("GateCall", "Come to the gate, all of you. Stand in the circle and I will open the dream."));
+		Princess->Say(FGolemLine(TEXT("Princess.GateCall")));
 	}
 	PushProgress();
 	SaveAll();
@@ -703,9 +725,9 @@ void AGolemDreamGameMode::EnterDreamHall(const double Now)
 	if (Princess != nullptr)
 	{
 		Princess->SetFollowTarget(GetPartyState()->FindSlot(0) != nullptr ? GetPartyState()->FindSlot(0)->Golem.Get() : nullptr);
-		Princess->Say(LOCTEXT("HallLine", "The witch Princess has a book for each of you. Buy more if you can, then tell her you are ready."));
+		Princess->Say(FGolemLine(TEXT("Princess.Hall")));
 	}
-	Notify(LOCTEXT("HallNotice", "DREAM HALL: every Golem got a free book. The shelf is open; the host confirms at the READY post."));
+	Notify(FGolemLine(TEXT("Notice.Hall")));
 	PushProgress();
 	SaveAll();
 }
@@ -800,8 +822,7 @@ void AGolemDreamGameMode::SetupArena(const int32 ArenaOrdinal, const double Now)
 	{
 		Princess->BeginEncounter();
 	}
-	Notify(FText::Format(LOCTEXT("ArenaNotice", "ARENA {0} of {1}: give every Xenon its colour back."),
-		FText::AsNumber(ArenaOrdinal + 1), FText::AsNumber(PhaseRules->GetTuning().ArenaCount)));
+	Notify(FGolemLine(TEXT("Notice.Arena"), { FGolemLine::Number(ArenaOrdinal + 1), FGolemLine::Number(PhaseRules->GetTuning().ArenaCount) }));
 	PushProgress();
 }
 
@@ -822,7 +843,7 @@ void AGolemDreamGameMode::SetupRestPoint(const double Now)
 		}
 	}
 	GiveShelves(1);
-	Notify(LOCTEXT("RestNotice", "REST POINT: everybody is back to at least half health. Last shelf before the guardian."));
+	Notify(FGolemLine(TEXT("Notice.Rest")));
 	PushProgress();
 }
 
@@ -893,7 +914,7 @@ FGolemResult AGolemDreamGameMode::SetupGuardian(const double Now)
 	{
 		Princess->BeginEncounter();
 	}
-	Notify(LOCTEXT("GuardianNotice", "GUARDIAN: its voids open only after each of its attacks. Fill four, then the white core."));
+	Notify(FGolemLine(TEXT("Notice.Guardian")));
 	PushProgress();
 	return FGolemResult::Success();
 }
@@ -933,7 +954,8 @@ void AGolemDreamGameMode::HandleXenonRestored(AActor* InstigatorActor, const int
 	if (Princess != nullptr)
 	{
 		Princess->VisitActor(Golems[Receiver], 2.0f);
-		Princess->Say(FText::Format(LOCTEXT("CardLine", "A card for {0}: {1}."), Golems[Receiver]->GetGolemDisplayName(), FText::FromName(Card)));
+		Princess->Say(FGolemLine(TEXT("Princess.Card"), { FGolemLine::Ref(FName(*(FString(TEXT("Hero.")) + Golems[Receiver]->GetHeroDefinitionId().PrimaryAssetName.ToString()))),
+			FGolemLine::Ref(FName(*(FString(TEXT("Tarot.")) + Card.ToString()))) }));
 	}
 }
 
@@ -968,9 +990,9 @@ void AGolemDreamGameMode::HandlePartyDown(const double Now)
 	}
 	if (Princess != nullptr)
 	{
-		Princess->Say(LOCTEXT("RescueLine", "Up, all of you! I can do this only once tonight."));
+		Princess->Say(FGolemLine(TEXT("Princess.Rescue")));
 	}
-	Notify(LOCTEXT("RescueNotice", "LITTLE PRINCESS pulled the team up. A second fall ends the night."));
+	Notify(FGolemLine(TEXT("Notice.Rescue")));
 }
 
 void AGolemDreamGameMode::StepCompanionBooks(const double Now)
@@ -1023,6 +1045,54 @@ void AGolemDreamGameMode::StepCompanionBooks(const double Now)
 	}
 }
 
+void AGolemDreamGameMode::StepDayGuide(const double Now)
+{
+	if (Princess == nullptr || Now < NextDayPointTime)
+	{
+		return;
+	}
+	const FGolemAssistTuning& Tuning = PhaseRules->GetAssistTuning();
+	NextDayPointTime = Now + Tuning.PrincessDayPointInterval;
+	const AActor* Lead = Princess->GetFollowTarget();
+	if (Lead == nullptr)
+	{
+		return;
+	}
+	TArray<AGolemWorldPoint*> Points;
+	TArray<FGolemDayPointerCandidate> Candidates;
+	for (TActorIterator<AGolemWorldPoint> It(GetWorld()); It; ++It)
+	{
+		AGolemWorldPoint* Point = *It;
+		const bool bClue = Point->GetKind() == EGolemWorldPointKind::CluePoint;
+		if (!bClue && Point->GetKind() != EGolemWorldPointKind::StoryNpc)
+		{
+			continue;
+		}
+		const FGolemDistrictProgress* District = Progress.FindDistrict(Point->GetDistrictId());
+		FGolemDayPointerCandidate Candidate;
+		Candidate.bClue = bClue;
+		Candidate.bUseful = bClue
+			? District != nullptr && GolemDistrictRules::IsOpen(District->State) && Progress.FindGuardian(Point->GetDistrictId()) != nullptr
+				&& Progress.GetCluesKnown(Point->GetDistrictId()) < GolemCluePartCount
+			: !Point->GetPointId().IsNone() && !GolemDayActions::HasStoryFlag(Progress, Point->GetPointId());
+		Candidate.DistanceSquared = FVector::DistSquared2D(Point->GetActorLocation(), Lead->GetActorLocation());
+		Points.Add(Point);
+		Candidates.Add(Candidate);
+	}
+	const int32 Chosen = GolemPrincessRules::ChooseDayPointer(Candidates, Progress.HoursLeft);
+	if (!Points.IsValidIndex(Chosen))
+	{
+		return;
+	}
+	Princess->PointAt(Points[Chosen], Tuning.PrincessDayPointSeconds);
+	// She names a place once a day; after that she only flies there.
+	if (!DayPointsNamed.Contains(Points[Chosen]))
+	{
+		DayPointsNamed.Add(Points[Chosen]);
+		Princess->Say(FGolemLine(Candidates[Chosen].bClue ? TEXT("Princess.PointClue") : TEXT("Princess.PointStory")));
+	}
+}
+
 void AGolemDreamGameMode::StepEncounter(const double Now)
 {
 	AGolemDreamGameState* State = GetDreamState();
@@ -1066,8 +1136,8 @@ void AGolemDreamGameMode::StepEncounter(const double Now)
 			Princess->SetEncounterActive(false);
 		}
 		++Progress.NightEarnings.ArenasCleared;
-		Notify(FText::Format(LOCTEXT("ArenaCleared", "ARENA CLEARED: {0} of {1}. The way on is open."),
-			FText::AsNumber(Progress.NightEarnings.ArenasCleared), FText::AsNumber(PhaseRules->GetTuning().ArenaCount)));
+		Notify(FGolemLine(TEXT("Notice.ArenaCleared"), { FGolemLine::Number(Progress.NightEarnings.ArenasCleared),
+			FGolemLine::Number(PhaseRules->GetTuning().ArenaCount) }));
 		PushProgress();
 		SaveAll();
 		return;
@@ -1168,8 +1238,7 @@ void AGolemDreamGameMode::FinishNight(const bool bWon, const bool bInterrupted, 
 	bGuardianMetTonight = false;
 	State->SetLastResult(Result);
 	ApplyDistrictColours();
-	Notify(bInterrupted ? LOCTEXT("WakeInterrupted", "WAKE: the last night was cut short and counts as lost.")
-		: bWon ? LOCTEXT("WakeWon", "WAKE: the night is won.") : LOCTEXT("WakeLost", "WAKE: the night is lost."));
+	Notify(FGolemLine(bInterrupted ? TEXT("Notice.WakeInterrupted") : bWon ? TEXT("Notice.WakeWon") : TEXT("Notice.WakeLost")));
 	PushProgress();
 	SaveAll();
 }
@@ -1200,7 +1269,7 @@ void AGolemDreamGameMode::StepFlow(const double Now)
 		if (bTimerDone || (Wake != nullptr && IsAnyHumanBeyond(Wake->GetActorLocation(), WorldRules->GetWakeLeaveDistance())))
 		{
 			AdvancePhase(Now);
-			Notify(LOCTEXT("DayNotice", "DAY: three free hours. Look for clues, visit the forge, talk, then go to the dream gate."));
+			Notify(FGolemLine(TEXT("Notice.Day")));
 		}
 		break;
 	}
@@ -1209,6 +1278,10 @@ void AGolemDreamGameMode::StepFlow(const double Now)
 		{
 			// The hours are used up: the dream of the suggested district is next.
 			BeginDreamGate(Night.SuggestedDistrict, Now);
+		}
+		else
+		{
+			StepDayGuide(Now);
 		}
 		break;
 	case EGolemGamePhase::DreamGate:
@@ -1249,12 +1322,10 @@ FGolemResult AGolemDreamGameMode::InteractDay(APlayerController* Player, AGolemW
 		{
 			return Result;
 		}
-		const FGolemGuardianWords Words = GolemDreamText::DescribeGuardian(*Progress.FindGuardian(DistrictId));
-		Notify(Part == EGolemCluePart::ColorSet
-			? FText::Format(LOCTEXT("ClueColors", "CLUE: strange stains where the colour is gone. Its voids want: {0}."), FText::FromString(Words.Colors))
-			: Part == EGolemCluePart::WeakLayout
-				? FText::Format(LOCTEXT("ClueLayout", "CLUE: a drawing on the wall. Its voids sit: {0}."), FText::FromString(Words.WeakLayout))
-				: FText::Format(LOCTEXT("ClueMoves", "CLUE: a Golem remembers how it fights: {0}."), FText::FromString(Words.Moves)));
+		const FGolemGuardianWords Words = GolemDreamText::GuardianArgs(*Progress.FindGuardian(DistrictId));
+		Notify(Part == EGolemCluePart::ColorSet ? FGolemLine(TEXT("Notice.ClueColors"), { Words.Colors })
+			: Part == EGolemCluePart::WeakLayout ? FGolemLine(TEXT("Notice.ClueLayout"), { Words.WeakLayout })
+				: FGolemLine(TEXT("Notice.ClueMoves"), { Words.Moves }));
 		break;
 	}
 	case EGolemWorldPointKind::Forge:
@@ -1284,8 +1355,7 @@ FGolemResult AGolemDreamGameMode::InteractDay(APlayerController* Player, AGolemW
 		}
 		GolemDayActions::TrySpendHour(Progress);
 		ApplyWeaponStats();
-		Notify(FText::Format(LOCTEXT("ForgeDone", "FORGE: Master Boro raised this weapon to tier {0}."),
-			FText::AsNumber(Profile->GetProfile().GetWeaponTier(Slot))));
+		Notify(FGolemLine(TEXT("Notice.Forge"), { FGolemLine::Number(Profile->GetProfile().GetWeaponTier(Slot)) }));
 		break;
 	}
 	case EGolemWorldPointKind::StoryNpc:
@@ -1295,19 +1365,17 @@ FGolemResult AGolemDreamGameMode::InteractDay(APlayerController* Player, AGolemW
 		{
 			return Result;
 		}
-		Notify(FText::Format(LOCTEXT("TalkDone", "TALK: {0}"), Point->GetLabel()));
+		Notify(FGolemLine(TEXT("Notice.Talk"), { FGolemLine::Ref(FName(*(FString(TEXT("Story.")) + Point->GetPointId().ToString()))) }));
 		break;
 	}
 	case EGolemWorldPointKind::DreamGate:
 		if (!Player->IsLocalController())
 		{
-			return FGolemResult::Failure(EGolemError::NotOwned, TEXT("GateHost"),
-				LOCTEXT("GateHost", "Only the host decides when the team goes to the dream gate."));
+			return FGolemResult::Failure(EGolemError::NotOwned, TEXT("GateHost"), FText::GetEmpty());
 		}
 		return BeginDreamGate(DistrictId, Now);
 	default:
-		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("DayPoint"),
-			LOCTEXT("NotByDay", "This place belongs to the dream."));
+		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("DayPoint"), FText::GetEmpty());
 	}
 	PushProgress();
 	SaveAll();
@@ -1325,8 +1393,7 @@ FGolemResult AGolemDreamGameMode::TryInteract(APlayerController* Player)
 	AGolemWorldPoint* Point = AGolemWorldPoint::FindInRange(GetWorld(), Golem->GetActorLocation());
 	if (Point == nullptr)
 	{
-		return FGolemResult::Failure(EGolemError::OutOfRange, TEXT("DreamInteract"),
-			LOCTEXT("NothingHere", "There is nothing to use here. Walk to one of the marked posts."));
+		return FGolemResult::Failure(EGolemError::OutOfRange, TEXT("DreamNothingHere"), FText::GetEmpty());
 	}
 	const double Now = GetWorld()->GetTimeSeconds();
 	const EGolemGamePhase Phase = State->GetPhase().Phase;
@@ -1338,8 +1405,7 @@ FGolemResult AGolemDreamGameMode::TryInteract(APlayerController* Player)
 	{
 		if (!Player->IsLocalController())
 		{
-			return FGolemResult::Failure(EGolemError::NotOwned, TEXT("ReadyHost"),
-				LOCTEXT("ReadyHost", "Only the host confirms that the team is ready."));
+			return FGolemResult::Failure(EGolemError::NotOwned, TEXT("ReadyHost"), FText::GetEmpty());
 		}
 		if (Phase == EGolemGamePhase::RestPoint)
 		{
@@ -1354,17 +1420,14 @@ FGolemResult AGolemDreamGameMode::TryInteract(APlayerController* Player)
 	}
 	if (Point->GetKind() == EGolemWorldPointKind::WitchShop && (Phase == EGolemGamePhase::DreamHall || Phase == EGolemGamePhase::RestPoint))
 	{
-		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("ShopKeys"),
-			LOCTEXT("ShopKeys", "The shelf is open: buy with the keys shown next to each book."));
+		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("ShopKeys"), FText::GetEmpty());
 	}
-	return FGolemResult::Failure(EGolemError::InvalidState, TEXT("DreamInteractPhase"),
-		LOCTEXT("NotNow", "This cannot be used right now."));
+	return FGolemResult::Failure(EGolemError::InvalidState, TEXT("DreamInteractPhase"), FText::GetEmpty());
 }
 
 FGolemResult AGolemDreamGameMode::TryRestartDrill(APlayerController* Player)
 {
-	return FGolemResult::Failure(EGolemError::InvalidState, TEXT("DreamRestart"),
-		LOCTEXT("NoRestart", "A day and a night cannot be restarted. A lost night ends at Wake."));
+	return FGolemResult::Failure(EGolemError::InvalidState, TEXT("DreamRestart"), FText::GetEmpty());
 }
 
 FGolemResult AGolemDreamGameMode::RequestBuyBook(APlayerController* Player, const int32 OfferIndex)
@@ -1379,14 +1442,12 @@ FGolemResult AGolemDreamGameMode::RequestBuyBook(APlayerController* Player, cons
 	const EGolemGamePhase Phase = State->GetPhase().Phase;
 	if (Phase != EGolemGamePhase::DreamHall && Phase != EGolemGamePhase::RestPoint)
 	{
-		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("BuyBookPhase"),
-			LOCTEXT("ShopClosed", "The witch Princess's shelf is open only in the dream hall and at the rest point."));
+		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("BuyBookPhase"), FText::GetEmpty());
 	}
 	const AGolemWorldPoint* Point = AGolemWorldPoint::FindInRange(GetWorld(), Golem->GetActorLocation());
 	if (Point == nullptr || Point->GetKind() != EGolemWorldPointKind::WitchShop)
 	{
-		return FGolemResult::Failure(EGolemError::OutOfRange, TEXT("BuyBookRange"),
-			LOCTEXT("ShopFar", "Walk to the witch Princess's shelf to buy."));
+		return FGolemResult::Failure(EGolemError::OutOfRange, TEXT("BuyBookRange"), FText::GetEmpty());
 	}
 	// The player pays, also for the book of an AI Golem they have switched to.
 	return Golem->GetKit()->TryBuyOffer(OfferIndex, Profile);
@@ -1413,5 +1474,3 @@ FGolemResult AGolemDreamGameMode::RequestActivateCard(APlayerController* Player,
 	}
 	return Golem->GetKit()->TryActivateCard(HoldSlot);
 }
-
-#undef LOCTEXT_NAMESPACE

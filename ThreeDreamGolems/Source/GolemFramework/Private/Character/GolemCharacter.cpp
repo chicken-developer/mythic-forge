@@ -71,6 +71,13 @@ AGolemCharacter::AGolemCharacter()
 	FacingMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	FacingMarker->SetRelativeLocation(FVector(42.0f, 0.0f, 45.0f));
 	FacingMarker->SetRelativeScale3D(FVector(0.42f, 0.18f, 0.18f));
+	IdentityDisc = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("IdentityDisc"));
+	IdentityDisc->SetupAttachment(GetRootComponent());
+	IdentityDisc->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	IdentityDisc->SetCastShadow(false);
+	IdentityDisc->bReceivesDecals = false;
+	IdentityDisc->SetRelativeLocation(FVector(0.0f, 0.0f, -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() + 2.0f));
+	IdentityDisc->SetRelativeScale3D(FVector(1.5f, 1.5f, 0.02f));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> BaseMaterial(
@@ -78,6 +85,7 @@ AGolemCharacter::AGolemCharacter()
 	if (CylinderMesh.Succeeded())
 	{
 		BodyMesh->SetStaticMesh(CylinderMesh.Object);
+		IdentityDisc->SetStaticMesh(CylinderMesh.Object);
 	}
 	if (CubeMesh.Succeeded())
 	{
@@ -87,6 +95,7 @@ AGolemCharacter::AGolemCharacter()
 	{
 		BodyMesh->SetMaterial(0, BaseMaterial.Object);
 		FacingMarker->SetMaterial(0, BaseMaterial.Object);
+		IdentityDisc->SetMaterial(0, BaseMaterial.Object);
 	}
 }
 
@@ -586,5 +595,6 @@ void AGolemCharacter::ApplyHeroPresentation()
 	{
 		BodyMaterial->SetVectorParameterValue(TEXT("Color"), HeroDefinition->GetBodyColor());
 		FacingMarker->SetMaterial(0, BodyMaterial);
+		IdentityDisc->SetMaterial(0, BodyMaterial);
 	}
 }
