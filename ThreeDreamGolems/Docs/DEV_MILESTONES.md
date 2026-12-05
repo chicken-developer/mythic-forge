@@ -335,6 +335,7 @@ Lượt test: `M3-a4` (22 test của `Golem.Text`, `Golem.UI`, `Golem.Dream`, `G
 **Lỗi đã biết, chưa sửa:**
 
 - **Chữ nổi trên các cột của bản khối xám thiếu vài chữ tiếng Việt** (ví dụ "MANH MỐI" hiện thiếu chữ "Ố"): font của chữ đặt trong thế giới không có đủ dấu. Chữ này là chữ tạm của bản khối xám; HUD ghi đúng tên cột khi đứng cạnh.
+- **Mở lại game giữa ngày thì được trả đủ giờ tự do** (có từ DEV_M1): `BeginMorning` luôn gọi `GolemWorldRules::BeginDay`, nên thoát rồi vào lại trong cùng một ngày sẽ có lại đủ giờ, có thể dùng để rèn nhiều lần. Đọc ra từ code, chưa có test tái hiện. Chủ dự án quyết định ngày 2026-12-06: để sau.
 
 **Chỗ làm khác hoặc tự chọn, cần chủ dự án xem:**
 
