@@ -128,6 +128,13 @@ public:
 	/** OutPlayRate slows or speeds the wind-up so a charged heavy attack lands after HeavyChargeSeconds. */
 	FGolemResult BeginAttack(FGameplayTag ActionTag, UGolemGameplayAbility* Ability,
 		UAnimMontage*& OutMontage, FName& OutSection, float& OutPlayRate);
+	/**
+	 * On the machine of a guest who controls this Golem: starts the animation of a light or heavy
+	 * attack the moment the button is pressed, ahead of the host (DEV_SPEC section 13: a client sees
+	 * its own attack at once). Only the picture: the host still runs the attack and decides its hits.
+	 * False when nothing was started, which is the case on the host and whenever the Golem cannot attack.
+	 */
+	bool PredictAttackPresentation(const FGameplayTag& InputTag);
 	void BufferAttackInput();
 	void EndAttack(UGolemGameplayAbility* Ability);
 	void BeginTraceWindow(FName WindowId, UAnimSequenceBase* Animation);
@@ -194,6 +201,7 @@ private:
 	bool PlaceColor(UGolemColorVoidComponent* Void);
 	void FireProjectile(float PowerScale, bool bAppliesColor, FGameplayTag ActionTag);
 	const FGolemAttackDefinition* GetCurrentAttack() const;
+	float GetAttackPlayRate(const FGameplayTag& ActionTag, const UAnimMontage* Montage, FName Section) const;
 	UPROPERTY(ReplicatedUsing = OnRep_ProfileId)
 	FPrimaryAssetId ProfileId;
 	UPROPERTY(ReplicatedUsing = OnRep_Snapshot)

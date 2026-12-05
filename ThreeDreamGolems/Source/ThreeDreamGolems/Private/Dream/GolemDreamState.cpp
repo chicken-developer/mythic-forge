@@ -82,6 +82,8 @@ void AGolemDreamPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AGolemDreamPlayerState, Notebook);
+	DOREPLIFETIME(AGolemDreamPlayerState, bProfileReady);
+	DOREPLIFETIME(AGolemDreamPlayerState, bStoneRewardLastNight);
 }
 
 void AGolemDreamPlayerState::SetNotebook(const FGolemNotebook& InNotebook)
@@ -98,6 +100,24 @@ void AGolemDreamPlayerState::RecordGuardian(const FGolemGuardianPlan& Guardian, 
 	if (HasAuthority())
 	{
 		Notebook.RecordGuardian(Guardian, PartsKnown, bDefeated);
+		ForceNetUpdate();
+	}
+}
+
+void AGolemDreamPlayerState::SetProfileReady(const bool bReady)
+{
+	if (HasAuthority() && bProfileReady != bReady)
+	{
+		bProfileReady = bReady;
+		ForceNetUpdate();
+	}
+}
+
+void AGolemDreamPlayerState::SetStoneRewardLastNight(const bool bClaimed)
+{
+	if (HasAuthority() && bStoneRewardLastNight != bClaimed)
+	{
+		bStoneRewardLastNight = bClaimed;
 		ForceNetUpdate();
 	}
 }

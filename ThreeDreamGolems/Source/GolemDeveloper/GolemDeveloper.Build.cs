@@ -14,7 +14,7 @@ public class GolemDeveloper : ModuleRules
 			"GolemAbilitySystem", "GameplayAbilities", "GameplayTasks", "GolemCombat",
 			"AnimationDataController", "AnimGraphRuntime", "AssetTools", "LevelSequence", "AIGraph",
 			"EnvironmentQueryEditor", "GolemItems", "GolemUI", "UMG", "CommonUI", "Slate", "SlateCore", "Json",
-			"RenderCore", "RHI", "GolemQuest", "GolemDialogue", "GolemWorld", "GolemSave"
+			"RenderCore", "RHI", "GolemQuest", "GolemDialogue", "GolemWorld", "GolemSave", "GolemOnline"
 		});
 	}
 }

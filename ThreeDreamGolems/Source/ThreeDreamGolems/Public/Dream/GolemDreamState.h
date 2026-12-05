@@ -7,6 +7,7 @@
 #include "Framework/GolemGameState.h"
 #include "PartyArena/GolemArenaCharacter.h"
 #include "Player/GolemPlayerState.h"
+#include "Saves/GolemSaveSubsystem.h"
 #include "Text/GolemText.h"
 #include "GolemDreamState.generated.h"
 
@@ -34,6 +35,10 @@ struct THREEDREAMGOLEMS_API FGolemDreamNight
 	/** Little Princess's hint of the morning. */
 	UPROPERTY(BlueprintReadOnly, Category = "Golem|Dream")
 	FName SuggestedDistrict;
+
+	/** The host's name for this night, new at every dream gate; empty by day. A guest's file names the night it left by it. */
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Dream")
+	FString NightKey;
 };
 
 DECLARE_MULTICAST_DELEGATE(FOnGolemDreamStateChanged);
@@ -107,9 +112,30 @@ public:
 	UGolemProfileComponent* GetProfile() const { return Profile; }
 	const FGolemNotebook& GetNotebook() const { return Notebook; }
 
+	/**
+	 * True once the host holds this player's own file: the host's from its disk, a guest's sent by
+	 * the guest after it entered. Until then the wallet is empty and nothing can be bought.
+	 */
+	bool IsProfileReady() const { return bProfileReady; }
+
+	/** The first-win reward of last night's district and difficulty was new for this player (DEV_SPEC section 14). */
+	bool GotStoneRewardLastNight() const { return bStoneRewardLastNight; }
+
 	/** Authority only. */
 	void SetNotebook(const FGolemNotebook& InNotebook);
 	void RecordGuardian(const FGolemGuardianPlan& Guardian, int32 PartsKnown, bool bDefeated);
+	void SetProfileReady(bool bReady);
+	void SetStoneRewardLastNight(bool bClaimed);
+
+	/** Authority only: who the session service says this player is, and the player's file as the host holds it. */
+	const FString& GetSessionPlayerId() const { return SessionPlayerId; }
+	void SetSessionPlayerId(const FString& InId) { SessionPlayerId = InId; }
+	const FGolemPlayerSaveData& GetSaveData() const { return SaveData; }
+	FGolemPlayerSaveData& GetMutableSaveData() { return SaveData; }
+
+	/** Authority only: DreamCoin of tonight this player was already paid elsewhere after leaving; taken off the night's payment. */
+	int32 GetNightCoinsPaidElsewhere() const { return NightCoinsPaidElsewhere; }
+	void SetNightCoinsPaidElsewhere(const int32 Coins) { NightCoinsPaidElsewhere = FMath::Max(Coins, 0); }
 
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Golem|Dream")
@@ -117,6 +143,16 @@ private:
 
 	UPROPERTY(Replicated)
 	FGolemNotebook Notebook;
+
+	UPROPERTY(Replicated)
+	bool bProfileReady = false;
+
+	UPROPERTY(Replicated)
+	bool bStoneRewardLastNight = false;
+
+	FString SessionPlayerId;
+	FGolemPlayerSaveData SaveData;
+	int32 NightCoinsPaidElsewhere = 0;
 };
 
 /** A Golem of the day and night loop: the arena Golem plus what it carries through a night. */

@@ -77,6 +77,9 @@ namespace GolemBootstrap
 	const TCHAR* ColorArenaGameModePath = TEXT("/Script/ThreeDreamGolems.GolemColorArenaGameMode");
 	const TCHAR* DreamMapPackageName = TEXT("/Game/Golem/Maps/Playables/L_M1_Market");
 	const TCHAR* DreamGameModePath = TEXT("/Script/ThreeDreamGolems.GolemDreamGameMode");
+	// Milestone 12: the map a player is on when in no room.
+	const TCHAR* FrontendMapPackageName = TEXT("/Game/Golem/Maps/Playables/L_Frontend");
+	const TCHAR* FrontendGameModePath = TEXT("/Script/ThreeDreamGolems.GolemFrontendGameMode");
 	constexpr double DreamHalfSize = 6200.0;
 	const TCHAR* FollowTreePackageName = TEXT("/Game/Golem/AI/ST_Golem_Follow");
 	const FName FoundationId(TEXT("Foundation"));
@@ -945,13 +948,14 @@ namespace GolemBootstrap
 
 	bool CreateMap(const int32 Milestone)
 	{
-		const bool bTraining = Milestone > 0;
+		const bool bFrontend = Milestone == 12;
+		const bool bTraining = Milestone > 0 && !bFrontend;
 		const bool bAbilityYard = Milestone == 2;
 		const bool bDream = Milestone == 11;
-		const bool bArena = Milestone >= 4 && !bDream;
+		const bool bArena = Milestone >= 4 && !bDream && !bFrontend;
 		const bool bColorArena = Milestone == 10;
-		const TCHAR* GameModePath = bDream ? DreamGameModePath : bColorArena ? ColorArenaGameModePath : bArena ? ArenaGameModePath
-			: (bAbilityYard ? AbilityGameModePath : (bTraining ? TrainingGameModePath : BootGameModePath));
+		const TCHAR* GameModePath = bFrontend ? FrontendGameModePath : bDream ? DreamGameModePath : bColorArena ? ColorArenaGameModePath
+			: bArena ? ArenaGameModePath : (bAbilityYard ? AbilityGameModePath : (bTraining ? TrainingGameModePath : BootGameModePath));
 		UClass* BootGameMode = LoadClass<AGameModeBase>(nullptr, GameModePath);
 		UStaticMesh* FloorMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 		if (BootGameMode == nullptr || FloorMesh == nullptr)
@@ -960,8 +964,8 @@ namespace GolemBootstrap
 			return false;
 		}
 
-		const FString PackageName(bDream ? DreamMapPackageName : bColorArena ? ColorArenaMapPackageName : bArena ? ArenaMapPackageName
-			: (bAbilityYard ? AbilityMapPackageName : (bTraining ? TrainingMapPackageName : MapPackageName)));
+		const FString PackageName(bFrontend ? FrontendMapPackageName : bDream ? DreamMapPackageName : bColorArena ? ColorArenaMapPackageName
+			: bArena ? ArenaMapPackageName : (bAbilityYard ? AbilityMapPackageName : (bTraining ? TrainingMapPackageName : MapPackageName)));
 		const bool bPackageExists = FPackageName::DoesPackageExist(PackageName);
 		UPackage* Package = bPackageExists
 			? LoadPackage(nullptr, *PackageName, LOAD_None)
@@ -1116,10 +1120,21 @@ int32 UGolemBootstrapCommandlet::Main(const FString& Params)
 {
 	int32 Milestone = 0;
 	FParse::Value(*Params, TEXT("Milestone="), Milestone);
-	if ((Milestone < 0 || Milestone > 4 || Milestone == 3) && Milestone != 10 && Milestone != 11)
+	if ((Milestone < 0 || Milestone > 4 || Milestone == 3) && Milestone != 10 && Milestone != 11 && Milestone != 12)
 	{
-		UE_LOG(LogGolemBootstrap, Error, TEXT("Supported bootstrap milestones are 0, 1, 2, 4, 10 (colour arena) and 11 (market district)."));
+		UE_LOG(LogGolemBootstrap, Error,
+			TEXT("Supported bootstrap milestones are 0, 1, 2, 4, 10 (colour arena), 11 (market district) and 12 (the map of the room screen)."));
 		return 3;
+	}
+	if (Milestone == 12)
+	{
+		// Only a map: a floor, light and the frontend game mode. It uses no definition of its own.
+		if (!GolemBootstrap::CreateMap(Milestone))
+		{
+			return 4;
+		}
+		UE_LOG(LogGolemBootstrap, Display, TEXT("Milestone 12 bootstrap complete: %s."), GolemBootstrap::FrontendMapPackageName);
+		return 0;
 	}
 	if (Milestone > 0)
 	{

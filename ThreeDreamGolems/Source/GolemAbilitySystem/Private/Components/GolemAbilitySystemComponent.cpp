@@ -16,6 +16,7 @@
 #include "Math/NumericLimits.h"
 #include "Net/UnrealNetwork.h"
 #include "Tags/GolemGameplayTags.h"
+#include "TimerManager.h"
 
 namespace
 {
@@ -131,6 +132,57 @@ void UGolemAbilitySystemComponent::RefreshReplicatedMontagePresentation()
 	}
 }
 
+bool UGolemAbilitySystemComponent::PredictMontage(UAnimMontage* Montage, const float PlayRate, const FName Section)
+{
+	if (Montage == nullptr || IsOwnerActorAuthoritative() || !AbilityActorInfo.IsValid() || !AbilityActorInfo->IsLocallyControlled()
+		|| PredictedMontage != nullptr || GetWorld() == nullptr || !FMath::IsFinite(PlayRate) || PlayRate <= 0.0f)
+	{
+		return false;
+	}
+	UAnimInstance* Animation = AbilityActorInfo->GetAnimInstance();
+	if (Animation == nullptr || !IsReadyForReplicatedMontage())
+	{
+		return false;
+	}
+	PlayInstanceAtPrediction = GetRepAnimMontageInfo().PlayInstanceId;
+	if (PlayMontageSimulated(Montage, PlayRate) <= 0.0f)
+	{
+		return false;
+	}
+	if (!Section.IsNone() && Montage->IsValidSectionName(Section))
+	{
+		Animation->Montage_JumpToSection(Section, Montage);
+	}
+	PredictedMontage = Montage;
+	bPredictionAdopted = false;
+	GetWorld()->GetTimerManager().SetTimer(PredictionTimer, this, &ThisClass::HandlePredictionTimeout, PredictionConfirmSeconds, false);
+	return true;
+}
+
+void UGolemAbilitySystemComponent::HandlePredictionTimeout()
+{
+	// The host did not start the action (it was refused, or the request was lost): take the local montage back.
+	if (PredictedMontage != nullptr && !bPredictionAdopted)
+	{
+		UAnimInstance* Animation = AbilityActorInfo.IsValid() ? AbilityActorInfo->GetAnimInstance() : nullptr;
+		if (Animation != nullptr && !Animation->Montage_GetIsStopped(PredictedMontage))
+		{
+			Animation->Montage_Stop(0.15f, PredictedMontage);
+		}
+		EndMontagePrediction();
+	}
+}
+
+void UGolemAbilitySystemComponent::EndMontagePrediction()
+{
+	PredictedMontage = nullptr;
+	bPredictionAdopted = false;
+	if (GetWorld() != nullptr)
+	{
+		GetWorld()->GetTimerManager().ClearTimer(PredictionTimer);
+	}
+}
+
 void UGolemAbilitySystemComponent::OnRep_ReplicatedAnimMontage()
 {
 	// UE skips locally controlled montage replication because predicted abilities normally play it locally.
@@ -157,6 +209,37 @@ void UGolemAbilitySystemComponent::OnRep_ReplicatedAnimMontage()
 	bPendingMontageRep = false;
 	const FGameplayAbilityRepAnimMontage& Replicated = GetRepAnimMontageInfo();
 	const float PlayRate = Replicated.bSkipPlayRate ? 1.0f : Replicated.PlayRate;
+	if (PredictedMontage != nullptr)
+	{
+		const UAnimSequenceBase* PredictedAnimation = PredictedMontage->IsDynamicMontage()
+			? PredictedMontage->GetFirstAnimReference() : PredictedMontage.Get();
+		const bool bSameAnimation = Replicated.Animation != nullptr && Replicated.Animation == PredictedAnimation;
+		if (!bPredictionAdopted)
+		{
+			if (Replicated.Animation == nullptr || Replicated.IsStopped || Replicated.PlayInstanceId == PlayInstanceAtPrediction)
+			{
+				// Still the host's state from before the player pressed: the answer is on its way.
+				return;
+			}
+			if (bSameAnimation)
+			{
+				// The host started what was predicted: the local montage simply goes on.
+				bPredictionAdopted = true;
+				LocalAnimMontageInfo.PlayInstanceId = Replicated.PlayInstanceId;
+				GetWorld()->GetTimerManager().ClearTimer(PredictionTimer);
+			}
+			else
+			{
+				// The host started something else; it is shown as the host has it.
+				EndMontagePrediction();
+			}
+		}
+		else if (!bSameAnimation || Replicated.IsStopped || Replicated.PlayInstanceId != LocalAnimMontageInfo.PlayInstanceId)
+		{
+			// The predicted action is over on the host.
+			EndMontagePrediction();
+		}
+	}
 	if (Replicated.Animation == nullptr)
 	{
 		if (LocalAnimMontageInfo.AnimMontage != nullptr)
@@ -219,7 +302,10 @@ void UGolemAbilitySystemComponent::OnRep_ReplicatedAnimMontage()
 	{
 		const float CurrentPosition = Animation->Montage_GetPosition(Montage);
 		const float DesiredPosition = FMath::Clamp(Replicated.Position, 0.0f, Montage->GetPlayLength());
-		if (FMath::Abs(DesiredPosition - CurrentPosition) > 0.1f)
+		// A montage the owner started ahead of the host runs ahead of it by the delay of the connection; that lead is kept.
+		const bool bPredictedLead = bPredictionAdopted && PredictedMontage == Montage && CurrentPosition >= DesiredPosition
+			&& CurrentPosition - DesiredPosition <= PredictionLeadSeconds;
+		if (!bPredictedLead && FMath::Abs(DesiredPosition - CurrentPosition) > 0.1f)
 		{
 			if (FAnimMontageInstance* Instance = Animation->GetActiveInstanceForMontage(Montage);
 				Instance != nullptr && DesiredPosition > CurrentPosition && PlayRate > KINDA_SMALL_NUMBER)

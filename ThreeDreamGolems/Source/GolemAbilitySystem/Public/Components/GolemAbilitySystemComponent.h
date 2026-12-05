@@ -72,6 +72,20 @@ public:
 	int32 GetOwnedGrantCount() const;
 	void HandleControllerChanged();
 	void RefreshReplicatedMontagePresentation();
+
+	/**
+	 * On the machine of the player who controls this actor, when that machine is not the host: starts
+	 * a montage at once, ahead of the host's answer, so the player sees their own action without the
+	 * delay of the connection. It is presentation only: the host still decides whether the action
+	 * happens and what it hits. When the host starts the same montage the local one is kept as it is;
+	 * when the host does not answer in time, or starts something else, the local one is dropped.
+	 */
+	bool PredictMontage(UAnimMontage* Montage, float PlayRate, FName Section);
+	bool HasPredictedMontage() const { return PredictedMontage != nullptr; }
+
+	/** How long a predicted montage waits for the host before it is dropped, and how far it may run ahead of the host. */
+	static constexpr float PredictionConfirmSeconds = 0.6f;
+	static constexpr float PredictionLeadSeconds = 0.35f;
 	virtual void ClearActorInfo() override;
 	FGolemResult RequestAbilityInput(const FGameplayTag& InputTag, bool bPressed, AActor* Target = nullptr);
 	AActor* FindAbilityTarget(const FGameplayTag& InputTag) const;
@@ -111,6 +125,14 @@ protected:
 
 private:
 	FGolemResult ApplyAttributeDefaults(float HealthFraction = 1.0f);
+	void HandlePredictionTimeout();
+	void EndMontagePrediction();
+
+	UPROPERTY(Transient)
+	TObjectPtr<UAnimMontage> PredictedMontage;
+	FTimerHandle PredictionTimer;
+	uint8 PlayInstanceAtPrediction = 0;
+	bool bPredictionAdopted = false;
 	static void RegisterNativeGameplayCues();
 	UFUNCTION()
 	void OnRep_OwnedGrantCount();

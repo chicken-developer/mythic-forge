@@ -21,7 +21,10 @@
 #include "HAL/IConsoleManager.h"
 #include "Misc/DateTime.h"
 #include "Party/GolemPartyState.h"
+#include "Kismet/GameplayStatics.h"
 #include "Princess/GolemLittlePrincess.h"
+#include "Session/GolemSessionSubsystem.h"
+#include "Settings/GolemSettings.h"
 #include "Sites/GolemArenaVolume.h"
 #include "Sites/GolemDistrictActor.h"
 #include "Sites/GolemWorldPoint.h"
@@ -37,10 +40,6 @@ DEFINE_LOG_CATEGORY_STATIC(LogGolemDream, Log, All);
 
 namespace
 {
-	/** Separate profiles and automated tests name their own save files. */
-	TAutoConsoleVariable<FString> CVarGolemSaveSlot(TEXT("golem.SaveSlot"), TEXT("Golem"),
-		TEXT("Prefix of the two save files of the day and night loop."));
-
 	/** 0 takes a seed from the clock when a new world is made. */
 	TAutoConsoleVariable<int32> CVarGolemWorldSeed(TEXT("golem.WorldSeed"), 0,
 		TEXT("World seed used when no world save exists; 0 picks one."));
@@ -268,7 +267,7 @@ void AGolemDreamGameMode::LoadWorld()
 		DreamInitializationResult = FGolemResult::Failure(EGolemError::InvalidState, TEXT("SaveSubsystem"), FText::GetEmpty());
 		return;
 	}
-	Saves->SetSlotPrefix(CVarGolemSaveSlot.GetValueOnGameThread());
+	Saves->SetSlotPrefix(UGolemSaveSubsystem::ResolveSlotPrefix(GetWorld()));
 	const FGolemResult Loaded = Saves->LoadWorld(Progress);
 	if (Loaded.Error == EGolemError::NotFound)
 	{
@@ -294,19 +293,17 @@ void AGolemDreamGameMode::LoadPlayerProfile(APlayerController* Player)
 	UGolemSaveSubsystem* Saves = GetGameInstance() != nullptr ? GetGameInstance()->GetSubsystem<UGolemSaveSubsystem>() : nullptr;
 	if (PlayerState == nullptr || Saves == nullptr || !Player->IsLocalController())
 	{
-		// A guest's own file lives on the guest's machine; carrying it into the room comes with the M2 session work.
+		// A guest's own file lives on the guest's machine: the guest's controller sends it (AcceptPlayerSave).
 		return;
 	}
-	Saves->SetSlotPrefix(CVarGolemSaveSlot.GetValueOnGameThread());
+	Saves->SetSlotPrefix(UGolemSaveSubsystem::ResolveSlotPrefix(GetWorld()));
 	FGolemPlayerSaveData Data;
 	const FGolemResult Loaded = Saves->LoadPlayer(Data);
-	if (Loaded.IsSuccess())
+	if (Loaded.IsSuccess() || Loaded.Error == EGolemError::NotFound)
 	{
-		HostSave = Data;
-		PlayerState->GetProfile()->SetProfile(Data.Profile);
-		PlayerState->SetNotebook(Data.Notebook);
+		AcceptPlayerSave(Player, Loaded.IsSuccess() ? Data : FGolemPlayerSaveData());
 	}
-	else if (Loaded.Error != EGolemError::NotFound)
+	else
 	{
 		DreamInitializationResult = Loaded;
 		bDreamReady = false;
@@ -314,10 +311,120 @@ void AGolemDreamGameMode::LoadPlayerProfile(APlayerController* Player)
 	}
 }
 
+FString AGolemDreamGameMode::InitNewPlayer(APlayerController* NewPlayerController, const FUniqueNetIdRepl& UniqueId,
+	const FString& Options, const FString& Portal)
+{
+	const FString Error = Super::InitNewPlayer(NewPlayerController, UniqueId, Options, Portal);
+	if (Error.IsEmpty())
+	{
+		LoginPlayerIds.Add(NewPlayerController, UGameplayStatics::ParseOption(Options, TEXT("GolemPlayer")).Left(64));
+	}
+	return Error;
+}
+
 void AGolemDreamGameMode::PostLogin(APlayerController* NewPlayer)
 {
 	Super::PostLogin(NewPlayer);
+	if (AGolemDreamPlayerState* PlayerState = IsValid(NewPlayer) ? NewPlayer->GetPlayerState<AGolemDreamPlayerState>() : nullptr)
+	{
+		PlayerState->SetSessionPlayerId(LoginPlayerIds.FindRef(NewPlayer));
+	}
+	LoginPlayerIds.Remove(NewPlayer);
 	LoadPlayerProfile(NewPlayer);
+	PublishRoom();
+}
+
+void AGolemDreamGameMode::Logout(AController* Exiting)
+{
+	LoginPlayerIds.Remove(Cast<APlayerController>(Exiting));
+	const AGolemDreamPlayerState* Leaver = Exiting != nullptr ? Exiting->GetPlayerState<AGolemDreamPlayerState>() : nullptr;
+	if (Leaver != nullptr && Progress.bNightInProgress && !Leaver->GetSessionPlayerId().IsEmpty() && !Exiting->IsLocalController())
+	{
+		// What the guest's file says they are still owed for tonight; needed if they are back before the night ends.
+		NightLeavers.Add(Leaver->GetSessionPlayerId(), GetNightCoinsSoFar());
+	}
+	// The base class hands the Golem to an AI controller as it is: its health, books and cards stay on it.
+	Super::Logout(Exiting);
+	if (GetWorld() != nullptr && !GetWorld()->bIsTearingDown)
+	{
+		PublishRoom();
+	}
+}
+
+FGolemResult AGolemDreamGameMode::AcceptPlayerSave(APlayerController* Player, const FGolemPlayerSaveData& InData)
+{
+	AGolemDreamPlayerState* PlayerState = IsValid(Player) ? Player->GetPlayerState<AGolemDreamPlayerState>() : nullptr;
+	if (!HasAuthority() || PlayerState == nullptr)
+	{
+		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("PlayerSave"), FText::GetEmpty());
+	}
+	if (PlayerState->IsProfileReady())
+	{
+		return FGolemResult::Failure(EGolemError::Conflict, TEXT("PlayerSaveTwice"), FText::GetEmpty());
+	}
+	FGolemPlayerSaveData Data = InData;
+	const FGolemResult Valid = GolemSaveRules::ValidatePlayer(Data);
+	if (!Valid.IsSuccess())
+	{
+		UE_LOG(LogGolemDream, Warning, TEXT("A player's file was refused [%s]."), *Valid.Context.ToString());
+		return Valid;
+	}
+	// A night this player left earlier is paid now, unless it is tonight's: then the end of the night pays.
+	const bool bStillPendingTonight = Data.PendingNight.IsSet() && !Night.NightKey.IsEmpty() && Data.PendingNight.NightKey == Night.NightKey;
+	const int32 Settled = GolemSaveRules::SettlePendingNight(Data, Night.NightKey);
+	int32 OwedAtLeaving = 0;
+	if (NightLeavers.RemoveAndCopyValue(PlayerState->GetSessionPlayerId(), OwedAtLeaving))
+	{
+		// Back in the night they left: whatever was paid for it elsewhere in between comes off the night's payment.
+		PlayerState->SetNightCoinsPaidElsewhere(OwedAtLeaving - GolemSaveRules::NightPayout(OwedAtLeaving, OwedAtLeaving, bStillPendingTonight));
+	}
+	PlayerState->GetProfile()->SetProfile(Data.Profile);
+	PlayerState->SetNotebook(Data.Notebook);
+	PlayerState->GetMutableSaveData() = Data;
+	PlayerState->SetProfileReady(true);
+	UE_LOG(LogGolemDream, Display, TEXT("Player file accepted (%s): %d DreamCoin, %d paid for a night left earlier."),
+		Player->IsLocalController() ? TEXT("host") : TEXT("guest"), Data.Profile.Wallet.DreamCoin, Settled);
+	if (bDreamReady && GetPartyState() != nullptr)
+	{
+		// The weapon tiers of the player's own file count for the Golem they control.
+		ApplyWeaponStats();
+	}
+	return FGolemResult::Success();
+}
+
+int32 AGolemDreamGameMode::GetNightCoinsSoFar() const
+{
+	return Progress.bNightInProgress && Economy != nullptr
+		? GolemEconomyRules::NightCoinsPerGolem(Economy->GetCoinSources(), Progress.NightEarnings.bGatePassed,
+			Progress.NightEarnings.ArenasCleared, false, Progress.NightEarnings.Difficulty)
+		: 0;
+}
+
+void AGolemDreamGameMode::PublishRoom()
+{
+	UGolemSessionSubsystem* Sessions = GetGameInstance() != nullptr ? GetGameInstance()->GetSubsystem<UGolemSessionSubsystem>() : nullptr;
+	const AGolemDreamGameState* State = GetDreamState();
+	if (Sessions == nullptr || Sessions->GetRole() != EGolemSessionRole::Host || State == nullptr || GetPartyState() == nullptr)
+	{
+		return;
+	}
+	int32 FreeGolems = 0;
+	for (const FGolemRosterEntry& Entry : GetPartyState()->GetRoster())
+	{
+		if (Entry.OwnerKind != EGolemControllerOwner::Human)
+		{
+			FreeGolems |= 1 << Entry.Slot;
+		}
+	}
+	const EGolemGamePhase Phase = State->GetPhase().Phase;
+	TMap<FName, FString> Attributes;
+	Attributes.Add(GolemSessionKeys::Day, FString::FromInt(State->GetPhase().DayNumber));
+	Attributes.Add(GolemSessionKeys::Phase, StaticEnum<EGolemGamePhase>()->GetNameStringByValue(static_cast<int64>(Phase)));
+	Attributes.Add(GolemSessionKeys::District, (Night.DistrictId.IsNone() ? Night.SuggestedDistrict : Night.DistrictId).ToString());
+	Attributes.Add(GolemSessionKeys::Difficulty, FString::FromInt(Night.Difficulty));
+	Attributes.Add(GolemSessionKeys::FreeGolems, FString::FromInt(FreeGolems));
+	Attributes.Add(GolemSessionKeys::Joinable, bRoomForming || GolemPhaseFlow::AllowsJoin(Phase) ? TEXT("1") : TEXT("0"));
+	Sessions->PublishRoom(Attributes, UGolemSettings::CanonicalPartySize - GetPartyState()->GetHumanCount());
 }
 
 void AGolemDreamGameMode::BeginPlay()
@@ -374,6 +481,7 @@ void AGolemDreamGameMode::CommitPhase(const FGolemPhaseSnapshot& NewPhase)
 	}
 	UE_LOG(LogGolemDream, Display, TEXT("Phase %d, day %d, arena %d."), static_cast<int32>(NewPhase.Phase), NewPhase.DayNumber,
 		NewPhase.ArenaIndex);
+	PublishRoom();
 }
 
 bool AGolemDreamGameMode::AdvancePhase(const double Now)
@@ -481,20 +589,37 @@ void AGolemDreamGameMode::SaveAll()
 	{
 		UE_LOG(LogGolemDream, Error, TEXT("World save failed [%s]."), *World.Context.ToString());
 	}
+	// Every player's file is written at the same moments (DEV_SPEC section 14): the host's here, a guest's on the guest's machine.
+	const int32 CoinsIfLeavingNow = GetNightCoinsSoFar();
 	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
-		const AGolemDreamPlayerState* PlayerState = It->IsValid() && (*It)->IsLocalController()
-			? (*It)->GetPlayerState<AGolemDreamPlayerState>() : nullptr;
-		if (PlayerState != nullptr)
+		AGolemDreamPlayerState* PlayerState = It->IsValid() ? (*It)->GetPlayerState<AGolemDreamPlayerState>() : nullptr;
+		if (PlayerState == nullptr || !PlayerState->IsProfileReady())
 		{
-			HostSave.Profile = PlayerState->GetProfile()->GetProfile();
-			HostSave.Notebook = PlayerState->GetNotebook();
-			const FGolemResult Player = Saves->SavePlayer(HostSave);
+			continue;
+		}
+		const bool bLocal = (*It)->IsLocalController();
+		FGolemPlayerSaveData& Data = PlayerState->GetMutableSaveData();
+		Data.Profile = PlayerState->GetProfile()->GetProfile();
+		Data.Notebook = PlayerState->GetNotebook();
+		// What a guest who leaves now still gets for this night. The host's own cut night is known from the world save.
+		Data.PendingNight = FGolemPendingNight();
+		if (!bLocal && Progress.bNightInProgress && !Night.NightKey.IsEmpty())
+		{
+			Data.PendingNight.NightKey = Night.NightKey;
+			Data.PendingNight.Coins = CoinsIfLeavingNow;
+		}
+		if (bLocal)
+		{
+			const FGolemResult Player = Saves->SavePlayer(Data);
 			if (!Player.IsSuccess())
 			{
 				UE_LOG(LogGolemDream, Error, TEXT("Player save failed [%s]."), *Player.Context.ToString());
 			}
-			break;
+		}
+		else if (AGolemDreamPlayerController* Guest = Cast<AGolemDreamPlayerController>(It->Get()))
+		{
+			Guest->ClientStorePlayerSave(Data);
 		}
 	}
 }
@@ -655,6 +780,7 @@ FGolemResult AGolemDreamGameMode::BeginDreamGate(const FName DistrictId, const d
 		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("DreamGate"), FText::GetEmpty());
 	}
 	Night.DistrictId = DistrictId;
+	Night.NightKey = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 	// Only difficulty 1 has data in this milestone; the host's choice among unlocked ones comes with M3.
 	Night.Difficulty = 1;
 	const int32 Seed = GolemNightPlan::NightSeed(Progress.WorldSeed, Progress.DayNumber, DistrictId);
@@ -1189,6 +1315,18 @@ void AGolemDreamGameMode::FinishNight(const bool bWon, const bool bInterrupted, 
 			Profile->Earn(Result.CoinsPerGolem, TEXT("NightReward"));
 		}
 	}
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		// A guest who left tonight, was paid for it elsewhere and came back gets only the rest.
+		AGolemDreamPlayerState* PlayerState = It->IsValid() ? (*It)->GetPlayerState<AGolemDreamPlayerState>() : nullptr;
+		if (PlayerState != nullptr && PlayerState->GetNightCoinsPaidElsewhere() > 0)
+		{
+			PlayerState->GetProfile()->TrySpend(FMath::Min(PlayerState->GetNightCoinsPaidElsewhere(), PlayerState->GetProfile()->GetDreamCoin()),
+				TEXT("NightPaidElsewhere"));
+			PlayerState->SetNightCoinsPaidElsewhere(0);
+		}
+	}
+	NightLeavers.Reset();
 	FGolemNightChange Change;
 	if (GolemWorldRules::ApplyNightResult(Progress, Earnings.DistrictId, bWon, Earnings.Difficulty, WorldRules->GetDistrictOrder(), Change).IsSuccess())
 	{
@@ -1219,6 +1357,10 @@ void AGolemDreamGameMode::FinishNight(const bool bWon, const bool bInterrupted, 
 			// Unlock conditions later tarot cards and books name in their rows.
 			PlayerState->GetProfile()->UnlockTarot(FName(*FString::Printf(TEXT("FirstWin_%s"), *Earnings.DistrictId.ToString())));
 		}
+		// The first-win reward is the player's, in whoever's world they win it, once for a district and difficulty.
+		// The dream stone itself arrives with the content milestone; the claim is recorded already.
+		PlayerState->SetStoneRewardLastNight(bWon && !bInterrupted && PlayerState->IsProfileReady()
+			&& GolemSaveRules::TryClaimStoneReward(PlayerState->GetMutableSaveData(), Earnings.DistrictId, Earnings.Difficulty));
 	}
 	// Waking takes everything of the dream: Xenons, barriers, books, cards.
 	ClearEncounter();
@@ -1338,6 +1480,11 @@ FGolemResult AGolemDreamGameMode::InteractDay(APlayerController* Player, AGolemW
 		{
 			return FGolemResult::Failure(EGolemError::InvalidState, TEXT("Forge"), FText::GetEmpty());
 		}
+		const AGolemDreamPlayerState* Payer = Player->GetPlayerState<AGolemDreamPlayerState>();
+		if (Payer == nullptr || !Payer->IsProfileReady())
+		{
+			return FGolemResult::Failure(EGolemError::InvalidState, TEXT("ProfileNotReady"), FText::GetEmpty());
+		}
 		// The forge's own day function decides what a faded district does to it; the data shape is there,
 		// the functions themselves are an open design point (DEV_SPEC section 18, point 1).
 		const bool bForgeFunction = District->GetDayFunction().DayFunction == FName(TEXT("Forge"));
@@ -1438,6 +1585,11 @@ FGolemResult AGolemDreamGameMode::RequestBuyBook(APlayerController* Player, cons
 	if (!HasAuthority() || !bDreamReady || State == nullptr || Golem == nullptr || Profile == nullptr)
 	{
 		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("BuyBook"), FText::GetEmpty());
+	}
+	const AGolemDreamPlayerState* Payer = Player->GetPlayerState<AGolemDreamPlayerState>();
+	if (Payer == nullptr || !Payer->IsProfileReady())
+	{
+		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("ProfileNotReady"), FText::GetEmpty());
 	}
 	const EGolemGamePhase Phase = State->GetPhase().Phase;
 	if (Phase != EGolemGamePhase::DreamHall && Phase != EGolemGamePhase::RestPoint)

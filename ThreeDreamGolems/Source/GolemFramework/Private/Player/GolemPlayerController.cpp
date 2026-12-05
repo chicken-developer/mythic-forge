@@ -62,6 +62,18 @@ void AGolemPlayerController::RequestAbilityInput(const FGameplayTag& InputTag, b
 	ServerRequestAbilityInput(InputTag, bPressed, Golem != nullptr ? Golem->GetGolemEntityId() : FGolemEntityId());
 }
 
+void AGolemPlayerController::PressAbilityInput(const FGameplayTag& InputTag)
+{
+	if (!HasAuthority() && IsLocalController())
+	{
+		if (AGolemCharacter* Golem = GetControlledGolem())
+		{
+			Golem->GetCombatComponent()->PredictAttackPresentation(InputTag);
+		}
+	}
+	RequestAbilityInput(InputTag, true);
+}
+
 void AGolemPlayerController::RequestInteract()
 {
 	const AGolemCharacter* Golem = GetControlledGolem();
@@ -620,7 +632,7 @@ void AGolemPlayerController::HandleAbilityPressed(FGameplayTag InputTag)
 		RequestAbilityInput(InputTag, !GetControlledGolem()->GetCombatComponent()->GetSnapshot().bBlocking);
 		return;
 	}
-	RequestAbilityInput(InputTag, true);
+	PressAbilityInput(InputTag);
 }
 
 void AGolemPlayerController::HandleAbilityReleased(FGameplayTag InputTag)

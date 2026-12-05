@@ -1,6 +1,8 @@
 #include "Dream/GolemDreamPlayerController.h"
 
 #include "Dream/GolemDreamGameMode.h"
+#include "Dream/GolemDreamState.h"
+#include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
@@ -28,6 +30,71 @@ void AGolemDreamPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 	InstallDreamMappings();
+	SubmitPlayerSaveIfNeeded();
+}
+
+void AGolemDreamPlayerController::OnRep_PlayerState()
+{
+	Super::OnRep_PlayerState();
+	SubmitPlayerSaveIfNeeded();
+}
+
+void AGolemDreamPlayerController::SubmitPlayerSaveIfNeeded()
+{
+	// The host reads its own file itself; this is the guest's side.
+	if (bSaveSubmitted || HasAuthority() || !IsLocalController() || PlayerState == nullptr || GetGameInstance() == nullptr)
+	{
+		return;
+	}
+	UGolemSaveSubsystem* Saves = GetGameInstance()->GetSubsystem<UGolemSaveSubsystem>();
+	if (Saves == nullptr)
+	{
+		return;
+	}
+	Saves->SetSlotPrefix(UGolemSaveSubsystem::ResolveSlotPrefix(GetWorld()));
+	FGolemPlayerSaveData Data;
+	const FGolemResult Loaded = Saves->LoadPlayer(Data);
+	if (!Loaded.IsSuccess() && Loaded.Error != EGolemError::NotFound)
+	{
+		// A file that cannot be read is left alone: the guest plays this room with an empty wallet and nothing is written over it.
+		LastDreamResult = FGolemResult::Failure(Loaded.Error, TEXT("PlayerSaveUnreadable"), FText::GetEmpty());
+		OnCommandResult.Broadcast(LastDreamResult);
+		bSaveSubmitted = true;
+		return;
+	}
+	bSaveSubmitted = true;
+	ServerSubmitPlayerSave(Loaded.IsSuccess() ? Data : FGolemPlayerSaveData());
+}
+
+void AGolemDreamPlayerController::ServerSubmitPlayerSave_Implementation(const FGolemPlayerSaveData Data)
+{
+	AGolemDreamGameMode* Mode = GetWorld() != nullptr ? GetWorld()->GetAuthGameMode<AGolemDreamGameMode>() : nullptr;
+	const FGolemResult Result = Mode != nullptr ? Mode->AcceptPlayerSave(this, Data)
+		: FGolemResult::Failure(EGolemError::InvalidState, TEXT("PlayerSave"), FText::GetEmpty());
+	if (!Result.IsSuccess())
+	{
+		ClientReceiveDreamResult(Result);
+	}
+}
+
+void AGolemDreamPlayerController::ClientStorePlayerSave_Implementation(const FGolemPlayerSaveData Data)
+{
+	UGolemSaveSubsystem* Saves = GetGameInstance() != nullptr ? GetGameInstance()->GetSubsystem<UGolemSaveSubsystem>() : nullptr;
+	if (Saves == nullptr || HasAuthority())
+	{
+		return;
+	}
+	Saves->SetSlotPrefix(UGolemSaveSubsystem::ResolveSlotPrefix(GetWorld()));
+	const FGolemResult Written = Saves->SavePlayer(Data);
+	if (Written.IsSuccess())
+	{
+		++StoredSaveCount;
+	}
+	else
+	{
+		LastDreamResult = FGolemResult::Failure(Written.Error, TEXT("PlayerSaveWrite"), FText::GetEmpty());
+		OnCommandResult.Broadcast(LastDreamResult);
+	}
 }
 
 void AGolemDreamPlayerController::InstallDreamMappings()

@@ -500,13 +500,8 @@ FGolemResult UGolemCombatComponent::BeginAttack(FGameplayTag ActionTag, UGolemGa
 		OutSection = Attacks[Index].SectionName;
 		bProjectileFired = false;
 		bChargeRateActive = false;
-		const float AuthoredWindup = GolemTraceWindowDelay(OutMontage, OutSection);
-		if (ActionTag == GolemGameplayTags::Ability_Combat_Heavy && HeroMoves.HeavyChargeSeconds > 0.0f && AuthoredWindup > 0.0f)
-		{
-			// Stretch only the wind-up: the swing itself returns to normal speed when the trace window opens.
-			OutPlayRate = FMath::Clamp(AuthoredWindup / HeroMoves.HeavyChargeSeconds, 0.05f, 10.0f);
-			bChargeRateActive = !FMath::IsNearlyEqual(OutPlayRate, 1.0f);
-		}
+		OutPlayRate = GetAttackPlayRate(ActionTag, OutMontage, OutSection);
+		bChargeRateActive = !FMath::IsNearlyEqual(OutPlayRate, 1.0f);
 		if (ColorIntent.IsValid() && Attacks[Index].bAppliesColor)
 		{
 			const FVector Direction = ColorIntent->GetComponentLocation() - GetOwner()->GetActorLocation();
@@ -521,6 +516,39 @@ FGolemResult UGolemCombatComponent::BeginAttack(FGameplayTag ActionTag, UGolemGa
 		return FGolemResult::Success();
 	}
 	return GolemCombatFailure(EGolemError::NotFound, TEXT("AttackDefinition"));
+}
+
+float UGolemCombatComponent::GetAttackPlayRate(const FGameplayTag& ActionTag, const UAnimMontage* Montage, const FName Section) const
+{
+	const float AuthoredWindup = GolemTraceWindowDelay(Montage, Section);
+	if (ActionTag == GolemGameplayTags::Ability_Combat_Heavy && HeroMoves.HeavyChargeSeconds > 0.0f && AuthoredWindup > 0.0f)
+	{
+		// Stretch only the wind-up: the swing itself returns to normal speed when the trace window opens.
+		return FMath::Clamp(AuthoredWindup / HeroMoves.HeavyChargeSeconds, 0.05f, 10.0f);
+	}
+	return 1.0f;
+}
+
+bool UGolemCombatComponent::PredictAttackPresentation(const FGameplayTag& InputTag)
+{
+	const FGameplayTag ActionTag = InputTag == GolemGameplayTags::Input_Combat_Primary ? GolemGameplayTags::Ability_Combat_Primary
+		: InputTag == GolemGameplayTags::Input_Combat_Heavy ? GolemGameplayTags::Ability_Combat_Heavy : FGameplayTag();
+	if (!ActionTag.IsValid() || GetOwner() == nullptr || GetOwner()->HasAuthority() || Profile == nullptr || !AbilitySystem.IsValid()
+		|| Snapshot.bAttacking || Snapshot.bDodging || Snapshot.bBlocking
+		|| !AbilitySystem->HasMatchingGameplayTag(GolemGameplayTags::State_Life_Alive)
+		|| AbilitySystem->HasMatchingGameplayTag(GolemGameplayTags::State_Combat_Staggered))
+	{
+		return false;
+	}
+	for (const FGolemAttackDefinition& Attack : Profile->GetAttacks())
+	{
+		if (Attack.ActionTag == ActionTag)
+		{
+			UAnimMontage* Montage = Attack.Montage.LoadSynchronous();
+			return AbilitySystem->PredictMontage(Montage, GetAttackPlayRate(ActionTag, Montage, Attack.SectionName), Attack.SectionName);
+		}
+	}
+	return false;
 }
 
 const FGolemAttackDefinition* UGolemCombatComponent::GetCurrentAttack() const

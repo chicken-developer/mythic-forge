@@ -52,7 +52,10 @@ public:
 	AGolemDreamGameMode();
 
 	virtual void InitGameState() override;
+	virtual FString InitNewPlayer(APlayerController* NewPlayerController, const FUniqueNetIdRepl& UniqueId,
+		const FString& Options, const FString& Portal = TEXT("")) override;
 	virtual void PostLogin(APlayerController* NewPlayer) override;
+	virtual void Logout(AController* Exiting) override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual FGolemResult TryInteract(APlayerController* Player) override;
 	virtual FGolemResult TryRestartDrill(APlayerController* Player) override;
@@ -61,6 +64,18 @@ public:
 	FGolemResult RequestBuyBook(APlayerController* Player, int32 OfferIndex);
 	FGolemResult RequestUseBook(APlayerController* Player, int32 BagSlot);
 	FGolemResult RequestActivateCard(APlayerController* Player, int32 HoldSlot);
+
+	/**
+	 * The host takes a player's own file: its own from disk, a guest's as the guest sent it. What a
+	 * night the player left earlier still owes is paid first. Once per stay in the room.
+	 */
+	FGolemResult AcceptPlayerSave(APlayerController* Player, const FGolemPlayerSaveData& Data);
+
+	/** DreamCoin each Golem has earned so far tonight: what a guest who leaves now still gets. 0 by day. */
+	int32 GetNightCoinsSoFar() const;
+
+	/** Tells the session service what a player who looks for rooms reads about this one. */
+	void PublishRoom();
 
 	/** One step of the flow at host time Now. The tick calls it. */
 	void StepFlow(double Now);
@@ -159,8 +174,11 @@ private:
 
 	FGolemWorldProgress Progress;
 
-	/** The host's player file as loaded, so parts this milestone does not touch are written back unchanged. */
-	FGolemPlayerSaveData HostSave;
+	/** Who the session service says a player is, from the options of their login, until their player state exists. */
+	TMap<TWeakObjectPtr<APlayerController>, FString> LoginPlayerIds;
+
+	/** Players who left during tonight's dream, by their session id, with the DreamCoin they were owed at that moment. */
+	TMap<FString, int32> NightLeavers;
 	FGolemDreamNight Night;
 	FGolemWipeTracker WipeTracker;
 	FGolemResult DreamInitializationResult;

@@ -34,6 +34,12 @@ public:
 	void RequestSwitchGolem(int32 DesiredSlot);
 	void RequestRestartDrill();
 	void RequestAbilityInput(const FGameplayTag& InputTag, bool bPressed);
+
+	/**
+	 * What a pressed action button does: on a guest's machine the attack's animation starts at once,
+	 * and in every case the request goes to the host. Input calls it; tests call it too.
+	 */
+	void PressAbilityInput(const FGameplayTag& InputTag);
 	void RequestInteract();
 	void ResetControlInput();
 	void SetLocalInputPreferences(float Sensitivity, bool bInvertY, bool bToggleBlock);

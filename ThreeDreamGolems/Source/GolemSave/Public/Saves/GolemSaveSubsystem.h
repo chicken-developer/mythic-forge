@@ -32,6 +32,27 @@ struct GOLEMSAVE_API FGolemStoneReward
 	int32 Difficulty = 1;
 };
 
+/**
+ * What a guest still has to receive for a night they left before its end (DEV_SPEC section 13: a
+ * guest who leaves gets the DreamCoin up to the last arena passed). The host writes it into the
+ * guest's file at every save of a night; it is paid out the next time the file is used anywhere
+ * but in that same night.
+ */
+USTRUCT(BlueprintType)
+struct GOLEMSAVE_API FGolemPendingNight
+{
+	GENERATED_BODY()
+
+	/** The host's name for the night; empty when nothing is pending. */
+	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "Golem|Save")
+	FString NightKey;
+
+	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "Golem|Save")
+	int32 Coins = 0;
+
+	bool IsSet() const { return !NightKey.IsEmpty(); }
+};
+
 /** DEV_SPEC section 14, PlayerSave: what a player carries into any room. */
 USTRUCT(BlueprintType)
 struct GOLEMSAVE_API FGolemPlayerSaveData
@@ -55,6 +76,9 @@ struct GOLEMSAVE_API FGolemPlayerSaveData
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "Golem|Save")
 	TArray<FGolemStoneReward> StoneRewardsClaimed;
 
+	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "Golem|Save")
+	FGolemPendingNight PendingNight;
+
 	FGolemPlayerSaveData();
 };
 
@@ -65,7 +89,7 @@ class GOLEMSAVE_API UGolemPlayerSave : public USaveGame
 
 public:
 	/** Raised whenever the layout below changes; older files are converted on load. */
-	static constexpr int32 CurrentVersion = 1;
+	static constexpr int32 CurrentVersion = 2;
 
 	UPROPERTY(SaveGame)
 	int32 Version = CurrentVersion;
@@ -96,6 +120,28 @@ namespace GolemSaveRules
 	/** Brings an older player file to the current layout. Fails for a file written by a newer game. */
 	GOLEMSAVE_API FGolemResult MigratePlayer(UGolemPlayerSave& Save);
 	GOLEMSAVE_API FGolemResult MigrateWorld(UGolemWorldSave& Save);
+
+	/** A player file as a host accepts it from a guest: a valid profile, three Golems' worth of lists, nothing negative. */
+	GOLEMSAVE_API FGolemResult ValidatePlayer(const FGolemPlayerSaveData& Data);
+
+	/**
+	 * Pays out what a left night still owes, unless the file is being used in that same night again
+	 * (then the night's own end pays). Returns the DreamCoin added to the wallet.
+	 */
+	GOLEMSAVE_API int32 SettlePendingNight(FGolemPlayerSaveData& Data, const FString& CurrentNightKey);
+
+	/**
+	 * What the end of a night pays a player who left it for a while and came back. A file that still
+	 * names this night as pending was never paid for it: the full amount. A file that does not was
+	 * paid what the player was owed at leaving somewhere else in between: only the rest.
+	 */
+	GOLEMSAVE_API int32 NightPayout(int32 FullCoins, int32 OwedAtLeaving, bool bFileStillPending);
+
+	/**
+	 * The first-win reward of a district and difficulty belongs to the player, in whoever's world they
+	 * win it (DEV_SPEC section 14). True the first time, when it is recorded; false ever after.
+	 */
+	GOLEMSAVE_API bool TryClaimStoneReward(FGolemPlayerSaveData& Data, FName DistrictId, int32 Difficulty);
 }
 
 /**
@@ -108,6 +154,14 @@ class GOLEMSAVE_API UGolemSaveSubsystem : public UGameInstanceSubsystem
 	GENERATED_BODY()
 
 public:
+	/**
+	 * The prefix of this machine's two files: the console variable golem.SaveSlot when something set
+	 * it, else the name of the local profile. A guest that runs inside the editor process of its host
+	 * (play-in-editor with two players) gets a suffix, so that it has a file of its own as it would
+	 * on a machine of its own.
+	 */
+	static FString ResolveSlotPrefix(const UWorld* World);
+
 	/** Tests and separate profiles use their own file names. */
 	void SetSlotPrefix(const FString& InPrefix);
 	FString GetPlayerSlotName() const;
