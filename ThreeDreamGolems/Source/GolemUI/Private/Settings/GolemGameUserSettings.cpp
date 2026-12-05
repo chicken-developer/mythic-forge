@@ -8,6 +8,7 @@
 #include "Misc/Paths.h"
 #include "Sound/SoundClass.h"
 #include "Sound/SoundMix.h"
+#include "Text/GolemText.h"
 
 FString UGolemGameUserSettings::GetPreferenceFilePath()
 {
@@ -29,6 +30,29 @@ UGolemGameUserSettings* UGolemGameUserSettings::Get()
 		Settings->EnsureBindings();
 	}
 	return Settings;
+}
+
+void UGolemGameUserSettings::ApplyLanguage()
+{
+	// Automated tests read fixed columns of the text table; a saved choice must not change them.
+	const UGolemGameUserSettings* Settings = GIsAutomationTesting ? nullptr : Get();
+	if (Settings != nullptr && !Settings->Language.IsEmpty())
+	{
+		GolemText::SetLanguage(Settings->Language);
+	}
+}
+
+void UGolemGameUserSettings::CycleLanguage()
+{
+	const TArray<FString>& Languages = GolemText::RequiredLanguages();
+	const int32 Current = Languages.IndexOfByKey(GolemText::GetLanguage());
+	const FString Next = Languages[(FMath::Max(Current, 0) + 1) % Languages.Num()];
+	GolemText::SetLanguage(Next);
+	if (UGolemGameUserSettings* Settings = Get())
+	{
+		Settings->Language = Next;
+		Settings->SavePreferences();
+	}
 }
 
 void UGolemGameUserSettings::EnsureBindings()

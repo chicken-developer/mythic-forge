@@ -283,6 +283,14 @@ FText GolemText::GetOr(const FName Key, const FString& Fallback)
 	return Has(Key) ? Get(Key) : FText::FromString(Fallback);
 }
 
+FName GolemText::MessageKey(const FText& Message)
+{
+	const TOptional<FString> Namespace = FTextInspector::GetNamespace(Message);
+	const TOptional<FString> Key = FTextInspector::GetKey(Message);
+	return Namespace.IsSet() && Key.IsSet() && !Namespace.GetValue().IsEmpty() && !Key.GetValue().IsEmpty()
+		? FName(*FString::Printf(TEXT("Msg.%s.%s"), *Namespace.GetValue(), *Key.GetValue())) : FName();
+}
+
 FText GolemText::ForResult(const FGolemResult& Result)
 {
 	if (Result.IsSuccess())
@@ -296,7 +304,8 @@ FText GolemText::ForResult(const FGolemResult& Result)
 	}
 	if (!Result.Message.IsEmpty())
 	{
-		return Result.Message;
+		const FName Row = MessageKey(Result.Message);
+		return !Row.IsNone() && Has(Row) ? Get(Row) : Result.Message;
 	}
 	const FName ErrorKey(*(FString(TEXT("Error.")) + StaticEnum<EGolemError>()->GetNameStringByValue(static_cast<int64>(Result.Error))));
 	return Has(ErrorKey) ? Get(ErrorKey) : Get(TEXT("Error.Generic"));

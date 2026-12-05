@@ -422,7 +422,10 @@ namespace GolemDreamPlaythrough
 		{
 			const APlayerController* Guest = GuestOnHost();
 			const APlayerState* GuestState = Guest != nullptr ? Guest->GetPlayerState<APlayerState>() : nullptr;
-			if (GuestState == nullptr || GuestState->GetPingInMilliseconds() < 110.0f)
+			// At this delay the guest's own wallet takes a moment longer to arrive than the host's measurement of the delay.
+			const AGolemDreamPlayerState* GuestOwnState = ClientController.IsValid() ? ClientController->GetPlayerState<AGolemDreamPlayerState>() : nullptr;
+			if (GuestState == nullptr || GuestState->GetPingInMilliseconds() < 110.0f || GuestOwnState == nullptr || !GuestOwnState->IsProfileReady()
+				|| ClientController->GetPawn() == nullptr)
 			{
 				return false;
 			}

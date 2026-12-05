@@ -65,6 +65,9 @@ protected:
 
 private:
 	void RefreshShape();
+
+	/** The language the label was last written in. */
+	FString LabelLanguage;
 	void RefreshBarrier();
 
 	UFUNCTION()

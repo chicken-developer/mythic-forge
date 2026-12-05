@@ -40,7 +40,8 @@ public:
 	 * and in every case the request goes to the host. Input calls it; tests call it too.
 	 */
 	void PressAbilityInput(const FGameplayTag& InputTag);
-	void RequestInteract();
+	/** The interact button. A mode's controller may answer it on the player's own machine first (open a screen). */
+	virtual void RequestInteract();
 	void ResetControlInput();
 	void SetLocalInputPreferences(float Sensitivity, bool bInvertY, bool bToggleBlock);
 	virtual void SetPawn(APawn* InPawn) override;

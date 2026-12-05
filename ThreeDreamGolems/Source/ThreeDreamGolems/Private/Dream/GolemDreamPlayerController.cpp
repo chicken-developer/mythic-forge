@@ -2,6 +2,7 @@
 
 #include "Dream/GolemDreamGameMode.h"
 #include "Dream/GolemDreamState.h"
+#include "Dream/GolemDreamUI.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
@@ -11,12 +12,42 @@
 #include "InputCoreTypes.h"
 #include "InputMappingContext.h"
 
+const TArray<FGolemDreamControl>& GolemDreamInput::Controls()
+{
+	static const TArray<FGolemDreamControl> Table = {
+		// Shared controls, mapped by UGolemInputConfig and the arena controller; listed here to be shown and checked.
+		{ TEXT("Move"), { EKeys::W, EKeys::A, EKeys::S, EKeys::D }, { EKeys::Gamepad_Left2D } },
+		{ TEXT("Look"), { EKeys::MouseX, EKeys::MouseY }, { EKeys::Gamepad_Right2D } },
+		{ TEXT("LightAttack"), { EKeys::LeftMouseButton }, { EKeys::Gamepad_RightTrigger } },
+		{ TEXT("HeavyAttack"), { EKeys::RightMouseButton }, { EKeys::Gamepad_LeftTrigger } },
+		{ TEXT("Dodge"), { EKeys::LeftShift }, { EKeys::Gamepad_FaceButton_Right } },
+		{ TEXT("ClassMove"), { EKeys::Q }, { EKeys::Gamepad_LeftShoulder } },
+		{ TEXT("Signal"), { EKeys::X }, { EKeys::Gamepad_DPad_Up } },
+		{ TEXT("SwitchGolem"), { EKeys::Tab }, { EKeys::Gamepad_RightShoulder } },
+		{ TEXT("Revive"), { EKeys::E }, { EKeys::Gamepad_FaceButton_Left } },
+		// The loop's own controls, mapped from this table below.
+		{ TEXT("Interact"), { EKeys::F }, { EKeys::Gamepad_FaceButton_Bottom } },
+		{ TEXT("UseBook1"), { EKeys::F1 }, {} },
+		{ TEXT("UseBook2"), { EKeys::F2 }, {} },
+		{ TEXT("UseBook3"), { EKeys::F3 }, {} },
+		{ TEXT("UseBook4"), { EKeys::F4 }, {} },
+		{ TEXT("UseCard1"), { EKeys::F5 }, {} },
+		{ TEXT("UseCard2"), { EKeys::F6 }, {} },
+		{ TEXT("UseCard3"), { EKeys::F7 }, {} },
+		{ TEXT("ItemPrevious"), { EKeys::MouseScrollUp }, { EKeys::Gamepad_DPad_Left } },
+		{ TEXT("ItemNext"), { EKeys::MouseScrollDown }, { EKeys::Gamepad_DPad_Right } },
+		{ TEXT("ItemUse"), { EKeys::MiddleMouseButton }, { EKeys::Gamepad_DPad_Down } },
+		{ TEXT("Notebook"), { EKeys::G }, { EKeys::Gamepad_Special_Left } },
+		{ TEXT("CityMap"), { EKeys::M }, { EKeys::Gamepad_RightThumbstick } },
+		{ TEXT("Pause"), { EKeys::Escape }, { EKeys::Gamepad_Special_Right } }
+	};
+	return Table;
+}
+
 namespace
 {
-	/** Key order: four book slots, three card slots, six shelf places, the notebook. */
-	constexpr int32 GolemDreamBookKeys = 4;
-	constexpr int32 GolemDreamCardKeys = 3;
-	constexpr int32 GolemDreamShelfKeys = 6;
+	/** The first control of the table that this controller maps itself; the rows before it belong to the shared input config. */
+	const FName GolemFirstDreamControl(TEXT("Interact"));
 }
 
 void AGolemDreamPlayerController::SetPlayer(UPlayer* InPlayer)
@@ -102,14 +133,32 @@ void AGolemDreamPlayerController::InstallDreamMappings()
 	if (DreamMappings == nullptr)
 	{
 		DreamMappings = NewObject<UInputMappingContext>(this, TEXT("DreamKeys"));
-		const TArray<FKey> Keys{EKeys::F1, EKeys::F2, EKeys::F3, EKeys::F4, EKeys::F5, EKeys::F6, EKeys::F7,
-			EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero, EKeys::G};
-		for (const FKey& Key : Keys)
+		bool bOwn = false;
+		for (const FGolemDreamControl& Control : GolemDreamInput::Controls())
 		{
+			bOwn |= Control.ActionId == GolemFirstDreamControl;
+			if (!bOwn)
+			{
+				continue;
+			}
 			UInputAction* Action = NewObject<UInputAction>(this);
 			Action->ValueType = EInputActionValueType::Boolean;
+			// The loop's keys win over older uses of the same buttons (jump, the companion command wheel).
+			Action->bConsumeInput = true;
 			DreamActions.Add(Action);
-			DreamMappings->MapKey(Action, Key);
+			DreamActionIds.Add(Control.ActionId);
+			for (const FKey& Key : Control.Desktop)
+			{
+				// F is already the interact key of the shared input config.
+				if (Control.ActionId != GolemFirstDreamControl)
+				{
+					DreamMappings->MapKey(Action, Key);
+				}
+			}
+			for (const FKey& Key : Control.Gamepad)
+			{
+				DreamMappings->MapKey(Action, Key);
+			}
 		}
 	}
 	if (IsLocalController() && GetLocalPlayer() != nullptr)
@@ -154,33 +203,85 @@ void AGolemDreamPlayerController::SetupInputComponent()
 	for (int32 Index = 0; Index < DreamActions.Num(); ++Index)
 	{
 		DreamBindingHandles.Add(Enhanced->BindAction(DreamActions[Index], ETriggerEvent::Started, this,
-			&ThisClass::HandleDreamKey, Index).GetHandle());
+			&ThisClass::HandleDreamControl, DreamActionIds[Index]).GetHandle());
 	}
 }
 
-void AGolemDreamPlayerController::HandleDreamKey(const int32 KeyIndex)
+void AGolemDreamPlayerController::HandleDreamControl(const FName ControlId)
 {
-	if (KeyIndex < GolemDreamBookKeys)
+	const FString Id = ControlId.ToString();
+	AGolemDreamUI* UI = Cast<AGolemDreamUI>(GetHUD());
+	if (Id.StartsWith(TEXT("UseBook")))
 	{
-		RequestUseBook(KeyIndex);
+		RequestUseBook(FCString::Atoi(*Id.RightChop(7)) - 1);
 	}
-	else if (KeyIndex < GolemDreamBookKeys + GolemDreamCardKeys)
+	else if (Id.StartsWith(TEXT("UseCard")))
 	{
-		RequestActivateCard(KeyIndex - GolemDreamBookKeys);
+		RequestActivateCard(FCString::Atoi(*Id.RightChop(7)) - 1);
 	}
-	else if (KeyIndex < GolemDreamBookKeys + GolemDreamCardKeys + GolemDreamShelfKeys)
+	else if (ControlId == GolemFirstDreamControl)
 	{
-		RequestBuyBook(KeyIndex - GolemDreamBookKeys - GolemDreamCardKeys);
+		RequestInteract();
+	}
+	else if (UI == nullptr)
+	{
+		return;
+	}
+	else if (ControlId == TEXT("ItemPrevious"))
+	{
+		UI->StepSelectedItem(-1);
+	}
+	else if (ControlId == TEXT("ItemNext"))
+	{
+		UI->StepSelectedItem(1);
+	}
+	else if (ControlId == TEXT("ItemUse"))
+	{
+		UI->UseSelectedItem();
 	}
 	else
 	{
-		ToggleNotebook();
+		ToggleScreen(ControlId);
 	}
 }
 
-void AGolemDreamPlayerController::ToggleNotebook()
+void AGolemDreamPlayerController::ToggleScreen(const FName ControlId)
 {
-	bNotebookOpen = !bNotebookOpen;
+	AGolemDreamUI* UI = Cast<AGolemDreamUI>(GetHUD());
+	if (UI == nullptr)
+	{
+		return;
+	}
+	const EGolemDreamScreen Screen = ControlId == TEXT("Notebook") ? EGolemDreamScreen::Notebook
+		: ControlId == TEXT("CityMap") ? EGolemDreamScreen::CityMap : ControlId == TEXT("Pause") ? EGolemDreamScreen::Pause : EGolemDreamScreen::None;
+	if (Screen == EGolemDreamScreen::None)
+	{
+		return;
+	}
+	if (UI->GetOpenScreen() == Screen)
+	{
+		UI->CloseScreen();
+	}
+	else
+	{
+		UI->OpenScreen(Screen);
+	}
+}
+
+void AGolemDreamPlayerController::RequestInteract()
+{
+	// A post with a screen of its own opens it on this machine; its buttons then ask the host.
+	AGolemDreamUI* UI = IsLocalController() ? Cast<AGolemDreamUI>(GetHUD()) : nullptr;
+	if (UI != nullptr && UI->TryOpenScreenForPoint())
+	{
+		return;
+	}
+	Super::RequestInteract();
+}
+
+void AGolemDreamPlayerController::RequestInteractWithHost()
+{
+	Super::RequestInteract();
 }
 
 void AGolemDreamPlayerController::RequestBuyBook(const int32 OfferIndex)

@@ -1,6 +1,6 @@
 # Milestone của luồng dev
 
-Cập nhật 2026-12-04. Đây là một trong hai luồng độc lập; luồng kia là [ART_MILESTONES.md](ART_MILESTONES.md). Quy tắc chung, hợp đồng ghép giữa hai luồng và các cổng phát hành nằm ở [MILESTONES.md](MILESTONES.md). Đặc tả của từng hệ thống nằm ở [DEV_SPEC.md](DEV_SPEC.md).
+Cập nhật 2026-12-06. Đây là một trong hai luồng độc lập; luồng kia là [ART_MILESTONES.md](ART_MILESTONES.md). Quy tắc chung, hợp đồng ghép giữa hai luồng và các cổng phát hành nằm ở [MILESTONES.md](MILESTONES.md). Đặc tả của từng hệ thống nằm ở [DEV_SPEC.md](DEV_SPEC.md).
 
 **Luồng dev không chờ art.** Mọi mốc dưới đây làm và nghiệm thu trên bản khối xám: Mannequin, khối cơ bản, chữ. Thứ gì người chơi nhìn thấy đều có một bản khối xám mặc định, nên game luôn chạy được dù luồng art đang ở đâu.
 
@@ -26,7 +26,7 @@ Các ghi chép tiến độ của R0, R1, DEV_M0 và DEV_M1 bên dưới đượ
 | R1 | Tắt hệ thống cũ | Đưa những hệ thống thiết kế mới không dùng ra khỏi build | Đạt |
 | DEV_M0 | Luật trộn màu | Biết luật trộn màu có vui hay không | Đang làm: code xong, chờ playtest |
 | DEV_M1 | Core loop | Biết vòng ngày-đêm có khiến người chơi quay lại hay không | Đang làm: code xong, chờ playtest |
-| DEV_M2 | Phiên chơi co-op | Ba máy chơi được trọn vòng với nhau, không cần Steam | Chưa bắt đầu |
+| DEV_M2 | Phiên chơi co-op | Ba máy chơi được trọn vòng với nhau, không cần Steam | Đang làm: code xong, chờ thử trên ba máy |
 | DEV_M3 | Giao diện và điều khiển | Đủ màn hình, chơi được bằng tay cầm, chữ lấy từ bảng | Chưa bắt đầu |
 | DEV_M4 | Mở đầu, dẫn dắt và thoại | Người chơi mới được dẫn vào game | Chưa bắt đầu |
 | DEV_M5 | Chỗ cắm asset | Phần của dev trong hợp đồng ghép với luồng art | Chưa bắt đầu |
@@ -37,6 +37,8 @@ Các ghi chép tiến độ của R0, R1, DEV_M0 và DEV_M1 bên dưới đượ
 Trạng thái dùng một trong bốn giá trị: Chưa bắt đầu, Đang làm, Đạt, Bị chặn. Chỉ ghi Đạt khi mọi điều kiện đạt đã được kiểm tra thật, có log hoặc kết quả playtest kèm theo.
 
 Quy tắc về thứ tự trong luồng dev, lấy từ DEV_SPEC mục 17 ("không làm M2 khi M0 và M1 chưa đạt"): **không làm mốc nào sau DEV_M1 khi DEV_M0 và DEV_M1 chưa đạt.** Nếu luật trộn màu không vui ở DEV_M0 thì sửa luật trước.
+
+**Ngoại lệ do chủ dự án quyết định ngày 2026-12-06:** chủ dự án yêu cầu làm tiếp tới hết DEV_M4 trong khi DEV_M0 và DEV_M1 còn chờ playtest. Vì vậy DEV_M2, DEV_M3 và DEV_M4 được làm trước khi hai mốc đầu đạt. Rủi ro đi kèm vẫn như quy tắc đã nêu: nếu playtest DEV_M0 đòi sửa luật trộn màu thì giao diện và phần dẫn dắt viết trên luật hiện tại có thể phải sửa theo.
 
 Sau DEV_M1, các mốc DEV_M2, DEV_M3, DEV_M4 và DEV_M5 không phụ thuộc nhau, trừ một chỗ: màn "Phòng chơi" của DEV_M3 dùng giao diện phiên chơi của DEV_M2. DEV_M6 cần DEV_M1; DEV_M7 làm sau DEV_M6. DEV_STEAM cần DEV_M2 và phải xong trước khi phát hành; ngoài hai điều đó nó xếp vào lúc nào cũng được.
 
@@ -156,14 +158,14 @@ Số thiết kế nằm trong asset và được Bootstrap ghi lại mỗi lần
 
 **Đạt khi:** 5 người, mỗi người chơi 5 ngày-đêm. Ít nhất 3 người có dò manh mối từ ngày thứ 3 trở đi mà không bị nhắc, và ít nhất 3 người muốn chơi ngày thứ 6.
 
-**Việc code còn lại của DEV_M1 (ngày 2026-12-04):**
+**Việc code còn lại của DEV_M1.** Danh sách lập ngày 2026-12-04; bốn việc đầu làm xong ngày 2026-12-06 (commit `b6e62af1`):
 
-- Little Princess ban ngày chỉ về điểm manh mối và NPC.
-- Sổ tay hiện mã cờ cốt truyện thay vì một câu cho người đọc.
-- Màu nhận diện cho ba Golem trên bản khối xám, để người chơi thử phân biệt Mars, Jupiter, Neptune.
-- Luật "người cứu bị đánh thì thanh giữ chạy lại" mới có test ở mức component, chưa có test chạy cả ability trong trận.
-- Test cũ `Golem.AI.Arena.Playthrough` chập chờn trong lượt đầy đủ, chưa rõ nguyên nhân.
-- HUD mới chưa được chụp trên sân DEV_M0 và trên màn hình 16:9 nhỏ.
+- Xong: ban ngày Little Princess bay tới điểm manh mối còn thứ để dò, hết manh mối thì tới Golem còn chuyện chưa kể, và nói một câu ở lần đầu chỉ mỗi chỗ. Hai con số (12 giây một lần, đứng lại 4 giây) do tôi chọn vì đặc tả không có; chúng nằm trong luật trợ giúp của asset luật pha. Test `Golem.Princess.PointsAtCluesThenStoriesByDay`.
+- Xong: sổ tay hiện câu của đoạn cốt truyện lấy từ bảng chữ (dòng `Story.<cờ>`); cờ chưa có dòng thì vẫn hiện mã cờ.
+- Xong: mỗi Golem có một đĩa màu riêng dưới chân (đỏ, vàng, xanh dương theo hero definition). Chưa có người nhìn và xác nhận như vậy là đủ phân biệt.
+- Xong: test `Golem.GAS.HeldReviveRestartsWhenTheRescuerIsHit` chạy luật "người cứu bị đánh" qua chính ability Revive, cả khi bật luật của đêm lẫn khi tắt.
+- Còn: test cũ `Golem.AI.Arena.Playthrough` chập chờn trong lượt đầy đủ, chưa rõ nguyên nhân.
+- Hết hiệu lực: "HUD mới chưa được chụp trên sân DEV_M0". Vòng ngày-đêm nay dùng giao diện widget của DEV_M3; HUD chữ chỉ còn ở các sân thử cũ.
 
 Các việc sau đã chuyển sang mốc khác: file lưu riêng của khách (DEV_M2), phím tay cầm cho các phím của vòng ngày-đêm (DEV_M3), thoại qua `GolemDialogue` (DEV_M4).
 
@@ -252,6 +254,44 @@ Số thiết kế của M1 nằm trong asset do Bootstrap mốc 11 ghi lại m�
 Một service sổ phòng chạy cục bộ (Rust trong Docker) đã được bàn như một bản cài thứ ba của giao diện phiên chơi; chưa quyết định có làm hay không.
 
 **Đạt khi:** ba máy trong cùng mạng LAN chơi trọn 3 ngày-đêm không gặp lỗi chặn; một khách rời giữa đêm rồi vào lại ở điểm nghỉ; phần thưởng của khách nằm trong file lưu của chính họ; game build và chạy được khi tắt các plugin Steam.
+
+**Tiến độ ngày 2026-12-06** (commit `8d50587d`). Phần code của cả năm việc đã có và có test. Mốc vẫn là Đang làm vì điều kiện đạt cần ba máy thật và người chơi.
+
+Ba câu trả lời của chủ dự án ngày 2026-12-06 mà phần này làm theo:
+
+- **Mời bạn chưa làm.** Giao diện phiên chơi có sẵn hàm đọc danh sách bạn và mời bạn; bản mạng LAN trả về danh sách rỗng và từ chối lời mời với mã `InviteUnsupported`. Mời bạn để tới DEV_STEAM.
+- **Test mạng được chạy host và hai khách** thành ba tiến trình trên máy này.
+- **Chữ và lời thoại do tôi viết tạm bằng tiếng Việt và tiếng Anh**, nằm trong bảng chữ; sửa câu chữ là sửa bảng, không sửa code.
+
+| Việc | Trạng thái | Đã kiểm bằng gì |
+|---|---|---|
+| Giao diện phiên chơi, bản LAN và bản giả | Xong | `IGolemSessionBackend` trong `GolemOnline`: tạo, tìm, vào, rời phòng, bạn bè, lời mời; mọi yêu cầu được trả lời sau qua delegate. 3 test `Golem.Session.*` chạy trên bản giả (trả lời trễ, lỗi dịch vụ, phòng đầy, phòng đã mất, quyền riêng tư, lời mời). Bản LAN dùng lớp phiên chơi trung lập của engine (`OnlineSubsystemNull`) và được kiểm bằng ba tiến trình thật, xem dưới |
+| Chọn Golem khi vào phòng | Xong | Phòng công bố ngày, pha, các Golem còn trống và có vào được hay không. Khách gửi Golem muốn chọn trong địa chỉ vào phòng. Test `Golem.UI.RoomScreenModel`; trong lượt ba tiến trình hai khách nhận đúng Jupiter và Neptune như đã chọn |
+| Rời phòng, mất kết nối, vào lại | Xong | Test `Golem.Dream.GuestOwnFileLeaveAndReturn`: khách rời ở sân 1, AI nhận Golem ngay với đúng máu và sách đang có; giữa sân không ai vào được; khách vào lại ở điểm nghỉ và nhận lại đúng Golem cũ. Khi host rời, khách được đưa về màn phòng chơi kèm dòng báo lý do (kiểm trong lượt ba tiến trình) |
+| `PlayerSave` riêng của khách, phần thưởng một lần | Xong | Khách gửi file của mình cho host khi vào phòng; host gửi lại để máy khách ghi ở đúng các thời điểm host lưu. Khách rời giữa đêm giữ phần DreamCoin tính tới sân cuối đã qua (ghi trong file, trả ở lần dùng file kế tiếp); vào lại đúng đêm đó thì chỉ được trả một lần. Phần thưởng thắng lần đầu ghi theo từng người, một lần cho mỗi cặp khu và độ khó. Test `Golem.Save.GuestPendingNightAndRewardOnce` và test rời rồi vào lại ở trên |
+| Chơi được ở độ trễ 150 ms | Xong một phần | Test `Golem.Dream.GuestAt150MsRoundTrip`: đo được 166 ms; cửa sổ trộn màu kết thúc ở cùng một thời điểm theo đồng hồ host trên cả hai máy; hoạt ảnh đòn đánh của khách bắt đầu ngay lúc bấm và không bị kéo lùi. Xem hai giới hạn bên dưới |
+
+**Lượt kiểm ba tiến trình** (`Scripts\NetSmoke.ps1`, lượt `M2-netsmoke-1`, báo cáo ở `Saved/Evidence/NetSmoke/M2-netsmoke-1`): một host và hai khách là ba tiến trình game trên cùng máy, mỗi tiến trình một hồ sơ và file lưu riêng, nối với nhau qua dịch vụ LAN và kết nối thật. Đã qua: tạo phòng, tìm thấy phòng từ tiến trình khác, vào với Golem đã chọn, khách 1 rời rồi vào lại, file lưu của từng khách được ghi đúng số DreamCoin host trao, cả hai khách nhận ra host rời.
+
+**Chưa kiểm được:**
+
+- **Nhiều máy thật.** Ba tiến trình trên một máy không đi qua router, tường lửa hay card mạng thứ hai. Trên máy có nhiều card mạng, dịch vụ LAN của engine có thể công bố nhầm địa chỉ.
+- **Chơi trọn 3 ngày-đêm với ba người.** Các test đi hết một đêm với một khách trong cùng tiến trình; chưa có người nào chơi.
+- **Cảm giác chơi ở 150 ms.** Test chỉ đo thời điểm, không đánh giá được trận đấu có dễ chịu hay không.
+- **Tắt plugin Steam rồi build và chạy:** xem mục kiểm riêng ở cuối phần này.
+
+**Hai giới hạn ở độ trễ 150 ms:**
+
+- **Né của khách vẫn chờ host.** Đòn đánh của khách hiện hoạt ảnh ngay, nhưng cú né chỉ bắt đầu khi host trả lời, tức trễ đúng bằng độ trễ mạng. Sửa việc này cần dự đoán di chuyển phía khách, chưa làm.
+- **Đồng hồ đếm của khách chậm hơn host khoảng 120 ms** ở độ trễ đo được 166 ms. Cửa sổ 4 giây vẫn tính theo host; chỉ vòng đếm trên máy khách hiện dư ra chừng đó.
+
+**Chỗ làm khác hoặc tự chọn, cần chủ dự án xem:**
+
+- **Game nay mở vào màn phòng chơi** (map `L_Frontend`, Bootstrap mốc 12), không vào thẳng khu chợ. Chơi một mình cũng là tạo một phòng.
+- **Hồ sơ và danh tính trên LAN.** Mỗi máy có một mã sinh ngẫu nhiên giữ trong `Saved/SaveGames/<hồ sơ>_Identity.txt`; tên hiện cho người khác là `Player-` và bốn ký tự của mã, hoặc tên đặt bằng `-GolemName=`. Hai tiến trình trên một máy dùng hai hồ sơ nhờ `-GolemProfile=`.
+- **Phòng không công khai thì không ai tìm thấy trên LAN**, vì dịch vụ LAN không có bạn bè để hiện phòng cho họ.
+- **Dream stone chưa có**, nên "phần thưởng thắng lần đầu" mới chỉ là một dòng ghi nhận trong file lưu.
+- **File lưu của khách không được chống sửa**, đúng như DEV_SPEC mục 14: host nhận ví và bậc vũ khí như khách gửi.
 
 ## DEV_M3. Giao diện và điều khiển
 

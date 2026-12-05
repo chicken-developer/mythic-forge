@@ -41,6 +41,14 @@ public:
 	bool HasSeenTutorial(FName TutorialId) const;
 	void ConfirmTutorial(FName TutorialId);
 	void ApplyAudio(UObject* WorldContext) const;
+
+	/**
+	 * The language of the text table this player reads: the one saved here, or the system's when
+	 * nothing was chosen yet. ApplyLanguage makes it current; CycleLanguage goes to the next
+	 * language of the table, makes it current and saves the choice.
+	 */
+	static void ApplyLanguage();
+	static void CycleLanguage();
 	FOnGolemLocalSettingsChanged OnPreferencesChanged;
 
 	UPROPERTY(Config)
@@ -71,6 +79,10 @@ public:
 	TArray<FGolemUserKeyBinding> KeyBindings;
 	UPROPERTY(Config)
 	TArray<FName> ConfirmedTutorials;
+
+	/** Column of the text table; empty until the player chooses one. */
+	UPROPERTY(Config)
+	FString Language;
 
 private:
 	FGolemResult CheckWritable() const;

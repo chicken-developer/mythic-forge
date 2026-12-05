@@ -72,6 +72,9 @@ protected:
 private:
 	void RefreshPresentation();
 
+	/** The language the label was last written in; it is written again when the player changes language. */
+	FString LabelLanguage;
+
 	UPROPERTY(VisibleAnywhere, Category = "Golem|World|Point")
 	TObjectPtr<UStaticMeshComponent> Post;
 

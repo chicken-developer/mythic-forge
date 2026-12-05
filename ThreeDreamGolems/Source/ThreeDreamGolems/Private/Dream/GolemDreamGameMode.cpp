@@ -12,7 +12,7 @@
 #include "Definitions/GolemEconomyDefinition.h"
 #include "Definitions/GolemHeroDefinition.h"
 #include "Definitions/GolemPhaseRulesDefinition.h"
-#include "Dream/GolemDreamHUD.h"
+#include "Dream/GolemDreamUI.h"
 #include "Dream/GolemDreamPlayerController.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -156,7 +156,7 @@ AGolemDreamGameMode::AGolemDreamGameMode()
 	PlayerStateClass = AGolemDreamPlayerState::StaticClass();
 	GolemCharacterClass = AGolemDreamCharacter::StaticClass();
 	PlayerControllerClass = AGolemDreamPlayerController::StaticClass();
-	HUDClass = AGolemDreamHUD::StaticClass();
+	HUDClass = AGolemDreamUI::StaticClass();
 	bEnforcePhaseJoinRule = true;
 	PhaseRulesId = FPrimaryAssetId(TEXT("GolemPhaseRules"), TEXT("Default"));
 	WorldRulesId = FPrimaryAssetId(TEXT("GolemWorldRules"), TEXT("Default"));
@@ -1596,8 +1596,18 @@ FGolemResult AGolemDreamGameMode::RequestBuyBook(APlayerController* Player, cons
 	{
 		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("BuyBookPhase"), FText::GetEmpty());
 	}
-	const AGolemWorldPoint* Point = AGolemWorldPoint::FindInRange(GetWorld(), Golem->GetActorLocation());
-	if (Point == nullptr || Point->GetKind() != EGolemWorldPointKind::WitchShop)
+	// The Golem that buys stands at the shelf. A player who plays alone goes from Golem to Golem to buy
+	// (DEV_SPEC section 15), so for them it is enough that one Golem of the team stands there.
+	bool bAtShelf = false;
+	for (const FGolemRosterEntry& Entry : GetPartyState()->GetRoster())
+	{
+		if (Entry.Golem == Golem || GetPartyState()->GetHumanCount() == 1)
+		{
+			const AGolemWorldPoint* Point = AGolemWorldPoint::FindInRange(GetWorld(), Entry.Golem->GetActorLocation());
+			bAtShelf |= Point != nullptr && Point->GetKind() == EGolemWorldPointKind::WitchShop;
+		}
+	}
+	if (!bAtShelf)
 	{
 		return FGolemResult::Failure(EGolemError::OutOfRange, TEXT("BuyBookRange"), FText::GetEmpty());
 	}

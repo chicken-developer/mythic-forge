@@ -323,6 +323,48 @@ catch
 	$Failures.Add('Audit execution error: ' + $_.Exception.Message + ' at ' + $_.ScriptStackTrace)
 }
 
+# The platform boundary (Docs/DEV_MILESTONES.md, "Ranh giới giữa logic game và Steam"): game logic never
+# names Steam. Only the module GolemOnlineSteam may include a Steam header or depend on a Steam module.
+$PlatformBoundaryFiles = 0
+try
+{
+	$SteamModuleNames = @('OnlineSubsystemSteam', 'SteamSockets', 'Steamworks', 'SteamShared', 'SocketSubsystemSteamIP')
+	$BoundarySourceRoot = Join-Path $ProjectRoot 'Source'
+	$BoundaryFiles = @(Get-ChildItem -LiteralPath $BoundarySourceRoot -Recurse -File | Where-Object { $_.Extension -in @('.h', '.cpp', '.cs') })
+	foreach ($BoundaryFile in $BoundaryFiles)
+	{
+		$BoundaryRelative = $BoundaryFile.FullName.Substring($BoundarySourceRoot.Length + 1)
+		if ($BoundaryRelative.Split([IO.Path]::DirectorySeparatorChar)[0] -eq 'GolemOnlineSteam')
+		{
+			continue
+		}
+		++$PlatformBoundaryFiles
+		$BoundaryLineNumber = 0
+		foreach ($BoundaryLine in [IO.File]::ReadAllLines($BoundaryFile.FullName))
+		{
+			++$BoundaryLineNumber
+			if ($BoundaryFile.Extension -eq '.cs')
+			{
+				foreach ($SteamModuleName in $SteamModuleNames)
+				{
+					if ($BoundaryLine.Contains('"' + $SteamModuleName + '"'))
+					{
+						$Failures.Add("Steam module outside GolemOnlineSteam: $BoundaryRelative line $BoundaryLineNumber names $SteamModuleName")
+					}
+				}
+			}
+			elseif ($BoundaryLine -match '^\s*#\s*include\s+["<][^">]*[Ss]team')
+			{
+				$Failures.Add("Steam header outside GolemOnlineSteam: $BoundaryRelative line $BoundaryLineNumber")
+			}
+		}
+	}
+}
+catch
+{
+	$Failures.Add('Platform boundary check error: ' + $_.Exception.Message)
+}
+
 $Status = 'PASS'
 if ($Failures.Count -gt 0)
 {
@@ -340,6 +382,7 @@ $Audit = [ordered]@{
 	InstalledEditorModuleCount = $ExternalEditorModules.Count
 	DependencyGraph = $DependencyGraph
 	InstalledPlugins = $PluginAudit.ToArray()
+	PlatformBoundaryFilesChecked = $PlatformBoundaryFiles
 	Failures = $Failures.ToArray()
 	Scope = 'Conservative static literal dependency graph and descriptors; does not replace UBT or runtime verification.'
 }

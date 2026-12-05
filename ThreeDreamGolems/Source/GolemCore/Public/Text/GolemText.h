@@ -109,10 +109,15 @@ namespace GolemText
 	GOLEMCORE_API FText GetOr(FName Key, const FString& Fallback);
 
 	/**
-	 * What to tell a player whose command was refused: the row "Result.<Context>" when the table has
-	 * one, else the message the result carries, else the row of its error kind.
+	 * What to tell a player whose command was refused, in this machine's language: the row
+	 * "Result.<Context>" when the table has one; else the row of the message the host attached, found
+	 * by that message's own identity ("Msg.<namespace>.<key>"); else that message as the host wrote
+	 * it; else the row of the error kind.
 	 */
 	GOLEMCORE_API FText ForResult(const FGolemResult& Result);
+
+	/** The row of a text written in code with a namespace and a key, or None when it has neither. */
+	GOLEMCORE_API FName MessageKey(const FText& Message);
 
 	GOLEMCORE_API const FString& GetLanguage();
 

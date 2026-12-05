@@ -12,7 +12,8 @@
 #include "Definitions/GolemEconomyDefinition.h"
 #include "Definitions/GolemHeroDefinition.h"
 #include "Dream/GolemDreamGameMode.h"
-#include "Dream/GolemDreamHUD.h"
+#include "Dream/GolemDreamUI.h"
+#include "Dream/GolemDreamUIViews.h"
 #include "Dream/GolemDreamPlayerController.h"
 #include "Dream/GolemDreamState.h"
 #include "Party/GolemPartyState.h"
@@ -720,6 +721,24 @@ namespace GolemDreamPlaythrough
 		int32 OriginalHeight = 0;
 		FWaitForEditorNavMeshBuildCommand NavigationWait;
 	};
+
+	/** The witch Princess's shelf as the shop screen of this player shows it. */
+	inline FGolemScreenModel ShopModelOf(const APlayerController* Player)
+	{
+		FGolemDreamUIContext Context;
+		return GolemDreamUI::MakeContext(Player, Context) ? GolemScreens::Shop(GolemDreamUI::BuildShop(Context, FText::GetEmpty())) : FGolemScreenModel();
+	}
+
+	/** How many books that screen offers. */
+	inline int32 ShelfRows(const FGolemScreenModel& Model)
+	{
+		int32 Rows = 0;
+		for (const FGolemScreenElement& Element : Model.Elements)
+		{
+			Rows += Element.Kind == EGolemScreenElement::Button && Element.ActionId == GolemScreens::BuyBook ? 1 : 0;
+		}
+		return Rows;
+	}
 
 	inline bool Prepare(FAutomationTestBase& Test)
 	{

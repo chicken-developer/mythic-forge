@@ -10,6 +10,7 @@
 #include "EngineUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Text/GolemText.h"
 #include "Net/UnrealNetwork.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -58,6 +59,12 @@ AGolemArenaVolume::AGolemArenaVolume()
 void AGolemArenaVolume::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (Label != nullptr && LabelLanguage != GolemText::GetLanguage())
+	{
+		LabelLanguage = GolemText::GetLanguage();
+		Label->SetText(Kind == EGolemArenaVolumeKind::Guardian ? GolemText::Get(TEXT("Point.GuardianVolume"))
+			: GolemText::Format(TEXT("Point.ArenaVolume"), { FString::FromInt(VolumeIndex + 1) }));
+	}
 	GolemWorldLabel::FaceViewer(Label);
 }
 
@@ -130,9 +137,8 @@ void AGolemArenaVolume::RefreshShape()
 	if (Label != nullptr)
 	{
 		Label->SetRelativeLocation(FVector(0.0, 0.0, HalfExtent.Z + 60.0));
-		Label->SetText(Kind == EGolemArenaVolumeKind::Guardian
-			? NSLOCTEXT("GolemWorld", "GuardianVolume", "GUARDIAN")
-			: FText::Format(NSLOCTEXT("GolemWorld", "ArenaVolume", "ARENA {0}"), FText::AsNumber(VolumeIndex + 1)));
+		Label->SetText(Kind == EGolemArenaVolumeKind::Guardian ? GolemText::Get(TEXT("Point.GuardianVolume"))
+			: GolemText::Format(TEXT("Point.ArenaVolume"), { FString::FromInt(VolumeIndex + 1) }));
 	}
 }
 

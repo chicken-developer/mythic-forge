@@ -9,6 +9,7 @@
 #include "EngineUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Text/GolemText.h"
 #include "UObject/ConstructorHelpers.h"
 
 AGolemWorldPoint::AGolemWorldPoint()
@@ -60,6 +61,10 @@ void AGolemWorldPoint::BeginPlay()
 void AGolemWorldPoint::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (LabelLanguage != GolemText::GetLanguage())
+	{
+		RefreshPresentation();
+	}
 	GolemWorldLabel::FaceViewer(Label);
 }
 
@@ -86,7 +91,13 @@ void AGolemWorldPoint::RefreshPresentation()
 		Label->SetWorldSize(40.0f);
 		// The sign above the post carries the name only; the HUD shows the whole line, with its key
 		// and its price, to a player who stands at the post.
-		FString Name = LabelText.ToString();
+		// What stands on the post is the row of its kind in the text table (a Golem with a story has a row of its own);
+		// the text saved with the map is only what is shown when the table has no row.
+		const FString KindName = StaticEnum<EGolemWorldPointKind>()->GetNameStringByValue(static_cast<int64>(Kind));
+		const FName Row = Kind == EGolemWorldPointKind::StoryNpc && !PointId.IsNone()
+			? FName(*(FString(TEXT("Point.Npc.")) + PointId.ToString())) : FName(*(FString(TEXT("Point.")) + KindName));
+		FString Name = GolemText::GetOr(Row, LabelText.ToString()).ToString();
+		LabelLanguage = GolemText::GetLanguage();
 		int32 Hint = INDEX_NONE;
 		if (Name.FindChar(TEXT('('), Hint) && Hint > 0)
 		{

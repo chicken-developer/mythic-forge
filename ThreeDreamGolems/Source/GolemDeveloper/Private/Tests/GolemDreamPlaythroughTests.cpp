@@ -51,7 +51,7 @@ namespace GolemDreamPlaythrough
 			Add(TEXT("the forge raises a weapon tier"), 10.0, [this]() { return Forge(); });
 			Add(TEXT("capture: the notebook"), 20.0, [this]()
 				{
-					return Shot(TEXT("11_notebook"), [this]() { Controller->ToggleNotebook(); }, [this]() { Controller->ToggleNotebook(); });
+					return Shot(TEXT("11_notebook"), [this]() { Controller->ToggleScreen(TEXT("Notebook")); }, [this]() { Controller->ToggleScreen(TEXT("Notebook")); });
 				});
 			Add(TEXT("a book bought at the shelf on the second night"), 30.0, [this]() { return SecondNightShelf(); });
 			Add(TEXT("capture: the shelf with a sold book"), 20.0, [this]() { return Shot(TEXT("12_shelf_with_a_sold_book")); });
@@ -106,7 +106,7 @@ namespace GolemDreamPlaythrough
 			Test.TestTrue(TEXT("The host's state replicates the world"), State()->GetWorldProgress().HoursLeft == 3);
 			Test.TestEqual(TEXT("Mars has his tier-1 health"), Golem(0)->GetGolemAttributeSet()->GetMaxHealth(), 140.0f);
 			Test.TestEqual(TEXT("A new profile has no DreamCoin"), Wallet()->GetDreamCoin(), 0);
-			Test.TestTrue(TEXT("The loop's HUD is in use"), Cast<AGolemDreamHUD>(Controller->GetHUD()) != nullptr);
+			Test.TestTrue(TEXT("The loop's interface is the widget one"), Cast<AGolemDreamUI>(Controller->GetHUD()) != nullptr);
 			Test.TestEqual(TEXT("No Xenon exists by day"), Mode->GetEncounterXenons().Num(), 0);
 			Test.TestTrue(TEXT("While the room forms after the host opened it, a player may enter"), JoinAnswer().IsEmpty());
 			const AGolemWorldPoint* WakePoint = Point(EGolemWorldPointKind::WakePoint);
@@ -192,7 +192,7 @@ namespace GolemDreamPlaythrough
 			Test.TestEqual(TEXT("Away from the shelf nothing can be bought"), Mode->RequestBuyBook(Controller.Get(), 0).Error, EGolemError::OutOfRange);
 			StandAt(Point(EGolemWorldPointKind::WitchShop, 0));
 			Test.TestEqual(TEXT("With no DreamCoin the shelf refuses"), Mode->RequestBuyBook(Controller.Get(), 0).Error, EGolemError::InsufficientResources);
-			Test.TestEqual(TEXT("The shelf screen lists six books"), AGolemDreamHUD::DescribeShelf(Golem(0), Mode->GetEconomy()).Num(), 6);
+			Test.TestEqual(TEXT("The shelf screen lists six books"), ShelfRows(ShopModelOf(Controller.Get())), 6);
 			Test.TestEqual(TEXT("The ready post is not the shelf"), Mode->TryInteract(Controller.Get()).Error, EGolemError::InvalidState);
 			StandAt(Point(EGolemWorldPointKind::ReadyGate, 0));
 			Test.TestTrue(TEXT("The host confirms ready"), Mode->TryInteract(Controller.Get()).IsSuccess());
@@ -435,7 +435,10 @@ namespace GolemDreamPlaythrough
 			Test.TestEqual(TEXT("For 10 DreamCoin"), Wallet()->GetDreamCoin(), 228);
 			Test.TestEqual(TEXT("Mars carries the free book and the bought one"), Golem(0)->GetKit()->GetBooks().Num(), 2);
 			Test.TestEqual(TEXT("The same place on the shelf is sold"), Mode->RequestBuyBook(Controller.Get(), 0).Error, EGolemError::Conflict);
-			Test.TestTrue(TEXT("The shelf screen shows it as sold"), AGolemDreamHUD::DescribeShelf(Golem(0), Mode->GetEconomy())[0].Contains(TEXT("sold")));
+			const FGolemScreenModel ShelfNow = ShopModelOf(Controller.Get());
+			const FGolemScreenElement* SoldRow = ShelfNow.FindButton(GolemScreens::BuyBook, 0);
+			Test.TestTrue(TEXT("The shelf screen shows it as sold, and it cannot be chosen again"), SoldRow != nullptr && !SoldRow->bEnabled
+				&& SoldRow->Text.ToString().Contains(TEXT("sold")));
 			return true;
 		}
 
@@ -700,7 +703,7 @@ namespace GolemDreamPlaythrough
 			Test.TestTrue(TEXT("The guest's own Golem shows its free book and its shelf"),
 				GuestGolem->GetKit()->GetBooks() == GuestGolemOnHost()->GetKit()->GetBooks()
 				&& GuestGolem->GetKit()->GetShopOffer() == GuestGolemOnHost()->GetKit()->GetShopOffer());
-			Test.TestEqual(TEXT("The guest's screen lists the shelf"), AGolemDreamHUD::DescribeShelf(GuestGolem, Mode->GetEconomy()).Num(), 6);
+			Test.TestEqual(TEXT("The guest's screen lists the shelf"), ShelfRows(ShopModelOf(ClientController.Get())), 6);
 			Test.TestTrue(TEXT("Little Princess exists in the guest's world and has spoken"), GuestState()->GetPrincess() != nullptr
 				&& !GuestState()->GetPrincess()->GetLine().IsEmpty());
 			return true;
