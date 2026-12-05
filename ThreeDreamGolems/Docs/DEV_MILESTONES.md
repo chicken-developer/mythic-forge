@@ -273,12 +273,15 @@ Ba câu trả lời của chủ dự án ngày 2026-12-06 mà phần này làm t
 
 **Lượt kiểm ba tiến trình** (`Scripts\NetSmoke.ps1`, lượt `M2-netsmoke-1`, báo cáo ở `Saved/Evidence/NetSmoke/M2-netsmoke-1`): một host và hai khách là ba tiến trình game trên cùng máy, mỗi tiến trình một hồ sơ và file lưu riêng, nối với nhau qua dịch vụ LAN và kết nối thật. Đã qua: tạo phòng, tìm thấy phòng từ tiến trình khác, vào với Golem đã chọn, khách 1 rời rồi vào lại, file lưu của từng khách được ghi đúng số DreamCoin host trao, cả hai khách nhận ra host rời.
 
+Lượt kiểm ba tiến trình được chạy lại sau DEV_M3 và DEV_M4 (lượt `M4-netsmoke-1`, 2026-12-06): host và hai khách đều qua mọi bước.
+
+**Tắt plugin Steam rồi build và chạy** (lượt `M2-steamoff-1`, 2026-12-06): tắt `OnlineSubsystemSteam` và `SteamSockets` trong file dự án, build editor qua, rồi chạy 6 test (`Golem.Session.*`, `Golem.UI.RoomScreenModel`, `Golem.Dream.ListenServerGuestReceivesTheLoop`, `Golem.Dream.GuestOwnFileLeaveAndReturn`): không test nào hỏng, log không có dòng nào nhắc tới Steam, dịch vụ phiên chơi là bản LAN. File dự án đã được trả về như trong git. Lượt này chạy trong editor; chưa đóng gói game với plugin tắt.
+
 **Chưa kiểm được:**
 
 - **Nhiều máy thật.** Ba tiến trình trên một máy không đi qua router, tường lửa hay card mạng thứ hai. Trên máy có nhiều card mạng, dịch vụ LAN của engine có thể công bố nhầm địa chỉ.
 - **Chơi trọn 3 ngày-đêm với ba người.** Các test đi hết một đêm với một khách trong cùng tiến trình; chưa có người nào chơi.
 - **Cảm giác chơi ở 150 ms.** Test chỉ đo thời điểm, không đánh giá được trận đấu có dễ chịu hay không.
-- **Tắt plugin Steam rồi build và chạy:** xem mục kiểm riêng ở cuối phần này.
 
 **Hai giới hạn ở độ trễ 150 ms:**
 

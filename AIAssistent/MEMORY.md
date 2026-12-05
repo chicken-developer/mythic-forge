@@ -26,9 +26,11 @@ Sections below written before 2026-11-24 keep the paths of their day where they 
 
 ## Game: M1 core loop in code (2026-11-30)
 
-Branch `feature/m1-core-loop` (not pushed, not merged). The code of milestone M1 is written and tested; M0 and M1
-both stay "Đang làm" because each passes only on a playtest with people. The progress table, what was checked and
-what was not are in `ThreeDreamGolems/Docs/DEV_MILESTONES.md`; the current code is described in
+State on 2026-12-06: branch `feature/m1-core-loop` (not pushed, not merged). The code of DEV_M0 .. DEV_M4 is written
+and tested; none of them is "Đạt", because each passes only with people (playtest, three real machines, a gamepad in
+hand, a new player through the opening). On 2026-12-06 the owner lifted the order rule for DEV_M2 .. DEV_M4 ("làm đến
+khi hoàn thiện dev M4"); it still holds for DEV_M5 and later. The progress tables, what was checked and what was not
+are in `ThreeDreamGolems/Docs/DEV_MILESTONES.md`; the current code is described in
 `ThreeDreamGolems/Docs/CODE_BASELINE.md`.
 
 - Milestones are two independent tracks since 2026-12-04 (owner: "chia thành các dev_milestone và art_milestone
@@ -38,25 +40,39 @@ what was not are in `ThreeDreamGolems/Docs/DEV_MILESTONES.md`; the current code 
   the release gates G1, G2. A dev milestone never waits for art and is accepted on the grey-box; an art
   milestone is accepted in `TDGAssets`. `DEV_SPEC.md` section 17 still says M0..M4 (the owner's draft).
 - Steam is a milestone of its own, DEV_STEAM (owner, 2026-12-04: "tách Steam Integration thành 1 milestone
-  riêng"). DEV_M0..DEV_M7 are game logic and must not call Steam: networking goes through a session interface in
-  `GolemOnline` (LAN backend + an in-process fake for tests), Steam code goes into one module of its own
-  (proposed name `GolemOnlineSteam`). Nothing of this is written yet; `GolemOnline` is empty.
+  riêng"). DEV_M0..DEV_M7 are game logic and must not call Steam: rooms go through `IGolemSessionBackend` in
+  `GolemOnline` (LAN backend on OnlineSubsystemNull, an in-process fake for tests); Steam code will be one module of
+  its own (`GolemOnlineSteam`), and `Scripts\AuditModules.ps1` fails on a Steam include or module anywhere else.
+  Owner's rulings of 2026-12-06: no friend invites before DEV_STEAM (the LAN backend answers `InviteUnsupported`);
+  network checks on this machine may use host + 2 guests (three processes); UI text and dialogue are the assistant's
+  working drafts in Vietnamese and English, edited in the text table, never in code.
 
-- Default map: `/Game/Golem/Maps/Playables/L_M1_Market` (grey-box market, the day and night loop, game mode
-  `AGolemDreamGameMode` in `Source/ThreeDreamGolems/Dream`). The M0 yard `L_M0_ColorArena` still opens.
-- Design numbers of M1 are assets under `/Game/Golem/Definitions/Dream/` written by
+- Default map: `/Game/Golem/Maps/Playables/L_Frontend` (the room screen; Bootstrap milestone 12). Opening a room
+  travels to `L_M1_Market` (grey-box market, the day and night loop, game mode `AGolemDreamGameMode` in
+  `Source/ThreeDreamGolems/Dream`). The M0 yard `L_M0_ColorArena` still opens.
+- Design numbers are assets under `/Game/Golem/Definitions/Dream/` written by
   `Source/GolemDeveloper/Private/Commandlets/GolemDreamAssetAuthoring.cpp`:
-  `Scripts\ContinuousRun.ps1 -Action Bootstrap -Milestone 11` rewrites them and the map.
+  `Scripts\ContinuousRun.ps1 -Action Bootstrap -Milestone 11` rewrites them and the map (also the onboarding
+  definition, Xeros and the two conversations of DEV_M4).
+- Every word a player reads is a row of `ThreeDreamGolems/Content/Golem/Text/GolemText.csv` (columns Key, en, vi,
+  Note); a test fails when a row misses a language. Scenario tests force the language to English.
+- A new world starts with the opening dream (DEV_M4). Console variable `golem.SkipOnboarding 1` makes a new world
+  start after the three story marks; the scenario tests and `Scripts\NetSmoke.ps1` set it.
 - Tests: `Scripts\ContinuousRun.ps1 -Action Test -TestFilter 'Golem.'` (several groups: `'Golem.Dream+Golem.Phase'`).
-  Last full run `M1-full-5`: 85 tests, 0 failed; log in `ThreeDreamGolems/Saved/Evidence/ContinuousRun/`.
-- Captures: the same runner with `-Rendered`, filter `Golem.Dream.DayNightPlaythrough` and the engine argument
-  `-GolemDreamShots=<directory>` writes twelve captures of what the player sees (HUD included). The last set is in
-  `ThreeDreamGolems/Saved/Evidence/ContinuousRun/M1-shots/` (`Saved` is not in git).
-- Validation limits: nobody has played by hand; the map and the HUD were looked at through those captures only;
-  multiplayer was checked in one editor process only (listen server); no playtest has happened.
-- The old PartyArena test `Golem.AI.Arena.Playthrough` is flaky inside a full run: on 2026-11-30 it passed 5 of 5
-  alone, 3 of 3 with its neighbour, and 3 of 5 full runs, while another session kept the machine busy. The cause
-  is not proven; rerun it alone before reading a failure as a regression.
+  Last full run `M4-full-2` (2026-12-06): 105 tests, 0 failed; log in `ThreeDreamGolems/Saved/Evidence/ContinuousRun/`.
+  `Scripts\NetSmoke.ps1` runs a host and two guests as three real processes on the LAN service.
+- Captures: the same runner with `-Rendered` and the engine argument `-GolemDreamShots=<directory>`; the scenarios
+  `Golem.Dream.ScreensOfTheLoop` and `Golem.Dream.OpeningDreamFirstDayFirstNight` write 13 captures with the
+  interface. The last sets are in `ThreeDreamGolems/Saved/Evidence/DreamShots/M4-shots-3` and `M4-shots-4`
+  (`Saved` is not in git).
+- Validation limits: nobody has played by hand; the map and the interface were looked at through those captures only
+  (one very wide window size); multiplayer was checked in one editor process and as three processes on one machine,
+  never on several machines; no gamepad was held; no playtest has happened.
+- Known defect: the floating labels of the grey-box posts (`UTextRenderComponent`) miss some Vietnamese glyphs.
+- The old PartyArena test `Golem.AI.Arena.Playthrough` was flaky inside full runs on 2026-11-30 (cause not proven);
+  it passed in the two full runs of 2026-12-06. Rerun it alone before reading a failure as a regression.
+- Another session often runs an Unreal Editor on `TestNewPipeline/unreal/SkyCity`: never stop it; wait for it
+  before a build, a Bootstrap or a test run of the game.
 
 ## Canopy on a wing, network tidied (2026-11-29 evening, current)
 
