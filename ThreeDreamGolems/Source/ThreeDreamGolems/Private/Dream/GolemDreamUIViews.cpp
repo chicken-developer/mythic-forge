@@ -83,6 +83,11 @@ bool GolemDreamUI::MakeContext(const APlayerController* Player, FGolemDreamUICon
 
 FText GolemDreamUI::Banner(const FGolemPhaseSnapshot& Phase, const double HostNow)
 {
+	if (Phase.bIntro && Phase.Phase != EGolemGamePhase::Wake)
+	{
+		// The opening dream is no day and no arena of the loop.
+		return GolemText::Get(TEXT("Hud.BannerIntro"));
+	}
 	const FString Day = FString::FromInt(Phase.DayNumber);
 	const FString Name = Phase.Phase == EGolemGamePhase::Arena
 		? GolemText::Format(TEXT("Hud.Arena"), { FString::FromInt(Phase.ArenaIndex + 1) }).ToString()
@@ -137,6 +142,21 @@ FText GolemDreamUI::PointPrompt(const FGolemDreamUIContext& Context)
 	}
 	const EGolemGamePhase Phase = Context.State->GetPhase().Phase;
 	const bool bDreamPlace = Phase == EGolemGamePhase::DreamHall || Phase == EGolemGamePhase::RestPoint;
+	const EGolemGuideStep Guide = Context.State->GetGuideStep();
+	if (Phase == EGolemGamePhase::Day && Guide != EGolemGuideStep::None)
+	{
+		// On the guided first day a post that is not the next step says what comes first, as the host would.
+		const EGolemWorldPointKind Wanted = Guide == EGolemGuideStep::Investigate ? EGolemWorldPointKind::CluePoint
+			: Guide == EGolemGuideStep::Talk ? EGolemWorldPointKind::StoryNpc : EGolemWorldPointKind::DreamGate;
+		const EGolemWorldPointKind Kind = Context.Point->GetKind();
+		const bool bDayPost = Kind == EGolemWorldPointKind::CluePoint || Kind == EGolemWorldPointKind::Forge
+			|| Kind == EGolemWorldPointKind::StoryNpc || Kind == EGolemWorldPointKind::DreamGate;
+		if (bDayPost && Kind != Wanted)
+		{
+			return GolemText::Get(Guide == EGolemGuideStep::Investigate ? TEXT("Result.GuideInvestigate")
+				: Guide == EGolemGuideStep::Talk ? TEXT("Result.GuideTalk") : TEXT("Result.GuideGate"));
+		}
+	}
 	switch (Context.Point->GetKind())
 	{
 	case EGolemWorldPointKind::CluePoint:

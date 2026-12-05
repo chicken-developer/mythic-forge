@@ -303,7 +303,8 @@ namespace GolemDreamPlaythrough
 				if (Now - ShotStarted >= 1.5)
 				{
 					*ShotPending = File;
-					FScreenshotRequest::RequestScreenshot(ShotDirectory / TEXT("_request.png"), false, false);
+					// With the interface: the HUD and the screens are widgets, not part of the scene's picture.
+					FScreenshotRequest::RequestScreenshot(ShotDirectory / TEXT("_request.png"), true, false);
 					bShotRequested = true;
 				}
 				return false;

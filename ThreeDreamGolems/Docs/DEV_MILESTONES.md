@@ -322,10 +322,16 @@ Màn "Phòng chơi" chỉ gọi giao diện phiên chơi của DEV_M2, nên ch�
 
 Lượt test: `M3-a4` (22 test của `Golem.Text`, `Golem.UI`, `Golem.Dream`, `Golem.Session`, `Golem.Save`) có 2 test hỏng, cả hai đã sửa; lượt `M3-a5` chạy lại 8 test của vùng vừa sửa, không test nào hỏng.
 
+**Ảnh chụp có render** (lượt `M4-shots-3` và `M4-shots-4`, 13 ảnh ở `Saved/Evidence/DreamShots/`): tôi đã xem từng ảnh. HUD, lò rèn, bản đồ thành, menu, cửa hàng, kết quả đêm, màn thoại và chỉ báo trên khoảng trống đều hiện và đọc được ở cửa sổ 3352 x 1392; chữ tiếng Việt trong HUD và các màn hình hiện đủ dấu. Ba chỗ sai nhìn thấy trong ảnh đã được sửa: sau giấc mơ mở đầu ba Golem vẫn hiện là đã gục; banner của giấc mơ ghi "Ngày 1 - sân 1"; trong ngày đầu được dẫn, cột chưa tới lượt vẫn mời bấm.
+
 **Chưa kiểm được:**
 
 - **Tay cầm cầm trên tay.** Test chỉ kiểm bảng phím và gọi thẳng vào các lối vào của màn hình; chưa ai bấm tay cầm hay chuột thật để xem tiêu điểm đi đúng giữa các nút.
-- **Màn hình trông thế nào với người chơi.** Kiểu dáng là kiểu tạm; bố cục thật chờ art (ART_M3).
+- **Màn hình trông thế nào với người chơi.** Kiểu dáng là kiểu tạm; bố cục thật chờ art (ART_M3). Ảnh chỉ chụp ở một cỡ cửa sổ rất rộng; chưa xem ở 1920 x 1080 hay màn hình nhỏ hơn.
+
+**Lỗi đã biết, chưa sửa:**
+
+- **Chữ nổi trên các cột của bản khối xám thiếu vài chữ tiếng Việt** (ví dụ "MANH MỐI" hiện thiếu chữ "Ố"): font của chữ đặt trong thế giới không có đủ dấu. Chữ này là chữ tạm của bản khối xám; HUD ghi đúng tên cột khi đứng cạnh.
 
 **Chỗ làm khác hoặc tự chọn, cần chủ dự án xem:**
 
@@ -359,7 +365,7 @@ Lượt test: `M3-a4` (22 test của `Golem.Text`, `Golem.UI`, `Golem.Dream`, `G
 
 Dữ liệu do Bootstrap mốc 11 ghi: `DA_Golem_Onboarding_Default` (các bước tập, 60 và 90 giây, tỉ lệ màu trộn và lá tarot của đêm đầu), `DA_Golem_Xenon_Xeros`, hai đoạn thoại `PrincessWake` và `Story_Market_Elder`. Câu chữ nằm trong bảng chữ, tiếng Anh và tiếng Việt, do tôi viết tạm.
 
-Test: `Golem.Onboarding.*` (luật, không cần thế giới), `Golem.Dream.OnboardingAuthoredContent` (dữ liệu đã ghi, mọi câu thoại có dòng trong bảng chữ) và `Golem.Dream.OpeningDreamFirstDayFirstNight`: một phiên chơi thật trên thế giới mới đi qua cả ba mốc bằng 22 bước rồi mở game lần hai. Trong test này thời gian Xeros hạ đội được rút còn 2 tới 5 giây; con số 60 và 90 giây được kiểm ở test dữ liệu.
+Test: `Golem.Onboarding.*` (luật, không cần thế giới), `Golem.Dream.OnboardingAuthoredContent` (dữ liệu đã ghi, mọi câu thoại có dòng trong bảng chữ) và `Golem.Dream.OpeningDreamFirstDayFirstNight`: một phiên chơi thật trên thế giới mới đi qua cả ba mốc bằng 22 bước rồi mở game lần hai. Trong test này thời gian Xeros hạ đội được rút còn 2 tới 5 giây; con số 60 và 90 giây được kiểm ở test dữ liệu. Lượt đầy đủ `M4-full-2` (toàn bộ `Golem.`): 105 test, 89 đạt, 16 đạt kèm cảnh báo, 0 hỏng.
 
 **Ba lỗi test kịch bản tìm ra, đã sửa:**
 

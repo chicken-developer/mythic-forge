@@ -385,3 +385,4 @@ Notice.FirstMixed,MIXED VOID: two Golems place their colours on the same void wi
 Princess.FirstCard,A tarot card for {0}: {1}. Turn it up when you need it.,Một lá tarot cho {0}: {1}. Cần thì bật nó lên.,
 Screen.Dialogue.Hint,"Mouse, arrow keys or D-pad to choose - Enter or (A) to go on","Chuột, phím mũi tên hoặc D-pad để chọn - Enter hoặc (A) để tiếp tục",
 Screen.Dialogue.Menu,Menu,Menu,
+Hud.BannerIntro,A DREAM,GIẤC MƠ,

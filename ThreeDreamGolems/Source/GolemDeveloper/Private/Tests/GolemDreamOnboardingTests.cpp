@@ -58,11 +58,30 @@ namespace GolemDreamPlaythrough
 			Add(TEXT("two dodges"), 40.0, [this]() { return Practise(GolemGameplayTags::Input_Combat_Dodge, TEXT("Dodge"), TEXT("RestoreXenon")); });
 			Add(TEXT("one Xenon with a one-colour void gets its colour back"), 40.0, [this]() { return PracticeXenon(); });
 			Add(TEXT("Xeros comes and nothing reaches him"), 20.0, [this]() { return XerosComes(); });
-			Add(TEXT("capture: Xeros"), 20.0, [this]() { return Shot(TEXT("20_intro_xeros")); });
+			Add(TEXT("capture: Xeros"), 20.0, [this]()
+				{
+					return Shot(TEXT("20_intro_xeros"), [this]()
+						{
+							if (!Mode->GetEncounterXenons().IsEmpty() && IsValid(Mode->GetEncounterXenons()[0]))
+							{
+								// Away from the wall, so the camera is not pushed into the Golem, and looking at him.
+								const FVector Xeros = Mode->GetEncounterXenons()[0]->GetActorLocation();
+								const AGolemArenaVolume* Arena = AGolemArenaVolume::Find(World.Get(), Market, EGolemArenaVolumeKind::Arena, 0);
+								FVector Away = Arena != nullptr ? (Arena->GetActorLocation() - Xeros).GetSafeNormal2D() : FVector::ZeroVector;
+								Away = Away.IsNearlyZero() ? FVector(1.0, 0.0, 0.0) : Away;
+								MoveMarsTo(Xeros + Away * 900.0);
+								Face(Xeros + FVector(0.0, 0.0, 200.0));
+							}
+						});
+				});
 			Add(TEXT("the team falls between the two times, the player last"), 40.0, [this]() { return TheFall(); });
 			Add(TEXT("capture: waking from the opening dream"), 20.0, [this]() { return Shot(TEXT("21_intro_result")); });
 			Add(TEXT("the first morning: Little Princess tells what the dream was"), 60.0, [this]() { return FirstMorning(); });
 			Add(TEXT("capture: the conversation screen"), 20.0, [this]() { return Shot(TEXT("22_dialogue_screen")); });
+			Add(TEXT("capture: the same screen in Vietnamese"), 20.0, [this]()
+				{
+					return Shot(TEXT("22b_dialogue_screen_vi"), []() { GolemText::SetLanguage(TEXT("vi")); }, []() { GolemText::SetLanguage(TEXT("en")); });
+				});
 			Add(TEXT("the conversation is gone through, with an answer"), 30.0, [this]() { return WakeConversation(); });
 			Add(TEXT("the guided day: first the clue, nothing else"), 60.0, [this]() { return GuidedClue(); });
 			Add(TEXT("capture: the guided day points at the next step"), 20.0, [this]() { return Shot(TEXT("23_guided_day")); });
@@ -133,6 +152,7 @@ namespace GolemDreamPlaythrough
 			Test.TestEqual(TEXT("Little Princess is on the wall with them"), PrincessLine(), FName(TEXT("Princess.IntroStart")));
 			Test.TestTrue(TEXT("The HUD says what to try, with the count"), UI()->GetHudView().Objective.ToString().Contains(TEXT("Light attack"))
 				&& UI()->GetHudView().Objective.ToString().Contains(TEXT("0 of 3")));
+			Test.TestEqual(TEXT("The banner names the dream, not a day and an arena"), UI()->GetHudView().Banner.ToString(), FString(TEXT("A DREAM")));
 			Test.TestEqual(TEXT("The team is in the arena, standing"), StandingGolems(), 3);
 			return true;
 		}
@@ -272,6 +292,7 @@ namespace GolemDreamPlaythrough
 				&& !Mode->GetWorldProgress().bNightInProgress && Wallet()->GetDreamCoin() == 0 && Mode->GetWorldProgress().FindDistrict(Market) != nullptr
 				&& Mode->GetWorldProgress().FindDistrict(Market)->State == EGolemDistrictState::Weakened);
 			Test.TestTrue(TEXT("Xeros is gone and the opening dream is over"), Mode->GetEncounterXenons().IsEmpty() && !State()->GetIntro().bActive);
+			Test.TestEqual(TEXT("It was a dream: everybody wakes on their feet"), StandingGolems(), 3);
 			const FGolemScreenModel Model = UI()->GetScreenWidget()->GetModel();
 			Test.TestTrue(TEXT("The screen says it was a dream"), HasLine(Model, TEXT("IT WAS A DREAM")) && HasLine(Model, TEXT("first day")));
 			FGolemWorldProgress SavedWorld;
@@ -445,6 +466,12 @@ namespace GolemDreamPlaythrough
 			case 0:
 				Test.TestEqual(TEXT("The forge still waits"), Refusal(EGolemWorldPointKind::Forge), FName(TEXT("GuideTalk")));
 				Test.TestEqual(TEXT("So does the gate"), Refusal(EGolemWorldPointKind::DreamGate), FName(TEXT("GuideTalk")));
+				{
+					// Mars stands at the gate now: its prompt says what comes first instead of offering the gate.
+					FGolemDreamUIContext Context;
+					Test.TestTrue(TEXT("A post that is not the next step says so in its prompt"), GolemDreamUI::MakeContext(Controller.Get(), Context)
+						&& GolemDreamUI::PointPrompt(Context).ToString().Contains(TEXT("old Golem")));
+				}
 				Test.TestTrue(TEXT("The HUD names the talk"), UI()->GetHudView().Objective.ToString().Contains(TEXT("old Golem")));
 				StandAt(Point(EGolemWorldPointKind::StoryNpc));
 				SubStep = 1;

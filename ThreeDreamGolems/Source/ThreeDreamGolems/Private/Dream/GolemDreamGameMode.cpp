@@ -1510,6 +1510,11 @@ void AGolemDreamGameMode::FinishIntro(const double Now)
 		{
 			Status->ClearStatuses();
 		}
+		// It was a dream: everybody wakes whole.
+		if (!Entry.Golem->GetLifeComponent()->IsAlive())
+		{
+			Entry.Golem->GetLifeComponent()->RestoreToLife(1.0f);
+		}
 	}
 	FGolemNightResult Result;
 	Result.bValid = true;
