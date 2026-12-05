@@ -485,6 +485,7 @@ FGolemResult UGolemCombatComponent::BeginAttack(FGameplayTag ActionTag, UGolemGa
 		++TraceGeneration;
 		AttackIndex = Index;
 		AttackAction = ActionTag;
+		++(ActionTag == GolemGameplayTags::Ability_Combat_Heavy ? HeavyAttackCount : LightAttackCount);
 		AttackAbility = Ability;
 		AttackActivationId = FGuid::NewGuid();
 		WindowHitIndex = 0;
@@ -684,6 +685,7 @@ void UGolemCombatComponent::SetComboWindow(bool bOpen, UAnimSequenceBase* Animat
 		}
 		++TraceGeneration;
 		AttackIndex = Next;
+		++LightAttackCount;
 		++Snapshot.ComboIndex;
 		Snapshot.AttackPhase = 1;
 		ActiveWindow = NAME_None;
@@ -985,6 +987,7 @@ FGolemResult UGolemCombatComponent::BeginDodge()
 		return GolemCombatFailure(EGolemError::InvalidState, TEXT("DodgeMovement"));
 	}
 	Snapshot.bDodging = true;
+	++DodgeCount;
 	DodgeStartedAt = GetWorld()->GetTimeSeconds();
 	// Recovery is authored for Agility 100 and shortens in proportion as Agility rises.
 	const float Agility = AbilitySystem->GetGolemAttributes() != nullptr ? AbilitySystem->GetGolemAttributes()->GetAgility() : 100.0f;

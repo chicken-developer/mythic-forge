@@ -25,6 +25,10 @@ struct GOLEMUI_API FGolemNightResult
 	UPROPERTY(BlueprintReadOnly, Category = "Golem|UI|NightResult")
 	bool bInterrupted = false;
 
+	/** The team woke from the opening dream: no night of the loop, nothing won or lost. */
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|UI|NightResult")
+	bool bIntro = false;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Golem|UI|NightResult")
 	int32 ArenasCleared = 0;
 

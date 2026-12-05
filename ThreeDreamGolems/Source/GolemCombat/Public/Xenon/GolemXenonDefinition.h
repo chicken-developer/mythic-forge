@@ -180,6 +180,13 @@ struct GOLEMCOMBAT_API FGolemXenonScale
 {
 	float Health = 1.0f;
 	float Damage = 1.0f;
+
+	/**
+	 * The mixed-void chance applies to the first void too, for a Xenon whose definition keeps that
+	 * void to one colour. The first arena of the first night asks for it: it teaches the mixed void
+	 * (DEV_SPEC section 16), and the one-colour void was taught in the opening dream.
+	 */
+	bool bFirstVoidMayMix = false;
 };
 
 /**
@@ -226,8 +233,9 @@ public:
 	/**
 	 * One element mask per void to fill, chosen from Seed alone so host and clients agree.
 	 * MixedChanceOverride lets the encounter apply the difficulty table; negative keeps the asset value.
+	 * bFirstVoidMayMix lifts the definition's "first void is one colour" for this one plan.
 	 */
-	TArray<uint8> BuildColorPlan(int32 Seed, float MixedChanceOverride = -1.0f) const;
+	TArray<uint8> BuildColorPlan(int32 Seed, float MixedChanceOverride = -1.0f, bool bFirstVoidMayMix = false) const;
 
 	/** Authoring API; rejected values leave the definition unchanged. */
 	FGolemResult TrySetXenon(float InMaxHealth, float InContactDamage, float InBodyScale,

@@ -11,6 +11,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "Input/CommonUIActionRouterBase.h"
+#include "Runtime/GolemDialogueComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
 #include "Session/GolemSessionSubsystem.h"
@@ -148,6 +149,11 @@ FGolemScreenModel AGolemDreamUI::BuildModel(const EGolemDreamScreen Screen) cons
 		return GolemScreens::CityMap(GolemDreamUI::BuildCityMap(Context), Context.State->GetPhase().DayNumber);
 	case EGolemDreamScreen::NightResult:
 		return GolemScreens::NightResult(Context.State->GetLastResult(), Context.PlayerState->GotStoneRewardLastNight());
+	case EGolemDreamScreen::Dialogue:
+	{
+		FGolemDialogueView View;
+		return GolemDreamUI::BuildDialogue(Context, View) ? GolemScreens::Dialogue(View) : FGolemScreenModel();
+	}
 	case EGolemDreamScreen::Pause:
 	{
 		const UGolemSessionSubsystem* Sessions = GetGameInstance() != nullptr ? GetGameInstance()->GetSubsystem<UGolemSessionSubsystem>() : nullptr;
@@ -245,6 +251,17 @@ void AGolemDreamUI::UpdateScreen(const FGolemDreamUIContext& Context)
 		ResultShownRevision = Phase.Revision;
 		OpenScreen(EGolemDreamScreen::NightResult);
 	}
+	// A conversation takes the screen for as long as it runs, on every machine. Only the menu may lie
+	// over it, so that a player can always leave the room; closing the menu brings the conversation back.
+	const bool bTalking = Context.State->GetDialogue() != nullptr && Context.State->GetDialogue()->GetSnapshot().bActive;
+	if (bTalking && OpenedScreen != EGolemDreamScreen::Dialogue && OpenedScreen != EGolemDreamScreen::Pause)
+	{
+		OpenScreen(EGolemDreamScreen::Dialogue);
+	}
+	else if (!bTalking && OpenedScreen == EGolemDreamScreen::Dialogue)
+	{
+		CloseScreen();
+	}
 	if (OpenedScreen == EGolemDreamScreen::None)
 	{
 		return;
@@ -296,6 +313,23 @@ void AGolemDreamUI::HandleAction(const FName ActionId, const int32 Argument)
 	{
 		// The forge is the post the Golem stands at: the host does the rest (hour, price, tier).
 		Player->RequestInteractWithHost();
+	}
+	else if (ActionId == GolemScreens::OpenMenu)
+	{
+		OpenScreen(EGolemDreamScreen::Pause);
+	}
+	else if (ActionId == GolemScreens::DialogueNext)
+	{
+		Player->RequestAdvanceDialogue(NAME_None);
+	}
+	else if (ActionId == GolemScreens::DialogueChoice)
+	{
+		FGolemDreamUIContext Context;
+		FGolemDialogueView View;
+		if (GolemDreamUI::MakeContext(Player, Context) && GolemDreamUI::BuildDialogue(Context, View) && View.Choices.IsValidIndex(Argument))
+		{
+			Player->RequestAdvanceDialogue(View.Choices[Argument]);
+		}
 	}
 	else if (ActionId == GolemScreens::OpenNotebook)
 	{

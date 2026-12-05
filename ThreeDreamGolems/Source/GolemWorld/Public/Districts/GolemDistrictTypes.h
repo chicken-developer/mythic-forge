@@ -163,6 +163,13 @@ struct GOLEMWORLD_API FGolemWorldProgress
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "Golem|World")
 	int32 DayNumber = 1;
 
+	/**
+	 * The night of DayNumber is over and the next morning has not begun: the team is on the result
+	 * screen. A game closed there opens on the morning of the next day, not on the same day again.
+	 */
+	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "Golem|World")
+	bool bDayOver = false;
+
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "Golem|World")
 	TArray<FGolemDistrictProgress> Districts;
 

@@ -176,7 +176,7 @@ FGolemResult UGolemXenonDefinition::TrySetBehavior(const FGolemXenonBehavior& In
 	return Result;
 }
 
-TArray<uint8> UGolemXenonDefinition::BuildColorPlan(const int32 Seed, const float MixedChanceOverride) const
+TArray<uint8> UGolemXenonDefinition::BuildColorPlan(const int32 Seed, const float MixedChanceOverride, const bool bFirstVoidMayMix) const
 {
 	static const uint8 Basic[] = {
 		GolemElements::Mask(EGolemElement::Earth), GolemElements::Mask(EGolemElement::Sky), GolemElements::Mask(EGolemElement::Sea) };
@@ -192,7 +192,7 @@ TArray<uint8> UGolemXenonDefinition::BuildColorPlan(const int32 Seed, const floa
 		// Both draws happen for every void so the plan of void N never depends on earlier options.
 		const float Roll = Stream.GetFraction();
 		const int32 Pick = Stream.RandRange(0, 2);
-		const bool bMixed = Roll < Chance && !(Index == 0 && bFirstVoidBasic);
+		const bool bMixed = Roll < Chance && !(Index == 0 && bFirstVoidBasic && !bFirstVoidMayMix);
 		Plan.Add(bMixed ? Mixed[Pick] : Basic[Pick]);
 	}
 	return Plan;

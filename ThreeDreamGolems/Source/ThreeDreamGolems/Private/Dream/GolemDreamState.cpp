@@ -5,10 +5,38 @@
 #include "Engine/World.h"
 #include "Net/UnrealNetwork.h"
 #include "Princess/GolemLittlePrincess.h"
+#include "Runtime/GolemDialogueComponent.h"
+
+AGolemDreamGameState::AGolemDreamGameState()
+{
+	Dialogue = CreateDefaultSubobject<UGolemDialogueComponent>(TEXT("Dialogue"));
+}
+
+void AGolemDreamGameState::SetIntro(const FGolemIntroState& InIntro)
+{
+	if (HasAuthority())
+	{
+		Intro = InIntro;
+		ForceNetUpdate();
+		OnDreamStateChanged.Broadcast();
+	}
+}
+
+void AGolemDreamGameState::SetGuideStep(const EGolemGuideStep InStep)
+{
+	if (HasAuthority() && GuideStep != InStep)
+	{
+		GuideStep = InStep;
+		ForceNetUpdate();
+		OnDreamStateChanged.Broadcast();
+	}
+}
 
 void AGolemDreamGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AGolemDreamGameState, Intro);
+	DOREPLIFETIME(AGolemDreamGameState, GuideStep);
 	DOREPLIFETIME(AGolemDreamGameState, WorldProgress);
 	DOREPLIFETIME(AGolemDreamGameState, Night);
 	DOREPLIFETIME(AGolemDreamGameState, LastResult);

@@ -213,6 +213,14 @@ struct GOLEMFRAMEWORK_API FGolemPhaseSnapshot
 	UPROPERTY(BlueprintReadOnly, Category = "Golem|Framework|Phase")
 	int32 NightSeed = 0;
 
+	/**
+	 * The opening dream (DEV_SPEC section 16): a scripted fight before the first day. It runs as the
+	 * phase Arena and ends at Wake like a lost night, but it is no night of the loop: nothing is paid,
+	 * no district changes, and the morning after it is the morning of the same day.
+	 */
+	UPROPERTY(BlueprintReadOnly, Category = "Golem|Framework|Phase")
+	bool bIntro = false;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Golem|Framework|Phase")
 	int32 Revision = 0;
 };
@@ -234,6 +242,9 @@ namespace GolemPhaseFlow
 
 	/** Morning of DayNumber. */
 	GOLEMFRAMEWORK_API FGolemPhaseSnapshot StartDay(int32 DayNumber, const FGolemPhaseTuning& Tuning, double Now, int32 Revision = 1);
+
+	/** The opening dream before day 1: starts in the phase Arena, marked as the intro. */
+	GOLEMFRAMEWORK_API FGolemPhaseSnapshot StartIntro(const FGolemPhaseTuning& Tuning, double Now, int32 Revision = 1);
 
 	/** The exit condition of the current phase was met: moves to the next one. */
 	GOLEMFRAMEWORK_API FGolemResult TryAdvance(FGolemPhaseSnapshot& InOutPhase, const FGolemPhaseTuning& Tuning, double Now);

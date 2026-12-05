@@ -106,6 +106,17 @@ FGolemPhaseSnapshot GolemPhaseFlow::StartDay(const int32 DayNumber, const FGolem
 	return Phase;
 }
 
+FGolemPhaseSnapshot GolemPhaseFlow::StartIntro(const FGolemPhaseTuning& Tuning, const double Now, const int32 Revision)
+{
+	FGolemPhaseSnapshot Phase;
+	Phase.DayNumber = 1;
+	Phase.ArenaIndex = 0;
+	Phase.bIntro = true;
+	Phase.Revision = Revision - 1;
+	GolemPhaseEnter(Phase, EGolemGamePhase::Arena, Tuning, Now);
+	return Phase;
+}
+
 FGolemResult GolemPhaseFlow::TryAdvance(FGolemPhaseSnapshot& InOutPhase, const FGolemPhaseTuning& Tuning, const double Now)
 {
 	const FGolemResult TuningResult = Tuning.Validate();
@@ -133,6 +144,11 @@ FGolemResult GolemPhaseFlow::TryAdvance(FGolemPhaseSnapshot& InOutPhase, const F
 		GolemPhaseEnter(Next, EGolemGamePhase::Arena, Tuning, Now);
 		break;
 	case EGolemGamePhase::Arena:
+		if (InOutPhase.bIntro)
+		{
+			// The opening dream has one way out: the team falls.
+			return FGolemResult::Failure(EGolemError::InvalidState, TEXT("PhaseIntro"), FText::GetEmpty());
+		}
 		if (InOutPhase.ArenaIndex < 0 || InOutPhase.ArenaIndex >= Tuning.ArenaCount)
 		{
 			return FGolemResult::Failure(EGolemError::InvalidState, TEXT("PhaseArenaIndex"), FText::GetEmpty());
@@ -157,7 +173,9 @@ FGolemResult GolemPhaseFlow::TryAdvance(FGolemPhaseSnapshot& InOutPhase, const F
 		GolemPhaseEnter(Next, EGolemGamePhase::Wake, Tuning, Now);
 		break;
 	case EGolemGamePhase::Wake:
-		++Next.DayNumber;
+		// Waking from the opening dream is the morning of the first day, not the day after it.
+		Next.DayNumber += InOutPhase.bIntro ? 0 : 1;
+		Next.bIntro = false;
 		Next.ArenaIndex = INDEX_NONE;
 		Next.ArenasCleared = 0;
 		Next.Outcome = EGolemNightOutcome::Pending;

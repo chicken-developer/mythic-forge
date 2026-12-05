@@ -4,6 +4,7 @@
 #include "Dream/GolemDreamState.h"
 #include "Dream/GolemDreamUI.h"
 #include "Engine/GameInstance.h"
+#include "Runtime/GolemDialogueComponent.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
@@ -297,6 +298,26 @@ void AGolemDreamPlayerController::RequestUseBook(const int32 BagSlot)
 void AGolemDreamPlayerController::RequestActivateCard(const int32 HoldSlot)
 {
 	ServerActivateCard(HoldSlot);
+}
+
+void AGolemDreamPlayerController::RequestAdvanceDialogue(const FName ChoiceId)
+{
+	const AGolemDreamGameState* State = GetWorld() != nullptr ? GetWorld()->GetGameState<AGolemDreamGameState>() : nullptr;
+	if (State != nullptr && State->GetDialogue() != nullptr)
+	{
+		ServerAdvanceDialogue(State->GetDialogue()->GetSnapshot().Revision, ChoiceId);
+	}
+}
+
+void AGolemDreamPlayerController::ServerAdvanceDialogue_Implementation(const int64 ExpectedRevision, const FName ChoiceId)
+{
+	AGolemDreamGameMode* Mode = GetWorld() != nullptr ? GetWorld()->GetAuthGameMode<AGolemDreamGameMode>() : nullptr;
+	const FGolemResult Result = Mode != nullptr ? Mode->RequestAdvanceDialogue(this, ExpectedRevision, ChoiceId)
+		: FGolemResult::Failure(EGolemError::InvalidState, TEXT("Dialogue"), FText::GetEmpty());
+	if (!Result.IsSuccess())
+	{
+		ClientReceiveDreamResult(Result);
+	}
 }
 
 void AGolemDreamPlayerController::ServerBuyBook_Implementation(const int32 OfferIndex)

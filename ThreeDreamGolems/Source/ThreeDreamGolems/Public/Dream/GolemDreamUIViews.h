@@ -76,5 +76,8 @@ namespace GolemDreamUI
 
 	THREEDREAMGOLEMS_API TArray<FGolemCityMapDistrict> BuildCityMap(const FGolemDreamUIContext& Context);
 
+	/** The line of the shared conversation as this player sees it. False when no conversation runs. */
+	THREEDREAMGOLEMS_API bool BuildDialogue(const FGolemDreamUIContext& Context, FGolemDialogueView& OutView);
+
 	THREEDREAMGOLEMS_API FGolemVoidIndicatorView BuildVoidIndicator(const UGolemColorVoidComponent* Void, double HostNow);
 }

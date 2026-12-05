@@ -123,6 +123,15 @@ public:
 	const FGolemCombatSnapshot& GetSnapshot() const;
 	bool CanTransferControl() const;
 	bool HasOpenComboWindow() const;
+
+	/**
+	 * Authority only: how many light blows (a chained blow counts), heavy attacks and dodges this Golem
+	 * has started. Whoever watches a Golem compares counts, so a move that ends and starts again between
+	 * two looks is still seen.
+	 */
+	int32 GetLightAttackCount() const { return LightAttackCount; }
+	int32 GetHeavyAttackCount() const { return HeavyAttackCount; }
+	int32 GetDodgeCount() const { return DodgeCount; }
 	FGolemResult ResetForCheckpoint();
 	void ClearTransientActions();
 	/** OutPlayRate slows or speeds the wind-up so a charged heavy attack lands after HeavyChargeSeconds. */
@@ -224,6 +233,9 @@ private:
 	FVector PreviousHammerHead = FVector::ZeroVector;
 	FGameplayTag AttackAction;
 	int32 AttackIndex = INDEX_NONE;
+	int32 LightAttackCount = 0;
+	int32 HeavyAttackCount = 0;
+	int32 DodgeCount = 0;
 	uint64 TraceGeneration = 0;
 	bool bComboWindow = false;
 	bool bBufferedAttack = false;

@@ -43,6 +43,13 @@ struct GOLEMCOMBAT_API FGolemVoidHostTuning
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Combat|Voids", meta = (ClampMin = "0.0", Units = "s"))
 	float ExposeSecondsAfterMove = 0.0f;
 
+	/**
+	 * Sealed: the voids are never shown and nothing reaches the grey body, whatever the team does.
+	 * Xeros in the opening dream is sealed: that fight cannot be won (DEV_SPEC section 16).
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Combat|VoidHost")
+	bool bSealed = false;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Golem|Combat|Voids")
 	FGolemVoidTuning Void;
 

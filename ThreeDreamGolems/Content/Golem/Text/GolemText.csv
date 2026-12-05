@@ -334,3 +334,54 @@ Msg.GolemPartyGameMode.SwitchStateBlocked,A Golem cannot be switched in the midd
 Msg.GolemInput.InteractLifeBlocked,A fallen Golem cannot use anything.,Golem đang gục không dùng được gì.,
 Msg.GolemSave.PlayerNewer,This save was written by a newer version of the game.,File lưu này được ghi bởi một bản game mới hơn.,
 Msg.GolemSave.WorldNewer,This world was saved by a newer version of the game.,Thế giới này được lưu bởi một bản game mới hơn.,
+Speaker.LittlePrincess,Little Princess,Little Princess,
+Speaker.Story_Market_Elder,An old Golem of the market,Một Golem già của khu chợ,
+Dialogue.PrincessWake.Wake1,"You are awake. All three of you dreamed the same dream, didn't you? So did I. Only you three can see me now.",Các bạn tỉnh rồi. Cả ba cùng mơ một giấc mơ đúng không? Mình cũng vậy. Giờ chỉ ba bạn nhìn thấy mình thôi.,working draft
+Dialogue.PrincessWake.Wake2,"That fight is a thousand years old. Last night Xeros fought it again inside the dream, and this time he won. Look at the market: its colour is fading, and its people grow tired.","Trận đó đã xảy ra từ ngàn năm trước. Đêm qua Xeros đánh lại nó trong giấc mơ, và lần này hắn thắng. Nhìn khu chợ xem: màu đang phai, người ở đó ngày càng lờ đờ.",working draft
+Dialogue.PrincessWake.Wake3,"If we want to keep the life we have, we must go back into the dream and win the city back, district by district.","Muốn giữ cuộc sống như bây giờ, chúng ta phải quay lại giấc mơ và giành lại thành, từng khu một.",working draft
+Dialogue.PrincessWake.Wake3.Why,Why us?,Sao lại là bọn mình?,
+Dialogue.PrincessWake.Wake3.How,How do we win?,Làm sao để thắng?,
+Dialogue.PrincessWake.WakeWhy,"Each of you was born with one pure element, like the first three Golems who locked Xeros away. Earth, Sky and Sea: nobody else in the city has that.","Mỗi bạn sinh ra với một nguyên tố thuần khiết, giống ba Golem đầu tiên đã giam Xeros. Earth, Sky và Sea: trong thành không ai khác có được.",working draft
+Dialogue.PrincessWake.WakeHow,"Not by breaking them. A dark Xenon has voids where its colour should be. Give it the colours it is missing, together, and it comes back.",Không phải bằng cách phá chúng. Xenon bóng đêm có những khoảng trống ở chỗ lẽ ra có màu. Cùng nhau trao cho nó màu còn thiếu thì nó sẽ trở lại.,working draft
+Dialogue.PrincessWake.Wake4,"First let us find out what guards the market tonight. Come, I will show you where to look.","Trước hết hãy tìm hiểu xem đêm nay thứ gì canh giữ khu chợ. Đi nào, mình chỉ chỗ cho.",working draft
+Dialogue.Story_Market_Elder.Elder1,"You are Boro's apprentices, aren't you? Sit a moment. My eyes are going grey like the stalls.",Mấy đứa là học trò của Boro phải không? Ngồi một lát đi. Mắt ta đang xám dần như mấy sạp hàng kia.,working draft
+Dialogue.Story_Market_Elder.Elder2,"When I was small this market had every colour. Orange awnings, green fruit, purple cloth. People of mixed colour, like me, built all of it.","Hồi ta còn nhỏ, khu chợ này đủ mọi màu. Mái che cam, trái cây xanh, vải tím. Những người lai màu như ta đã dựng nên tất cả.",working draft
+Dialogue.Story_Market_Elder.Elder3,"And now I wake up tired, as if I had fought all night.",Còn bây giờ sáng nào ta cũng thức dậy mệt rã như vừa đánh nhau cả đêm.,working draft
+Dialogue.Story_Market_Elder.Elder3.Dream,What do you dream of?,Ông mơ thấy gì?,
+Dialogue.Story_Market_Elder.Elder3.Help,We will bring the colour back.,Bọn cháu sẽ mang màu trở lại.,
+Dialogue.Story_Market_Elder.ElderDream,"A wall, and something huge and grey behind it. I never see its face.","Một bức tường, và thứ gì đó xám xịt, to lớn phía sau. Ta chưa bao giờ thấy mặt nó.",working draft
+Dialogue.Story_Market_Elder.ElderHelp,"You? Three small ones... Well. The first three were small too, they say.",Mấy đứa ư? Ba đứa bé tí... Mà thôi. Người ta bảo ba Golem đầu tiên cũng nhỏ thế.,working draft
+Dialogue.Story_Market_Elder.Elder4,Go on then. And tell old Boro his awning is the only red one left.,Thôi đi đi. Nhắn lão Boro là mái che của lão là cái màu đỏ cuối cùng còn lại đấy.,working draft
+Screen.Dialogue.Next,Go on,Tiếp,
+Screen.Dialogue.HostAdvances,The host moves the conversation on.,Host là người chuyển câu thoại.,
+Intro.Step.LightAttack,Light attack: left mouse button or RT  ({0} of {1}),Đòn nhẹ: chuột trái hoặc RT  ({0} trên {1}),
+Intro.Step.HeavyAttack,Heavy attack: right mouse button or LT. It carries your Golem's colour  ({0} of {1}),Đòn nặng: chuột phải hoặc LT. Nó mang màu của Golem  ({0} trên {1}),
+Intro.Step.Dodge,Dodge: left Shift or (B)  ({0} of {1}),Né: Shift trái hoặc (B)  ({0} trên {1}),
+Intro.Step.RestoreXenon,A dark Xenon. Its glowing void shows a symbol: hit it with the heavy attack of the Golem that carries that symbol.,Một Xenon bóng đêm. Khoảng trống đang sáng của nó hiện một ký hiệu: dùng đòn nặng của Golem mang ký hiệu đó đánh vào.,
+Intro.Xeros,XEROS. Nothing reaches him. Hold on as long as you can.,XEROS. Không gì chạm tới hắn. Hãy trụ lâu nhất có thể.,
+Notice.IntroStart,"A dream: the city wall, a thousand years ago.","Một giấc mơ: tường thành, ngàn năm trước.",
+Notice.IntroXenon,A dark Xenon climbs the wall.,Một Xenon bóng đêm trèo lên tường thành.,
+Notice.IntroXeros,XEROS has come. No colour reaches him.,XEROS đã tới. Không màu nào chạm được tới hắn.,
+Notice.IntroLost,The wall falls. Little Princess is taken... and you wake up.,Tường thành sụp. Little Princess bị bắt đi... và bạn tỉnh dậy.,
+Princess.IntroStart,"Hold the wall, little ones! Try your arms first.",Giữ tường thành nào các bé! Thử tay chân trước đã.,
+Princess.IntroXeros,No... not him. Run! I cannot pull you up from this one.,Không... đừng là hắn. Chạy đi! Lần này mình không kéo các bạn dậy được.,
+View.Result.Intro,IT WAS A DREAM. All three of you dreamed the same.,CHỈ LÀ GIẤC MƠ. Nhưng cả ba cùng mơ y hệt nhau.,
+View.Result.IntroNext,Nothing is lost yet. The first day begins.,Chưa mất gì cả. Ngày đầu tiên bắt đầu.,
+Guide.Investigate,First day: follow Little Princess to the CLUE post and look for a clue.,Ngày đầu: theo Little Princess tới cột MANH MỐI và dò một manh mối.,
+Guide.Talk,First day: now talk to the old Golem Little Princess shows you.,Ngày đầu: giờ hãy trò chuyện với Golem già mà Little Princess chỉ.,
+Guide.Gate,First day: go to the DREAM GATE. The host opens it.,Ngày đầu: tới CỔNG MƠ. Host là người mở cổng.,
+Princess.Guide.Investigate,"Come, over there: something was left where the colour faded. Look closely.","Đi nào, đằng kia: có thứ gì đó sót lại ở chỗ màu đã phai. Nhìn kỹ nhé.",
+Princess.Guide.Talk,That old Golem remembers the market in full colour. Ask him.,Golem già kia còn nhớ khu chợ thuở đủ màu. Hỏi ông ấy xem.,
+Princess.Guide.Gate,Now you know a little of what waits tonight. Come to the gate when you are ready.,Giờ các bạn đã biết đôi chút về thứ đang chờ đêm nay. Sẵn sàng thì tới cổng nhé.,
+Result.GuideInvestigate,Not yet. First look for a clue: follow Little Princess.,Chưa đâu. Trước hết hãy dò một manh mối: theo Little Princess.,
+Result.GuideTalk,Not yet. First talk to the old Golem Little Princess shows you.,Chưa đâu. Trước hết hãy trò chuyện với Golem già mà Little Princess chỉ.,
+Result.GuideGate,That is enough for the first day. Little Princess waits at the dream gate.,Ngày đầu thế là đủ. Little Princess đang chờ ở cổng mơ.,
+Result.DialogueOpen,Finish the conversation first.,Hãy nghe hết cuộc trò chuyện trước.,
+Result.DialogueHost,The host moves the conversation on.,Host là người chuyển câu thoại.,
+Result.DialogueStep,That answer is not possible here.,Ở đây không chọn được câu trả lời đó.,
+Princess.FirstHall,This is the dream hall. The witch Princess gives each of you one book for tonight; her shelf sells more for DreamCoin. Books work only inside the dream.,Đây là sảnh mơ. Công chúa phù thủy tặng mỗi bạn một cuốn sách cho đêm nay; kệ của cô bán thêm lấy DreamCoin. Sách chỉ dùng được trong mơ.,
+Princess.FirstMixed,"Look: this void shows two symbols. It needs two colours, one after the other, before its clock runs out.","Nhìn kìa: khoảng trống này hiện hai ký hiệu. Nó cần hai màu, đặt nối tiếp nhau trước khi đồng hồ của nó chạy hết.",
+Notice.FirstMixed,MIXED VOID: two Golems place their colours on the same void within the time it shows.,KHOẢNG TRỐNG MÀU TRỘN: hai Golem đặt màu của mình lên cùng một khoảng trống trong thời gian nó hiện.,
+Princess.FirstCard,A tarot card for {0}: {1}. Turn it up when you need it.,Một lá tarot cho {0}: {1}. Cần thì bật nó lên.,
+Screen.Dialogue.Hint,"Mouse, arrow keys or D-pad to choose - Enter or (A) to go on","Chuột, phím mũi tên hoặc D-pad để chọn - Enter hoặc (A) để tiếp tục",
+Screen.Dialogue.Menu,Menu,Menu,

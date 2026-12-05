@@ -68,6 +68,9 @@ public:
 	/** Asks the host, whatever the post: the screens' own buttons use it. */
 	void RequestInteractWithHost();
 
+	/** Moves the shared conversation on, with an answer where the line offers some. The host's request counts. */
+	void RequestAdvanceDialogue(FName ChoiceId);
+
 	/** The player's keys for the loop: opens or closes that screen. */
 	void ToggleScreen(FName ControlId);
 	const FGolemResult& GetLastDreamResult() const { return LastDreamResult; }
@@ -97,6 +100,9 @@ private:
 
 	UFUNCTION(Server, Reliable)
 	void ServerSubmitPlayerSave(FGolemPlayerSaveData Data);
+
+	UFUNCTION(Server, Reliable)
+	void ServerAdvanceDialogue(int64 ExpectedRevision, FName ChoiceId);
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputMappingContext> DreamMappings;

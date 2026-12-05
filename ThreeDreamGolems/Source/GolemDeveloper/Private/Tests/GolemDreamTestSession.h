@@ -75,7 +75,7 @@ namespace GolemDreamPlaythrough
 	class FSession : public IAutomationLatentCommand
 	{
 	public:
-		explicit FSession(FAutomationTestBase& InTest, const bool bInListenServer = false, const int32 InPlayers = 2)
+		explicit FSession(FAutomationTestBase& InTest, const bool bInListenServer = false, const int32 InPlayers = 2, const bool bInOnboarding = false)
 			: Test(InTest)
 			, bListenServer(bInListenServer)
 			, Players(bInListenServer ? FMath::Clamp(InPlayers, 2, 3) : 1)
@@ -83,6 +83,8 @@ namespace GolemDreamPlaythrough
 			, PhaseStarted(FPlatformTime::Seconds())
 		{
 			SetCVars(SaveSlot, 20261129);
+			// Scenarios of the loop itself start after the opening dream, the guided day and the first night.
+			SetOnboardingSkipped(!bInOnboarding);
 			DeleteSaves();
 			// The scenarios read notices and screens in the English column of the text table.
 			LanguageBefore = GolemText::GetLanguage();
@@ -132,6 +134,7 @@ namespace GolemDreamPlaythrough
 			}
 			DeleteSaves();
 			SetCVars(TEXT("Golem"), 0);
+			SetOnboardingSkipped(false);
 			GolemText::SetLanguage(LanguageBefore);
 			if (ShotHandle.IsValid())
 			{
@@ -514,6 +517,14 @@ namespace GolemDreamPlaythrough
 			if (IConsoleVariable* SeedVariable = IConsoleManager::Get().FindConsoleVariable(TEXT("golem.WorldSeed")))
 			{
 				SeedVariable->Set(Seed, ECVF_SetByCode);
+			}
+		}
+
+		void SetOnboardingSkipped(const bool bSkipped) const
+		{
+			if (IConsoleVariable* Skip = IConsoleManager::Get().FindConsoleVariable(TEXT("golem.SkipOnboarding")))
+			{
+				Skip->Set(bSkipped ? 1 : 0, ECVF_SetByCode);
 			}
 		}
 

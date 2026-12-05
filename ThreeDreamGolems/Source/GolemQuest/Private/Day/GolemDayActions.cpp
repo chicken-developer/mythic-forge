@@ -65,6 +65,23 @@ FGolemResult GolemDayActions::TryInvestigate(FGolemWorldProgress& Progress, cons
 	return FGolemResult::Success();
 }
 
+FGolemResult GolemDayActions::CanTalk(const FGolemWorldProgress& Progress, const FName StoryFlag)
+{
+	if (StoryFlag.IsNone())
+	{
+		return FGolemResult::Failure(EGolemError::InvalidId, TEXT("TalkFlag"), FText::GetEmpty());
+	}
+	if (HasStoryFlag(Progress, StoryFlag))
+	{
+		return FGolemResult::Failure(EGolemError::DuplicateId, TEXT("TalkAlreadyHeard"), FText::GetEmpty());
+	}
+	if (Progress.HoursLeft <= 0)
+	{
+		return FGolemResult::Failure(EGolemError::InsufficientResources, TEXT("FreeHours"), FText::GetEmpty());
+	}
+	return FGolemResult::Success();
+}
+
 FGolemResult GolemDayActions::TryTalk(FGolemWorldProgress& Progress, const FName StoryFlag)
 {
 	if (StoryFlag.IsNone())

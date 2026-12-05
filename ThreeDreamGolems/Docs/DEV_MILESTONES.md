@@ -27,8 +27,8 @@ Các ghi chép tiến độ của R0, R1, DEV_M0 và DEV_M1 bên dưới đượ
 | DEV_M0 | Luật trộn màu | Biết luật trộn màu có vui hay không | Đang làm: code xong, chờ playtest |
 | DEV_M1 | Core loop | Biết vòng ngày-đêm có khiến người chơi quay lại hay không | Đang làm: code xong, chờ playtest |
 | DEV_M2 | Phiên chơi co-op | Ba máy chơi được trọn vòng với nhau, không cần Steam | Đang làm: code xong, chờ thử trên ba máy |
-| DEV_M3 | Giao diện và điều khiển | Đủ màn hình, chơi được bằng tay cầm, chữ lấy từ bảng | Chưa bắt đầu |
-| DEV_M4 | Mở đầu, dẫn dắt và thoại | Người chơi mới được dẫn vào game | Chưa bắt đầu |
+| DEV_M3 | Giao diện và điều khiển | Đủ màn hình, chơi được bằng tay cầm, chữ lấy từ bảng | Đang làm: code xong, chờ thử bằng tay cầm thật |
+| DEV_M4 | Mở đầu, dẫn dắt và thoại | Người chơi mới được dẫn vào game | Đang làm: code xong, chờ người chơi mới thử |
 | DEV_M5 | Chỗ cắm asset | Phần của dev trong hợp đồng ghép với luồng art | Chưa bắt đầu |
 | DEV_M6 | Đủ hệ thống và nội dung | Đi được từ mở đầu tới kết bản Early Access trên bản khối xám | Chưa bắt đầu |
 | DEV_M7 | Sẵn sàng phát hành | Cân bằng, ngôn ngữ, tối ưu, sửa lỗi | Chưa bắt đầu |
@@ -308,6 +308,32 @@ Màn "Phòng chơi" chỉ gọi giao diện phiên chơi của DEV_M2, nên ch�
 
 **Đạt khi:** mọi màn hình dùng được bằng cả tay cầm lẫn chuột-phím; không còn chữ nào người chơi thấy mà nằm ngoài bảng localization; HUD chữ của bản khối xám không còn được dùng trong vòng ngày-đêm.
 
+### Tiến độ DEV_M3 (2026-12-06)
+
+| Việc | Trạng thái | Đã kiểm bằng gì |
+|---|---|---|
+| Màn hình dựng từ dữ liệu, một widget CommonUI vẽ mọi màn | Xong | Mỗi màn là một `FGolemScreenModel` (dòng chữ, đề mục, nút) do `GolemScreens::*` dựng; `UGolemScreenWidget` vẽ và trả lại nút người chơi chọn. Test `Golem.UI.Screens.ShopForgeMapResultPause` và `Golem.UI.Screens.WidgetBuildsItsModelAndAnswers` |
+| HUD trong mơ, giờ tự do, dấu ra hiệu | Xong | `FGolemHudView` và `UGolemDreamHudWidget`: máu ba Golem, 4 ô sách, 3 ô tarot, thời gian hồi của né và động tác class, 3 ô giờ ban ngày, dấu ra hiệu có mũi tên khi mục tiêu ngoài khung nhìn. Không có thanh máu của Xenon. Test `Golem.Dream.ScreensOfTheLoop` |
+| Chỉ báo khoảng trống gắn trong thế giới 3D | Xong | `UGolemVoidIndicatorWidget` trên từng khoảng trống: màu, ký hiệu còn thiếu, vòng đếm, khoá khi sai màu. Kiểm nội dung trong `Golem.Dream.ScreensOfTheLoop`; hình thật cần lượt chụp có render |
+| Cửa hàng, lò rèn, sổ tay, bản đồ thành, kết quả đêm, menu tạm dừng, phòng chơi | Xong, trừ dream stone và mời bạn | `AGolemDreamUI` và `AGolemFrontendUI` thay hai HUD chữ cũ (đã xoá). Nút tương tác mở màn cửa hàng hoặc lò rèn thay vì mua ngay; chơi đơn chuyển qua ba Golem để mua. Test `Golem.Dream.ScreensOfTheLoop`, `Golem.UI.RoomScreenModel` |
+| Tay cầm và chuột-phím cho mọi hành động | Xong phần bảng phím | `GolemDreamInput::Controls()` là một bảng duy nhất. Test `Golem.Dream.EveryActionHasKeyboardAndGamepad`: mọi hành động có phím, có nút tay cầm (sách và tarot đi qua "bước tới ô" rồi "dùng"), không nút tay cầm nào bị dùng hai lần, mỗi hành động có tên trong bảng chữ |
+| Mọi chữ lấy từ bảng | Xong | `Content/Golem/Text/GolemText.csv` (tiếng Anh và tiếng Việt). Test `Golem.Text.GameTableIsComplete` và `Golem.Text.WhatAPlayerReadsComesFromTheTable`. Đổi ngôn ngữ ngay trong menu tạm dừng |
+| Kiểm ranh giới Steam | Xong | `Scripts\AuditModules.ps1` báo lỗi khi có include hoặc module Steam nằm ngoài `GolemOnlineSteam` |
+
+Lượt test: `M3-a4` (22 test của `Golem.Text`, `Golem.UI`, `Golem.Dream`, `Golem.Session`, `Golem.Save`) có 2 test hỏng, cả hai đã sửa; lượt `M3-a5` chạy lại 8 test của vùng vừa sửa, không test nào hỏng.
+
+**Chưa kiểm được:**
+
+- **Tay cầm cầm trên tay.** Test chỉ kiểm bảng phím và gọi thẳng vào các lối vào của màn hình; chưa ai bấm tay cầm hay chuột thật để xem tiêu điểm đi đúng giữa các nút.
+- **Màn hình trông thế nào với người chơi.** Kiểu dáng là kiểu tạm; bố cục thật chờ art (ART_M3).
+
+**Chỗ làm khác hoặc tự chọn, cần chủ dự án xem:**
+
+- **Cách gán nút tay cầm:** A tương tác, D-pad trái phải chọn ô sách hoặc tarot, D-pad xuống dùng ô đang chọn, View mở sổ tay, bấm cần phải mở bản đồ, Start mở menu.
+- **Cửa hàng và lò rèn chưa có dream stone** (2 dream stone ở cửa hàng, ô gắn đá ở lò rèn): dream stone thuộc DEV_M6.
+- **Màn phòng chơi chưa có mời bạn**, theo quyết định ở DEV_M2.
+- **Chơi đơn mua sách cho cả ba Golem** khi bất kỳ Golem nào của đội đứng ở kệ, để không phải dắt từng Golem tới.
+
 ## DEV_M4. Mở đầu, dẫn dắt và thoại
 
 Đặc tả: ba dòng đầu của DEV_SPEC mục 16.
@@ -320,6 +346,40 @@ Màn "Phòng chơi" chỉ gọi giao diện phiên chơi của DEV_M2, nên ch�
 | Thoại ngắn ban ngày qua `GolemDialogue` thay cho dòng chữ hiện nay | `GolemDialogue`, `GolemQuest` |
 
 **Đạt khi:** ba mốc cốt truyện trên chạy trọn từ đầu tới cuối và có test; một người chưa từng chơi đi hết mở đầu, ngày đầu và đêm đầu mà không cần ai giải thích. Ngưỡng thứ hai là đề xuất, DEV_SPEC chưa có.
+
+### Tiến độ DEV_M4 (2026-12-06)
+
+| Việc | Trạng thái | Đã kiểm bằng gì |
+|---|---|---|
+| Mở đầu trong mơ | Xong | Thế giới mới bắt đầu ở pha `Arena` có đánh dấu mở đầu (`FGolemPhaseSnapshot::bIntro`), không qua bộ sinh. Bốn bước tập lấy từ dữ liệu: đòn nhẹ 3 lần, đòn nặng 2 lần, né 2 lần, rồi một Xenon có khoảng trống một màu. Sau đó Xeros xuất hiện; khoảng trống của hắn bị niêm (`bSealed`) nên không màu nào đặt được và đòn vũ khí không lấy máu. Trước 60 giây không Golem nào nằm hẳn; từ 60 tới 90 giây hắn hạ từng Golem, Golem của người chơi sau cùng. Không có Little Princess kéo dậy, không trả DreamCoin, khu chợ giữ nguyên trạng thái, sáng hôm sau vẫn là ngày 1 |
+| Tỉnh dậy lần đầu, ngày đầu được dẫn | Xong | Buổi sáng đầu Little Princess nói một đoạn thoại. Ngày đầu chỉ cho làm đúng bước kế tiếp: dò một manh mối, trò chuyện với Golem già, rồi cổng mơ; cột khác bị từ chối kèm câu nói rõ phải làm gì trước. Little Princess bay tới cột của bước đó và đứng chờ; HUD ghi bước đó |
+| Đêm đầu ở khu chợ | Xong | Sân 1 của đêm đầu: mọi khoảng trống là màu trộn, kể cả khoảng trống đầu tiên của Xenon; lá tarot đầu tiên chắc chắn rơi ở sân 1. Cửa hàng và cuốn sách miễn phí ở `DreamHall` đã có từ DEV_M1; lần đầu Little Princess giải thích thêm |
+| Thoại ngắn ban ngày qua `GolemDialogue` | Xong | Trò chuyện với Golem của khu là một đoạn thoại mọi máy cùng đọc (`UGolemDialogueComponent` trên game state); host chuyển câu và chọn câu trả lời, khách đọc theo. Giờ tự do chỉ bị trừ khi nghe hết đoạn. Golem nào chưa có đoạn thoại thì vẫn kể bằng một dòng như trước |
+| Ba mốc là cờ trong `StoryFlags` | Xong | `Story_IntroDream`, `Story_FirstDay`, `Story_FirstNight`; lần mở game sau không chạy lại mở đầu |
+
+Dữ liệu do Bootstrap mốc 11 ghi: `DA_Golem_Onboarding_Default` (các bước tập, 60 và 90 giây, tỉ lệ màu trộn và lá tarot của đêm đầu), `DA_Golem_Xenon_Xeros`, hai đoạn thoại `PrincessWake` và `Story_Market_Elder`. Câu chữ nằm trong bảng chữ, tiếng Anh và tiếng Việt, do tôi viết tạm.
+
+Test: `Golem.Onboarding.*` (luật, không cần thế giới), `Golem.Dream.OnboardingAuthoredContent` (dữ liệu đã ghi, mọi câu thoại có dòng trong bảng chữ) và `Golem.Dream.OpeningDreamFirstDayFirstNight`: một phiên chơi thật trên thế giới mới đi qua cả ba mốc bằng 22 bước rồi mở game lần hai. Trong test này thời gian Xeros hạ đội được rút còn 2 tới 5 giây; con số 60 và 90 giây được kiểm ở test dữ liệu.
+
+**Ba lỗi test kịch bản tìm ra, đã sửa:**
+
+- **Host đếm thiếu đòn ở màn mở đầu.** Host nhìn trạng thái "đang đánh" mỗi khung hình nên bỏ sót đòn bắt đầu ngay trong khung hình đòn trước kết thúc. Nay `GolemCombatComponent` tự đếm số đòn nhẹ, đòn nặng và cú né đã bắt đầu; màn mở đầu so số đếm.
+- **Khoảng trống đầu tiên của Xenon luôn một màu**, nên "dạy màu trộn ở sân 1" không xảy ra với Xenon chỉ có một khoảng trống. Nay sân 1 của đêm đầu được phép trộn cả khoảng trống đầu.
+- **Lỗi có từ DEV_M1: thoát game ở màn kết quả đêm thì lần sau mở lại đúng ngày cũ**, với đúng kẻ canh giữ cũ. Nay file thế giới ghi "đêm của ngày này đã xong" (`bDayOver`) và lần mở sau bắt đầu ở sáng ngày kế.
+
+**Chưa kiểm được:**
+
+- **Người chưa từng chơi đi hết ba mốc mà không cần ai giải thích.** Đây là điều kiện đạt thứ hai và chỉ người thật trả lời được.
+- **Ba mốc khi có khách trong phòng.** Test chạy một người chơi. Khách thấy cùng trạng thái vì mọi thứ đi qua dữ liệu được sao chép, nhưng chưa có lượt nào chạy màn mở đầu với hai máy.
+- **Cảm giác của 60 tới 90 giây với Xeros**: hai đòn của hắn và cách hắn di chuyển là số tôi chọn.
+
+**Chỗ làm khác hoặc tự chọn, cần chủ dự án xem:**
+
+- **Xeros là bản tạm**: một Xenon rất to, 100.000 máu, hai đòn, khoảng trống bị niêm. Trận Xeros thật ở cung điện thuộc DEV_M6.
+- **Số lần tập** (3 đòn nhẹ, 2 đòn nặng, 2 lần né) và **nội dung hai đoạn thoại** là của tôi, viết theo GAME_DESIGN.md.
+- **Ngày đầu chỉ có ba việc**: sau khi trò chuyện xong còn 1 giờ tự do nhưng lò rèn bị từ chối, đội được dẫn thẳng tới cổng mơ.
+- **Mở đầu không bỏ qua được trong game.** Chỉ có biến console `golem.SkipOnboarding 1` cho test và cho người làm game; nó đánh dấu sẵn ba mốc khi tạo thế giới mới.
+- **Trong lúc thoại, người chơi không dùng được các cột**; màn thoại có nút Menu để luôn rời phòng được.
 
 ## DEV_M5. Chỗ cắm asset
 

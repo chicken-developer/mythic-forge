@@ -2,6 +2,9 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Definitions/GolemConversationDefinition.h"
+#include "Runtime/GolemDialogueComponent.h"
+
 namespace GolemDreamPlaythrough
 {
 	/** A won night from waking to waking, then the forge and the shelf on the second day. */
@@ -144,6 +147,29 @@ namespace GolemDreamPlaythrough
 		{
 			StandAt(Point(EGolemWorldPointKind::StoryNpc));
 			Test.TestTrue(TEXT("Talking works"), Mode->TryInteract(Controller.Get()).IsSuccess());
+			// A talk is a conversation: its hour is spent and its story recorded when the host has gone through it.
+			const UGolemDialogueComponent* Dialogue = State()->GetDialogue();
+			Test.TestTrue(TEXT("The talk opens the old Golem's conversation and spends nothing yet"), Dialogue->GetSnapshot().bActive
+				&& Mode->GetWorldProgress().HoursLeft == 2 && !Mode->GetWorldProgress().StoryFlags.Contains(TEXT("Story_Market_Elder")));
+			for (int32 Line = 0; Line < 16 && Dialogue->GetSnapshot().bActive; ++Line)
+			{
+				const UGolemConversationDefinition* Conversation = Cast<UGolemConversationDefinition>(
+					FSoftObjectPath(TEXT("/Game/Golem/Definitions/Dream/Conversations/DA_Golem_Conversation_Story_Market_Elder.DA_Golem_Conversation_Story_Market_Elder")).TryLoad());
+				const FGolemDialogueNode* Node = Conversation != nullptr ? Conversation->FindNode(Dialogue->GetSnapshot().NodeId) : nullptr;
+				FName Answer;
+				if (Node != nullptr && !Node->Choices.IsEmpty())
+				{
+					TArray<FName> Answers;
+					Node->Choices.GetKeys(Answers);
+					Answers.Sort(FNameLexicalLess());
+					Answer = Answers[0];
+				}
+				if (!Mode->RequestAdvanceDialogue(Controller.Get(), Dialogue->GetSnapshot().Revision, Answer).IsSuccess())
+				{
+					break;
+				}
+			}
+			Test.TestFalse(TEXT("The conversation was heard to its end"), Dialogue->GetSnapshot().bActive);
 			Test.TestTrue(TEXT("The story flag is set"), Mode->GetWorldProgress().StoryFlags.Contains(TEXT("Story_Market_Elder")));
 			Test.TestEqual(TEXT("Talking costs one hour"), Mode->GetWorldProgress().HoursLeft, 1);
 			Test.TestEqual(TEXT("The same story is not told twice"), Mode->TryInteract(Controller.Get()).Error, EGolemError::DuplicateId);

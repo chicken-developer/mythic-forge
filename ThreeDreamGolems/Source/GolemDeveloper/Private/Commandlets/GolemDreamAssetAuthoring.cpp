@@ -1,12 +1,14 @@
 #include "Commandlets/GolemDreamAssetAuthoring.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "Definitions/GolemConversationDefinition.h"
 #include "Definitions/GolemDistrictDefinition.h"
 #include "Definitions/GolemEconomyDefinition.h"
 #include "Definitions/GolemPhaseRulesDefinition.h"
 #include "Engine/DataTable.h"
 #include "HAL/FileManager.h"
 #include "Misc/PackageName.h"
+#include "Onboarding/GolemOnboarding.h"
 #include "Misc/Paths.h"
 #include "Tags/GolemGameplayTags.h"
 #include "Types/GolemElement.h"
@@ -354,8 +356,142 @@ namespace GolemDreamAssetAuthoring
 		return SaveAsset(Market);
 	}
 
+	/**
+	 * Xeros as the opening dream needs him (DEV_SPEC section 16): huge, strong, and sealed, so that no
+	 * colour reaches him and the fight cannot be won. It is a stand-in: the fight with Xeros at the
+	 * palace is designed later (section 18, point 6). Health, damage and his two attacks are values chosen here.
+	 */
+	bool CreateXeros()
+	{
+		bool bCreated = false;
+		UGolemXenonDefinition* Xeros = FindOrCreate<UGolemXenonDefinition>(TEXT("/Game/Golem/Definitions/Xenon/DA_Golem_Xenon_Xeros"), bCreated);
+		if (Xeros == nullptr || (bCreated && !Xeros->TrySetIdentity(TEXT("Xeros"), TEXT("GolemXenon"))))
+		{
+			return false;
+		}
+		Xeros->SetDisplayName(NSLOCTEXT("GolemXenon", "Xeros", "Xeros"));
+		FGolemVoidHostTuning Voids;
+		Voids.VoidsToFill = 1;
+		Voids.MaxOpenVoids = 1;
+		Voids.bSealed = true;
+		TArray<FGolemXenonVoidSlot> Slots;
+		Slots.SetNum(2);
+		Slots[0].Offset = FVector(42.0, 0.0, -36.0);
+		Slots[0].Radius = 22.0f;
+		Slots[1].Offset = FVector(-42.0, 0.0, -36.0);
+		Slots[1].Radius = 22.0f;
+		FGolemXenonBehavior Behavior;
+		Behavior.MoveSpeed = 230.0f;
+		Behavior.TurnRateDegrees = 120.0f;
+		Behavior.Moves = {
+			Move(TEXT("XerosSweep"), 420.0f, 1.0f, 1.2f, 520.0f, 110.0f, 1.0f, 600.0f),
+			Move(TEXT("XerosCrush"), 320.0f, 1.2f, 1.4f, 400.0f, 50.0f, 1.6f)
+		};
+		if (!Xeros->TrySetXenon(100000.0f, 28.0f, 4.0f, Voids, Slots, 0.0f, false).IsSuccess() || !Xeros->TrySetBehavior(Behavior).IsSuccess()
+			|| !Xeros->ValidateXenon().IsSuccess())
+		{
+			UE_LOG(LogGolemDreamAuthoring, Error, TEXT("Xeros authoring was rejected."));
+			return false;
+		}
+		return SaveAsset(Xeros);
+	}
+
+	struct FLineSeed
+	{
+		const TCHAR* NodeId;
+		/** Working English of the line; the text table holds the line in every language. */
+		const TCHAR* Text;
+		const TCHAR* NextNodeId;
+		/** Answers: choice id and the node it leads to. */
+		TArray<TPair<const TCHAR*, const TCHAR*>> Choices;
+	};
+
+	bool CreateConversation(const TCHAR* ConversationId, const TCHAR* SpeakerId, const TArray<FLineSeed>& Lines)
+	{
+		bool bCreated = false;
+		UGolemConversationDefinition* Conversation = FindOrCreate<UGolemConversationDefinition>(
+			FString(Root) + TEXT("Conversations/DA_Golem_Conversation_") + ConversationId, bCreated);
+		if (Conversation == nullptr || Lines.IsEmpty() || (bCreated && !Conversation->TrySetIdentity(ConversationId, TEXT("GolemConversation"))))
+		{
+			return false;
+		}
+		Conversation->NpcId = SpeakerId;
+		Conversation->FirstNodeId = Lines[0].NodeId;
+		Conversation->Nodes.Reset();
+		for (const FLineSeed& Line : Lines)
+		{
+			FGolemDialogueNode& Node = Conversation->Nodes.AddDefaulted_GetRef();
+			Node.NodeId = Line.NodeId;
+			Node.Text = FText::FromString(Line.Text);
+			Node.NextNodeId = Line.NextNodeId != nullptr ? FName(Line.NextNodeId) : FName();
+			for (const TPair<const TCHAR*, const TCHAR*>& Choice : Line.Choices)
+			{
+				Node.Choices.Add(Choice.Key, Choice.Value);
+			}
+		}
+		if (!Conversation->ValidateConversation().IsSuccess())
+		{
+			UE_LOG(LogGolemDreamAuthoring, Error, TEXT("Conversation %s was rejected."), ConversationId);
+			return false;
+		}
+		return SaveAsset(Conversation);
+	}
+
+	/**
+	 * The two conversations of the first day, written from the story of the overview (working drafts;
+	 * the sentences a player reads are the rows "Dialogue.<conversation>.<node>" of the text table).
+	 */
+	bool CreateConversations()
+	{
+		return CreateConversation(TEXT("PrincessWake"), TEXT("LittlePrincess"), {
+				{ TEXT("Wake1"), TEXT("You are awake. All three of you dreamed the same dream. So did I."), TEXT("Wake2"), {} },
+				{ TEXT("Wake2"), TEXT("That fight is a thousand years old. Last night Xeros fought it again, and this time he won."), TEXT("Wake3"), {} },
+				{ TEXT("Wake3"), TEXT("We have to go back into the dream and win the city back, district by district."), nullptr,
+					{ { TEXT("Why"), TEXT("WakeWhy") }, { TEXT("How"), TEXT("WakeHow") } } },
+				{ TEXT("WakeWhy"), TEXT("Each of you carries one pure element, like the first three Golems."), TEXT("Wake4"), {} },
+				{ TEXT("WakeHow"), TEXT("Not by breaking them. A dark Xenon has voids where its colour should be."), TEXT("Wake4"), {} },
+				{ TEXT("Wake4"), TEXT("First let us find out what guards the market tonight. Come, I will show you."), nullptr, {} } })
+			&& CreateConversation(TEXT("Story_Market_Elder"), TEXT("Story_Market_Elder"), {
+				{ TEXT("Elder1"), TEXT("You are Boro's apprentices, aren't you? Sit a moment."), TEXT("Elder2"), {} },
+				{ TEXT("Elder2"), TEXT("When I was small this market had every colour."), TEXT("Elder3"), {} },
+				{ TEXT("Elder3"), TEXT("And now I wake up tired, as if I had fought all night."), nullptr,
+					{ { TEXT("Dream"), TEXT("ElderDream") }, { TEXT("Help"), TEXT("ElderHelp") } } },
+				{ TEXT("ElderDream"), TEXT("A wall, and something huge and grey behind it. I never see its face."), TEXT("Elder4"), {} },
+				{ TEXT("ElderHelp"), TEXT("You? Three small ones... Well. The first three were small too, they say."), TEXT("Elder4"), {} },
+				{ TEXT("Elder4"), TEXT("Go on then. And tell old Boro his awning is the only red one left."), nullptr, {} } });
+	}
+
+	/** DEV_SPEC section 16, first three rows. The counts of the practice steps are values chosen here. */
+	bool CreateOnboarding()
+	{
+		bool bCreated = false;
+		UGolemOnboardingDefinition* Onboarding = FindOrCreate<UGolemOnboardingDefinition>(FString(Root) + TEXT("DA_Golem_Onboarding_Default"), bCreated);
+		if (Onboarding == nullptr || (bCreated && !Onboarding->TrySetIdentity(TEXT("Default"), TEXT("GolemOnboarding"))))
+		{
+			return false;
+		}
+		TArray<FGolemIntroStep> Steps;
+		Steps.Add({ TEXT("LightAttack"), 3 });
+		Steps.Add({ TEXT("HeavyAttack"), 2 });
+		Steps.Add({ TEXT("Dodge"), 2 });
+		Steps.Add({ TEXT("RestoreXenon"), 1 });
+		// The spec: the team is certain to fall 60 to 90 seconds after Xeros appears; the first arena of
+		// the first night teaches the mixed void and always gives the first tarot card.
+		if (!Onboarding->TrySetIntro(Steps, FPrimaryAssetId(TEXT("GolemXenon"), TEXT("Grunt")), FPrimaryAssetId(TEXT("GolemXenon"), TEXT("Xeros")),
+				60.0f, 90.0f, 0.2f).IsSuccess()
+			|| !Onboarding->TrySetFirstNight(1.0f, true).IsSuccess()
+			|| !Onboarding->TrySetConversations(FPrimaryAssetId(TEXT("GolemConversation"), TEXT("PrincessWake"))).IsSuccess()
+			|| !Onboarding->ValidateOnboarding().IsSuccess())
+		{
+			UE_LOG(LogGolemDreamAuthoring, Error, TEXT("Onboarding authoring was rejected."));
+			return false;
+		}
+		return SaveAsset(Onboarding);
+	}
+
 	bool CreateDreamAssets()
 	{
-		return CreateRules() && CreateEconomy() && CreateGuardianFrame() && CreateDistrict();
+		return CreateRules() && CreateEconomy() && CreateGuardianFrame() && CreateDistrict() && CreateXeros() && CreateConversations()
+			&& CreateOnboarding();
 	}
 }

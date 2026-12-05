@@ -149,7 +149,7 @@ FGolemResult AGolemXenon::InitializeXenon(const UGolemXenonDefinition* InDefinit
 		return FGolemResult::Failure(EGolemError::InvalidData, TEXT("XenonDefinition"), FText::GetEmpty());
 	}
 	return InitializeBody(InDefinition, InDefinition->GetVoidTuning(), InDefinition->GetVoidSlots(),
-		InDefinition->BuildColorPlan(Seed, MixedChanceOverride), InDefinition->GetBehavior(), Scale);
+		InDefinition->BuildColorPlan(Seed, MixedChanceOverride, Scale.bFirstVoidMayMix), InDefinition->GetBehavior(), Scale);
 }
 
 FGolemResult AGolemXenon::InitializeGuardian(const UGolemXenonDefinition* InFrame, const FGolemGuardianBuild& Build,

@@ -120,6 +120,26 @@ struct GOLEMUI_API FGolemForgeView
 	FText LastRefusal;
 };
 
+/** One line of a conversation as the dialogue screen shows it (DEV_SPEC section 16, short talks by day). */
+struct GOLEMUI_API FGolemDialogueView
+{
+	/** The conversation and where it stands; together they name the rows of the text table. */
+	FName ConversationId;
+	FName NodeId;
+
+	/** Who speaks: the row "Speaker.<id>". */
+	FName SpeakerId;
+
+	/** The answers the line offers; empty for a line that simply goes on. */
+	TArray<FName> Choices;
+
+	/** The host moves a shared conversation on; a guest reads along. */
+	bool bHost = false;
+
+	/** What is shown when the table has no row for the line. */
+	FText Fallback;
+};
+
 /** One district on the city map. */
 struct GOLEMUI_API FGolemCityMapDistrict
 {
@@ -148,6 +168,11 @@ namespace GolemScreens
 	GOLEMUI_API extern const FName OpenNotebook;
 	GOLEMUI_API extern const FName OpenCityMap;
 	GOLEMUI_API extern const FName Quit;
+	GOLEMUI_API extern const FName DialogueNext;
+	GOLEMUI_API extern const FName DialogueChoice;
+
+	/** From a screen that cannot be closed (a conversation) to the menu, so a player can always leave the room. */
+	GOLEMUI_API extern const FName OpenMenu;
 
 	/** Name of a Golem, book, tarot card or district as the text table has it; the id when it has no row. */
 	GOLEMUI_API FText HeroName(FName HeroId);
@@ -162,4 +187,9 @@ namespace GolemScreens
 	GOLEMUI_API FGolemScreenModel NightResult(const FGolemNightResult& Result, bool bStoneRewardNew);
 	GOLEMUI_API FGolemScreenModel Room(const UGolemRoomModel& Model);
 	GOLEMUI_API FGolemScreenModel Pause(EGolemSessionRole Role);
+
+	/** The rows a conversation's line and answers are read from: "Dialogue.<conversation>.<node>" and "...<node>.<choice>". */
+	GOLEMUI_API FName DialogueLineKey(FName ConversationId, FName NodeId);
+	GOLEMUI_API FName DialogueChoiceKey(FName ConversationId, FName NodeId, FName ChoiceId);
+	GOLEMUI_API FGolemScreenModel Dialogue(const FGolemDialogueView& View);
 }

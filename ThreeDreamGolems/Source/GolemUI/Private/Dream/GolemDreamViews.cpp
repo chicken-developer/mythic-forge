@@ -79,6 +79,12 @@ TArray<FText> GolemDreamViews::NightResultLines(const FGolemNightResult& Result)
 	{
 		return Lines;
 	}
+	if (Result.bIntro)
+	{
+		Lines.Add(GolemText::Get(TEXT("View.Result.Intro")));
+		Lines.Add(GolemText::Get(TEXT("View.Result.IntroNext")));
+		return Lines;
+	}
 	Lines.Add(GolemText::Get(Result.bInterrupted ? TEXT("View.Result.Interrupted") : Result.bWon ? TEXT("View.Result.Won") : TEXT("View.Result.Lost")));
 	Lines.Add(GolemText::Format(TEXT("View.Result.Arenas"), { GolemNumber(Result.DayNumber), GolemNumber(Result.ArenasCleared), GolemNumber(Result.ArenaCount) }));
 	Lines.Add(GolemText::Format(TEXT("View.Result.Coins"), { GolemNumber(Result.CoinsPerGolem) }));

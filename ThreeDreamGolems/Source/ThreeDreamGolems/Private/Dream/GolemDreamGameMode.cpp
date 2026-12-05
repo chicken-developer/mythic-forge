@@ -4,10 +4,12 @@
 #include "Assets/GolemAssetManager.h"
 #include "Books/GolemBookEffects.h"
 #include "Components/GolemAbilitySystemComponent.h"
+#include "Components/GolemCombatComponent.h"
 #include "Components/GolemDreamKitComponent.h"
 #include "Components/GolemLifeComponent.h"
 #include "Components/GolemProfileComponent.h"
 #include "Day/GolemDayActions.h"
+#include "Definitions/GolemConversationDefinition.h"
 #include "Definitions/GolemDistrictDefinition.h"
 #include "Definitions/GolemEconomyDefinition.h"
 #include "Definitions/GolemHeroDefinition.h"
@@ -22,13 +24,16 @@
 #include "Misc/DateTime.h"
 #include "Party/GolemPartyState.h"
 #include "Kismet/GameplayStatics.h"
+#include "Onboarding/GolemOnboarding.h"
 #include "Princess/GolemLittlePrincess.h"
+#include "Runtime/GolemDialogueComponent.h"
 #include "Session/GolemSessionSubsystem.h"
 #include "Settings/GolemSettings.h"
 #include "Sites/GolemArenaVolume.h"
 #include "Sites/GolemDistrictActor.h"
 #include "Sites/GolemWorldPoint.h"
 #include "Status/GolemStatusComponent.h"
+#include "Tags/GolemGameplayTags.h"
 #include "Text/GolemText.h"
 #include "Types/GolemSeed.h"
 #include "Voids/GolemVoidHostComponent.h"
@@ -40,6 +45,10 @@ DEFINE_LOG_CATEGORY_STATIC(LogGolemDream, Log, All);
 
 namespace
 {
+	/** Automated scenarios of the loop itself, and work on later parts of the game, start after the three story marks. */
+	TAutoConsoleVariable<int32> CVarGolemSkipOnboarding(TEXT("golem.SkipOnboarding"), 0,
+		TEXT("1: a new world starts with the opening dream, the guided first day and the first night marked as done."));
+
 	/** 0 takes a seed from the clock when a new world is made. */
 	TAutoConsoleVariable<int32> CVarGolemWorldSeed(TEXT("golem.WorldSeed"), 0,
 		TEXT("World seed used when no world save exists; 0 picks one."));
@@ -161,6 +170,7 @@ AGolemDreamGameMode::AGolemDreamGameMode()
 	PhaseRulesId = FPrimaryAssetId(TEXT("GolemPhaseRules"), TEXT("Default"));
 	WorldRulesId = FPrimaryAssetId(TEXT("GolemWorldRules"), TEXT("Default"));
 	EconomyId = FPrimaryAssetId(TEXT("GolemEconomy"), TEXT("Default"));
+	OnboardingId = FPrimaryAssetId(TEXT("GolemOnboarding"), TEXT("Default"));
 	DreamInitializationResult = FGolemResult::Failure(EGolemError::InvalidState, TEXT("DreamPending"), FText::GetEmpty());
 }
 
@@ -187,7 +197,16 @@ FGolemResult AGolemDreamGameMode::ResolveDefinitions()
 	{
 		return Result;
 	}
+	Onboarding = GolemResolve<UGolemOnboardingDefinition>(OnboardingId, Result);
+	if (Onboarding == nullptr)
+	{
+		return Result;
+	}
 	Result = PhaseRules->ValidateRules();
+	if (Result.IsSuccess())
+	{
+		Result = Onboarding->ValidateOnboarding();
+	}
 	if (Result.IsSuccess())
 	{
 		Result = WorldRules->ValidateRules();
@@ -277,6 +296,12 @@ void AGolemDreamGameMode::LoadWorld()
 			Seed = static_cast<int32>(FDateTime::UtcNow().GetTicks() & 0x7FFFFFFF) | 1;
 		}
 		Progress = GolemWorldRules::NewWorld(Seed, WorldRules->GetDistrictOrder());
+		if (CVarGolemSkipOnboarding.GetValueOnGameThread() != 0)
+		{
+			GolemDayActions::AddStoryFlag(Progress, UGolemOnboardingDefinition::IntroFlag);
+			GolemDayActions::AddStoryFlag(Progress, UGolemOnboardingDefinition::FirstDayFlag);
+			GolemDayActions::AddStoryFlag(Progress, UGolemOnboardingDefinition::FirstNightFlag);
+		}
 		UE_LOG(LogGolemDream, Display, TEXT("New world, seed %d."), Seed);
 	}
 	else if (!Loaded.IsSuccess())
@@ -457,7 +482,13 @@ void AGolemDreamGameMode::BeginPlay()
 		FinishNight(false, true, Now);
 		return;
 	}
-	CommitPhase(GolemPhaseFlow::StartDay(Progress.DayNumber, PhaseRules->GetTuning(), Now));
+	if (GolemOnboarding::ShouldPlayIntro(Progress))
+	{
+		BeginIntro(Now);
+		return;
+	}
+	// A world saved on the result screen of a night goes on with the next day.
+	CommitPhase(GolemPhaseFlow::StartDay(Progress.DayNumber + (Progress.bDayOver ? 1 : 0), PhaseRules->GetTuning(), Now));
 	BeginMorning(Now);
 }
 
@@ -506,6 +537,7 @@ void AGolemDreamGameMode::PushProgress()
 	{
 		State->SetWorldProgress(Progress, WorldRules->GetHoursPerDay());
 		State->SetNight(Night);
+		UpdateGuide();
 	}
 }
 
@@ -716,10 +748,14 @@ void AGolemDreamGameMode::ReturnRestingGolems()
 void AGolemDreamGameMode::BeginMorning(const double Now)
 {
 	Progress.DayNumber = GetDreamState()->GetPhase().DayNumber;
+	Progress.bDayOver = false;
 	GolemWorldRules::BeginDay(Progress, WorldRules->GetHoursPerDay(), MakeSetups());
 	Night = FGolemDreamNight();
 	Night.SuggestedDistrict = GolemWorldRules::SuggestDistrict(Progress);
 	bGuardianMetTonight = false;
+	bFirstNightTonight = false;
+	bFirstCardGiven = false;
+	GuideSpoken = EGolemGuideStep::None;
 	DayPointsNamed.Reset();
 	// She gives the team a moment to look around before she first points somewhere.
 	NextDayPointTime = Now + PhaseRules->GetAssistTuning().PrincessDayPointInterval;
@@ -765,6 +801,11 @@ void AGolemDreamGameMode::BeginMorning(const double Now)
 		{
 			Princess->Say(FGolemLine(TEXT("Princess.MorningHint"), { GolemDreamText::DistrictArg(Night.SuggestedDistrict) }));
 		}
+		if (GolemOnboarding::IsFirstDayGuided(Progress))
+		{
+			// The first morning: she tells the three what the dream was (DEV_SPEC section 16).
+			StartConversation(Onboarding->GetWakeConversationId(), NAME_None);
+		}
 	}
 	PushProgress();
 	SaveAll();
@@ -779,6 +820,12 @@ FGolemResult AGolemDreamGameMode::BeginDreamGate(const FName DistrictId, const d
 	{
 		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("DreamGate"), FText::GetEmpty());
 	}
+	// A conversation that is still open ends with the day.
+	GetDreamState()->GetDialogue()->CancelConversation();
+	PendingTalkFlag = NAME_None;
+	bFirstNightTonight = GolemOnboarding::IsFirstNight(Progress);
+	bFirstCardGiven = false;
+	GolemDayActions::AddStoryFlag(Progress, UGolemOnboardingDefinition::FirstDayFlag);
 	Night.DistrictId = DistrictId;
 	Night.NightKey = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 	// Only difficulty 1 has data in this milestone; the host's choice among unlocked ones comes with M3.
@@ -851,7 +898,7 @@ void AGolemDreamGameMode::EnterDreamHall(const double Now)
 	if (Princess != nullptr)
 	{
 		Princess->SetFollowTarget(GetPartyState()->FindSlot(0) != nullptr ? GetPartyState()->FindSlot(0)->Golem.Get() : nullptr);
-		Princess->Say(FGolemLine(TEXT("Princess.Hall")));
+		Princess->Say(FGolemLine(bFirstNightTonight ? TEXT("Princess.FirstHall") : TEXT("Princess.Hall")));
 	}
 	Notify(FGolemLine(TEXT("Notice.Hall")));
 	PushProgress();
@@ -928,7 +975,10 @@ void AGolemDreamGameMode::SetupArena(const int32 ArenaOrdinal, const double Now)
 		FGolemXenonScale Scale;
 		Scale.Health = Row->XenonHealthScale;
 		Scale.Damage = Row->XenonDamageScale;
-		const float Mixed = Encounter.Xenons[Index].MixedVoidChance >= 0.0f ? Encounter.Xenons[Index].MixedVoidChance : Row->MixedVoidChance;
+		// The first arena of the first night teaches the mixed void (DEV_SPEC section 16): from its first void on.
+		Scale.bFirstVoidMayMix = bFirstNightTonight && ArenaOrdinal == 0;
+		const float Mixed = bFirstNightTonight && ArenaOrdinal == 0 ? Onboarding->GetFirstNightMixedVoidChance()
+			: Encounter.Xenons[Index].MixedVoidChance >= 0.0f ? Encounter.Xenons[Index].MixedVoidChance : Row->MixedVoidChance;
 		const int32 XenonSeed = static_cast<int32>(GolemSeed::Mix(static_cast<uint32>(Seed), static_cast<uint32>(ArenaOrdinal * 16 + Index)));
 		if (!Xenon->InitializeXenon(Definition, XenonSeed, Mixed, Scale).IsSuccess())
 		{
@@ -948,7 +998,12 @@ void AGolemDreamGameMode::SetupArena(const int32 ArenaOrdinal, const double Now)
 	{
 		Princess->BeginEncounter();
 	}
-	Notify(FGolemLine(TEXT("Notice.Arena"), { FGolemLine::Number(ArenaOrdinal + 1), FGolemLine::Number(PhaseRules->GetTuning().ArenaCount) }));
+	Notify(bFirstNightTonight && ArenaOrdinal == 0 ? FGolemLine(TEXT("Notice.FirstMixed"))
+		: FGolemLine(TEXT("Notice.Arena"), { FGolemLine::Number(ArenaOrdinal + 1), FGolemLine::Number(PhaseRules->GetTuning().ArenaCount) }));
+	if (bFirstNightTonight && ArenaOrdinal == 0 && Princess != nullptr)
+	{
+		Princess->Say(FGolemLine(TEXT("Princess.FirstMixed")));
+	}
 	PushProgress();
 }
 
@@ -1056,7 +1111,9 @@ void AGolemDreamGameMode::HandleXenonRestored(AActor* InstigatorActor, const int
 	// Golem that holds the fewest and still has room.
 	FGolemSeedStream Stream(GolemSeed::Mix(static_cast<uint32>(State->GetPhase().NightSeed),
 		0x7A20u + static_cast<uint32>(State->GetPhase().ArenaIndex * 8 + XenonIndex)));
-	if (!GolemTarotRules::RollDrop(Stream, bElite, Economy->GetTarotRules()))
+	// The first tarot card of the first night drops in its first arena, whatever the dice say (DEV_SPEC section 16).
+	const bool bFirstCard = bFirstNightTonight && !bFirstCardGiven && Onboarding->IsCardAtFirstArena() && State->GetPhase().ArenaIndex == 0;
+	if (!GolemTarotRules::RollDrop(Stream, bElite, Economy->GetTarotRules()) && !bFirstCard)
 	{
 		return;
 	}
@@ -1077,10 +1134,11 @@ void AGolemDreamGameMode::HandleXenonRestored(AActor* InstigatorActor, const int
 	{
 		return;
 	}
+	bFirstCardGiven = true;
 	if (Princess != nullptr)
 	{
 		Princess->VisitActor(Golems[Receiver], 2.0f);
-		Princess->Say(FGolemLine(TEXT("Princess.Card"), { FGolemLine::Ref(FName(*(FString(TEXT("Hero.")) + Golems[Receiver]->GetHeroDefinitionId().PrimaryAssetName.ToString()))),
+		Princess->Say(FGolemLine(bFirstCard ? TEXT("Princess.FirstCard") : TEXT("Princess.Card"), { FGolemLine::Ref(FName(*(FString(TEXT("Hero.")) + Golems[Receiver]->GetHeroDefinitionId().PrimaryAssetName.ToString()))),
 			FGolemLine::Ref(FName(*(FString(TEXT("Tarot.")) + Card.ToString()))) }));
 	}
 }
@@ -1184,6 +1242,24 @@ void AGolemDreamGameMode::StepDayGuide(const double Now)
 	{
 		return;
 	}
+	const EGolemGuideStep Guide = GetDreamState()->GetGuideStep();
+	if (Guide != EGolemGuideStep::None)
+	{
+		// On the guided first day she leads to the one post the day asks for next, stays there until the
+		// step is done, and says so once.
+		NextDayPointTime = Now + Tuning.PrincessDayPointSeconds;
+		if (AGolemWorldPoint* Target = FindGuidePoint(Guide))
+		{
+			Princess->PointAt(Target, Tuning.PrincessDayPointSeconds + 1.0f);
+		}
+		if (GuideSpoken != Guide && !GetDreamState()->GetDialogue()->GetSnapshot().bActive)
+		{
+			GuideSpoken = Guide;
+			Princess->Say(FGolemLine(Guide == EGolemGuideStep::Investigate ? TEXT("Princess.Guide.Investigate")
+				: Guide == EGolemGuideStep::Talk ? TEXT("Princess.Guide.Talk") : TEXT("Princess.Guide.Gate")));
+		}
+		return;
+	}
 	TArray<AGolemWorldPoint*> Points;
 	TArray<FGolemDayPointerCandidate> Candidates;
 	for (TActorIterator<AGolemWorldPoint> It(GetWorld()); It; ++It)
@@ -1217,6 +1293,318 @@ void AGolemDreamGameMode::StepDayGuide(const double Now)
 		DayPointsNamed.Add(Points[Chosen]);
 		Princess->Say(FGolemLine(Candidates[Chosen].bClue ? TEXT("Princess.PointClue") : TEXT("Princess.PointStory")));
 	}
+}
+
+AGolemXenon* AGolemDreamGameMode::SpawnIntroXenon(const FPrimaryAssetId& DefinitionId, const int32 Seed)
+{
+	FGolemResult Result;
+	const UGolemXenonDefinition* Definition = GolemResolve<UGolemXenonDefinition>(DefinitionId, Result);
+	if (Definition == nullptr || !IsValid(EncounterVolume))
+	{
+		UE_LOG(LogGolemDream, Error, TEXT("The opening dream's Xenon %s is missing."), *DefinitionId.ToString());
+		return nullptr;
+	}
+	const FVector Location = EncounterVolume->GetXenonSpawnLocation(0, 1) + FVector(0.0, 0.0, 90.0 * Definition->GetBodyScale());
+	FActorSpawnParameters Parameters;
+	Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AGolemXenon* Xenon = GetWorld()->SpawnActor<AGolemXenon>(AGolemXenon::StaticClass(),
+		FTransform(FRotator(0.0, EncounterVolume->GetActorRotation().Yaw - 90.0, 0.0), Location), Parameters);
+	// A one-colour void: the opening dream teaches the mixed one a night later.
+	if (Xenon != nullptr && !Xenon->InitializeXenon(Definition, Seed, 0.0f).IsSuccess())
+	{
+		Xenon->Destroy();
+		return nullptr;
+	}
+	if (Xenon != nullptr)
+	{
+		EncounterXenons.Add(Xenon);
+	}
+	return Xenon;
+}
+
+void AGolemDreamGameMode::BeginIntro(const double Now)
+{
+	// DEV_SPEC section 16: the game starts inside a dream, in a fight that is set up by hand and cannot be won.
+	CommitPhase(GolemPhaseFlow::StartIntro(PhaseRules->GetTuning(), Now));
+	Progress.DayNumber = 1;
+	Night = FGolemDreamNight();
+	Intro = GolemOnboarding::StartIntro(Onboarding->GetIntroSteps());
+	IntroMovesSeen.Reset();
+	IntroGolemsTaken = 0;
+	ClearEncounter();
+	ApplyWeaponStats();
+	ApplyDistrictColours();
+	const FName DistrictId = WorldRules->GetDistrictOrder().IsEmpty() ? FName() : WorldRules->GetDistrictOrder()[0];
+	EncounterVolume = AGolemArenaVolume::Find(GetWorld(), DistrictId, EGolemArenaVolumeKind::Arena, 0);
+	if (IsValid(EncounterVolume))
+	{
+		PlaceParty(EncounterVolume->GetPartyEntryLocation(1) - FVector(0.0, 0.0, 100.0), static_cast<float>(EncounterVolume->GetActorRotation().Yaw) + 90.0f);
+		EncounterVolume->SetSealed(true);
+	}
+	if (Princess != nullptr)
+	{
+		Princess->SetEncounterActive(false);
+		Princess->SetFollowTarget(GetPartyState()->FindSlot(0) != nullptr ? GetPartyState()->FindSlot(0)->Golem.Get() : nullptr);
+		Princess->Say(FGolemLine(TEXT("Princess.IntroStart")));
+	}
+	GetDreamState()->SetIntro(Intro);
+	Notify(FGolemLine(TEXT("Notice.IntroStart")));
+	PushProgress();
+}
+
+void AGolemDreamGameMode::StepIntro(const double Now)
+{
+	if (!Intro.bActive || Onboarding == nullptr)
+	{
+		return;
+	}
+	const TArray<FGolemIntroStep>& Steps = Onboarding->GetIntroSteps();
+	const FGolemIntroState Before = Intro;
+	if (!Intro.bXeros)
+	{
+		// Count what the players do: every light blow, heavy attack and dodge a player's Golem has started
+		// since the last look. The first look only notes where each Golem's counts stand.
+		const bool bFirstLook = IntroMovesSeen.IsEmpty();
+		IntroMovesSeen.SetNumZeroed(UGolemSettings::CanonicalPartySize);
+		for (const FGolemRosterEntry& Entry : GetPartyState()->GetRoster())
+		{
+			const UGolemCombatComponent* Combat = Entry.Golem->GetCombatComponent();
+			if (Combat == nullptr || !IntroMovesSeen.IsValidIndex(Entry.Slot))
+			{
+				continue;
+			}
+			const FIntVector Moves(Combat->GetLightAttackCount(), Combat->GetHeavyAttackCount(), Combat->GetDodgeCount());
+			const FIntVector Seen = IntroMovesSeen[Entry.Slot];
+			IntroMovesSeen[Entry.Slot] = Moves;
+			if (bFirstLook || Entry.OwnerKind != EGolemControllerOwner::Human)
+			{
+				continue;
+			}
+			for (int32 Count = Seen.X; Count < Moves.X; ++Count)
+			{
+				GolemOnboarding::CountIntroAction(Intro, Steps, TEXT("LightAttack"));
+			}
+			for (int32 Count = Seen.Y; Count < Moves.Y; ++Count)
+			{
+				GolemOnboarding::CountIntroAction(Intro, Steps, TEXT("HeavyAttack"));
+			}
+			for (int32 Count = Seen.Z; Count < Moves.Z; ++Count)
+			{
+				GolemOnboarding::CountIntroAction(Intro, Steps, TEXT("Dodge"));
+			}
+		}
+		// The last step is a Xenon with a one-colour void: it comes when the step does, and counts when it has its colour back.
+		if (Intro.StepId == TEXT("RestoreXenon"))
+		{
+			if (EncounterXenons.IsEmpty())
+			{
+				SpawnIntroXenon(Onboarding->GetPracticeXenonId(), 20261206);
+				Notify(FGolemLine(TEXT("Notice.IntroXenon")));
+			}
+			else if (IsValid(EncounterXenons[0]) && EncounterXenons[0]->IsRestored())
+			{
+				GolemOnboarding::CountIntroAction(Intro, Steps, TEXT("RestoreXenon"));
+			}
+		}
+		if (GolemOnboarding::IsXerosDue(Intro, Steps))
+		{
+			// Xeros: nothing the team does reaches him (his voids are sealed in his definition).
+			for (AGolemXenon* Xenon : EncounterXenons)
+			{
+				if (IsValid(Xenon))
+				{
+					Xenon->Destroy();
+				}
+			}
+			EncounterXenons.Reset();
+			if (SpawnIntroXenon(Onboarding->GetXerosId(), 20261207) != nullptr)
+			{
+				Intro.bXeros = true;
+				Intro.XerosStartServerTime = Now;
+				IntroGolemsTaken = 0;
+				Notify(FGolemLine(TEXT("Notice.IntroXeros")));
+				if (Princess != nullptr)
+				{
+					Princess->Say(FGolemLine(TEXT("Princess.IntroXeros")));
+				}
+			}
+			else
+			{
+				// Without him the dream still has to end.
+				FinishIntro(Now);
+				return;
+			}
+		}
+	}
+	else
+	{
+		// The team is certain to fall between the two times of the definition: before the first nobody
+		// goes down for good, after it Xeros takes one Golem after another, the players' last.
+		const double Seconds = Now - Intro.XerosStartServerTime;
+		const TArray<FGolemRosterEntry>& Roster = GetPartyState()->GetRoster();
+		const int32 MustBeTaken = GolemOnboarding::GolemsXerosTakes(Seconds, Onboarding->GetXerosMinSeconds(), Onboarding->GetXerosMaxSeconds(), Roster.Num());
+		AGolemXenon* Xeros = EncounterXenons.IsEmpty() ? nullptr : EncounterXenons[0].Get();
+		// AI Golems go first, then the humans; within each group from the last slot to the first.
+		TArray<AGolemCharacter*> Order;
+		for (const bool bHumans : { false, true })
+		{
+			for (int32 Index = Roster.Num() - 1; Index >= 0; --Index)
+			{
+				if ((Roster[Index].OwnerKind == EGolemControllerOwner::Human) == bHumans)
+				{
+					Order.Add(Roster[Index].Golem);
+				}
+			}
+		}
+		for (int32 Index = 0; Index < Order.Num(); ++Index)
+		{
+			UGolemLifeComponent* Life = Order[Index]->GetLifeComponent();
+			if (Index < MustBeTaken)
+			{
+				// Down, and then out: a Golem Xeros has taken cannot be raised again.
+				for (int32 Blow = 0; Blow < 2 && !Life->IsDead(); ++Blow)
+				{
+					UGolemAbilitySystemComponent::ApplyDamage(Xeros, Order[Index], 1000000.0f);
+				}
+			}
+			else if (!Life->IsAlive())
+			{
+				Life->RestoreToLife(Onboarding->GetProtectHealthFraction());
+			}
+			else
+			{
+				Life->EnsureHealthFraction(Onboarding->GetProtectHealthFraction());
+			}
+		}
+		IntroGolemsTaken = MustBeTaken;
+		if (MustBeTaken >= Roster.Num())
+		{
+			FinishIntro(Now);
+			return;
+		}
+	}
+	if (Intro.StepIndex != Before.StepIndex || Intro.Done != Before.Done || Intro.bXeros != Before.bXeros)
+	{
+		GetDreamState()->SetIntro(Intro);
+	}
+}
+
+void AGolemDreamGameMode::FinishIntro(const double Now)
+{
+	AGolemDreamGameState* State = GetDreamState();
+	FGolemPhaseSnapshot Phase = State->GetPhase();
+	if (!GolemPhaseFlow::TryLose(Phase, PhaseRules->GetTuning(), Now).IsSuccess())
+	{
+		UE_LOG(LogGolemDream, Error, TEXT("The opening dream could not end from phase %d."), static_cast<int32>(State->GetPhase().Phase));
+		return;
+	}
+	CommitPhase(Phase);
+	// No Little Princess to pull the team up, no DreamCoin, no district changed: only the mark that it was seen.
+	GolemDayActions::AddStoryFlag(Progress, UGolemOnboardingDefinition::IntroFlag);
+	Intro = FGolemIntroState();
+	State->SetIntro(Intro);
+	ClearEncounter();
+	for (const FGolemRosterEntry& Entry : GetPartyState()->GetRoster())
+	{
+		if (UGolemStatusComponent* Status = Entry.Golem->GetStatusComponent())
+		{
+			Status->ClearStatuses();
+		}
+	}
+	FGolemNightResult Result;
+	Result.bValid = true;
+	Result.bIntro = true;
+	Result.DayNumber = 1;
+	State->SetLastResult(Result);
+	Notify(FGolemLine(TEXT("Notice.IntroLost")));
+	PushProgress();
+	SaveAll();
+}
+
+void AGolemDreamGameMode::UpdateGuide()
+{
+	AGolemDreamGameState* State = GetDreamState();
+	if (State == nullptr)
+	{
+		return;
+	}
+	const EGolemGamePhase Phase = State->GetPhase().Phase;
+	const bool bByDay = !State->GetPhase().bIntro && (Phase == EGolemGamePhase::Morning || Phase == EGolemGamePhase::Day);
+	const EGolemGuideStep Step = bByDay ? GolemOnboarding::FirstDayStep(Progress, Night.SuggestedDistrict, StoryFlagsOf(Night.SuggestedDistrict))
+		: EGolemGuideStep::None;
+	if (Step != EGolemGuideStep::None && Step != State->GetGuideStep())
+	{
+		// A new step: Little Princess turns to its post at once instead of at her next look.
+		NextDayPointTime = 0.0;
+	}
+	State->SetGuideStep(Step);
+}
+
+TArray<FName> AGolemDreamGameMode::StoryFlagsOf(const FName DistrictId) const
+{
+	TArray<FName> Flags;
+	for (TActorIterator<AGolemWorldPoint> It(GetWorld()); It; ++It)
+	{
+		if (It->GetKind() == EGolemWorldPointKind::StoryNpc && It->GetDistrictId() == DistrictId && !It->GetPointId().IsNone())
+		{
+			Flags.Add(It->GetPointId());
+		}
+	}
+	return Flags;
+}
+
+AGolemWorldPoint* AGolemDreamGameMode::FindGuidePoint(const EGolemGuideStep Step) const
+{
+	const EGolemWorldPointKind Kind = Step == EGolemGuideStep::Investigate ? EGolemWorldPointKind::CluePoint
+		: Step == EGolemGuideStep::Talk ? EGolemWorldPointKind::StoryNpc : EGolemWorldPointKind::DreamGate;
+	return Step == EGolemGuideStep::None ? nullptr : AGolemWorldPoint::FindByKind(GetWorld(), Kind, Night.SuggestedDistrict);
+}
+
+FGolemResult AGolemDreamGameMode::StartConversation(const FPrimaryAssetId& ConversationId, const FName TalkFlag)
+{
+	AGolemDreamGameState* State = GetDreamState();
+	FGolemResult Result;
+	UGolemConversationDefinition* Conversation = State != nullptr ? GolemResolve<UGolemConversationDefinition>(ConversationId, Result) : nullptr;
+	if (Conversation == nullptr)
+	{
+		return FGolemResult::Failure(EGolemError::NotFound, TEXT("Conversation"), FText::GetEmpty());
+	}
+	Result = State->GetDialogue()->StartConversation(Conversation);
+	if (Result.IsSuccess())
+	{
+		PendingTalkFlag = TalkFlag;
+	}
+	return Result;
+}
+
+FGolemResult AGolemDreamGameMode::RequestAdvanceDialogue(APlayerController* Player, const int64 ExpectedRevision, const FName ChoiceId)
+{
+	AGolemDreamGameState* State = GetDreamState();
+	if (!HasAuthority() || State == nullptr || !IsValid(Player))
+	{
+		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("Dialogue"), FText::GetEmpty());
+	}
+	if (!Player->IsLocalController())
+	{
+		// DEV_SPEC section 16: the host moves a shared scene on; a guest reads along.
+		return FGolemResult::Failure(EGolemError::NotOwned, TEXT("DialogueHost"), FText::GetEmpty());
+	}
+	bool bFinished = false;
+	const FGolemResult Result = State->GetDialogue()->AdvanceConversation(true, ExpectedRevision, ChoiceId, bFinished);
+	if (!Result.IsSuccess() || !bFinished)
+	{
+		return Result.IsSuccess() ? Result : FGolemResult::Failure(Result.Error, TEXT("DialogueStep"), FText::GetEmpty());
+	}
+	const FName TalkFlag = PendingTalkFlag;
+	PendingTalkFlag = NAME_None;
+	if (!TalkFlag.IsNone() && State->GetPhase().Phase == EGolemGamePhase::Day && GolemDayActions::TryTalk(Progress, TalkFlag).IsSuccess())
+	{
+		// Heard to the end: the hour is spent and the piece of story is the team's.
+		Notify(FGolemLine(TEXT("Notice.Talk"), { FGolemLine::Ref(FName(*(FString(TEXT("Story.")) + TalkFlag.ToString()))) }));
+		PushProgress();
+		SaveAll();
+	}
+	return FGolemResult::Success();
 }
 
 void AGolemDreamGameMode::StepEncounter(const double Now)
@@ -1375,8 +1763,17 @@ void AGolemDreamGameMode::FinishNight(const bool bWon, const bool bInterrupted, 
 			Status->ClearStatuses();
 		}
 	}
+	// However it ended, the first night after the opening dream is behind the team now.
+	if (GolemDayActions::HasStoryFlag(Progress, UGolemOnboardingDefinition::FirstDayFlag))
+	{
+		GolemDayActions::AddStoryFlag(Progress, UGolemOnboardingDefinition::FirstNightFlag);
+	}
+	bFirstNightTonight = false;
 	Progress.bNightInProgress = false;
 	Progress.NightEarnings = FGolemNightEarnings();
+	// The day is over once its night is: a game closed on the result screen opens on the next morning,
+	// with a new guardian, instead of on the same day again.
+	Progress.bDayOver = true;
 	bGuardianMetTonight = false;
 	State->SetLastResult(Result);
 	ApplyDistrictColours();
@@ -1438,7 +1835,14 @@ void AGolemDreamGameMode::StepFlow(const double Now)
 	}
 	case EGolemGamePhase::Arena:
 	case EGolemGamePhase::Guardian:
-		StepEncounter(Now);
+		if (Phase.bIntro)
+		{
+			StepIntro(Now);
+		}
+		else
+		{
+			StepEncounter(Now);
+		}
 		break;
 	case EGolemGamePhase::Wake:
 		if (bTimerDone && AdvancePhase(Now))
@@ -1454,6 +1858,18 @@ void AGolemDreamGameMode::StepFlow(const double Now)
 FGolemResult AGolemDreamGameMode::InteractDay(APlayerController* Player, AGolemWorldPoint* Point, const double Now)
 {
 	const FName DistrictId = Point->GetDistrictId();
+	const EGolemGuideStep Guide = GetDreamState()->GetGuideStep();
+	if (Guide != EGolemGuideStep::None)
+	{
+		// The guided first day (DEV_SPEC section 16): one clue, one talk, then the gate, in that order.
+		const EGolemWorldPointKind Wanted = Guide == EGolemGuideStep::Investigate ? EGolemWorldPointKind::CluePoint
+			: Guide == EGolemGuideStep::Talk ? EGolemWorldPointKind::StoryNpc : EGolemWorldPointKind::DreamGate;
+		if (Point->GetKind() != Wanted)
+		{
+			return FGolemResult::Failure(EGolemError::InvalidState, Guide == EGolemGuideStep::Investigate ? TEXT("GuideInvestigate")
+				: Guide == EGolemGuideStep::Talk ? TEXT("GuideTalk") : TEXT("GuideGate"), FText::GetEmpty());
+		}
+	}
 	switch (Point->GetKind())
 	{
 	case EGolemWorldPointKind::CluePoint:
@@ -1507,6 +1923,17 @@ FGolemResult AGolemDreamGameMode::InteractDay(APlayerController* Player, AGolemW
 	}
 	case EGolemWorldPointKind::StoryNpc:
 	{
+		const FGolemResult CanTalk = GolemDayActions::CanTalk(Progress, Point->GetPointId());
+		if (!CanTalk.IsSuccess())
+		{
+			return CanTalk;
+		}
+		// A talk is a short conversation everybody reads; its hour is spent when it has been heard to the end.
+		if (StartConversation(FPrimaryAssetId(TEXT("GolemConversation"), Point->GetPointId()), Point->GetPointId()).IsSuccess())
+		{
+			return FGolemResult::Success();
+		}
+		// A Golem without a written conversation tells its piece in one line, as before.
 		const FGolemResult Result = GolemDayActions::TryTalk(Progress, Point->GetPointId());
 		if (!Result.IsSuccess())
 		{
@@ -1544,6 +1971,10 @@ FGolemResult AGolemDreamGameMode::TryInteract(APlayerController* Player)
 	}
 	const double Now = GetWorld()->GetTimeSeconds();
 	const EGolemGamePhase Phase = State->GetPhase().Phase;
+	if (State->GetDialogue()->GetSnapshot().bActive)
+	{
+		return FGolemResult::Failure(EGolemError::InvalidState, TEXT("DialogueOpen"), FText::GetEmpty());
+	}
 	if (Phase == EGolemGamePhase::Day)
 	{
 		return InteractDay(Player, Point, Now);

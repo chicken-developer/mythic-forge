@@ -17,6 +17,9 @@ const FName GolemScreens::ToggleLanguage(TEXT("ToggleLanguage"));
 const FName GolemScreens::OpenNotebook(TEXT("OpenNotebook"));
 const FName GolemScreens::OpenCityMap(TEXT("OpenCityMap"));
 const FName GolemScreens::Quit(TEXT("Quit"));
+const FName GolemScreens::DialogueNext(TEXT("DialogueNext"));
+const FName GolemScreens::DialogueChoice(TEXT("DialogueChoice"));
+const FName GolemScreens::OpenMenu(TEXT("OpenMenu"));
 
 namespace
 {
@@ -337,6 +340,44 @@ FGolemScreenModel GolemScreens::Room(const UGolemRoomModel& Rooms)
 	Model.Elements.Add(FGolemScreenElement::Space());
 	Model.Elements.Add(FGolemScreenElement::Button(GolemText::Get(TEXT("Screen.Language")), ToggleLanguage));
 	Model.Elements.Add(FGolemScreenElement::Button(GolemText::Get(TEXT("Screen.Quit")), Quit));
+	return Model;
+}
+
+FName GolemScreens::DialogueLineKey(const FName ConversationId, const FName NodeId)
+{
+	return FName(*FString::Printf(TEXT("Dialogue.%s.%s"), *ConversationId.ToString(), *NodeId.ToString()));
+}
+
+FName GolemScreens::DialogueChoiceKey(const FName ConversationId, const FName NodeId, const FName ChoiceId)
+{
+	return FName(*FString::Printf(TEXT("Dialogue.%s.%s.%s"), *ConversationId.ToString(), *NodeId.ToString(), *ChoiceId.ToString()));
+}
+
+FGolemScreenModel GolemScreens::Dialogue(const FGolemDialogueView& View)
+{
+	FGolemScreenModel Model;
+	Model.ScreenId = TEXT("Dialogue");
+	// A conversation is finished by going through it, not by closing the screen.
+	Model.bCanClose = false;
+	Model.Title = GolemNamed(TEXT("Speaker."), View.SpeakerId);
+	Model.Hint = GolemText::Get(View.bHost ? TEXT("Screen.Dialogue.Hint") : TEXT("Screen.Dialogue.HostAdvances"));
+	const FName LineKey = DialogueLineKey(View.ConversationId, View.NodeId);
+	Model.Elements.Add(FGolemScreenElement::Line(GolemText::Has(LineKey) ? GolemText::Get(LineKey) : View.Fallback));
+	Model.Elements.Add(FGolemScreenElement::Space());
+	if (View.bHost)
+	{
+		for (int32 Index = 0; Index < View.Choices.Num(); ++Index)
+		{
+			const FName ChoiceKey = DialogueChoiceKey(View.ConversationId, View.NodeId, View.Choices[Index]);
+			Model.Elements.Add(FGolemScreenElement::Button(GolemText::GetOr(ChoiceKey, View.Choices[Index].ToString()), DialogueChoice, Index));
+		}
+		if (View.Choices.IsEmpty())
+		{
+			Model.Elements.Add(FGolemScreenElement::Button(GolemText::Get(TEXT("Screen.Dialogue.Next")), DialogueNext));
+		}
+		Model.Elements.Add(FGolemScreenElement::Space());
+	}
+	Model.Elements.Add(FGolemScreenElement::Button(GolemText::Get(TEXT("Screen.Dialogue.Menu")), OpenMenu));
 	return Model;
 }
 

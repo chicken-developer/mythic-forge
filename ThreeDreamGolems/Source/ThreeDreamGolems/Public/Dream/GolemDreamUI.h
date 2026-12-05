@@ -21,7 +21,9 @@ enum class EGolemDreamScreen : uint8
 	Notebook,
 	CityMap,
 	NightResult,
-	Pause
+	Pause,
+	/** The conversation everybody in the room reads; it opens and closes with the conversation. */
+	Dialogue
 };
 
 /**

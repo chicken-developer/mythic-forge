@@ -6,6 +6,7 @@
 #include "Components/GolemDreamKitComponent.h"
 #include "Components/GolemLifeComponent.h"
 #include "Components/GolemProfileComponent.h"
+#include "Definitions/GolemConversationDefinition.h"
 #include "Definitions/GolemDistrictDefinition.h"
 #include "Definitions/GolemEconomyDefinition.h"
 #include "Definitions/GolemHeroDefinition.h"
@@ -14,6 +15,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Party/GolemPartyState.h"
 #include "Princess/GolemLittlePrincess.h"
+#include "Runtime/GolemDialogueComponent.h"
 #include "Sites/GolemWorldPoint.h"
 #include "Text/GolemText.h"
 #include "UObject/UObjectIterator.h"
@@ -96,6 +98,19 @@ FText GolemDreamUI::Banner(const FGolemPhaseSnapshot& Phase, const double HostNo
 FText GolemDreamUI::Objective(const FGolemDreamUIContext& Context)
 {
 	const EGolemGamePhase Phase = Context.State->GetPhase().Phase;
+	const FGolemIntroState& Intro = Context.State->GetIntro();
+	if (Intro.bActive)
+	{
+		// The opening dream says what to try next, with the count; once Xeros is there, only that.
+		return Intro.bXeros ? GolemText::Get(TEXT("Intro.Xeros"))
+			: GolemText::Format(FName(*(FString(TEXT("Intro.Step.")) + Intro.StepId.ToString())), { FString::FromInt(Intro.Done), FString::FromInt(Intro.Required) });
+	}
+	if (Context.State->GetGuideStep() != EGolemGuideStep::None && (Phase == EGolemGamePhase::Morning || Phase == EGolemGamePhase::Day))
+	{
+		// The guided first day names its one next step.
+		const EGolemGuideStep Guide = Context.State->GetGuideStep();
+		return GolemText::Get(Guide == EGolemGuideStep::Investigate ? TEXT("Guide.Investigate") : Guide == EGolemGuideStep::Talk ? TEXT("Guide.Talk") : TEXT("Guide.Gate"));
+	}
 	if (Phase == EGolemGamePhase::Arena)
 	{
 		// Progress is read from the voids, never from a health bar of the Xenon.
@@ -346,6 +361,32 @@ TArray<FGolemCityMapDistrict> GolemDreamUI::BuildCityMap(const FGolemDreamUICont
 		District.bSuggested = Progress.DistrictId == Context.State->GetNight().SuggestedDistrict;
 	}
 	return Districts;
+}
+
+bool GolemDreamUI::BuildDialogue(const FGolemDreamUIContext& Context, FGolemDialogueView& OutView)
+{
+	OutView = FGolemDialogueView();
+	const UGolemDialogueComponent* Dialogue = Context.State != nullptr ? Context.State->GetDialogue() : nullptr;
+	if (Dialogue == nullptr || !Dialogue->GetSnapshot().bActive)
+	{
+		return false;
+	}
+	const FGolemDialogueSnapshot& Snapshot = Dialogue->GetSnapshot();
+	OutView.ConversationId = Snapshot.ConversationId.PrimaryAssetName;
+	OutView.NodeId = Snapshot.NodeId;
+	OutView.SpeakerId = Snapshot.NpcId;
+	OutView.bHost = Context.bHost;
+	OutView.Fallback = Snapshot.Text;
+	// The answers of the line are read from the conversation's own data, the same on every machine.
+	if (const UGolemConversationDefinition* Conversation = GolemUIDefinition<UGolemConversationDefinition>(Snapshot.ConversationId))
+	{
+		if (const FGolemDialogueNode* Node = Conversation->FindNode(Snapshot.NodeId))
+		{
+			Node->Choices.GetKeys(OutView.Choices);
+			OutView.Choices.Sort(FNameLexicalLess());
+		}
+	}
+	return true;
 }
 
 FGolemVoidIndicatorView GolemDreamUI::BuildVoidIndicator(const UGolemColorVoidComponent* Void, const double HostNow)

@@ -14,7 +14,9 @@ class AGolemLittlePrincess;
 class AGolemWorldPoint;
 class AGolemXenon;
 class UGolemDistrictDefinition;
+class UGolemConversationDefinition;
 class UGolemEconomyDefinition;
+class UGolemOnboardingDefinition;
 class UGolemPhaseRulesDefinition;
 class UGolemProfileComponent;
 class UGolemWorldRulesDefinition;
@@ -74,6 +76,15 @@ public:
 	/** DreamCoin each Golem has earned so far tonight: what a guest who leaves now still gets. 0 by day. */
 	int32 GetNightCoinsSoFar() const;
 
+	/**
+	 * The host moves the shared conversation on, with the answer chosen where the line offers some.
+	 * A guest's request is refused. When a talk with a Golem of the district ends, its hour is spent
+	 * and its piece of story recorded.
+	 */
+	FGolemResult RequestAdvanceDialogue(APlayerController* Player, int64 ExpectedRevision, FName ChoiceId);
+
+	const UGolemOnboardingDefinition* GetOnboarding() const { return Onboarding; }
+
 	/** Tells the session service what a player who looks for rooms reads about this one. */
 	void PublishRoom();
 
@@ -120,6 +131,18 @@ private:
 
 	void StepEncounter(double Now);
 	void StepCompanionBooks(double Now);
+
+	/** The opening dream (DEV_SPEC section 16): practice, one Xenon, then Xeros and the fall. */
+	void BeginIntro(double Now);
+	void StepIntro(double Now);
+	void FinishIntro(double Now);
+	AGolemXenon* SpawnIntroXenon(const FPrimaryAssetId& DefinitionId, int32 Seed);
+
+	/** The guided first day and the conversation every machine reads. */
+	void UpdateGuide();
+	AGolemWorldPoint* FindGuidePoint(EGolemGuideStep Step) const;
+	TArray<FName> StoryFlagsOf(FName DistrictId) const;
+	FGolemResult StartConversation(const FPrimaryAssetId& ConversationId, FName TalkFlag);
 	void StepDayGuide(double Now);
 	void HandlePartyDown(double Now);
 	void HandleXenonRestored(AActor* InstigatorActor, int32 XenonIndex, bool bElite);
@@ -148,6 +171,9 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Golem|Dream")
 	FPrimaryAssetId EconomyId;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Golem|Dream")
+	FPrimaryAssetId OnboardingId;
+
 	UPROPERTY(Transient)
 	TObjectPtr<UGolemPhaseRulesDefinition> PhaseRules;
 
@@ -156,6 +182,9 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UGolemEconomyDefinition> Economy;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UGolemOnboardingDefinition> Onboarding;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UGolemDistrictDefinition>> Districts;
@@ -191,4 +220,21 @@ private:
 	bool bDreamReady = false;
 	bool bSessionStarted = false;
 	bool bGuardianMetTonight = false;
+
+	/** The opening dream as the host runs it. */
+	FGolemIntroState Intro;
+
+	/** Per Golem slot: light blows, heavy attacks and dodges started so far, at the last look. The intro counts the new ones. */
+	TArray<FIntVector> IntroMovesSeen;
+	int32 IntroGolemsTaken = 0;
+
+	/** The story flag the running conversation tells; None for a conversation that is no talk of the day. */
+	FName PendingTalkFlag;
+
+	/** The step Little Princess spoke about last, so she says each step's line once. */
+	EGolemGuideStep GuideSpoken = EGolemGuideStep::None;
+
+	/** Tonight is the first night after the opening dream; its first tarot card has been given. */
+	bool bFirstNightTonight = false;
+	bool bFirstCardGiven = false;
 };

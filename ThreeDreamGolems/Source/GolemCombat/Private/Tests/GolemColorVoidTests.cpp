@@ -462,8 +462,11 @@ bool FGolemXenonDefinitionTest::RunTest(const FString& Parameters)
 	bool bFirstAlwaysBasic = true;
 	bool bAllMixedWhenForced = true;
 	bool bAllBasicWhenForced = true;
+	bool bFirstMixedWhenAsked = true;
 	for (int32 Seed = 0; Seed < 64; ++Seed)
 	{
+		const TArray<uint8> FirstToo = Grunt->BuildColorPlan(Seed, 1.0f, true);
+		bFirstMixedWhenAsked &= GolemElements::Count(FirstToo[0]) == 2 && GolemElements::Count(Grunt->BuildColorPlan(Seed, 0.0f, true)[0]) == 1;
 		const TArray<uint8> Default = Grunt->BuildColorPlan(Seed);
 		const TArray<uint8> ForcedMixed = Grunt->BuildColorPlan(Seed, 1.0f);
 		const TArray<uint8> ForcedBasic = Grunt->BuildColorPlan(Seed, 0.0f);
@@ -479,6 +482,7 @@ bool FGolemXenonDefinitionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The first void of an easy Grunt is always a single colour"), bFirstAlwaysBasic);
 	TestTrue(TEXT("Difficulty 3 makes every other void mixed"), bAllMixedWhenForced);
 	TestTrue(TEXT("Zero chance makes every void basic"), bAllBasicWhenForced);
+	TestTrue(TEXT("An encounter that teaches the mixed void gets it on the first void too"), bFirstMixedWhenAsked);
 
 	FTestWorld Context;
 	AGolemXenon* Xenon = Context.World->SpawnActor<AGolemXenon>();

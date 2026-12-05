@@ -6,6 +6,7 @@
 #include "Dream/GolemDreamState.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
@@ -52,6 +53,11 @@ void UGolemNetSmokeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	StepStarted = Started;
 	StepName = TEXT("settle");
 	bActive = Role == TEXT("Host") || Role == TEXT("Guest");
+	// The check is about rooms, not about the opening dream: the host's new world starts after the three story marks.
+	if (IConsoleVariable* Skip = IConsoleManager::Get().FindConsoleVariable(TEXT("golem.SkipOnboarding")))
+	{
+		Skip->Set(1, ECVF_SetByCode);
+	}
 	Fact(TEXT("role"), Role);
 	UE_LOG(LogGolemNetSmoke, Display, TEXT("Network check: %s, report %s."), *Role, *ReportFile);
 }

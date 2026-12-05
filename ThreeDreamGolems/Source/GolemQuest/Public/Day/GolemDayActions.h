@@ -61,6 +61,9 @@ namespace GolemDayActions
 	 */
 	GOLEMQUEST_API FGolemResult TryInvestigate(FGolemWorldProgress& Progress, FName DistrictId, EGolemCluePart& OutPart);
 
+	/** Whether a talk can start: the piece was not told yet and an hour is left. Changes nothing. */
+	GOLEMQUEST_API FGolemResult CanTalk(const FGolemWorldProgress& Progress, FName StoryFlag);
+
 	/** One hour with a story NPC: records the flag of that piece of story. Each piece is told once. */
 	GOLEMQUEST_API FGolemResult TryTalk(FGolemWorldProgress& Progress, FName StoryFlag);
 

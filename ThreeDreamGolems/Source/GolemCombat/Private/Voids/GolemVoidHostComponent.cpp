@@ -190,7 +190,7 @@ int32 UGolemVoidHostComponent::CountActiveSlots() const
 
 bool UGolemVoidHostComponent::IsExposedAt(const double Now) const
 {
-	return Tuning.ExposeSecondsAfterMove <= 0.0f || Now < ExposureEndServerTime || Now < RevealAllEndServerTime;
+	return !Tuning.bSealed && (Tuning.ExposeSecondsAfterMove <= 0.0f || Now < ExposureEndServerTime || Now < RevealAllEndServerTime);
 }
 
 int32 UGolemVoidHostComponent::VisibleCapacity(const double Now) const
@@ -457,7 +457,7 @@ void UGolemVoidHostComponent::Restore(AActor* InstigatorActor)
 void UGolemVoidHostComponent::ResolveIncomingDamage(AActor* Source, const float InDamage, const bool bCanDefend,
 	float& OutHealthDamage)
 {
-	OutHealthDamage = !bInitialized ? InDamage : (bRestored ? 0.0f : InDamage * Tuning.GrayBodyDamageFraction);
+	OutHealthDamage = !bInitialized ? InDamage : (bRestored || Tuning.bSealed ? 0.0f : InDamage * Tuning.GrayBodyDamageFraction);
 }
 
 void UGolemVoidHostComponent::OnRep_HostState()

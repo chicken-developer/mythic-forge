@@ -5,6 +5,7 @@
 #include "Districts/GolemDistrictTypes.h"
 #include "Dream/GolemDreamViews.h"
 #include "Framework/GolemGameState.h"
+#include "Onboarding/GolemOnboarding.h"
 #include "PartyArena/GolemArenaCharacter.h"
 #include "Player/GolemPlayerState.h"
 #include "Saves/GolemSaveSubsystem.h"
@@ -12,6 +13,7 @@
 #include "GolemDreamState.generated.h"
 
 class AGolemLittlePrincess;
+class UGolemDialogueComponent;
 class UGolemDreamKitComponent;
 class UGolemProfileComponent;
 
@@ -50,9 +52,20 @@ class THREEDREAMGOLEMS_API AGolemDreamGameState : public AGolemGameState
 	GENERATED_BODY()
 
 public:
+	AGolemDreamGameState();
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	const FGolemWorldProgress& GetWorldProgress() const { return WorldProgress; }
+
+	/** Where the team is in the opening dream; not active in any later session. */
+	const FGolemIntroState& GetIntro() const { return Intro; }
+
+	/** What the guided first day asks for next; None on every other day. */
+	EGolemGuideStep GetGuideStep() const { return GuideStep; }
+
+	/** The one conversation everybody in the room reads; the host moves it on. */
+	UGolemDialogueComponent* GetDialogue() const { return Dialogue; }
 	const FGolemDreamNight& GetNight() const { return Night; }
 	const FGolemNightResult& GetLastResult() const { return LastResult; }
 	AGolemLittlePrincess* GetPrincess() const { return Princess; }
@@ -69,6 +82,8 @@ public:
 	void SetLastResult(const FGolemNightResult& InResult);
 	void SetPrincess(AGolemLittlePrincess* InPrincess);
 	void SetNotice(const FGolemLine& InNotice);
+	void SetIntro(const FGolemIntroState& InIntro);
+	void SetGuideStep(EGolemGuideStep InStep);
 
 	FOnGolemDreamStateChanged OnDreamStateChanged;
 
@@ -96,6 +111,15 @@ private:
 
 	UPROPERTY(Replicated)
 	double NoticeServerTime = 0.0;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Dream)
+	FGolemIntroState Intro;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Dream)
+	EGolemGuideStep GuideStep = EGolemGuideStep::None;
+
+	UPROPERTY(VisibleAnywhere, Category = "Golem|Dream")
+	TObjectPtr<UGolemDialogueComponent> Dialogue;
 };
 
 /** A player in the room: connection identity of the base class plus wallet, weapons and notebook. */
