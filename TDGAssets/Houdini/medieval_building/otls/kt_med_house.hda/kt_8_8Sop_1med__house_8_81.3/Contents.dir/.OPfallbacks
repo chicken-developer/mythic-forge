@@ -1,0 +1,24 @@
+Sop/attribdelete E:/SideFX/Houdini 22.0.368/houdini/otls/OPlibSop.hda
+Sop/attribdelete otls/OPlibSop.hda
+Sop/attribwrangle E:/SideFX/Houdini 22.0.368/houdini/otls/OPlibSop.hda
+Sop/attribwrangle otls/OPlibSop.hda
+Sop/groupexpression E:/SideFX/Houdini 22.0.368/houdini/otls/OPlibSop.hda
+Sop/groupexpression otls/OPlibSop.hda
+kt::Sop/kit_place::1.2 E:/Repos/mythic-forge/TDGAssets/Houdini/medieval_building/otls/kt_kit_place.hda
+kt::Sop/kit_place::1.2 TDGAssets/Houdini/medieval_building/otls/kt_kit_place.hda
+kt::Sop/members::1.0 E:/Repos/mythic-forge/TDGAssets/Houdini/medieval_building/otls/kt_members.hda
+kt::Sop/members::1.0 TDGAssets/Houdini/medieval_building/otls/kt_members.hda
+kt::Sop/ridge::1.1 E:/Repos/mythic-forge/TDGAssets/Houdini/medieval_building/otls/kt_ridge.hda
+kt::Sop/ridge::1.1 TDGAssets/Houdini/medieval_building/otls/kt_ridge.hda
+kt::Sop/roof::1.1 E:/Repos/mythic-forge/TDGAssets/Houdini/medieval_building/otls/kt_roof.hda
+kt::Sop/roof::1.1 TDGAssets/Houdini/medieval_building/otls/kt_roof.hda
+kt::Sop/roof_tiles::1.1 E:/Repos/mythic-forge/TDGAssets/Houdini/medieval_building/otls/kt_roof_tiles.hda
+kt::Sop/roof_tiles::1.1 TDGAssets/Houdini/medieval_building/otls/kt_roof_tiles.hda
+kt::Sop/slabs::1.0 E:/Repos/mythic-forge/TDGAssets/Houdini/medieval_building/otls/kt_slabs.hda
+kt::Sop/slabs::1.0 TDGAssets/Houdini/medieval_building/otls/kt_slabs.hda
+kt::Sop/tower_cap::1.0 E:/Repos/mythic-forge/TDGAssets/Houdini/medieval_building/otls/kt_tower_cap.hda
+kt::Sop/tower_cap::1.0 TDGAssets/Houdini/medieval_building/otls/kt_tower_cap.hda
+kt::Sop/wall_storeys::1.0 E:/Repos/mythic-forge/TDGAssets/Houdini/medieval_building/otls/kt_wall_storeys.hda
+kt::Sop/wall_storeys::1.0 TDGAssets/Houdini/medieval_building/otls/kt_wall_storeys.hda
+Sop/split E:/SideFX/Houdini 22.0.368/houdini/otls/OPlibSop.hda
+Sop/split otls/OPlibSop.hda

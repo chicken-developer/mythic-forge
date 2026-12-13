@@ -1,9 +1,9 @@
-"""kt::roof_tiles: where the project data is."""
+"""kt::ridge: where the project data is."""
 import os
 
 
 def data_root(node):
-    """<repo>/TDGAssets/Houdini/fortification/data, found from where this HDA is installed (<repo>/TDGAssets/Houdini/fortification/otls)."""
+    """<repo>/TDGAssets/Houdini/medieval_building/data, found from where this HDA is installed (<repo>/TDGAssets/Houdini/medieval_building/otls)."""
     lib = node.type().definition().libraryFilePath().replace(os.sep, "/")
     if lib.endswith("/houdini.hdalibrary"):                # an expanded HDA: the library is a file inside the folder
         lib = os.path.dirname(lib)
