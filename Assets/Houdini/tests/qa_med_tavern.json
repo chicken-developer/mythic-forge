@@ -1,0 +1,226 @@
+{
+ "building_id": "med_tavern",
+ "archetype": "kt::med_house::1.3",
+ "failures": [],
+ "not_migrated": [
+  "interior shell (floors, ceiling, stairs)"
+ ],
+ "bbox_min": [
+  -7.658,
+  0.0,
+  -4.055
+ ],
+ "bbox_max": [
+  5.843,
+  8.778,
+  5.905
+ ],
+ "size_m": [
+  13.501,
+  8.778,
+  9.96
+ ],
+ "body": {
+  "primitives": 5960,
+  "triangles": 10372,
+  "parts": {
+   "wall": 294,
+   "wall_cap": 294,
+   "pocket": 30,
+   "reveal": 116,
+   "gable": 20,
+   "awning": 30,
+   "awning_valance": 30,
+   "timber_rail": 312,
+   "timber_post": 650,
+   "timber_plate": 220,
+   "plinth": 190,
+   "rafter": 1390,
+   "purlin": 156,
+   "eave_block": 130,
+   "batten": 1664,
+   "timber_gable": 104,
+   "verge": 120,
+   "ledger": 52,
+   "beam": 26,
+   "post": 52,
+   "tie_rod": 52,
+   "roof_edge": 16,
+   "slope": 6,
+   "soffit": 6
+  },
+  "prim_attribs": [
+   "Cd",
+   "eid",
+   "mat_id",
+   "part",
+   "unreal_material"
+  ],
+  "vertex_attribs": [
+   "N",
+   "uv"
+  ],
+  "point_attribs": [
+   "Alpha",
+   "P"
+  ],
+  "detail": {
+   "hda_version": "1.3",
+   "building_id": "med_tavern",
+   "archetype": "kt::med_house::1.3",
+   "palette": "med_tavern",
+   "unreal_nanite_enabled": 1
+  },
+  "materials": [
+   "/Game/KinhThanh/Materials/Instances/MI_KT_fabric2_med_tavern",
+   "/Game/KinhThanh/Materials/Instances/MI_KT_fabric_med_tavern",
+   "/Game/KinhThanh/Materials/Instances/MI_KT_metal_med_tavern",
+   "/Game/KinhThanh/Materials/Instances/MI_KT_stone_med_tavern",
+   "/Game/KinhThanh/Materials/Instances/MI_KT_timber_med_tavern",
+   "/Game/KinhThanh/Materials/Instances/MI_KT_wall_med_tavern"
+  ],
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area": 0,
+  "no_material": 0,
+  "inside_out_solids": 0
+ },
+ "texel_density": {
+  "stone": {
+   "area_m2": 440.55,
+   "m_per_uv_p5": 2.0,
+   "m_per_uv_p95": 2.0,
+   "ratio": 1.0,
+   "zero_uv": 0
+  },
+  "wall": {
+   "area_m2": 517.5,
+   "m_per_uv_p5": 2.0,
+   "m_per_uv_p95": 2.173,
+   "ratio": 1.086,
+   "zero_uv": 0
+  },
+  "fabric": {
+   "area_m2": 9.79,
+   "m_per_uv_p5": 2.0,
+   "m_per_uv_p95": 2.119,
+   "ratio": 1.059,
+   "zero_uv": 0
+  },
+  "fabric2": {
+   "area_m2": 7.26,
+   "m_per_uv_p5": 2.0,
+   "m_per_uv_p95": 2.119,
+   "ratio": 1.059,
+   "zero_uv": 0
+  },
+  "timber": {
+   "area_m2": 770.0,
+   "m_per_uv_p5": 0.841,
+   "m_per_uv_p95": 1.0,
+   "ratio": 1.189,
+   "zero_uv": 0
+  },
+  "metal": {
+   "area_m2": 0.25,
+   "m_per_uv_p5": 1.682,
+   "m_per_uv_p95": 2.0,
+   "ratio": 1.189,
+   "zero_uv": 0
+  }
+ },
+ "instances": {
+  "points": 1417,
+  "per_kit": {
+   "window_l": 12,
+   "window_s": 15,
+   "door_l": 1,
+   "ridge_boss_m": 3,
+   "chimney_m": 1,
+   "roof_tile_plain": 1343,
+   "ridge_seg_clay": 38,
+   "ridge_end_clay": 4
+  },
+  "triangles": 123106,
+  "point_attribs": [
+   "P",
+   "eid",
+   "kit_id",
+   "orient",
+   "scale",
+   "unreal_instance",
+   "unreal_num_custom_floats",
+   "unreal_per_instance_custom_data0",
+   "variant",
+   "variant_max"
+  ],
+  "meshes": 12,
+  "detail": {
+   "building_id": "med_tavern",
+   "palette": "med_tavern",
+   "archetype": "kt::med_house::1.3",
+   "hda_version": "1.3"
+  }
+ },
+ "walls": {
+  "qa_storeys": 5,
+  "qa_bays": 28,
+  "qa_pockets": 28,
+  "qa_no_pocket": 0
+ },
+ "kits": {
+  "qa_suppressed": 0,
+  "qa_suppress_unmatched": 0,
+  "qa_instances": 32,
+  "qa_no_kit_sockets": [],
+  "qa_no_kit": 0,
+  "qa_per_kit": [
+   "chimney_m 1",
+   "door_l 1",
+   "ridge_boss_m 3",
+   "window_l 12",
+   "window_s 15"
+  ],
+  "qa_misfit": 0,
+  "qa_duplicate_eid": 0
+ },
+ "plan": {
+  "bays_with_opening": 28,
+  "notes": [
+   "eave_beam: not built since 1.3 (the rafters' tails carry the eave)",
+   "canopy_b: no free wall for a strut near u = 3.38: a tie rod hangs that end",
+   "canopy_b: no free wall for a strut near u = 4.94: a tie rod hangs that end"
+  ],
+  "kit_differs_from_pocket": []
+ },
+ "other_seed": {
+  "same_sockets": true,
+  "moved": 0,
+  "variant_changed": 1
+ },
+ "master_hip": {
+  "size_m": [
+   13.556,
+   9.904,
+   9.875
+  ],
+  "triangles": 53904,
+  "size_difference_m": [
+   -0.05,
+   -1.13,
+   0.09
+  ]
+ },
+ "preview": {
+  "body_has_Cd": true,
+  "kit_primitives": 1417
+ },
+ "kits_bypassed": {
+  "instances": 0,
+  "body_primitives": 5960
+ },
+ "messages_preview": [],
+ "messages": [],
+ "regress_bbox_change": 0.0,
+ "status": "pass"
+}

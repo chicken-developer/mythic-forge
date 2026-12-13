@@ -4,13 +4,13 @@
 Run in the full Unreal editor (not a commandlet):
   UnrealEditor.exe <repo>/TDGAssets/TDKProps.uproject -ExecutePythonScript="<this file>"
 or, with the project already open: Output Log > Cmd > py "<this file>"
-Run Tools/Kingdom/export_hip_buildings.py with hython first (run_kingdom_blockout.bat does both).
+The buildings are the Blueprints of the kt pipeline (BP_KT_<building_id> in /Game/KinhThanh/Buildings), made by
+Tools/KT/run_unreal.py: run that first.
 
 Reads   SourceAssets/Kingdom/{manifest.json, kingdom_layout.json, SM_KD_Terrain.glb, SM_KD_Calib.glb}
-        SourceAssets/KingdomBlockout/<asset>/{SM_<asset>_BLK.fbx, blockout.json}   (buildings from Assets/hip)
+        SourceAssets/KinhThanh/buildings.json   (the buildings' Blueprints and bounds, written by Tools/KT)
         Tools/Kingdom/kingdom_config.json
 Creates /Game/Kingdom/Meshes/terrain      terrain with the 0 / +2 / +4 m tiers, roads, plots, cliffs (glTF import)
-        /Game/Kingdom/Buildings           SM_<asset>_BLK, no textures: one flat base colour per material slot
         /Game/Kingdom/Materials           M_KD_* flat colours
         /Game/Kingdom/Maps/L_Kingdom_Main new level; an existing one only has its own "Kingdom" actors replaced
 Places  the buildings on the district plots (kingdom_place.py) and every other prop as a scaled
@@ -24,7 +24,6 @@ import importlib
 import json
 import math
 import random
-import subprocess
 import sys
 import time
 import traceback
@@ -38,7 +37,7 @@ import kingdom_place                                         # noqa: E402
 importlib.reload(kingdom_place)                              # a second run in the same editor session picks up edits
 
 SRC = P / "SourceAssets/Kingdom"
-BLD = P / "SourceAssets/KingdomBlockout"
+BUILDINGS = json.loads((P / "SourceAssets/KinhThanh/buildings.json").read_text(encoding="utf-8"))["buildings"]
 OUT = P / "RenderTests/Kingdom"
 OUT.mkdir(parents=True, exist_ok=True)
 CFG = json.loads((HERE / "kingdom_config.json").read_text(encoding="utf-8"))
@@ -46,9 +45,7 @@ MAN = json.loads((SRC / "manifest.json").read_text(encoding="utf-8"))
 LAY = json.loads((SRC / "kingdom_layout.json").read_text(encoding="utf-8"))
 MAP = CFG.get("map", "/Game/Kingdom/Maps/L_Kingdom_Main")
 ROOT = "/Game/Kingdom"
-EXPORT_VERSION = 5                                           # keep in step with export_hip_buildings.py
-QUALITY = CFG.get("building_quality", "high")
-NEUTRAL_MAP = "/Game/HBuildGame/Maps/L_HBuildGame_Review"   # opened while the Kingdom level's assets are replaced
+NEUTRAL_MAP = "/Game/KinhThanh/Maps/L_MedTown_Samples"     # opened while the Kingdom level's assets are replaced
 ENV = CFG.get("environment", {}) if CFG.get("environment", {}).get("enabled") else {}
 AT = u.AssetToolsHelpers.get_asset_tools()
 ML = u.MaterialEditingLibrary
@@ -152,65 +149,6 @@ def color_material(col):
     return mat
 
 
-def import_building(asset, info):
-    """FBX import with the same settings as Tools/HBuild/import_render.py; slots get flat base colours."""
-    dest = ROOT + "/Buildings"
-    name = "SM_%s_BLK" % asset
-    path = dest + "/" + name
-    marker = OUT / ("imported_building_%s.json" % asset)
-    mesh = u.load_asset(path) if EAL.does_asset_exist(path) else None
-    how = "kept"
-    if mesh is None or not marker.exists() or json.loads(marker.read_text()).get("sha256") != info["fbx_sha256"]:
-        if mesh is not None and not EAL.delete_asset(path):
-            raise RuntimeError("cannot replace " + path)
-        o = u.FbxImportUI()
-        o.set_editor_property("import_mesh", True)
-        o.set_editor_property("import_as_skeletal", False)
-        o.set_editor_property("mesh_type_to_import", u.FBXImportType.FBXIT_STATIC_MESH)
-        o.set_editor_property("automated_import_should_detect_type", False)
-        o.set_editor_property("import_materials", False)
-        o.set_editor_property("import_textures", False)
-        d = o.get_editor_property("static_mesh_import_data")
-        d.set_editor_property("combine_meshes", True)
-        d.set_editor_property("generate_lightmap_u_vs", False)
-        d.set_editor_property("auto_generate_collision", False)
-        d.set_editor_property("normal_import_method", u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
-        if CFG.get("building_nanite", True):
-            try:
-                d.set_editor_property("build_nanite", True)
-            except Exception:
-                pass
-        t = u.AssetImportTask()
-        for k, v in {"filename": str(BLD / asset / ("SM_%s_BLK.fbx" % asset)), "destination_path": dest,
-                     "destination_name": name, "automated": True, "save": True, "replace_existing": True, "options": o}.items():
-            t.set_editor_property(k, v)
-        AT.import_asset_tasks([t])
-        mesh = u.load_asset(path)
-        if mesh is None:
-            raise RuntimeError("FBX import failed: " + asset)
-        marker.write_text(json.dumps({"sha256": info["fbx_sha256"]}), encoding="utf-8")
-        how = "imported"
-        if CFG.get("building_nanite", True):
-            try:
-                ns = mesh.get_editor_property("nanite_settings")
-                if not ns.get_editor_property("enabled"):
-                    ns.set_editor_property("enabled", True)
-                    u.get_editor_subsystem(u.StaticMeshEditorSubsystem).set_nanite_settings(mesh, ns, True)
-            except Exception:
-                warn("could not turn Nanite on for %s" % asset)
-    cols = info.get("colors_linear", {})
-    for i, slot in enumerate(mesh.get_editor_property("static_materials")):
-        nm = str(slot.get_editor_property("imported_material_slot_name") or slot.get_editor_property("material_slot_name"))
-        mid = nm.split("/")[-1]
-        mid = mid[2:] if mid.startswith("M_") else mid
-        mesh.set_material(i, color_material(cols.get(mid)))
-    body = mesh.get_editor_property("body_setup")
-    if body:
-        body.set_editor_property("collision_trace_flag", u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
-    EAL.save_loaded_asset(mesh)
-    return mesh, how
-
-
 def terrain_material(name):
     """Textured surface from the environment packs (kingdom_config.json -> environment.surfaces): base colour x tint
     and normal map on the terrain's planar UVs (4 m per tile). Falls back to the flat colour."""
@@ -255,56 +193,6 @@ def terrain_material(name):
     ML.recompile_material(mat)
     EAL.save_loaded_asset(mat)
     return mat, "textured"
-
-
-def export_missing_buildings():
-    """Run hython on Tools/Kingdom/export_hip_buildings.py: first the generator HDA from the current sources,
-    then every hip whose export is missing or was made by an older export version / other quality."""
-    if not CFG.get("auto_export_buildings", True):
-        return
-    assets_root = P.parent / "Assets" / "Houdini"        # <repo>/Assets/Houdini (hip, hda, houdini_env.json)
-
-    def stale(n):
-        jf = BLD / n / "blockout.json"
-        if not jf.exists():
-            return True
-        j = json.loads(jf.read_text(encoding="utf-8"))
-        return j.get("export_version") != EXPORT_VERSION or j.get("quality") != QUALITY
-
-    # a building that still has a preset file can be exported (the gothic ones were dropped on 2026-11-28:
-    # their existing blockouts stay as they are)
-    todo = [n for n in kingdom_place.ALL_MESHES if (assets_root / "presets" / (n + ".json")).exists()
-            and (stale(n) or CFG.get("force_export"))]
-    if not todo:
-        return
-    try:
-        hython = json.loads((assets_root / "houdini_env.json").read_text(encoding="utf-8")).get("hython", "")
-    except Exception:
-        hython = ""
-    if not hython or not Path(hython).exists():
-        warn("hython not found (Assets/houdini_env.json): cannot export %d buildings" % len(todo))
-        return
-    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    script = str(HERE / "export_hip_buildings.py")
-    # Nothing is built here: the buildings are the master hip (plain nodes), the export reads it as it is.
-    master = assets_root / "hip" / "building_master.hip"
-    report["generator_build"] = {"ok": master.exists(), "hip": str(master).replace("\\", "/"),
-                                 "note": "master hip, edited in Houdini; nothing is built here"}
-    if not master.exists():
-        warn("master hip not found: %s" % master)
-    log = {}
-    for n in todo:
-        t0 = time.time()
-        try:
-            r = subprocess.run([hython, script, str(assets_root), "--assets", n, "--quality", QUALITY],
-                               capture_output=True, text=True, timeout=1800, creationflags=flags)
-            ok = not stale(n)
-            log[n] = {"ok": ok, "seconds": round(time.time() - t0, 1),
-                      "tail": (r.stdout or "")[-300:] if ok else ((r.stdout or "") + (r.stderr or ""))[-1500:]}
-        except Exception as e:
-            log[n] = {"ok": False, "error": repr(e)}
-        report["hython_export"] = log
-        step("hython export %s: %s" % (n, "ok" if log[n].get("ok") else "FAILED"))
 
 
 def assign_materials(mesh, key):
@@ -389,10 +277,11 @@ def look(eye, target):
     return u.MathLibrary.find_look_at_rotation(eye, target)
 
 
-def building_transform(b, mesh, front_sign):
-    """Houdini facade = +z side; after the FBX import that is local +Y (front_sign 1) or -Y (-1).
-    The actor origin is the Houdini origin (ground floor level, footprint centre)."""
-    o = mesh.get_bounds().origin
+def building_transform(b, info, front_sign):
+    """The Blueprint's facade looks along its local +Y (front_sign 1). Its origin is the Houdini origin (ground floor
+    level, footprint centre); the placement centres the bounds (canopies, wings) on the planned spot."""
+    lo, hi = info["bounds_min_cm"], info["bounds_max_cm"]
+    o = u.Vector((lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0, 0.0)
     fx, fy = b["fx"], b["fy"]
     yaw = math.atan2(-front_sign * fx, front_sign * fy)
     if CFG.get("front_flip", {}).get(b["mesh"]):
@@ -492,39 +381,26 @@ def main():
         report["terrain_error"] = traceback.format_exc()
         warn("terrain import failed: flat stand-in ground is used, the tiers are missing (see terrain_error)")
 
-    # 2. buildings exported from Assets/hip (blockout: flat base colours, no textures)
-    export_missing_buildings()
-    lib, sizes, votes, binfo = {}, {}, [], {}
+    # 2. buildings: the Blueprints of the kt pipeline (Tools/KT/run_unreal.py makes them)
+    lib, sizes, binfo = {}, {}, {}
     for name in kingdom_place.ALL_MESHES:
         if name in CFG.get("skip_meshes", []):
             continue
-        jf = BLD / name / "blockout.json"
-        if not jf.exists() or not (BLD / name / ("SM_%s_BLK.fbx" % name)).exists():
-            warn("building not exported yet: %s (run export_hip_buildings.py)" % name)
+        info = BUILDINGS.get(name)
+        cls = EAL.load_blueprint_class(info["blueprint"]) if info and EAL.does_asset_exist(info["blueprint"]) else None
+        if cls is None:
+            warn("no Blueprint for %s: run Tools/KT/run_unreal.py" % name)
             continue
-        info = json.loads(jf.read_text(encoding="utf-8"))
-        mesh, how = import_building(name, info)
-        bb = mesh.get_bounds()
-        o, e = bb.origin, bb.box_extent
-        lib[name] = mesh
-        sizes[name] = (round(2 * e.x / 100, 2), round(2 * e.y / 100, 2))
-        hz_c = info["bbox_min_m"][2] + info["bounds_m"][2] / 2.0
-        if abs(hz_c) > 0.05 and abs(o.y) > 5.0:
-            votes.append(1 if o.y * hz_c > 0 else -1)
-        binfo[name] = {"import": how, "quality": info.get("quality"), "export_version": info.get("export_version"),
-                       "generator": info.get("generator"),
-                       "zfight_fix": info.get("zfight_fix"),
-                       "triangles": mesh.get_num_triangles(0), "expected_triangles": info["triangles"],
-                       "size_m_xyz": [round(2 * e.x / 100, 3), round(2 * e.y / 100, 3), round(2 * e.z / 100, 3)],
-                       "houdini_size_m_xyz": info["bounds_m"]}
+        lib[name] = (cls, info)
+        lo, hi = info["bounds_min_cm"], info["bounds_max_cm"]
+        sizes[name] = (round((hi[0] - lo[0]) / 100, 2), round((hi[1] - lo[1]) / 100, 2))
+        binfo[name] = {"blueprint": info["blueprint"], "instances": info["instances"], "size_m_xy": sizes[name]}
     report["buildings_imported"] = binfo
     if not lib:
-        raise RuntimeError("no building found in %s: run Tools/Kingdom/export_hip_buildings.py with hython first" % BLD)
-    mode = CFG.get("front_axis", "auto")
-    front_sign = {"+Y": 1, "-Y": -1}.get(mode, 1 if sum(votes) >= 0 else -1)
-    report["front_axis"] = {"mode": mode, "votes_plus_y": votes.count(1), "votes_minus_y": votes.count(-1),
-                            "used": "+Y" if front_sign > 0 else "-Y"}
-    step("%d building meshes ready, facade axis %s" % (len(lib), report["front_axis"]["used"]))
+        raise RuntimeError("no building Blueprint found: run Tools/KT/run_unreal.py first")
+    front_sign = {"+Y": 1, "-Y": -1}.get(CFG.get("front_axis", "+Y"), 1)
+    report["front_axis"] = {"used": "+Y" if front_sign > 0 else "-Y"}
+    step("%d building Blueprints ready" % len(lib))
 
     # 3. level
     if EAL.does_asset_exist(MAP):
@@ -551,10 +427,9 @@ def main():
     placed = kingdom_place.place_buildings(LAY, sizes, seed=int(CFG.get("seed", 11)))
     per_plot, per_mesh = {}, {}
     for i, b in enumerate(placed):
-        loc, r = building_transform(b, lib[b["mesh"]], front_sign)
-        a = spawn(u.StaticMeshActor, "KD_P%02d_%s_%03d" % (b["plot"], b["mesh"], i), loc, r,
-                  "Kingdom/Buildings/Plot_%02d_%s" % (b["plot"], b["zone"]))
-        a.static_mesh_component.set_static_mesh(lib[b["mesh"]])
+        cls, info = lib[b["mesh"]]
+        loc, r = building_transform(b, info, front_sign)
+        spawn(cls, "KD_P%02d_%s_%03d" % (b["plot"], b["mesh"], i), loc, r, "Kingdom/Buildings/Plot_%02d_%s" % (b["plot"], b["zone"]))
         per_plot[str(b["plot"])] = per_plot.get(str(b["plot"]), 0) + 1
         per_mesh[b["mesh"]] = per_mesh.get(b["mesh"], 0) + 1
         if b.get("fits_plot") is False:

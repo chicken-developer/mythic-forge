@@ -1,0 +1,86 @@
+// ROOF: 0 flat + parapet, 1 gable, 2 hip. Pitched roofs are built on the oriented bounding
+// rectangle of the footprint (axes from edge 0) - exact for rectangular footprints.
+vector rp(vector base; vector R; vector S; float r; float s; float y) {
+    return base + R * r + S * s + set(0, y, 0);
+}
+
+int   pts[] = primpoints(1, 0);
+int   np    = len(pts);
+int   type  = chi("../roof_type");
+float t     = ch("../wall_t");
+float H     = ch("../ground_h") + chi("../floor_n") * ch("../floor_h");
+float ov    = ch("../roof_overhang");
+float tp    = tan(radians(ch("../roof_pitch")));
+vector up   = {0,1,0};
+
+// oriented bounding rectangle in (u, v) around p0
+vector p0 = point(1, "P", pts[0]);
+vector u  = normalize(point(1, "P", pts[1 % np]) - p0);
+vector v  = normalize(cross(u, up));
+float umin = 1e9, umax = -1e9, vmin = 1e9, vmax = -1e9;
+foreach (int pt; pts) {
+    vector d = point(1, "P", pt) - p0;
+    umin = min(umin, dot(d, u)); umax = max(umax, dot(d, u));
+    vmin = min(vmin, dot(d, v)); vmax = max(vmax, dot(d, v));
+}
+int along_u = (umax - umin) >= (vmax - vmin);
+vector R = along_u ? u : v;                      // ridge direction
+vector S = along_u ? v : u;                      // slope (span) direction
+float r0 = (along_u ? umin : vmin), r1 = (along_u ? umax : vmax);
+float s0 = (along_u ? vmin : umin), s1 = (along_u ? vmax : umax);
+float sm = (s0 + s1) * 0.5;
+float half = (s1 - s0) * 0.5 + ov;               // half span incl. overhang
+vector base = p0;
+base.y = H;
+float ridge_y = 0;
+
+if (type == 0) {
+    // parapet on the wall plane, inward by wall_t, plus a coping cap
+    float ph = ch("../parapet_h");
+    for (int e = 0; e < np && ph > 0; e++) {
+        vector a = point(1, "P", pts[e]);
+        vector b = point(1, "P", pts[(e + 1) % np]);
+        float  L = distance(a, b);
+        vector X = normalize(b - a);
+        vector Z = normalize(cross(X, up));
+        vector c = a + X * (L * 0.5) - Z * (t * 0.5);
+        c.y = H + ph * 0.5;
+        add_obox(c, set(L, ph, t), X, Z, "wall", "parapet");
+        c.y = H + ph + 0.04;
+        add_obox(c, set(L + 0.1, 0.08, t + 0.1), X, Z, "trim", "coping");
+    }
+} else {
+    float ey = -ov * tp;                         // eave below the wall top so the slope meets it
+    float ry = ey + half * tp;
+    ridge_y = ry;
+    float ra = r0 - ov, rb = r1 + ov, sa = s0 - ov, sb = s1 + ov;
+    float a = ra, b = rb;
+    if (type == 2) {                             // hip: ridge shortened by the half span
+        a = ra + half; b = rb - half;
+        if (a > b) { a = (ra + rb) * 0.5; b = a; }
+    }
+    vector A[] = array(rp(base,R,S,ra,sa,ey), rp(base,R,S,rb,sa,ey), rp(base,R,S,b,sm,ry), rp(base,R,S,a,sm,ry));
+    vector B[] = array(rp(base,R,S,ra,sb,ey), rp(base,R,S,rb,sb,ey), rp(base,R,S,b,sm,ry), rp(base,R,S,a,sm,ry));
+    add_poly(A, up, "roof", "slope");  add_poly(A, -up, "roof", "soffit");
+    add_poly(B, up, "roof", "slope");  add_poly(B, -up, "roof", "soffit");
+    if (type == 2) {
+        vector E0[] = array(rp(base,R,S,ra,sa,ey), rp(base,R,S,ra,sb,ey), rp(base,R,S,a,sm,ry));
+        vector E1[] = array(rp(base,R,S,rb,sa,ey), rp(base,R,S,rb,sb,ey), rp(base,R,S,b,sm,ry));
+        add_poly(E0, up, "roof", "hip");  add_poly(E0, -up, "roof", "soffit");
+        add_poly(E1, up, "roof", "hip");  add_poly(E1, -up, "roof", "soffit");
+    } else {
+        // gable walls on the wall plane (no overhang) from the wall top to under the ridge
+        vector G0[] = array(rp(base,R,S,r0,s0,0), rp(base,R,S,r0,s1,0), rp(base,R,S,r0,sm,ry));
+        vector G1[] = array(rp(base,R,S,r1,s0,0), rp(base,R,S,r1,s1,0), rp(base,R,S,r1,sm,ry));
+        add_poly(G0, -R, "wall", "gable");
+        add_poly(G1,  R, "wall", "gable");
+    }
+}
+
+if (chi("../chimney")) {
+    float cs  = ch("../chimney_size");
+    float top = max(ridge_y, 0) + ch("../chimney_h");
+    vector c  = base + R * (r0 + (r1 - r0) * 0.75) + S * (sm + (s1 - s0) * 0.18);
+    c.y = H + top * 0.5;
+    add_obox(c, set(cs, top, cs), R, S, "trim", "chimney");
+}

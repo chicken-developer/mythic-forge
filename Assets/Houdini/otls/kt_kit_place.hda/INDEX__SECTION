@@ -1,0 +1,14 @@
+Operator:     kt::kit_place::1.2
+Label:        KT Kit Place
+Path:         oplib:/kt::Sop/kit_place::1.2?kt::Sop/kit_place::1.2
+Icon:         SOP_subnet
+Table:        Sop
+License:      
+Extra:        
+User:         
+Inputs:       1 to 1
+Subnet:       true
+Python:       false
+Empty:        false
+Modified:     Mon Dec 14 00:51:28 2026
+

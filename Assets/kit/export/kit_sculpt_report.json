@@ -1,0 +1,122 @@
+{
+ "door_m/01": {
+  "tool": "blender 5.3.0",
+  "base_vertices": 272,
+  "base_polygons": 270,
+  "high_vertices": 17282,
+  "high_polygons": 17280,
+  "bounds_drift_m": 0.0007,
+  "creased_edges": 92,
+  "modifiers": [
+   "subdivision",
+   "displace_blocks",
+   "displace_grain",
+   "joints"
+  ],
+  "sculpt_scene": "kit/source/door_m/door_m_01.blend",
+  "high": "kit/source/door_m/high_01.obj",
+  "high_mb": 1.73,
+  "seconds": 0.3,
+  "failures": []
+ },
+ "door_m/02": {
+  "tool": "blender 5.3.0",
+  "base_vertices": 272,
+  "base_polygons": 270,
+  "high_vertices": 17282,
+  "high_polygons": 17280,
+  "bounds_drift_m": 0.0009,
+  "creased_edges": 92,
+  "modifiers": [
+   "subdivision",
+   "displace_blocks",
+   "displace_grain",
+   "joints"
+  ],
+  "sculpt_scene": "kit/source/door_m/door_m_02.blend",
+  "high": "kit/source/door_m/high_02.obj",
+  "high_mb": 1.73,
+  "seconds": 0.2,
+  "failures": []
+ },
+ "door_l/01": {
+  "tool": "blender 5.3.0",
+  "base_vertices": 320,
+  "base_polygons": 318,
+  "high_vertices": 20354,
+  "high_polygons": 20352,
+  "bounds_drift_m": 0.0011,
+  "creased_edges": 104,
+  "modifiers": [
+   "subdivision",
+   "displace_blocks",
+   "displace_grain",
+   "joints"
+  ],
+  "sculpt_scene": "kit/source/door_l/door_l_01.blend",
+  "high": "kit/source/door_l/high_01.obj",
+  "high_mb": 2.05,
+  "seconds": 0.2,
+  "failures": []
+ },
+ "door_arch_m/01": {
+  "tool": "blender 5.3.0",
+  "base_vertices": 320,
+  "base_polygons": 318,
+  "high_vertices": 20354,
+  "high_polygons": 20352,
+  "bounds_drift_m": 0.0009,
+  "creased_edges": 104,
+  "modifiers": [
+   "subdivision",
+   "displace_blocks",
+   "displace_grain",
+   "joints"
+  ],
+  "sculpt_scene": "kit/source/door_arch_m/door_arch_m_01.blend",
+  "high": "kit/source/door_arch_m/high_01.obj",
+  "high_mb": 2.05,
+  "seconds": 0.2,
+  "failures": []
+ },
+ "door_arch_pointed_m/01": {
+  "tool": "blender 5.3.0",
+  "base_vertices": 320,
+  "base_polygons": 318,
+  "high_vertices": 20354,
+  "high_polygons": 20352,
+  "bounds_drift_m": 0.0014,
+  "creased_edges": 104,
+  "modifiers": [
+   "subdivision",
+   "displace_blocks",
+   "displace_grain",
+   "joints"
+  ],
+  "sculpt_scene": "kit/source/door_arch_pointed_m/door_arch_pointed_m_01.blend",
+  "high": "kit/source/door_arch_pointed_m/high_01.obj",
+  "high_mb": 2.05,
+  "seconds": 0.2,
+  "failures": []
+ },
+ "chimney_m/01": {
+  "tool": "blender 5.3.0",
+  "base_vertices": 1482,
+  "base_polygons": 1480,
+  "high_vertices": 94722,
+  "high_polygons": 94720,
+  "bounds_drift_m": 0.004,
+  "creased_edges": 208,
+  "modifiers": [
+   "subdivision",
+   "displace_blocks",
+   "displace_grain",
+   "joints"
+  ],
+  "sculpt_scene": "kit/source/chimney_m/chimney_m_01.blend",
+  "high": "kit/source/chimney_m/high_01.obj",
+  "high_mb": 9.9,
+  "seconds": 0.7,
+  "failures": []
+ }
+}

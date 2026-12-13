@@ -1,0 +1,730 @@
+[
+ {
+  "kit_id": "window_s",
+  "variant": 1,
+  "solids": 9,
+  "polygons": 54,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -0.52,
+   0.52
+  ],
+  "y": [
+   0.0,
+   1.1
+  ],
+  "z": [
+   -0.11,
+   0.11
+  ],
+  "manifest_whd": [
+   0.8,
+   1.0,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "window_s",
+  "variant": 2,
+  "solids": 15,
+  "polygons": 90,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -0.79,
+   0.79
+  ],
+  "y": [
+   0.0,
+   1.1
+  ],
+  "z": [
+   -0.11,
+   0.11
+  ],
+  "manifest_whd": [
+   0.8,
+   1.0,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "window_m",
+  "variant": 1,
+  "solids": 9,
+  "polygons": 54,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -0.595,
+   0.595
+  ],
+  "y": [
+   0.0,
+   1.35
+  ],
+  "z": [
+   -0.11,
+   0.11
+  ],
+  "manifest_whd": [
+   0.95,
+   1.25,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "window_m",
+  "variant": 2,
+  "solids": 15,
+  "polygons": 90,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -0.94,
+   0.94
+  ],
+  "y": [
+   0.0,
+   1.35
+  ],
+  "z": [
+   -0.11,
+   0.11
+  ],
+  "manifest_whd": [
+   0.95,
+   1.25,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "window_l",
+  "variant": 1,
+  "solids": 9,
+  "polygons": 54,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -0.67,
+   0.67
+  ],
+  "y": [
+   0.0,
+   1.7
+  ],
+  "z": [
+   -0.11,
+   0.11
+  ],
+  "manifest_whd": [
+   1.1,
+   1.6,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "window_l",
+  "variant": 2,
+  "solids": 15,
+  "polygons": 90,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -1.09,
+   1.09
+  ],
+  "y": [
+   0.0,
+   1.7
+  ],
+  "z": [
+   -0.11,
+   0.11
+  ],
+  "manifest_whd": [
+   1.1,
+   1.6,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "window_arch_m",
+  "variant": 1,
+  "solids": 10,
+  "polygons": 663,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -0.62,
+   0.62
+  ],
+  "y": [
+   0.0,
+   1.7
+  ],
+  "z": [
+   -0.11,
+   0.11
+  ],
+  "manifest_whd": [
+   1.0,
+   1.6,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "window_arch_pointed_m",
+  "variant": 1,
+  "solids": 10,
+  "polygons": 663,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -0.62,
+   0.62
+  ],
+  "y": [
+   0.0,
+   1.7
+  ],
+  "z": [
+   -0.11,
+   0.11
+  ],
+  "manifest_whd": [
+   1.0,
+   1.6,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "door_m",
+  "variant": 1,
+  "solids": 10,
+  "polygons": 254,
+  "stone_polygons": 110,
+  "stone_not_quads": 0,
+  "x": [
+   -0.67,
+   0.67
+  ],
+  "y": [
+   0.0,
+   2.27
+  ],
+  "z": [
+   -0.12,
+   0.22
+  ],
+  "manifest_whd": [
+   1.1,
+   2.15,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "door_m",
+  "variant": 2,
+  "solids": 13,
+  "polygons": 272,
+  "stone_polygons": 110,
+  "stone_not_quads": 0,
+  "x": [
+   -0.67,
+   0.67
+  ],
+  "y": [
+   0.0,
+   2.27
+  ],
+  "z": [
+   -0.12,
+   0.22
+  ],
+  "manifest_whd": [
+   1.1,
+   2.15,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "door_l",
+  "variant": 1,
+  "solids": 10,
+  "polygons": 278,
+  "stone_polygons": 134,
+  "stone_not_quads": 0,
+  "x": [
+   -0.82,
+   0.82
+  ],
+  "y": [
+   0.0,
+   2.72
+  ],
+  "z": [
+   -0.12,
+   0.22
+  ],
+  "manifest_whd": [
+   1.4,
+   2.6,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "door_arch_m",
+  "variant": 1,
+  "solids": 12,
+  "polygons": 893,
+  "stone_polygons": 134,
+  "stone_not_quads": 0,
+  "x": [
+   -0.82,
+   0.82
+  ],
+  "y": [
+   0.0,
+   2.72
+  ],
+  "z": [
+   -0.12,
+   0.22
+  ],
+  "manifest_whd": [
+   1.4,
+   2.6,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "door_arch_pointed_m",
+  "variant": 1,
+  "solids": 12,
+  "polygons": 893,
+  "stone_polygons": 134,
+  "stone_not_quads": 0,
+  "x": [
+   -0.82,
+   0.82
+  ],
+  "y": [
+   -0.0,
+   2.72
+  ],
+  "z": [
+   -0.12,
+   0.22
+  ],
+  "manifest_whd": [
+   1.4,
+   2.6,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "shopfront_m",
+  "variant": 1,
+  "solids": 15,
+  "polygons": 90,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -0.82,
+   0.82
+  ],
+  "y": [
+   0.0,
+   2.5
+  ],
+  "z": [
+   -0.14,
+   0.2
+  ],
+  "manifest_whd": [
+   1.4,
+   2.4,
+   0.12
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "chimney_m",
+  "variant": 1,
+  "solids": 5,
+  "polygons": 1172,
+  "stone_polygons": 1088,
+  "stone_not_quads": 0,
+  "x": [
+   -0.48,
+   0.48
+  ],
+  "y": [
+   0.0,
+   3.36
+  ],
+  "z": [
+   -0.48,
+   0.48
+  ],
+  "manifest_whd": [
+   1.0,
+   3.4,
+   1.0
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "dormer_m",
+  "variant": 1,
+  "solids": 11,
+  "polygons": 67,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -0.759,
+   0.759
+  ],
+  "y": [
+   0.0,
+   1.463
+  ],
+  "z": [
+   -2.4,
+   0.135
+  ],
+  "manifest_whd": [
+   1.4,
+   1.5,
+   2.4
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "ridge_boss_m",
+  "variant": 1,
+  "solids": 2,
+  "polygons": 20,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -0.203,
+   0.203
+  ],
+  "y": [
+   -0.0,
+   0.407
+  ],
+  "z": [
+   -0.3,
+   0.06
+  ],
+  "manifest_whd": [
+   0.46,
+   0.46,
+   0.3
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "roof_tile_plain",
+  "variant": 1,
+  "solids": 1,
+  "polygons": 6,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   0.008,
+   0.272
+  ],
+  "y": [
+   0.0,
+   0.03
+  ],
+  "z": [
+   -0.21,
+   0.21
+  ],
+  "manifest_whd": [
+   0.28,
+   0.03,
+   0.42
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "roof_tile_plain",
+  "variant": 2,
+  "solids": 1,
+  "polygons": 6,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   0.008,
+   0.272
+  ],
+  "y": [
+   0.0,
+   0.03
+  ],
+  "z": [
+   -0.208,
+   0.208
+  ],
+  "manifest_whd": [
+   0.28,
+   0.03,
+   0.42
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "roof_tile_plain",
+  "variant": 3,
+  "solids": 1,
+  "polygons": 6,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   0.006,
+   0.274
+  ],
+  "y": [
+   0.0,
+   0.03
+  ],
+  "z": [
+   -0.21,
+   0.21
+  ],
+  "manifest_whd": [
+   0.28,
+   0.03,
+   0.42
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "ridge_seg_clay",
+  "variant": 1,
+  "solids": 1,
+  "polygons": 34,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   0.0,
+   0.4
+  ],
+  "y": [
+   -0.0,
+   0.18
+  ],
+  "z": [
+   -0.18,
+   0.18
+  ],
+  "manifest_whd": [
+   0.36,
+   0.18,
+   0.4
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "ridge_seg_clay",
+  "variant": 2,
+  "solids": 1,
+  "polygons": 34,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   0.0,
+   0.4
+  ],
+  "y": [
+   -0.0,
+   0.176
+  ],
+  "z": [
+   -0.176,
+   0.176
+  ],
+  "manifest_whd": [
+   0.36,
+   0.18,
+   0.4
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "ridge_seg_clay",
+  "variant": 3,
+  "solids": 1,
+  "polygons": 34,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   0.0,
+   0.4
+  ],
+  "y": [
+   -0.0,
+   0.18
+  ],
+  "z": [
+   -0.18,
+   0.18
+  ],
+  "manifest_whd": [
+   0.36,
+   0.18,
+   0.4
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "ridge_half_clay",
+  "variant": 1,
+  "solids": 1,
+  "polygons": 34,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   0.0,
+   0.2
+  ],
+  "y": [
+   -0.0,
+   0.18
+  ],
+  "z": [
+   -0.18,
+   0.18
+  ],
+  "manifest_whd": [
+   0.36,
+   0.18,
+   0.2
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "ridge_quarter_clay",
+  "variant": 1,
+  "solids": 1,
+  "polygons": 34,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   0.0,
+   0.1
+  ],
+  "y": [
+   -0.0,
+   0.18
+  ],
+  "z": [
+   -0.18,
+   0.18
+  ],
+  "manifest_whd": [
+   0.36,
+   0.18,
+   0.1
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ },
+ {
+  "kit_id": "ridge_end_clay",
+  "variant": 1,
+  "solids": 2,
+  "polygons": 45,
+  "stone_polygons": 0,
+  "stone_not_quads": 0,
+  "x": [
+   -0.2,
+   0.2
+  ],
+  "y": [
+   -0.0,
+   0.2
+  ],
+  "z": [
+   -0.2,
+   0.0
+  ],
+  "manifest_whd": [
+   0.4,
+   0.2,
+   0.2
+  ],
+  "not_closed": [],
+  "messages": null,
+  "blockout": true
+ }
+]

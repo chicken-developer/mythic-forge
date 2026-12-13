@@ -1,0 +1,76 @@
+{
+ "asset": "kt_med_house",
+ "reason": "review 2026-12-13: tiles on a flat slab, roof in the timber, small windows, closed chimney pots, timber out of place, shutters in the wall, joints that overlap",
+ "new_version": {
+  "type": "kt::med_house::1.3",
+  "replace_old": true
+ },
+ "ops": [
+  {
+   "op": "set_section",
+   "section": "PythonModule",
+   "file": "snippets/kt_med_house_1.3_PythonModule.py",
+   "why": "plan 1.3: roof frame, canopies on ledgers, openings between posts, variant_max, one path per inverted-V brace and per verge"
+  },
+  {
+   "op": "change_type",
+   "node": "kits",
+   "type": "kt::kit_place::1.2",
+   "keep_parms": true,
+   "why": "variant_max of a bay limits the kit's variants"
+  },
+  {
+   "op": "set_expr",
+   "node": "roof_tiles",
+   "parm": "lift",
+   "expr": "hou.pwd().parent().hm().standards(hou.pwd().parent())[\"roof_frame\"][\"tile_lift_m\"]",
+   "language": "python",
+   "why": "tiles hang on the battens: 0.03 -> standards.roof_frame.tile_lift_m (0.06)"
+  },
+  {
+   "op": "set_expr",
+   "node": "roof_tiles",
+   "parm": "overlap",
+   "expr": "hou.pwd().parent().hm().standards(hou.pwd().parent())[\"roof_frame\"][\"tile_overlap_m\"]",
+   "language": "python",
+   "why": "the course grid the plan lays the battens on comes from the same number"
+  },
+  {
+   "op": "set_expr",
+   "node": "ridge",
+   "parm": "seat",
+   "expr": "hou.pwd().parent().hm().standards(hou.pwd().parent())[\"roof_frame\"][\"ridge_seat_m\"]",
+   "language": "python",
+   "why": "the ridge tiles sit over the lifted tiles: 0.04 -> standards.roof_frame.ridge_seat_m (0.07)"
+  },
+  {
+   "op": "create_node",
+   "type": "python",
+   "name": "deck_look",
+   "after": "OUT_ROOF",
+   "only_to": "contract_roof",
+   "box": "nb_roof",
+   "comment": "the deck is boards: timber, timber's metres per UV unit",
+   "why": "kt::roof's slab is the boarded deck of the frame: mat_id roof -> timber, UVs to grain_m_per_uv"
+  },
+  {
+   "op": "set_snippet",
+   "node": "deck_look",
+   "parm": "python",
+   "file": "snippets/kt_med_house_1.3_deck_look.py",
+   "why": "the code of deck_look"
+  },
+  {
+   "op": "set_comment",
+   "box": "nb_roof",
+   "text": "ROOF: the deck on the frame, ridge and tiles (kt::roof, kt::ridge, kt::roof_tiles), the rafters and battens come with the members",
+   "why": "the box says what is in it"
+  },
+  {
+   "op": "set_sticky_text",
+   "sticky": "readme",
+   "text": "kt::med_house 1.3: a medieval town house: storeys of plaster or stone, half-timbering, a gable roof, wings,\ncanopies, chimney, dormers, towers, a balcony, quoins, a cornice. The buildings' generator since 2026-12-14 (standard: AIAssistent/design/QUY_CHUAN_PIPELINE_BUILDING.md, archetype L2;\ndocs: AIAssistent/docs/kt_pipeline.md). This HDA is the source: change it in place (AIAssistent/tools/hbedit/hb.py edit),\nchangelog AIAssistent/docs/changelog/kt_med_house.md.\nIts presets are the 14 buildings of the old master hip, with that hip's parameter names (Assets/data/presets).\n\nPARAMETER the preset file (Assets/data/presets/<building_id>.json). Everything else is data: standards, palettes, kit manifest.\nOUTPUT 0  the body: walls, tower shafts and caps, gables, timber, plinth, stone trims, the roof frame and its deck. part, mat_id, unreal_material, eid, uv, N, Cd, Alpha\n          (tone), detail building_id, archetype, hda_version, palette.\nOUTPUT 1  kit instances: openings, tower windows, balusters, chimney, dormers, ridge bosses, roof tiles, ridge tiles (points for Houdini\n          Engine's instancer in Export Mode 1, proxies or kit meshes in Export Mode 0).\n\nHOW       PLAN (the one rule, in the PythonModule: plan()) turns the preset into plain elements; each Python SOP\n          plan_<stream> lays one stream out as geometry. The components build from them:\n          storeys + bays + cuts -> kt::wall_storeys      slabs -> kt::slabs      paths -> kt::members\n          caps -> kt::tower_cap\n          roofs -> kt::roof -> kt::ridge, kt::roof_tiles      bays + sockets -> kt::kit_place\n          Every solid is closed and stands sunk in its neighbours (standards.body): no Boolean anywhere.\nNOT BUILT the interior, corner pinnacles of a tower, roof tiles on a tower's pyramid (a preset lists what its building\n          loses: source.not_migrated).\n1.1       towers (a shaft is a storey of kt::wall_storeys, its windows are bays, its top a cap of kt::tower_cap),\n          balcony, pilasters / quoins (the bays of the body start after them), cornice.\n1.2       a tower window is a kit of its own socket (standards.towers.window_socket), the balusters of a balcony\n          are kit instances on sockets between the two rails (standards.balcony), no longer swept bars.\nMODULES   PLAN -> WALLS, SLABS, MEMBERS, CAPS, ROOF -> KITS -> DELIVER. Each ends in an OUT_ null.\nQA        AIAssistent/tools/kt/houdini/qa_presets.py cooks every preset and counts.\n1.3       the roof is a frame: rafters resting on the wall top, a boarded deck (kt::roof's slab, timber), a batten under\n          every tile course, ridge beam and purlins, king post and collar on a timbered gable, eave boards, one bent\n          verge board per gable (standards.roof_frame); no roof part hangs in front of a wall. Canopies and awnings\n          hang on a ledger in front of the wall's timber; their posts stand under the beam; struts on free wall, else\n          tie rods. Openings stand between the posts, a window's variants are limited to those that fit\n          (variant_max -> kt::kit_place 1.2). One swept path per inverted-V brace. No eave beam.",
+   "why": "README of 1.3"
+  }
+ ]
+}

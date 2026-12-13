@@ -1,0 +1,21 @@
+--- 20261214_012632_before.txt
++++ 20261214_012632_after.txt
+@@ -475,4 +475,16 @@
+ |     def wall_obstacles(side, i):
+-|         """What stands on the body's face `side` in front of storey i (canopy ledgers): (u0, u1, y0, y1)."""
+-|         return [o for c in canopies if c["side"] == side and c["v0"] == 0.0 for o in c["obstacles"]]
++|         """What stands on the body's face `side` in front of storey i (canopy ledgers, balcony side rails): (u0, u1, y0, y1)."""
++|         obst = [o for c in canopies if c["side"] == side and c["v0"] == 0.0 for o in c["obstacles"]]
++|         if q["balcony"] and int(q["balcony_side"]) % 4 == side:
++|             fl = max(0, min(floors - 1, int(q["balcony_floor"])))
++|             fl_len = (W if side in (0, 2) else D) + 2 * grow(fl)
++|             b_w = min(float(q["balcony_w"]), fl_len)
++|             r_h, r_w = float(q["balcony_rail_h"]), float(q["balcony_rail_w"])
++|             off = max(-(fl_len - b_w) / 2, min((fl_len - b_w) / 2, float(q["balcony_off"])))
++|             u0, u1 = off - b_w / 2, off + b_w / 2
++|             y_deck = base[fl] + sink
++|             pad = 0.01 + clear
++|             obst.append((u0 - pad, u0 + r_w + pad, y_deck, y_deck + r_h))
++|             obst.append((u1 - r_w - pad, u1 + pad, y_deck, y_deck + r_h))
++|         return obst
+ | 

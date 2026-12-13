@@ -1,0 +1,17 @@
+{
+ "hip": "E:/Repos/mythic-forge/TestNewPipelineP2/houdini/tests/kit_gallery.hip",
+ "node": "/obj/kit_gallery/OUT_GALLERY",
+ "parms": {},
+ "points": 34185,
+ "prims": 53310,
+ "packed": 0,
+ "size": [
+  51.506,
+  3.36,
+  2.88
+ ],
+ "views": {
+  "front": true
+ },
+ "time": "2026-12-06 20:00:38"
+}

@@ -1,0 +1,15 @@
+Operator:     kt::ridge::1.1
+Label:        KT Ridge
+Path:         oplib:/kt::Sop/ridge::1.1?kt::Sop/ridge::1.1
+Icon:         SOP_subnet
+Table:        Sop
+License:      
+Extra:        visibleoutputs=2 
+User:         
+Inputs:       1 to 2
+Outputs:      2
+Subnet:       true
+Python:       false
+Empty:        false
+Modified:     Sun Dec  6 00:57:01 2026
+

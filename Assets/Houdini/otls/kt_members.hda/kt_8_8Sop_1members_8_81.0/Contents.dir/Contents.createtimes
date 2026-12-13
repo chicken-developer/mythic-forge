@@ -1,0 +1,20 @@
+{
+	"hdaroot/bevel_on.def":1796561445,
+	"hdaroot/unit_section.def":1796561445,
+	"hdaroot/OUT_BEVEL.def":1796561445,
+	"hdaroot/drop_work_attribs.def":1796561445,
+	"hdaroot/bevel_edges.def":1796561445,
+	"hdaroot/uv_metric.def":1796561445,
+	"hdaroot/sweep_members.def":1796561445,
+	"hdaroot/normals.def":1796561445,
+	"hdaroot/nb_sweep.netboxinit":1796561445,
+	"hdaroot/output0.def":1796561445,
+	"hdaroot/IN_LINES.def":1796561445,
+	"hdaroot/nb_bevel.netboxinit":1796561445,
+	"hdaroot/nb_output.netboxinit":1796561445,
+	"hdaroot/cap_uv.def":1796561445,
+	"hdaroot/OUT_MEMBERS.def":1796561445,
+	"hdaroot/faces_outwards.def":1796561445,
+	"hdaroot.def":1796561445,
+	"hdaroot/OUT_SWEEP.def":1796561445
+}

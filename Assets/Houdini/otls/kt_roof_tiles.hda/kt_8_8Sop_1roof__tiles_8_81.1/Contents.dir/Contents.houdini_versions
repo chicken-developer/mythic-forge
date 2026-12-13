@@ -1,0 +1,20 @@
+{
+	"values":["1.1","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/manifest_read.userdata":1,
+		"hdaroot/output0.userdata":1,
+		"hdaroot/proxy_copy.userdata":1,
+		"hdaroot/tiles_dedupe.userdata":1,
+		"hdaroot/tiles_only.userdata":1,
+		"hdaroot/proxy_load.userdata":1,
+		"hdaroot/OUT_TILES.userdata":1,
+		"hdaroot/OUT_PREVIEW.userdata":1,
+		"hdaroot/OUT_PLACE.userdata":1,
+		"hdaroot/IN_SHELL.userdata":1,
+		"hdaroot/OUT_QA.userdata":1,
+		"hdaroot/OUT_MANIFEST.userdata":1,
+		"hdaroot/export_switch.userdata":1,
+		"hdaroot.userdata":0
+	}
+}

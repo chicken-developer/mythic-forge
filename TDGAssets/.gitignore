@@ -75,3 +75,14 @@ Session.vim
 !/Tools/DreamDemo/**
 /Tools/**/__pycache__/
 /Tools/Kingdom/_job.json
+
+# Kit pipeline (standard of 2026-12-04): import / Houdini Engine tools are source; SourceAssets/KitPilot and
+# RenderTests/KitPilot stay ignored like every export and report.
+!/Tools/Kit/**
+
+# kt building pipeline (2026-12-14): the Unreal tools are source; buildings.json (the buildings' Blueprints and
+# bounds, written by Tools/KT and read by Tools/Kingdom) and the Kingdom map's layout and terrain sources are kept.
+!/Tools/KT/**
+!/Tools/Fortification/**
+!/SourceAssets/KinhThanh/buildings.json
+!/SourceAssets/Kingdom/**

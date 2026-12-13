@@ -1,0 +1,24 @@
+{
+	"values":["1.0","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/output0.userdata":1,
+		"hdaroot/OUT_CAPS.userdata":1,
+		"hdaroot/slab_solid.userdata":1,
+		"hdaroot/OUT_FLAT.userdata":1,
+		"hdaroot/normals.userdata":1,
+		"hdaroot/OUT_FLUE.userdata":1,
+		"hdaroot/outline_face_up.userdata":1,
+		"hdaroot/OUT_SPIRE.userdata":1,
+		"hdaroot/outline_normal.userdata":1,
+		"hdaroot/OUT_SLAB.userdata":1,
+		"hdaroot/apex_weld.userdata":1,
+		"hdaroot/flue_rim.userdata":1,
+		"hdaroot/spire_rise.userdata":1,
+		"hdaroot/flue_sink.userdata":1,
+		"hdaroot/OUT_QA.userdata":1,
+		"hdaroot/all_caps.userdata":1,
+		"hdaroot/IN_CAPS.userdata":1,
+		"hdaroot.userdata":0
+	}
+}

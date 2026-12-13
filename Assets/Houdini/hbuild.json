@@ -1,0 +1,24 @@
+{
+ "_doc": "Where hb.py (AIAssistent/tools/hbedit, hbuild 0.2) writes when it edits a hip or an HDA of this project in place. Paths are relative to this folder (Assets/Houdini). Notes, snapshots, ops files and changelogs stay out of Assets/ (AGENTS.md); backups are local recovery points, ignored by git (Assets/.gitignore).",
+ "backup_dir": "otls/_backup",
+ "hip_backup_dir": null,
+ "snapshots_dir": "../../AIAssistent/snapshots",
+ "edits_dir": "../../AIAssistent/edits",
+ "changelog_dir": "../../AIAssistent/docs/changelog",
+ "presets_dir": "../data/presets",
+ "regress_dir": "renders/_regress",
+ "hip_dirs": [
+  "hip"
+ ],
+ "otl_paths": [
+  "otls/kt_wall_storeys.hda",
+  "otls/kt_slabs.hda",
+  "otls/kt_members.hda",
+  "otls/kt_tower_cap.hda",
+  "otls/kt_roof.hda",
+  "otls/kt_roof_tiles.hda",
+  "otls/kt_ridge.hda",
+  "otls/kt_kit_place.hda"
+ ],
+ "vex_helpers": null
+}

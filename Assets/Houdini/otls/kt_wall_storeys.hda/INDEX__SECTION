@@ -1,0 +1,14 @@
+Operator:     kt::wall_storeys::1.0
+Label:        KT Wall Storeys
+Path:         oplib:/kt::Sop/wall_storeys::1.0?kt::Sop/wall_storeys::1.0
+Icon:         SOP_subnet
+Table:        Sop
+License:      
+Extra:        
+User:         
+Inputs:       3 to 3
+Subnet:       true
+Python:       false
+Empty:        false
+Modified:     Sun Dec  6 19:50:45 2026
+

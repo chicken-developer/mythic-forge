@@ -1,0 +1,27 @@
+// CORE: closed inner volume = footprint inset by wall_t, extruded to the eave height.
+// Hidden behind the facade modules; closes gaps and gives the flat roof its surface.
+int   pts[] = primpoints(1, 0);
+int   np = len(pts);
+float t  = ch("../wall_t");
+float H  = ch("../ground_h") + chi("../floor_n") * ch("../floor_h");
+vector up = {0,1,0};
+vector q[];
+for (int i = 0; i < np; i++) {
+    vector p  = point(1, "P", pts[i]);
+    vector pp = point(1, "P", pts[(i - 1 + np) % np]);
+    vector pn = point(1, "P", pts[(i + 1) % np]);
+    vector n1 = normalize(cross(normalize(p - pp), up));
+    vector n2 = normalize(cross(normalize(pn - p), up));
+    vector m  = normalize(n1 + n2);
+    append(q, p - m * (t / max(dot(m, n2), 0.25)));      // mitre offset, clamped on sharp corners
+}
+for (int i = 0; i < np; i++) {
+    vector a = q[i];
+    vector b = q[(i + 1) % np];
+    vector side[] = array(a, b, b + set(0, H, 0), a + set(0, H, 0));
+    add_poly(side, cross(normalize(b - a), up), "wall", "core");
+}
+vector top[], bot[];
+foreach (vector p; q) { append(top, p + set(0, H, 0)); append(bot, p); }
+add_poly(top, up, "roof", "core_top");
+add_poly(bot, -up, "wall", "core_bottom");

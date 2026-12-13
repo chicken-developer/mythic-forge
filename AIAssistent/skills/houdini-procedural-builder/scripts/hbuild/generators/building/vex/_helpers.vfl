@@ -1,0 +1,48 @@
+// hbuild shared VEX helpers. Every wrangle keeps a copy between the marker lines that build.py /
+// vex-sync write around it; change this file, then run hb.py vex-sync --hda <library>.
+// Houdini treats a polygon as facing the side from which its vertices look clockwise, i.e. its
+// normal is the NEGATIVE of the right-handed (Newell) normal. add_poly() measures the winding and
+// flips the vertex order so the face points along `out`. Every primitive gets s@mat_id and s@part.
+int add_poly(vector pts[]; vector out; string mat; string part) {
+    int n = len(pts);
+    vector rh = 0;
+    for (int i = 0; i < n; i++) {
+        vector a = pts[i];
+        vector b = pts[(i + 1) % n];
+        rh += set((a.y - b.y) * (a.z + b.z), (a.z - b.z) * (a.x + b.x), (a.x - b.x) * (a.y + b.y));
+    }
+    int flip = dot(-rh, out) < 0;
+    int ids[];
+    for (int k = 0; k < n; k++)
+        append(ids, addpoint(0, pts[flip ? n - 1 - k : k]));
+    int pr = addprim(0, "poly", ids);
+    setprimattrib(0, "mat_id", pr, mat);
+    setprimattrib(0, "part", pr, part);
+    return pr;
+}
+
+// Oriented box: centre c, size s along the axes X (width), Y = cross(Z, X) (height), Z (depth).
+void add_obox(vector c; vector s; vector X; vector Z; string mat; string part) {
+    if (min(s) <= 1e-5) return;                       // skip degenerate boxes (a parm set to 0)
+    vector Y = cross(Z, X);
+    vector h = s * 0.5;
+    vector C[];
+    for (int k = 0; k < 8; k++) {
+        float sx = (k == 1 || k == 2 || k == 5 || k == 6) ? 1.0 : -1.0;
+        float sy = (k == 2 || k == 3 || k == 6 || k == 7) ? 1.0 : -1.0;
+        float sz = (k >= 4) ? 1.0 : -1.0;
+        append(C, c + X * (sx * h.x) + Y * (sy * h.y) + Z * (sz * h.z));
+    }
+    int F[] = array(0,1,2,3, 4,5,6,7, 0,1,5,4, 3,2,6,7, 0,3,7,4, 1,2,6,5);
+    vector O[] = array({0,0,-1}, {0,0,1}, {0,-1,0}, {0,1,0}, {-1,0,0}, {1,0,0});
+    for (int f = 0; f < 6; f++) {
+        vector q[] = array(C[F[f*4]], C[F[f*4+1]], C[F[f*4+2]], C[F[f*4+3]]);
+        vector o = X * O[f].x + Y * O[f].y + Z * O[f].z;
+        add_poly(q, o, mat, part);
+    }
+}
+
+// Axis-aligned box in module space (X = along the facade, Y = up, Z = out of the wall).
+void add_box(vector c; vector s; string mat; string part) {
+    add_obox(c, s, {1,0,0}, {0,0,1}, mat, part);
+}

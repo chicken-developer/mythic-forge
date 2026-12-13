@@ -1,0 +1,54 @@
+# Dialog script for kt::wall_storeys::1.0 automatically generated
+
+{
+    name	kt::wall_storeys::1.0
+    script	kt::wall_storeys::1.0
+    label	"KT Wall Storeys"
+
+    help {
+    }
+
+    inputlabel	1	"Sub-Network Input #1"
+    inputlabel	2	"Sub-Network Input #2"
+    inputlabel	3	"Sub-Network Input #3"
+    inputlabel	4	"Sub-Network Input #4"
+
+    group {
+        name    "f_rules"
+        label   "Rules"
+
+        parm {
+            name    "reveal"
+            label   "Reveal"
+            type    float
+            default { "0.12" }
+            help    "depth of an opening's pocket (standards.openings.reveal_m)"
+            range   { 0 10 }
+        }
+        parm {
+            name    "uv_m"
+            label   "UV Metres"
+            type    float
+            default { "2" }
+            help    "metres per UV unit (standards.uv.tiling_m_per_uv)"
+            range   { 0 10 }
+        }
+        parm {
+            name    "weld"
+            label   "Weld Distance"
+            type    float
+            default { "0.0005" }
+            help    "points closer than this are one point"
+            range   { 0 10 }
+        }
+        parm {
+            name    "cusp"
+            label   "Cusp Angle"
+            type    float
+            default { "40" }
+            help    "degrees: edges sharper than this stay hard"
+            range   { 0 10 }
+        }
+    }
+
+}

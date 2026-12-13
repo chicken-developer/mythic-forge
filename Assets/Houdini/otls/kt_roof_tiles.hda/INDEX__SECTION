@@ -1,0 +1,14 @@
+Operator:     kt::roof_tiles::1.1
+Label:        KT Roof Tiles
+Path:         oplib:/kt::Sop/roof_tiles::1.1?kt::Sop/roof_tiles::1.1
+Icon:         SOP_subnet
+Table:        Sop
+License:      
+Extra:        
+User:         
+Inputs:       1 to 2
+Subnet:       true
+Python:       false
+Empty:        false
+Modified:     Sat Dec  5 00:21:23 2026
+

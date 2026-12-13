@@ -1,0 +1,22 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/Houdini/hip/med_house_samples.hip",
+ "node": "/obj/samples/med_normal_house_c",
+ "parms": {
+  "export_mode": 0,
+  "preview_detail": 1,
+  "allow_unapproved": 1
+ },
+ "points": 4636,
+ "prims": 4945,
+ "packed": 706,
+ "size": [
+  8.518,
+  9.73,
+  7.88
+ ],
+ "views": {
+  "front": true,
+  "back": true
+ },
+ "time": "2026-12-14 01:34:14"
+}

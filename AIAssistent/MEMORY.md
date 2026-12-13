@@ -1,6 +1,296 @@
 # Project memory
 
-Updated: 2026-11-29 (Asia/Saigon).
+Updated: 2026-12-14 (Asia/Saigon).
+
+## The kt pipeline replaces the master hip for the buildings; HDAs edited in place (2026-12-13 / 14)
+
+Owner, 2026-12-13: review of TestNewPipelineP2 renders (tiles on a flat plane instead of a frame, roof inside the
+timber, windows too small for the concept, chimney pots without a hole, timber out of place, shutters in the wall,
+timber joints offset / overlapping), then "Sửa toàn bộ và thay pipeline mới vào TDGAssets, sau đó viết 1
+cleanup_plan.md" and, mid-way, "update lại workflow và các houdini project theo skill mới tại update_skill.md".
+- Pipeline moved from TestNewPipelineP2 into `Assets/data`, `Assets/kit`, `Assets/Houdini/otls|tests`,
+  `AIAssistent/tools/kt` (`ktpaths.py`), `TDGAssets/Tools/KT` (TDKProps, `/Game/KinhThanh`). Doc:
+  `docs/kt_pipeline.md`; history `docs/changelog/kt_pipeline.md` + one file per HDA.
+- kt::med_house 1.3 (roof frame: rafters on the wall top, deck, battens per tile course, purlins, king post / collar,
+  eave boards, one bent verge; canopies on ledgers, posts under the beam, struts on free wall else tie rods;
+  openings between posts; `variant_max` -> kt::kit_place 1.2), standards 4 (`roof_frame`), kit manifest 3 (bigger
+  windows, 0.10 m frames, shutters on the wall face, open chimney pots). QA 14/14 pass; Unreal run in TDGAssets pass
+  (run by another model, "Neon", which also made the balcony fix of 01:26 and the full captures).
+- Workflow (hbuild 0.2, skills rewritten from `update_skill.md`, sources `AIAssistent/skills/<name>/`, packages
+  `skills/dist/`): HDAs/hips are the source, `AIAssistent/tools/hbedit/hb.py inspect / snapshot / edit` with ops files
+  in `AIAssistent/edits/`, snapshots in `AIAssistent/snapshots/`, backups `Assets/Houdini/otls/_backup` (git-ignored),
+  config `Assets/Houdini/hbuild.json`. Found on H22: an edit copy must sit beside the library (HDAs find data from
+  their install path); expanded libraries keep a stale folder of a replaced definition (tool prunes it); a ';' in a
+  network box comment breaks the box on save (tool refuses it); Houdini writes `otls/backup/<copy>_bakN.hda` of the
+  edit copy (tool removes them). Edits of components without inputs / with wip kits need `--allow-errors` (the
+  probe instance cannot cook them); QA is the real check.
+- Not done / open: tile saw-tooth past the verge on gables (no half tiles); `cleanup_plan.md` sections 1 - 3
+  (deleting TestNewPipeline*, the kit pilot, the master-hip building pipeline after the Kingdom map is switched; merge).
+  Nothing committed.
+
+## Maya as a stage between Houdini and the engines: tried, not recommended (2026-12-01 / 04)
+
+Owner: "UV đang là vấn đề khi gặp khá nhiều lỗi, cân nhắc đề xuất dùng Maya làm trung gian giữa Houdini và Game
+Engine, bake và xử lý toàn bộ hip file ở Maya trước. Tạo project tại E:\Repos\mythic-forge\Assets\Maya".
+Everything is in `docs/maya_stage.md` (numbers, recommendation); raw data `docs/maya_uv_before.json`,
+`docs/maya_stage.json`. The owner has NOT answered the recommendation yet.
+- Made: Maya project `Assets/Maya` (`workspace.mel`; scenes of `med_tavern` and `med_herbal_store` only, 18.2 and
+  6.4 MB; `images/uv/*_atlas.png`), tools `tools/maya/{mayalib,uvqa,uv_report,maya_stage}.py`, exports
+  `TDGAssets/SourceAssets/MayaGame/<b>/` (git-ignored). `Assets/.gitattributes`: `*.mb`, `*.ma` to LFS;
+  `Assets/.gitignore`: Maya's incremental saves. Nothing committed. Maya 2026.3.2 is `E:/Autodesks/Maya2026`
+  (mayapy has numpy 1.26; plug-ins fbxmaya, Unfold3D load headless; Houdini Engine for Maya is installed under
+  `E:/SideFX/Houdini Engine/Maya` but needs an HDA, not used).
+- UV defects measured on the 14 game FBX (`mayapy tools/maya/uv_report.py`): wall, stone, trim, glass, fabric
+  clean; 0 triangles without UV area. WOOD (timber, frame, door) has 2 m per UV unit in the mesh while
+  `game_materials.json` (`uv_m` 1.0) and `uv_tile_wood` say 1 m: the wood texture is drawn twice too large in
+  Unreal. ROOF: tops of the courses clean; fronts / sides of courses (1.6 % of the roof surface)
+  66 % stretched; undersides (47 % of the roof surface, 20,476 of the tavern's 53,904 triangles) 50 % mirrored.
+  Same shares on every building: rules of the generator. Not fixed (asked for a proposal, not for the fix).
+- Maya on two buildings: Unfold3D / u3dLayout refuse the hip's game mesh (144 non-manifold vertices on the
+  tavern; the herbal store also has 8 non-manifold edges and 6 lamina faces, which the hip's QA does not count on
+  the game output); after Maya's Cleanup (vertices 28,802 -> 30,486, 0 mm, normals <= 0.03 deg) the atlas is
+  valid (0 overlap, 60 % coverage, 11,178 shells, 39 texels / m at 2048), 76 - 258 s per building. MAYA'S FBX
+  EXPORT: 109 s for 19,050 triangles, 1,640 s for 53,904; five option variants did not find the cause. The FBX
+  equals the hip's (0 mm, normals <= 0.026 deg, colours identical) and a second FBX reader got both UV sets. The tiling
+  UV defects came through Maya unchanged. Unreal import of Maya's FBX not tried.
+- Facts: `maya.standalone.uninitialize()` aborts with a GIL error once plug-ins are loaded (`mayalib.finish` ends
+  with `os._exit`); API 2.0 `MFnMesh.getFaceVertexNormals` wants a face id, use `getNormals` + `getNormalIds`.
+
+## "Quy chuẩn pipeline building — Kinh thành" v1.0: adopted, HDAs come back (2026-12-04)
+
+DECISION, owner, 2026-12-04, to my question whether this standard replaces the decision of 2026-11-28 to drop
+HDAs: "Có, quay lại HDA". The document is now `AIAssistent/design/QUY_CHUAN_PIPELINE_BUILDING.md` (a byte copy
+of the owner's file) and AGENTS.md names it as the standard. The rule "do not bring back an HDA" is lifted. Not
+changed by that answer: the two master hips are still the only working generators; nothing is migrated.
+Four more rulings the same day (my questions, the owner chose the option I recommended each time): content stays
+"Trung cổ châu Âu" (table 1.3 of the document to be rewritten); HDAs are "Dựng tay trong Houdini" (the `.hda` is
+the source, expanded form; rule 6.5 dropped); into Unreal by "Houdini Engine như quy chuẩn"; migration by "Thử
+một component trước" (roof tiles of med_tavern as instances, measured in Unreal, master hips untouched).
+Folder mapping (mine, in AGENTS.md): `Assets/data`, `Assets/Houdini/otls`, `Assets/Houdini/tests`, `Assets/kit`.
+
+THE TRIAL RAN (2026-12-04 / 05); everything about it is `docs/kit_pipeline.md`. Made: `Assets/data/standards/
+standards.json` (status "proposed"), `Assets/data/kit/kit_manifest.json` (kit `roof_tile_plain`, status "blockout"),
+the blockout scene `Assets/kit/source/roof_tile_plain/roof_tile_plain_blockout.hip` and its exports, the expanded
+HDAs `Assets/Houdini/otls/kt_roof_tiles.hda/` (`kt::roof_tiles::1.0`) and `kt_pilot_tavern_roof.hda/` (trial
+stand-in), test input `Assets/Houdini/tests/data/med_tavern_shell.bgeo.sc` (LOW shell of the tavern from the
+master hip, group `roof_plane`), `TDGAssets/Tools/Kit/{run_kit_pilot,kit_pilot}.py` (tracked through a new line
+in `TDGAssets/.gitignore`), Unreal content `/Game/KinhThanh` (3 kit meshes, 1 material instance) and
+`/Game/KitPilot` (tavern body without roof courses, map `L_KitPilot`, the HDA asset). Nothing committed; the
+master hips were opened read-only.
+- Houdini: 1,434 tiles on med_tavern (= the master hip's own tile module), 0 duplicate `eid`, variants 482 /
+  470 / 482; removing one roof plane leaves the other 1,298 tiles identical; an unapproved kit stops the cook.
+- Unreal: Houdini Engine (project plugin built for H22.0.466, Houdini 22.0.368, no version warning) cooked in
+  0.8 s and baked 1,434 instances into 3 `InstancedStaticMeshComponent`s. Frame time of the kit tavern against the
+  merged tavern in the same map: 6.86 / 6.86 ms against 7.74 / 6.69 ms at project defaults, 4.75 against 4.69 ms
+  at low: NO difference the measurement can show (the merged case alone moves by 1 ms between runs).
+- Seen in the captures: the blockout roof looks WORSE than the merged roof (uniform colour because `M_HB_Tile`
+  does not read per-instance custom data; whole tiles leave a jagged gap at valleys and hips; 0.30 m exposure
+  against 0.20 m courses), and the building has more triangles (86,379 against 53,904).
+- 2026-12-05, owner to my question what follows: "Dựng component mái". Made `Assets/Houdini/otls/kt_roof.hda/`
+  (`kt::roof::1.0`: roof volumes in -> slabs with named planes `<volume>/slope_a|slope_b|slope`, group
+  `roof_plane`, 18 sockets on the tavern, and output 2 "roof spaces"), `kt::roof_tiles` edited ON THE HDA through
+  HOM to 1.1 (optional input 1 = roof spaces: tiles inside another volume's space are left out; without it the
+  1.0 result is unchanged, checked), trial HDA 1.2 (volumes -> roof -> tiles), test input
+  `tests/data/med_tavern_roof_plan.bgeo.sc` + `.json`. Tavern: 4 closed solids, 0 open / non-manifold edges, all 6
+  planes in the master hip's planes (offset 0.000 m), 1,432 tiles against the hip's 1,434 (1,552 before the
+  spaces), a steeper cross gable leaves every tile of the far slope, the lean-to and the canopy unchanged.
+  Unreal re-run: cook 0.7 s, 1,432 instances baked. Gable and shed only; slabs not cut at valleys; run on
+  med_tavern only.
+- 2026-12-05, owner to my question what follows the roof component: "Module bờ nóc" (over my suggestion to run
+  the roof on all 14 buildings first). Made: four ridge kits in the manifest by ROLE (`ridge_seg_clay` 0.40 m x3
+  variants, `ridge_half_clay`, `ridge_quarter_clay`, `ridge_end_clay`; one blockout scene for all four:
+  `Assets/kit/source/ridge_seg_clay/ridge_clay_blockout.hip`), `Assets/Houdini/otls/kt_ridge.hda/`
+  (`kt::ridge::1.0`: consumes the sockets `ridge_center` and `ridge_end_*` of `kt::roof`, 9-slice rule = end,
+  segments stretched by at most `standards.kit.repeat_stretch_max`, fillers only where needed, end; a ridge is cut
+  where it enters another volume's roof space; output 1 = a cover box per run that tiles keep clear of; parameter
+  Suppress takes eid patterns), trial HDA edited on the HDA to 1.3 (roof -> ridge and tiles, output = both).
+  Tavern: 41 pieces in 2 runs (27 + 2 ends on the main ridge, 11 + 1 end on the cross gable), stretch 1.009 and
+  1.026, 0 duplicate eid; tiles 1,415 (the cover is wider than the hip's ridge beam it replaces). Ridges of 1.25 m
+  or shorter cannot always be kept within 5 % (smallest filler 0.10 m): `qa_overstretched` reports them.
+  The tavern body for Unreal is now exported with `ridge_w` 0 as well (no hip ridge beam), in memory only.
+  Unreal (full `run_kit_pilot.py`): 9 kit meshes imported, cook 1.0 s, 1,456 instances in 7 components (1,415
+  tiles + 41 ridge pieces), status pass; frame times not measured again. Seen: caps on both ridges, joints hardly
+  read (2 cm lip, flat colour), a dark strip of deck under the rim on the 48 degree cross gable (`Sink` is one
+  number, the socket carries no pitch).
+- 2026-12-06, owner: "Có, sửa" to my question whether to fix the gap under the ridge on the steep roof. Edited ON
+  THE HDAs through HOM: `kt::roof` 1.1 (every socket carries `pitch`, degrees; nothing else changed), `kt::ridge`
+  1.1 (with `pitch` on the socket the rim sinks to `Seat` 0.04 m above the roof plane, the crown keeps `Crown
+  Clearance` 0.05 m above the ridge line; `qa_rim_gap_max`; sockets without pitch give the 1.0 result, checked),
+  trial HDA 1.4 (inner node types changed in place with `changeNodeType`). Tavern: the cross gable's rim went from
+  0.03 m above the tiles to 0.02 m inside them (sink 0.08 -> 0.13), main ridge 0.080 -> 0.073; 41 pieces and 1,415
+  tiles as before. Unreal re-run (`--skip-body`): pass, cook 1.0 s, 1,456 instances; the dark strip is gone in
+  the capture. Limit: a half-round cannot seat on roofs steeper than about 45 degrees (rim gap 0.03 m at 48), and
+  the top course ends only 0.009 m under the crown there.
+- 2026-12-06, owner: a gothic fantasy building in 3 samples through the new pipeline, rendered in UE 5.8, everything
+  in `TestNewPipeline/` (self-contained test in the standard's own folder tree; read its `README.md` and
+  `docs/pipeline_test.md`). Made: 17 blockout kits (20 meshes), `kt::rotunda_shell` 1.0, `kt::kit_place` 1.0, archetype
+  `kt::sky_rotunda` 1.0, presets simple / normal / complex, Houdini QA gate (all pass), Unreal project
+  `unreal/SkyCity` (plugin from `TDGAssets/Plugins`), Houdini Engine cook + bake (64 / 135 / 728 instances, as in
+  Houdini), final renders in `renders/` (look = `tools/unreal/look.json`, `run_unreal.py --render-only` redoes sky
+  and renders). Path audit passes. The "colour banding" I chased for five renders was NOT in the files: a large PNG
+  shown to me downscaled shows contour bands; judge renders on native-resolution crops (`hoiiotool in.png --cut
+  WxH+X+Y -o crop.png`) or measure pixel steps before changing the scene.
+  Facts: Revolve keeps per-segment prim attributes but its faces look inwards (Reverse after it); a tick callback
+  that calls Houdini Engine must guard against re-entry (bake pumps the message loop: stack overflow); baked HE
+  meshes must be saved (`save_directory`) or they are gone on reopening; the engine's cloud material shows only at
+  its own layer (5-15 km): move the planet (SkyAtmosphere transform mode) instead of the layer.
+- 2026-12-06 (later), owner on TestNewPipeline: wants a kit preview in Houdini, the kits cleaned in ZBrush / Maya
+  (smooth, bevel) under the topology rules, asked where final UVs are checked, textures stay for later. Done: the kit
+  scene rebuilt (every part a closed solid named `<level>__<mat_id>__<part>`, nothing coplanar, quads on curved
+  surfaces) -> `tools/maya/kit_cleanup.py` (mayapy: weld, bevel 12 mm, soft edges, Unfold3D UVs at 2 m per UV, `.ma`
+  + FBX) -> `tools/maya/validate_kit.py` and `tools/houdini/kit_preview.py` (the repository's topoqa on the FBX: every
+  must-be-zero counter 0 on all 20). `kt::kit_place` 1.1 / `kt::sky_rotunda` 1.1: Preview Detail = Kit meshes;
+  `kt::rotunda_shell` 1.1: rib-side UVs. `run_unreal.py --uv-check`: checkerboard renders. Houdini viewport
+  captures: `tools/houdini/run_gui_capture.py` (reuses the hook `tools/hgui/houdini_path/scripts/456.py` with the
+  project's own `capture.py`).
+  Facts: the topology check must read POLYGONS (a triangulated FBX reads as triangles on curved surfaces);
+  `MFnMesh.setUVs` on a mesh with construction history is lost, use `polyEditUV`; an FBX import already brings the
+  material `M_x`, so ask it for its shading group; `hou.hipFile.clear()` forgets installed HDAs; a ROP FBX with
+  `buildfrompath` + `pathattrib` writes one mesh per `name`.
+- 2026-12-06 (later still), owner on TestNewPipeline: "add ZBrush", then: ZBrush has a licence problem, use Blender
+  for the time being. ZBrush 2027 started, ran 229 s and left without a log; `tools/zbrush/kit_sculpt_job.py` is
+  written and has NEVER run (no launcher). The kit chain is now four steps (manifest 3, keys `base`, `sculpt_base`,
+  `sculpt_scene`, `high`): kit scene (stone solids in quads of ~10 cm, `standards.kit.sculpt_cell_m`) ->
+  `tools/maya/kit_cleanup.py` (`base_<v>.fbx` = the modelled mesh, `sculpt_base_<v>.obj` = its stone) ->
+  `tools/blender/kit_sculpt.py` (Blender headless: creases on hard edges, border-fade vertex group, Subsurf 3,
+  two Displace noise layers; all modifiers, `.blend` kept, `--export-only` after hand work; settings
+  `data/kit/kit_sculpt.json`) -> `tools/maya/kit_finish.py` (polyReduce to 12 %, merges with the other solids,
+  writes the final FBX). Checks: `validate_kit.py` (final + base), `kit_preview.py` (topology counters on the
+  BASE, previews from the final). It is surface noise of a few millimetres, not hand sculpting. When ZBrush works
+  again the owner may want step 3 moved back to it (not asked yet).
+  Facts: Blender's Decimate (collapse) stretches UVs (17 % of the surface over 5 % stretch; Maya's polyReduce with
+  keepMapBorder: 3.5 %, 3.3 % before reducing), so reduce in Maya; Catmull-Clark rounds an unbevelled corner by a
+  whole polygon unless its edges are creased (`crease_edge` attribute); Unfold3D leaves UV shells tens of tiles
+  away, where a small face has no UV area in single precision (move shells by whole tiles); polyReduce can leave a
+  sliver with collinear UVs (collapse its shortest edge).
+- 2026-12-06 (last), owner on TestNewPipeline: the Unreal map "is still basic shapes" -> asked for detail on the kit
+  forms. Manifest 4: the kit scene rebuilt once more (one-off script, 546 solids instead of 167: plinths,
+  colonnettes, arch orders, hood moulds, tracery, dentils, clustered piers, spirelets and crockets, blind panels);
+  new `mat_id`s `stone_fine` (palette) and `stone_dark` on kits; bed joints every 0.5 m in the sculpt
+  (`kit_sculpt.json` -> `joints`); budgets raised. All checks pass (validate 20 / 20, topology must-be-zero 0,
+  preset QA). Still primitives by script: no profiled mouldings, no carving, no hand work.
+  CORRECTION to the entry above: the Blender displacement of manifest 3 was 100 times too small (OBJ import leaves
+  scale 0.01 on the object; a Displace modifier's strength is in the object's own units) - the "6 mm noise" was
+  0.06 mm and changed nothing visible. `kit_sculpt.py` applies the transform now; `tools/blender/kit_look.py`
+  renders a sculpt scene close up (EEVEE works headless here) - LOOK at a sculpt before reporting it.
+  Facts: imported custom normals hide a sculpt in Blender's shading (clear them); the topology check's
+  `topo_bevel_taper` also counts the narrow side faces of small cones and of spire tips (not bevels);
+  `run_gui_capture.py kit:<kit_id>` captures one kit close.
+  Unreal: the owner's editor was open on `unreal/SkyCity`, so the import waited until they closed it; then the full
+  run passed (9 material instances, 20 kits, 64 / 135 / 728 instances) and `renders/` (final and `uv_check_*`)
+  show manifest 4. The report's kit triangle counts are the Nanite fallback's, not the kit's.
+- 2026-12-06 (after TestNewPipeline), owner: "Áp dụng quy trình trên, refactor generator của Medieval Building trong
+  TDGAssets và tạo mới tại TestNewPipelineP2". `TDGAssets` holds no generator of its own (its medieval buildings come
+  from the master hip), so I read it as: rebuild the medieval generator on the standard, as a new test project. The
+  owner has NOT confirmed that reading. Made in `TestNewPipelineP2/` (read its `README.md`, `docs/pipeline_test.md`):
+  archetype `kt::med_house` 1.0 (the plan rule is `plan()` in its PythonModule: preset -> seven streams of plain
+  elements), new components `kt::wall_storeys` 1.0 (PolyExtrude + Clip in a For-Each + pocket PolyExtrude: walls with
+  a pocket per opening, no Boolean), `kt::slabs` 1.0, `kt::members` 1.0 (Sweep + PolyBevel), copies of `kt::roof` /
+  `kt::roof_tiles` / `kt::ridge` 1.1 (from `Assets/Houdini/otls`) and `kt::kit_place` 1.1 (from TestNewPipeline),
+  18 kits (26 meshes) through the kit chain, 14 presets by `tools/convert_presets.py` (old parameter names kept;
+  `source.not_migrated` lists what a building loses), a palette per building. Houdini QA: 14 of 14 pass. NOT built:
+  towers, balcony, pilasters / quoins, cornice, interior; openings have kit sizes, not the preset's `win_w` / `win_h`.
+  The master hip was not opened. Unreal project `unreal/MedTown`.
+  Facts: Sweep 2.0 reads its up vector from a PRIMITIVE attribute; its U counts the sides of the section, not metres
+  (V along the curve is metric); a Sweep with caps is already closed (a Fuse after it welds different members
+  together); PolyBevel folds my per-face UVs onto a line on bevel faces (box UVs for faces without UV area); Clip
+  with "All Primitives" keeps the mesh connected; a Merge warns unless every input has the same attributes (strip
+  or add them before it); the inside of an Attribute Delete always says "no match"; vertex/point `Alpha` 0.5 shows
+  as transparency in the viewport.
+  Unreal (`unreal/MedTown`, `tools/run_unreal.py`): 14 of 14 cooked and baked through Houdini Engine, instance counts
+  = Houdini's, 15 palettes x 12 mat_ids; kit components get the building's palette by script after the bake.
+  LESSON: the first render showed every swept member INSIDE OUT (Sweep with a Grid section; Houdini's viewport draws
+  both sides, Unreal does not). `qa_presets.py` now counts solids with the wrong sign of volume: check the sign of
+  volume of any new solid generator before trusting a viewport capture. Second render: the eave beam ran through a
+  wing's roof (fixed in the plan). Left open: tiles at valleys, no textures, the features listed as not built.
+- 2026-12-06 (later), owner: "Có, dựng tiếp" (build the parts 1.0 left out). `TestNewPipelineP2` is now at
+  `kt::med_house` 1.1: towers (`tower_<a|b>_*`: single, mirrored pair, every corner; a shaft is one more storey
+  outline for `kt::wall_storeys`, its windows are bays, string courses and plinth are members), the new component
+  `kt::tower_cap` 1.0 (outline -> slab; pyramid = the slab's top extruded with an inset equal to the apothem, apex
+  welded; flue = top inset to a rim, mouth pushed down), balcony, pilasters / quoins (the bays of the body start
+  `pilaster_w` from the corner, as the old generator does: its presets' `bay_w` were fitted to that), cornice. New
+  numbers in `standards.json` (`trims`, `towers`, `balcony`, standards 2). Presets converted again (153 names). The
+  library folder `kt_med_house.hda` holds 1.1 only (1.0 was never committed; the changelog says what it was). Houdini
+  QA 14 of 14, Unreal 14 of 14 (instances = Houdini's), renders redone. Still not built: interior, tower pinnacles,
+  tiles on a tower's pyramid; tower windows are the kit `window_s`, not the hip's slit (no slit kit yet).
+  The tower menus were read from the master hip read-only (mode 0 single, 1 pair, 2 every corner; cap 0 flat,
+  1 pyramid; shape 0 square, 1 polygon; mat 0 wall, 1 stone). How 1.0 became 1.1 through HOM: collapse the expanded
+  library to a scratch file (`hotl -l`), install it, unlock an instance, edit, `updateFromNode`, `addSection`,
+  `copyToHDAFile(new file, "kt::med_house::1.1")`, `setVersion`, expand (`hotl -t`) over the project folder.
+  PolyExtrude 2.0: `uselocalinsetscaleattrib` / `localinsetscaleattrib` scale the inset per primitive; an inset
+  equal to a regular outline's apothem closes it in its centre.
+- 2026-12-06 (later still), owner: "Có, làm kit". `TestNewPipelineP2`: kit manifest 2 (20 kits, 28 meshes) with
+  `window_slit_s` (socket `tower_window`) and `baluster_wood` (socket `baluster`), added to the kit scene through HOM
+  with the helpers of the first builder, then the kit chain for those two only (no stone, so no Blender step).
+  `kt::med_house` 1.2 (plan only): tower windows take `standards.towers.window_socket`, balusters are sockets
+  between the rails (the foot rail lies where the kit ends). Standards 3. Houdini QA 14 of 14, Unreal 14 of 14
+  (instances = Houdini's), renders redone. Open: kit meshes carry 2 m per UV unit on timber, the body's timber 1 m.
+  LESSON: `validate_kit.py <kit ids>` used to overwrite `kit/export/kit_validate.json` with the named kits only, and
+  the Houdini QA then reported 0 instance triangles without failing; the tool now keeps the other entries. After a
+  filtered run of any kit tool, check that the report files still hold every kit.
+- NOT decided by the owner: what follows the ridge. Open list in the doc (roof on all 14 buildings and the missing
+  roof types, slabs cut at valleys, valley / hip / verge modules, the eave_tip sockets unused, per-instance tone
+  in the material, budgets).
+- HOM facts of the ridge work: `copytopoints::2.0` made through HOM has NO "attributes from target" entry (set
+  `targetattribs` 1, `applyto1` 2 = primitives, `applyattribs1`); a string works as its piece attribute
+  (`idattrib` = `unreal_instance`); Tube: `rad1` is the +axis end, `rad2` the end at the origin side; Clip keeps
+  what is above the plane; PolyFill `fillmode` "none" closes a hole with one polygon; the trial HDA finds its test
+  files from where its library is installed, so it cooks only when installed from `Assets/Houdini/otls`.
+- HOM facts of the roof work: an HDA's folder is found with `ptg.findFolder("<label>")`, not by the name it was
+  given; `old.copyToHDAFile(file, "<new type name>")` + `setVersion` + `setMaxNumInputs` + `updateFromNode` makes
+  a new version from an edited instance; a node inside a locked HDA cannot be wired to one outside (use an Object
+  Merge); an optional HDA input must be wired straight into the node that reads it (a Null in between fails to
+  cook when nothing is connected); PolyExtrude 2.0 takes a per-primitive distance from `zscale`
+  (`uselocalzscaleattrib`) and its side faces inherit the primitive attributes; in VEX a function must stand
+  before the statements of a wrangle and an array literal in a `foreach` header is ambiguous.
+- Facts: a Python SOP's code parameter eats backslashes (`"\\"` arrives as one backslash: use `os.sep`); a
+  channel reference set on a parameter whose default is a Python expression must be given as hscript explicitly;
+  `hotl -t <folder> <file>` expands and `hotl -l <folder> <file>` collapses an HDA; Houdini drops an `otls/backup/`
+  folder when a definition is saved (ignored by `Assets/.gitignore`); `-game` keeps the scalability of its last
+  run in `%LOCALAPPDATA%/UnrealEngine/5.8/Saved/Config/WindowsEditor/GameUserSettings.ini`, so every `sg.*` must
+  be set in a benchmark (my first "default" runs of this trial were low; the 2026-12-01 default numbers were
+  taken before any low run and stand); `SM.set_nanite_settings(mesh, settings, True)` enables Nanite from Python.
+
+The owner attached `Downloads/Quy chuẩn pipeline building - Kinh thành.md` (v1.0, 04/12/2026) and asked for a
+review of it and feedback on the current process. It prescribes: one source of truth
+per kind of data (`standards.json`, `trim_rows.json`, `kit_manifest.json`, presets), layers L0 standards + kit ->
+L1 component HDAs (`kt::roof`, `kt::roof_tiles` ...) -> L2 archetype HDAs -> L3 presets -> L4 city layout -> L5
+Unreal staging (Houdini Engine cook -> bake -> Packed Level Actor) -> L6 main; kit modules from Maya / ZBrush
+placed as instances (Nanite); stable element ids `eid` and seeds; sockets; versioning; a QA gate.
+What I told the owner (my assessment, nothing was changed in the pipeline):
+- It contradicts decisions of the last ten days and needs a ruling before any work: HDAs built from
+  `tools/hbuild` Python + `.vfl` (here: no HDA, plain master hip, that source deleted on 2026-11-26); Houdini
+  Engine in Unreal (here: FBX from the hip's ROP + `import_game.py`); instanced kit + Nanite (here: one merged
+  mesh per building, every roof course as geometry by the owner's choice of 2026-11-29); its examples are a
+  Vietnamese imperial citadel (điện Thái Hòa, ngói lưu ly) while `design/art_define_*.md` says "cozy medieval
+  fantasy town" and the 14 buildings are half-timbered; its folders (`kinhthanh/`, `/Game/KinhThanh`).
+- It agrees with what the measurements said: never hand-fix baked output, Maya only for kit modules (so not as
+  a stage for whole buildings), one table of standards (the wood UV scale mismatch is exactly that failure).
+- Gaps I named: no budgets or target hardware; nothing on the game's own needs (`MPC_Dream.WorldBlend`,
+  district saturation states, collision, interiors); `eid` numbering not anchored; the 9-slice remainder on
+  short runs; `unreal_material` duplicating `mat_id` + palette; QA must run on the exported mesh; no migration
+  plan for the 14 buildings and the fortification.
+Design facts read for this: third-person co-op action roguelite, 5 districts, Lumen in both worlds.
+
+## Godot test: done and removed (2026-12-01, removed 2026-12-04)
+
+Owner on 2026-12-04: "Các nội dung Godot đã test hoàn tất, hãy bỏ Godot và các nội dung liên quan, quay về với
+Unreal Engine." Deleted that day: `TDGGodot/` (never committed), the Godot 4.7.2 install `E:/Repos/GodotEngine`,
+the preview entry `.claude/launch.json`, and every mention in AGENTS.md, README.md and `audit_paths.py`. The
+engine of this project is Unreal only: do not propose Godot or HEGo again unless the owner raises it.
+What the test showed, for the record: the HEGo plugin (Houdini Engine in Godot) cooked all 14 game meshes from
+the master hip without an HDA (a Houdini Engine server with the hip loaded, Godot attached over a named pipe;
+triangle counts equal to the FBX exports), and a web demo ran.
+What remains true about UNREAL from the comparison of that day (same 14 game meshes, 1920x1080 window, vsync
+off, Threadripper 3990X + RX 6900 XT, 1200 frames, `UnrealEditor.exe TDKProps.uproject <map> -game` with the CSV
+profiler on `L_HBuildGame_Review`): project defaults (Lumen GI + reflections, virtual shadow maps, TSR, Substrate)
+6.5 / 6.2 ms per frame (tavern from 13 m / all 14 buildings; GPU 4.9 / 4.4 ms, of which TSR 1.2 and deferred
+lighting 0.7 - 1.2); `sg.*` low with shadows on 3.57 / 3.56 ms (GPU 1.75 ms, render thread 3.55 ms: CPU-bound);
+process peak 3.6 GB. Not a shipping build; 500k triangles measure the fixed cost per frame, not scaling.
+Unreal facts met: `FOV` in `-game` is the horizontal angle at 4:3 with the vertical one kept (86.1 gives 70
+degrees vertical); `-csvCaptureFrames=N -csvGpuStats -ExitAfterCsvProfiling` ends the run by itself and writes
+the CSV (its complete header row is the LAST one); with the project path quoted the way my PowerShell runner
+did, Unreal used `%LOCALAPPDATA%/UnrealEngine/5.8/Saved`, so the project's own `Saved` was not touched.
 
 ## Current layout (2026-11-26)
 
@@ -74,7 +364,73 @@ are in `ThreeDreamGolems/Docs/DEV_MILESTONES.md`; the current code is described 
 - Another session often runs an Unreal Editor on `TestNewPipeline/unreal/SkyCity`: never stop it; wait for it
   before a build, a Bootstrap or a test run of the game.
 
-## Canopy on a wing, network tidied (2026-11-29 evening, current)
+## Fortification hip: walls, towers, gates, watchtower, ring (2026-11-29 / 30, current)
+
+Owner, with sheet 01 "Main Gate & Outer Wall, modular asset list", sheet 11 "Watchtower" and the numbered map:
+"Tương tự hip của medieval generator, hãy làm cho tôi 1 generator cho phần cổng thành theo ref đính kèm. Đây là
+phần thành bao quanh công trình." Their answers to my questions: a hip of its own; modules + laying along a
+curve; all four groups (wall 5, tower 3, gate 2, watchtower); flat walls + tiling texture; scale of the Kingdom
+blockout; the wall walk is walkable; of the extras only portcullis + timber posts (no banner, bell, brazier,
+plants).
+Made: `Assets/Houdini/hip/fortification_master.hip` (plain nodes, no HDA): `/obj/fortification/generator` (subnet,
+133 nodes, 18 modules in 6 rows, 9 tabs, 134 parameters), `/obj/fortification_ring` (wall line 21 vertices, 12
+tower points, 4 gate points, from `TDGAssets/SourceAssets/Kingdom/kingdom_layout.json`; Houdini X = east,
+Z = -north), `/obj/fortification_game_fbx`, `/out/export_fortification_game`, `/mat/M_*`, session module
+`hou.session.fort_*`. 12 presets in `Assets/Houdini/presets/fortification/` (a sub-folder on purpose: the building
+tools and the Building menu list `presets/*.json` only). Concept sheets copied to
+`Assets/img_refs/fortification_refs/`. Everything about it: `docs/fortification_generator.md`; network picture
+`docs/fortification_generator_network.png`.
+Tools (kept): `tools/fort_hip.py` list | qa | export, `tools/hbuild/fort.py`, `tools/hgui/fort_capture.py` (mode
+"fort" of the 456.py hook, also screenshots the network editor in a floating window), `diagnostics/
+run_fort_capture.py`. `audit_paths.py` requires the hip and `fort_hip.py`.
+How it is built: parts are closed solids sunk into each other, never welded into one shell (no weld chain, no
+tolerance). Wall = one closed outline swept along a path; a mass (tower, gatehouse, watchtower) = a For-Each over
+mass points, footprint -> five PolyExtrudes -> Boolean minus cutters; battlements = one PARAPET module for wall
+edges and mass tops (merlon rule in VEX, Sweep, PolyExtrude); dressing by Sweep / Copy to Points; one PolyBevel
+at the end. Wrangles hold rules only.
+Verified on the saved hip (2026-11-30): `fort_hip.py . qa` 12 of 12 ok (open, non-manifold, non-finite, inverted,
+concave, zero-UV all 0); lint `hb.py validate` 0 errors, 0 "reads from inside", 205 "hard-coded" listed; no node
+message on any piece; boxes do not overlap after a reload; tab exercised on a copy (12 menu items, save without a
+change alters no preset, an edited value survives save -> other piece -> back); 12 FBX exported to
+`TDGAssets/SourceAssets/Fortification/` (git-ignored) and `check_fbx.py` ok on all (0 degenerate, 0 non-finite);
+viewport captures of the 12 pieces in `Assets/Houdini/renders/fortification/<piece>/`. Triangles: walls 412 ..
+1116, towers 1344 .. 3420, gate main 6506, gate side 2526, watchtower 4176, ring 94588 (one mesh, 26 MB FBX).
+NOT done: the Kingdom map still shows the blockout (the ring was not placed there and not laid over its terrain:
+its ground heights are those of the blockout pieces); UV checker capture; `topo_report.py`; collision; stairs (a
+ramp connects two wall heights, it does not reach the ground; a gatehouse platform is not reached from the wall
+walk). Full list in the doc.
+
+Textures and Unreal review (2026-11-30; owner: "Làm texture stylized trong Substance Designer, sau đó import và
+setup render trong TDGProps"):
+- Three procedural Designer graphs, `tools/substance/materials/castle_{stone,paving,trim}.json` (Tile Random 2 +
+  flood fill: every block its own height, lean and colour; no Kuwahara filter, it left black cracks). Render:
+  `hython tools/substance/render_material.py . castle_stone --size 4096` (tile 8 m: courses of 0.8 m; the first
+  try with 0.5 m read as brickwork), `castle_paving` and `castle_trim` at the default 2048 (tile 4 m). Outputs in
+  `Assets/SubstanceDesigner/castle_*.sbs|.sbsar` and `TDGAssets/SourceAssets/HBuildGame/Materials/castle_*/`.
+- Hip edited through HOM and saved (three scratch edits): new material id `paving` (wall walk, platforms) with
+  `col_paving` and `/mat/M_paving`; a flat top is mapped along its longest edge; a face counts as part of a
+  round mass when ONE of its points carries `mr` (the Boolean's new points carry none: streaked UVs round the
+  slits of a round tower in Unreal); the `col_*` defaults are now linear albedo (stone 0.62 0.53 0.39 ...): the
+  first palette came out near white under a sun.
+- `TDGAssets/Tools/HBuild/run_fort_batch.py` + `fort_layout.json` + `fort_materials.json`; `import_game.py` reads
+  optional request keys (source, out, materials, folder, ground_m, shots, render) and is unchanged for the
+  buildings without them. Result: `/Game/Fortification/<piece>` (12 meshes, instances of its own
+  `_Shared/M_HB_Tile`), map `/Game/Fortification/Maps/L_Fortification_Review` (11 pieces on a 60 m grid, the ring
+  on a 640 m slab; sun, sky light, fog and ground colour from `fort_layout.json`, replaced on every run),
+  captures in `TDGAssets/RenderTests/Fortification/<piece>/` (git-ignored). Last run: 12 of 12 pass, triangles in
+  Unreal = exported on all, 65 captures. `/Game/HBuildGame` was not touched.
+- Axes of an imported piece: Unreal X = Houdini X, Unreal Y = Houdini Z (front to +Y); ring: X = east, Y = south.
+  I first assumed Y = -Z from a picture and aimed the ring cameras at empty ground: `report.json` now carries
+  `centre_m` to read it off.
+- Seen in the captures and left: the bed joints of the stone start at world y = 0, not at the wall walk; joints
+  do not continue round a corner; the texture repeats every 8 m; a narrow distorted strip between the two slits
+  of one facet of the round tower; iron and slits are flat colours.
+- Plugin `hbuild_sd_job`: an enum of a library graph cannot be made as SDValueEnum; it now tries the index as an
+  int (accepted, effect not confirmed); the castle graphs do not set one.
+The hip was created once by a scratch HOM script (not kept, as for the building hip): change it in Houdini or
+through HOM on the nodes, then `fort_hip.py . qa`, captures, export.
+
+## Canopy on a wing, network tidied (2026-11-29 evening)
 
 Owner: "chỉ còn nhà tavern đang bị lỗi mái đâm ra từ tường" (with an Unreal close-up of the striped awning running
 through the stone bay) and "logic trong generator đang rối và lồng vào nhau, rất khó để review: cleanup và

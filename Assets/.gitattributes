@@ -87,3 +87,7 @@
 # Maya scenes (Assets/Maya, one per building: tools/maya/maya_stage.py and hand-made UV fixes).
 *.mb filter=lfs diff=lfs merge=lfs -text
 *.ma filter=lfs diff=lfs merge=lfs -text
+
+# Expanded HDA libraries (hotl -t): Houdini reads these files byte for byte. No end-of-line conversion; git still
+# diffs them as text.
+Houdini/otls/*.hda/** -text

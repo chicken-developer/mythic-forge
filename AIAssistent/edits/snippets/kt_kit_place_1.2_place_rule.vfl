@@ -1,0 +1,54 @@
+// PLACE / place_rule (run over the sockets of input 0; input 1 = the kits): each socket becomes the instance of a kit.
+// Which kit: the first one of the manifest made for this socket (s@socket) that serves its size class
+// (s@size_class). Kit Overrides ("key=kit_id ...", a preset's kit_overrides) names another kit: key is a socket
+// type (every socket of that type) or an eid pattern (those sockets; it wins over a type).
+// A kit with fit "width" is stretched along X to the socket's width, by at most standards.kit.repeat_stretch_max.
+// Suppress = eid patterns of sockets to leave empty (a preset's overrides).
+// variant and tone come from hash(building_id, eid, seed): never from a point number.
+string patterns[] = split(chs("../suppress"));
+foreach (string pattern; patterns) if (match(pattern, s@eid)) { setpointgroup(0, "suppressed", @ptnum, 1); return; }
+string want = "";
+string overrides[] = split(chs("../kit_overrides"));
+foreach (string o; overrides) {                     // by socket type ...
+    string kv[] = split(o, "=");
+    if (len(kv) == 2 && kv[0] == s@socket) want = kv[1];
+}
+foreach (string o; overrides) {                     // ... and, stronger, by eid pattern
+    string kv[] = split(o, "=");
+    if (len(kv) == 2 && kv[0] != s@socket && match(kv[0], s@eid)) want = kv[1];
+}
+int kit = -1;
+for (int i = 0; i < npoints(1); i++) {
+    string id = point(1, "kit_id", i);
+    if (want != "") { if (id == want) { kit = i; break; } continue; }
+    string so = point(1, "socket", i);
+    if (so != s@socket) continue;
+    string cl = point(1, "classes", i);
+    if (find(split(cl), s@size_class) < 0) continue;
+    kit = i;
+    break;
+}
+if (kit < 0) { setpointgroup(0, "no_kit", @ptnum, 1); return; }
+float tol = detail(1, "stretch_max");
+float kw = point(1, "width", kit), kh = point(1, "height", kit);
+string fit = point(1, "fit", kit);
+v@scale = {1, 1, 1};
+if (fit == "width" && kw > 0) {
+    float st = v@socket_size.x / kw;
+    if (abs(st - 1) <= tol + 1e-5) v@scale = set(st, 1, 1);
+    else setpointgroup(0, "misfit", @ptnum, 1);
+    if (abs(kh - v@socket_size.y) > tol * kh) setpointgroup(0, "misfit", @ptnum, 1);
+}
+string paths[] = point(1, "unreal_paths", kit);
+int variants = point(1, "variants", kit);
+int h = random_ihash(random_shash(chs("../building_id") + "/" + s@eid) + chi("../seed") * 7919);
+// 1.2: the plan may limit a socket to its first variants (i@variant_max: a window whose shutters would hit a post
+// takes only variant 1). 0 or missing: every variant. The hash is the same, so an unlimited socket keeps its variant.
+int vmax = haspointattrib(0, "variant_max") ? i@variant_max : 0;
+int pick = vmax > 0 ? min(vmax, variants) : variants;
+i@variant = 1 + abs(random_ihash(h + 1)) % max(pick, 1);
+s@kit_id = point(1, "kit_id", kit);
+s@unreal_instance = paths[i@variant - 1];
+i@unreal_num_custom_floats = 1;
+f@unreal_per_instance_custom_data0 = float(abs(h) % 65536) / 65535.0;      // tone of the piece, 0..1
+setpointgroup(0, "placed", @ptnum, 1);

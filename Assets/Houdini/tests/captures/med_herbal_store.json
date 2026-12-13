@@ -1,0 +1,22 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/Houdini/hip/med_house_samples.hip",
+ "node": "/obj/samples/med_herbal_store",
+ "parms": {
+  "export_mode": 0,
+  "preview_detail": 1,
+  "allow_unapproved": 1
+ },
+ "points": 3019,
+ "prims": 3212,
+ "packed": 545,
+ "size": [
+  7.44,
+  6.684,
+  7.282
+ ],
+ "views": {
+  "front": true,
+  "back": true
+ },
+ "time": "2026-12-14 01:32:34"
+}

@@ -1,0 +1,12 @@
+{
+ "asset": "kt_med_house",
+ "reason": "keep window shutters and sills clear of balcony side rails (wall_obstacles)",
+ "ops": [
+  {
+   "op": "set_section",
+   "section": "PythonModule",
+   "file": "snippets/kt_med_house_1.3_PythonModule.py",
+   "why": "add balcony side rails to wall_obstacles() so openings stay clear of them"
+  }
+ ]
+}

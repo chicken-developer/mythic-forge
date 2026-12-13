@@ -1,0 +1,159 @@
+# Dialog script for kt::roof::1.0 automatically generated
+
+{
+    name	kt::roof::1.0
+    script	kt::roof::1.0
+    label	"KT Roof"
+
+    help {
+    }
+
+    inputlabel	1	"Sub-Network Input #1"
+    inputlabel	2	"Sub-Network Input #2"
+    inputlabel	3	"Sub-Network Input #3"
+    inputlabel	4	"Sub-Network Input #4"
+
+    group {
+        name    "f_fill"
+        label   "Defaults"
+
+        parm {
+            name    "fill_note"
+            label   ""
+            type    label
+            default { "Used where a roof volume does not carry the attribute" }
+        }
+        parm {
+            name    "roof_type"
+            label   "Roof Type"
+            type    ordinal
+            default { "0" }
+            menu usetokenvalue {
+                "gable" "Gable"
+                "shed"  "Shed (lean-to)"
+            }
+        }
+        parm {
+            name    "pitch"
+            label   "Pitch"
+            type    float
+            default { "35" }
+            help    "degrees"
+            range   { 0 10 }
+        }
+        parm {
+            name    "overhang"
+            label   "Eave Overhang"
+            type    float
+            default { "0.45" }
+            help    "metres the slab runs past the outline at the eaves"
+            range   { 0 10 }
+        }
+        parm {
+            name    "ext_front"
+            label   "Front Extension"
+            type    float
+            default { "0.45" }
+            help    "metres past the outline at the front end of the ridge"
+            range   { 0 10 }
+        }
+        parm {
+            name    "ext_back"
+            label   "Back Extension"
+            type    float
+            default { "0.45" }
+            help    "metres past the outline at the back end of the ridge (a cross gable: its run into the main roof)"
+            range   { 0 10 }
+        }
+        parm {
+            name    "thickness"
+            label   "Slab Thickness"
+            type    float
+            default { "0.2" }
+            help    "metres, square to the slope"
+            range   { 0 10 }
+        }
+    }
+
+    group {
+        name    "f_rules"
+        label   "Rules"
+
+        parm {
+            name    "space_depth"
+            label   "Space Depth"
+            type    float
+            default { "1" }
+            help    "metres the space under a roof reaches below its eave (output 2)"
+            range   { 0 10 }
+        }
+        parm {
+            name    "face_split"
+            label   "Face Split"
+            type    float
+            default { "0.2" }
+            help    "a face whose normal rises more than this is a slope, sinks more than this a soffit"
+            range   { 0 10 }
+        }
+        parm {
+            name    "cusp"
+            label   "Cusp Angle"
+            type    float
+            default { "30" }
+            help    "degrees: edges sharper than this stay hard"
+            range   { 0 10 }
+        }
+        parm {
+            name    "class_m_min"
+            label   "Size Class M From"
+            type    float
+            default { "4" }
+            help    "ridge length in metres from which sockets are size class M"
+            range   { 0 10 }
+        }
+        parm {
+            name    "class_l_min"
+            label   "Size Class L From"
+            type    float
+            default { "9" }
+            help    "ridge length in metres from which sockets are size class L"
+            range   { 0 10 }
+        }
+        parm {
+            name    "socket_w"
+            label   "Socket Width"
+            type    float
+            default { "0.4" }
+            help    "metres: width and depth of a socket's box"
+            range   { 0 10 }
+        }
+        parm {
+            name    "socket_h"
+            label   "Socket Height"
+            type    float
+            default { "0.4" }
+            help    "metres: height of a socket's box"
+            range   { 0 10 }
+        }
+    }
+
+    group {
+        name    "f_id"
+        label   "Identity"
+
+        parm {
+            name    "building_id"
+            label   "Building Id"
+            type    string
+            default { "" }
+        }
+        parm {
+            name    "data_root"
+            label   "Data Root"
+            type    directory
+            default { [ "hou.pwd().hm().data_root(hou.pwd())" python ] }
+            help    "<repo>/Assets/data. Found from where the HDA is installed; set it when the HDA is loaded from elsewhere (Unreal)"
+        }
+    }
+
+}

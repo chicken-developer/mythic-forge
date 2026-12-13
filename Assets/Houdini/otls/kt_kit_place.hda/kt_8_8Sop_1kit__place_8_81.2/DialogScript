@@ -1,0 +1,114 @@
+# Dialog script for kt::kit_place::1.1 automatically generated
+
+{
+    name	kt::kit_place::1.1
+    script	kt::kit_place::1.0
+    label	"KT Kit Place"
+
+    help {
+	""
+    }
+
+    inputlabel	1	"Sub-Network Input #1"
+    inputlabel	2	"Sub-Network Input #2"
+    inputlabel	3	"Sub-Network Input #3"
+    inputlabel	4	"Sub-Network Input #4"
+
+    group {
+        name    "f_kit"
+        label   "Kits"
+
+        parm {
+            name    "allow_unapproved"
+            label   "Allow Unapproved Kits"
+            type    toggle
+            default { "0" }
+            help    "also use kits with status wip or blockout (previews, trials)"
+        }
+        parm {
+            name    "kit_overrides"
+            label   "Kit Overrides"
+            type    string
+            default { "" }
+            help    "key=kit_id pairs separated by spaces; key is a socket type or an eid pattern (a preset's kit_overrides)"
+        }
+        parm {
+            name    "suppress"
+            label   "Suppress"
+            type    string
+            default { "" }
+            help    "eid patterns of sockets to leave empty, separated by spaces (a preset's overrides)"
+        }
+        parm {
+            name    "data_root"
+            label   "Data Root"
+            type    directory
+            default { [ "hou.pwd().hm().data_root(hou.pwd())" python ] }
+            help    "<project>/data. Found from where the HDA is installed; set it when the HDA is loaded from elsewhere (Unreal)"
+        }
+        parm {
+            name    "reload"
+            label   "Reload Data"
+            type    button
+            default { "0" }
+            parmtag { "script_callback" "kwargs['node'].hm().reload_data(kwargs['node'])" }
+            parmtag { "script_callback_language" "python" }
+        }
+        parm {
+            name    "data_tick"
+            label   "Data Tick"
+            type    integer
+            invisible
+            default { "0" }
+            range   { 0 10 }
+        }
+    }
+
+    group {
+        name    "f_kit_1"
+        label   "Identity"
+
+        parm {
+            name    "building_id"
+            label   "Building Id"
+            type    string
+            default { "" }
+            help    "part of every piece's seed: hash(building_id, eid, seed)"
+        }
+        parm {
+            name    "seed"
+            label   "Seed"
+            type    integer
+            default { "0" }
+            range   { 0 10 }
+        }
+    }
+
+    group {
+        name    "f_kit_2"
+        label   "Output"
+
+        parm {
+            name    "export_mode"
+            label   "Export Mode"
+            type    ordinal
+            default { "0" }
+            menu {
+                "0" "Preview: kit proxies"
+                "1" "Unreal: instance points"
+            }
+        }
+        parm {
+            name    "preview_detail"
+            label   "Preview Detail"
+            type    ordinal
+            default { "0" }
+            help    "what Export Mode 0 shows on the sockets: the kits' proxy boxes, or their real meshes (the manifest's preview files)"
+            menu {
+                "0" "Bounding boxes (proxy)"
+                "1" "Kit meshes"
+            }
+        }
+    }
+
+}

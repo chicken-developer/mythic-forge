@@ -1,0 +1,174 @@
+# Dialog script for kt::roof_tiles::1.1 automatically generated
+
+{
+    name	kt::roof_tiles::1.1
+    script	kt::roof_tiles::1.0
+    label	"KT Roof Tiles"
+
+    help {
+	""
+    }
+
+    inputlabel	1	"Sub-Network Input #1"
+    inputlabel	2	"Sub-Network Input #2"
+    inputlabel	3	"Sub-Network Input #3"
+    inputlabel	4	"Sub-Network Input #4"
+
+    group {
+        name    "f_kit"
+        label   "Kit"
+
+        parm {
+            name    "kit_id"
+            label   "Kit Id"
+            type    string
+            default { "roof_tile_plain" }
+            help    "kit_id of data/kit/kit_manifest.json: sizes, variants and asset paths come from that entry"
+        }
+        parm {
+            name    "allow_unapproved"
+            label   "Allow Unapproved Kits"
+            type    toggle
+            default { "0" }
+            help    "also use kits with status wip or blockout (previews, trials)"
+        }
+        parm {
+            name    "data_root"
+            label   "Data Root"
+            type    directory
+            default { [ "hou.pwd().hm().data_root(hou.pwd())" python ] }
+            help    "<repo>/Assets/data. Found from where the HDA is installed; set it when the HDA is loaded from elsewhere (Unreal)"
+        }
+        parm {
+            name    "reload"
+            label   "Reload Manifest"
+            type    button
+            default { "0" }
+            parmtag { "script_callback" "kwargs['node'].hm().reload_manifest(kwargs['node'])" }
+            parmtag { "script_callback_language" "python" }
+        }
+        parm {
+            name    "manifest_tick"
+            label   "Manifest Tick"
+            type    integer
+            invisible
+            default { "0" }
+            range   { 0 10 }
+        }
+    }
+
+    group {
+        name    "f_kit_1"
+        label   "Placement"
+
+        parm {
+            name    "overlap"
+            label   "Course Overlap"
+            type    float
+            default { "0.12" }
+            help    "metres a tile lies under the course above; exposure = kit length - overlap"
+            range   { 0 10 }
+        }
+        parm {
+            name    "jitter"
+            label   "Jitter"
+            type    float
+            default { "0.12" }
+            help    "random turn of a tile about the roof normal, degrees"
+            range   { 0 10 }
+        }
+        parm {
+            name    "lift"
+            label   "Lift"
+            type    float
+            default { "0.03" }
+            help    "metres the tile's pivot stands above the roof plane"
+            range   { 0 10 }
+        }
+        parm {
+            name    "side_cover"
+            label   "Side Cover"
+            type    float
+            default { "0.4" }
+            help    "share of the tile width, to each side of its centre, that must have roof under it"
+            range   { 0 10 }
+        }
+        parm {
+            name    "low_cover"
+            label   "Low Cover"
+            type    float
+            default { "0.25" }
+            help    "share of the tile length, down the slope from its centre, that must have roof under it"
+            range   { 0 10 }
+        }
+        parm {
+            name    "clearance"
+            label   "Clearance"
+            type    float
+            default { "0.3" }
+            help    "metres above the tile's centre that must be free of other geometry"
+            range   { 0 10 }
+        }
+        parm {
+            name    "ray_start"
+            label   "Ray Start"
+            type    float
+            default { "0.05" }
+            help    "metres the probes start off the roof plane"
+            range   { 0 10 }
+        }
+        parm {
+            name    "dedupe_tol"
+            label   "Dedupe Distance"
+            type    float
+            default { "0.02" }
+            help    "tiles closer than this are one tile (a course point on the edge of two faces)"
+            range   { 0 10 }
+        }
+        parm {
+            name    "space_ray"
+            label   "Space Ray"
+            type    float
+            default { "1000" }
+            help    "metres a ray goes up from a tile to count the walls of other roof spaces above it: longer than any building is high"
+            range   { 0 10 }
+        }
+    }
+
+    group {
+        name    "f_kit_2"
+        label   "Identity"
+
+        parm {
+            name    "building_id"
+            label   "Building Id"
+            type    string
+            default { "" }
+            help    "part of every tile's seed: hash(building_id, eid, seed)"
+        }
+        parm {
+            name    "seed"
+            label   "Seed"
+            type    integer
+            default { "0" }
+            range   { 0 10 }
+        }
+    }
+
+    group {
+        name    "f_kit_3"
+        label   "Output"
+
+        parm {
+            name    "export_mode"
+            label   "Export Mode"
+            type    ordinal
+            default { "0" }
+            menu {
+                "0" "Preview: kit proxies"
+                "1" "Unreal: instance points"
+            }
+        }
+    }
+
+}

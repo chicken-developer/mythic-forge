@@ -1,0 +1,22 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/Houdini/hip/med_house_samples.hip",
+ "node": "/obj/samples/med_tavern",
+ "parms": {
+  "export_mode": 0,
+  "preview_detail": 1,
+  "allow_unapproved": 1
+ },
+ "points": 6973,
+ "prims": 7377,
+ "packed": 1417,
+ "size": [
+  13.588,
+  9.651,
+  9.96
+ ],
+ "views": {
+  "front": true,
+  "back": true
+ },
+ "time": "2026-12-14 01:34:34"
+}

@@ -1,0 +1,179 @@
+{
+ "version": 1,
+ "frame": "bounds in Unreal axes (X north, Y east, Z up), metres",
+ "meshes": {
+  "calib": {
+   "file": "SM_KD_Calib.glb",
+   "asset": "SM_KD_Calib",
+   "materials": [
+    "calib"
+   ],
+   "triangles": 24,
+   "bounds_min_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bounds_max_m": [
+    100.0,
+    50.0,
+    20.0
+   ],
+   "bytes": 3660,
+   "sha256": "c92c740e930c1fc69e101088390b65b9cab3683a5807c6f872ec3a89168dccbe"
+  },
+  "terrain": {
+   "file": "SM_KD_Terrain.glb",
+   "asset": "SM_KD_Terrain",
+   "materials": [
+    "seabed",
+    "grass",
+    "road",
+    "rock",
+    "stairs",
+    "plot_park",
+    "wood",
+    "plot_residential",
+    "plot_craft",
+    "plot_commercial",
+    "plot_palace",
+    "plot_harbor"
+   ],
+   "triangles": 600100,
+   "bounds_min_m": [
+    -364.0,
+    -321.0,
+    -7.861
+   ],
+   "bounds_max_m": [
+    235.0,
+    313.0,
+    8.7
+   ],
+   "bytes": 17860664,
+   "sha256": "9885fd60dc7fb423cc3e933c8b84593e74f6b255b405bbdb71610a698af51a3d"
+  }
+ },
+ "palette_linear": {
+  "seabed": [
+   0.552,
+   0.4452,
+   0.2623
+  ],
+  "grass": [
+   0.1946,
+   0.4342,
+   0.0648
+  ],
+  "road": [
+   0.7305,
+   0.5972,
+   0.402
+  ],
+  "rock": [
+   0.2705,
+   0.2159,
+   0.1812
+  ],
+  "stairs": [
+   0.4342,
+   0.4452,
+   0.552
+  ],
+  "wood": [
+   0.3916,
+   0.1812,
+   0.0612
+  ],
+  "wood_dark": [
+   0.1384,
+   0.0648,
+   0.0252
+  ],
+  "plot_park": [
+   0.1384,
+   0.3813,
+   0.0612
+  ],
+  "plot_residential": [
+   0.5972,
+   0.5149,
+   0.3916
+  ],
+  "plot_craft": [
+   0.491,
+   0.3712,
+   0.2542
+  ],
+  "plot_commercial": [
+   0.8148,
+   0.6654,
+   0.305
+  ],
+  "plot_palace": [
+   0.5776,
+   0.4678,
+   0.6867
+  ],
+  "plot_harbor": [
+   0.6724,
+   0.5776,
+   0.4342
+  ],
+  "water": [
+   0.0296,
+   0.2159,
+   0.552
+  ],
+  "wall_stone": [
+   0.5149,
+   0.4793,
+   0.4125
+  ],
+  "wall_trim": [
+   0.7605,
+   0.7231,
+   0.6445
+  ],
+  "banner": [
+   0.0194,
+   0.0762,
+   0.4342
+  ],
+  "accent_red": [
+   0.491,
+   0.0343,
+   0.0252
+  ],
+  "crystal_blue": [
+   0.117,
+   0.552,
+   0.9047
+  ],
+  "palace_wall": [
+   0.6724,
+   0.6724,
+   0.7454
+  ],
+  "palace_roof": [
+   0.0423,
+   0.0762,
+   0.305
+  ],
+  "tree_trunk": [
+   0.1221,
+   0.0612,
+   0.0232
+  ],
+  "tree_leaf": [
+   0.0423,
+   0.2159,
+   0.0395
+  ],
+  "calib": [
+   1.0,
+   0.0,
+   1.0
+  ]
+ }
+}

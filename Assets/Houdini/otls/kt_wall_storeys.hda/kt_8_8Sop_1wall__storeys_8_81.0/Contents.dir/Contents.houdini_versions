@@ -1,0 +1,26 @@
+{
+	"values":["1.0","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/pocket_push.userdata":1,
+		"hdaroot/output0.userdata":1,
+		"hdaroot/OUT_CUTS.userdata":1,
+		"hdaroot/normals.userdata":1,
+		"hdaroot/OUT_WALLS.userdata":1,
+		"hdaroot/outline_face_up.userdata":1,
+		"hdaroot/cut_meta.userdata":1,
+		"hdaroot/cut_begin.userdata":1,
+		"hdaroot/outline_normal.userdata":1,
+		"hdaroot/storey_solid.userdata":1,
+		"hdaroot/OUT_POCKETS.userdata":1,
+		"hdaroot/cut_weld.userdata":1,
+		"hdaroot/IN_CUTS.userdata":1,
+		"hdaroot/OUT_QA.userdata":1,
+		"hdaroot/cut_plane.userdata":1,
+		"hdaroot/IN_BAYS.userdata":1,
+		"hdaroot/OUT_STOREYS.userdata":1,
+		"hdaroot.userdata":0,
+		"hdaroot/IN_STOREYS.userdata":1,
+		"hdaroot/cut_end.userdata":1
+	}
+}

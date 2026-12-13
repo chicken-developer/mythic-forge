@@ -57,3 +57,14 @@ Houdini/SampleHips/
 
 # Blender keeps one previous save next to each .blend.
 *.blend1
+
+# Maya: incremental saves, swatches and crash files next to the scenes.
+Maya/**/incrementalSave/
+Maya/**/.mayaSwatches/
+Maya/**/*.swatches
+Maya/**/*.mel~
+
+# Backups written before every save by hb.py edit / asset (the HDA or hip of the previous version). They are local
+# recovery points; the text snapshots in AIAssistent/snapshots/ and the changelogs are what git keeps.
+_backup/
+*_v[0-9][0-9][0-9].hip

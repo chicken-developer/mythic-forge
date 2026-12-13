@@ -1,12 +1,11 @@
 {
   "map": "/Game/Kingdom/Maps/L_Kingdom_Main",
   "seed": 11,
-  "quit": false,
+  "quit": true,
   "captures": true,
   "front_flip": {},
   "skip_meshes": [],
-  "front_axis": "auto",
-  "auto_export_buildings": true,
+  "front_axis": "+Y",
   "environment": {
     "enabled": true,
     "sea_material": "/Game/Stylized_Village/Assets/VFX/Water/Material/MI_Water",
@@ -126,8 +125,5 @@
       0.7
     ]
   },
-  "building_quality": "high",
-  "building_nanite": true,
-  "building_lift_cm": 5,
-  "force_export": false
+  "building_lift_cm": 5
 }

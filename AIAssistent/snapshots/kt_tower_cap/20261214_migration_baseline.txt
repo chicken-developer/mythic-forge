@@ -1,0 +1,392 @@
+# hbuild snapshot (hbuild 0.2.0)
+# root: /obj/_hb_edit/hda   type: kt::tower_cap::1.0
+
+== hda kt::tower_cap::1.0
+label: KT Tower Cap
+version: 1.0
+min_inputs: 1
+max_inputs: 1
+library: kt_tower_cap.hda
+-- interface
+f_rules  Folder  label="Rules"
+Rules/uv_m  Float  default=[2.0]  help="metres per UV unit (standards.uv.tiling_m_per_uv)"  label="UV Metres"  max=10.0  min=0.0
+Rules/weld  Float  default=[0.0005]  help="points closer than this are one point (the apex of a spire)"  label="Weld Distance"  max=10.0  min=0.0
+Rules/cusp  Float  default=[40.0]  help="degrees: edges sharper than this stay hard"  label="Cusp Angle"  max=10.0  min=0.0
+Rules/flue_mat  String  default=["metal"]  help="mat_id of the inside of a flue (soot)"  label="Flue Material"
+-- section Comment
+| What closes the top of a tower: pyramid, coping, coping with a flue (standard: component L1)
+-- section PythonModule
+| """Where the project data is."""
+| import os
+| 
+| 
+| def data_root(node):
+|     """<project>/data, found from where this HDA is installed (<project>/houdini/otls)."""
+|     lib = node.type().definition().libraryFilePath().replace(os.sep, "/")
+|     if lib.endswith("/houdini.hdalibrary"):                # an expanded HDA: the library is a file inside the folder
+|         lib = os.path.dirname(lib)
+|     return os.path.normpath(os.path.join(os.path.dirname(lib), "..", "..", "data")).replace(os.sep, "/")
+-- section Version
+binary: md5:b1b65aee35260d502092d48259f53081, 7 bytes
+
+== node .
+type: kt::tower_cap::1.0
+pos: 0.00 0.00
+color: 0.800 0.800 0.800
+flags: display render
+
+== node IN_CAPS
+type: null
+pos: 0.00 0.00
+color: 0.600 0.700 0.770
+box: nb_slab
+input 0 <- <subnet input 0>[0]
+
+== node OUT_CAPS
+type: null
+pos: 4.50 -21.00
+color: 0.600 0.700 0.770
+box: nb_output
+flags: display render
+input 0 <- drop_work_attribs[0]
+
+== node OUT_FLAT
+type: null
+pos: 8.00 -12.90
+color: 0.600 0.700 0.770
+box: nb_flue
+input 0 <- flue_caps[1]
+
+== node OUT_FLUE
+type: null
+pos: 4.50 -12.90
+color: 0.600 0.700 0.770
+box: nb_flue
+input 0 <- flue_sink[0]
+
+== node OUT_QA
+type: null
+pos: 9.00 -22.10
+color: 0.600 0.700 0.770
+box: nb_qa
+input 0 <- qa_count[0]
+
+== node OUT_SLAB
+type: null
+pos: 0.00 -6.60
+color: 0.600 0.700 0.770
+box: nb_slab
+input 0 <- slab_solid[0]
+
+== node OUT_SPIRE
+type: null
+pos: 0.00 -11.80
+color: 0.600 0.700 0.770
+box: nb_spire
+input 0 <- apex_weld[0]
+
+== node all_caps
+type: merge
+pos: 4.50 -15.50
+color: 0.800 0.800 0.800
+box: nb_output
+input 0 <- OUT_SPIRE[0]
+input 1 <- OUT_FLUE[0]
+input 2 <- OUT_FLAT[0]
+
+== node apex_weld
+type: fuse::2.0
+pos: 0.00 -10.70
+color: 0.800 0.800 0.800
+box: nb_spire
+input 0 <- spire_rise[0]
+parm tol3d = "ch(\"../weld\")"   (hscript expr; value 0.0005)
+
+== node cap_parts
+type: attribwrangle
+pos: 4.50 -16.60
+color: 0.800 0.800 0.800
+box: nb_output
+input 0 <- all_caps[0]
+parm class = 1
+code snippet:
+| // OUTPUT / cap_parts (run over the faces): the part of each face. The inside of a flue takes the flue's material.
+| if (inprimgroup(0, "spire", @primnum)) s@part = "tower_cap";
+| else if (inprimgroup(0, "flue_wall", @primnum) || inprimgroup(0, "flue_floor", @primnum)) {
+|     s@part = "flue";
+|     s@mat_id = chs("../flue_mat");
+| }
+| else s@part = i@cap_kind == 1 ? "tower_eave" : "coping";
+
+== node cap_tag
+type: attribwrangle
+pos: 0.00 -4.40
+color: 0.800 0.800 0.800
+box: nb_slab
+input 0 <- outline_face_up[0]
+parm class = 1
+code snippet:
+| // SLAB / cap_tag: what each extrusion of a cap takes from its outline.
+| f@zscale = i@cap_kind == 2 ? -f@height : f@height;     // a flue goes down into the slab, a spire up
+| f@insetscale = f@inset;
+
+== node drop_work_attribs
+type: attribdelete
+pos: 4.50 -19.90
+color: 0.800 0.800 0.800
+box: nb_output
+input 0 <- normals[0]
+parm primdel = "zscale insetscale slab height inset N"
+
+== node flue_caps
+type: split
+pos: 4.50 -9.60
+color: 0.800 0.800 0.800
+box: nb_flue
+input 0 <- spire_caps[1]
+parm group = "@cap_kind==2"
+
+== node flue_rim
+type: polyextrude::2.0
+pos: 4.50 -10.70
+color: 0.800 0.800 0.800
+box: nb_flue
+input 0 <- flue_caps[0]
+parm frontgrp = "flue_mouth"
+parm group = "top"
+parm inset = 1.0
+parm outputfrontgrp = 1
+parm outputsidegrp = 1
+parm sidegrp = "rim"
+parm splittype = 0
+parm thicknessramp1interp = 2
+parm thicknessramp1value = 1.0
+parm thicknessramp2interp = 2
+parm thicknessramp2pos = 1.0
+parm thicknessramp2value = 1.0
+parm twistramp1interp = 2
+parm twistramp1value = 0.5
+parm twistramp2interp = 2
+parm twistramp2pos = 1.0
+parm twistramp2value = 0.5
+parm uselocalinsetscaleattrib = 1
+
+== node flue_sink
+type: polyextrude::2.0
+pos: 4.50 -11.80
+color: 0.800 0.800 0.800
+box: nb_flue
+input 0 <- flue_rim[0]
+parm dist = 1.0
+parm frontgrp = "flue_floor"
+parm group = "flue_mouth"
+parm outputfrontgrp = 1
+parm outputsidegrp = 1
+parm sidegrp = "flue_wall"
+parm splittype = 0
+parm thicknessramp1interp = 2
+parm thicknessramp1value = 1.0
+parm thicknessramp2interp = 2
+parm thicknessramp2pos = 1.0
+parm thicknessramp2value = 1.0
+parm twistramp1interp = 2
+parm twistramp1value = 0.5
+parm twistramp2interp = 2
+parm twistramp2pos = 1.0
+parm twistramp2value = 0.5
+parm uselocalzscaleattrib = 1
+
+== node looks_down
+type: groupexpression
+pos: 0.00 -2.20
+color: 0.800 0.800 0.800
+box: nb_slab
+input 0 <- outline_normal[0]
+parm groupname1 = "looks_down"
+parm snippet1 = "@N.y < 0"
+
+== node normals
+type: normal
+pos: 4.50 -18.80
+color: 0.800 0.800 0.800
+box: nb_output
+input 0 <- uv_face[0]
+parm cuspangle = "ch(\"../cusp\")"   (hscript expr; value 40.0)
+
+== node outline_face_up
+type: reverse
+pos: 0.00 -3.30
+color: 0.800 0.800 0.800
+box: nb_slab
+input 0 <- looks_down[0]
+parm group = "looks_down"
+
+== node outline_normal
+type: normal
+pos: 0.00 -1.10
+color: 0.800 0.800 0.800
+box: nb_slab
+input 0 <- IN_CAPS[0]
+parm type = 2
+
+== node output0
+type: output
+pos: 4.50 -22.10
+color: 0.800 0.800 0.800
+box: nb_output
+input 0 <- OUT_CAPS[0]
+parm outputidx = 0
+
+== node qa_count
+type: attribwrangle
+pos: 9.00 -21.00
+color: 0.800 0.800 0.800
+box: nb_qa
+input 0 <- OUT_CAPS[0]
+parm class = 0
+code snippet:
+| // QA / qa_count: what the component made (detail attributes).
+| i@qa_caps = nuniqueval(0, "prim", "eid");
+| i@qa_spires = 0;
+| i@qa_flues = 0;
+| string seen[] = {};
+| for (int i = 0; i < nprimitives(0); i++) {
+|     string eid = prim(0, "eid", i);
+|     if (find(seen, eid) >= 0) continue;
+|     append(seen, eid);
+|     int kind = prim(0, "cap_kind", i);
+|     if (kind == 1) i@qa_spires += 1;
+|     if (kind == 2) i@qa_flues += 1;
+| }
+
+== node slab_solid
+type: polyextrude::2.0
+pos: 0.00 -5.50
+color: 0.800 0.800 0.800
+box: nb_slab
+input 0 <- cap_tag[0]
+parm dist = 1.0
+parm frontgrp = "top"
+parm localzscaleattrib = "slab"
+parm outputback = 1
+parm outputfrontgrp = 1
+parm outputsidegrp = 1
+parm sidegrp = "slab_side"
+parm splittype = 0
+parm thicknessramp1interp = 2
+parm thicknessramp1value = 1.0
+parm thicknessramp2interp = 2
+parm thicknessramp2pos = 1.0
+parm thicknessramp2value = 1.0
+parm twistramp1interp = 2
+parm twistramp1value = 0.5
+parm twistramp2interp = 2
+parm twistramp2pos = 1.0
+parm twistramp2value = 0.5
+parm uselocalzscaleattrib = 1
+
+== node spire_caps
+type: split
+pos: 0.00 -8.50
+color: 0.800 0.800 0.800
+box: nb_spire
+input 0 <- OUT_SLAB[0]
+parm group = "@cap_kind==1"
+
+== node spire_rise
+type: polyextrude::2.0
+pos: 0.00 -9.60
+color: 0.800 0.800 0.800
+box: nb_spire
+input 0 <- spire_caps[0]
+parm dist = 1.0
+parm group = "top"
+parm inset = 1.0
+parm outputfront = 0
+parm outputsidegrp = 1
+parm sidegrp = "spire"
+parm splittype = 0
+parm thicknessramp1interp = 2
+parm thicknessramp1value = 1.0
+parm thicknessramp2interp = 2
+parm thicknessramp2pos = 1.0
+parm thicknessramp2value = 1.0
+parm twistramp1interp = 2
+parm twistramp1value = 0.5
+parm twistramp2interp = 2
+parm twistramp2pos = 1.0
+parm twistramp2value = 0.5
+parm uselocalinsetscaleattrib = 1
+parm uselocalzscaleattrib = 1
+
+== node uv_face
+type: attribwrangle
+pos: 4.50 -17.70
+color: 0.800 0.800 0.800
+box: nb_output
+input 0 <- cap_parts[0]
+parm class = 3
+code snippet:
+| // OUTPUT / uv_face (run over vertices): metric UVs in the face's own plane. U runs level along the face, V up it,
+| // so a steep face of a spire is as dense as a wall. A level face is mapped from above. 1 UV unit = `UV Metres`.
+| vector n = prim_normal(0, @primnum, 0.5, 0.5);
+| vector p = point(0, "P", @ptnum);
+| float m = ch("../uv_m");
+| vector u = cross(set(0, 1, 0), n);
+| if (length(u) < 1e-4) { v@uv = set(p.x, p.z, 0) / m; return; }
+| u = normalize(u);
+| vector v = cross(n, u);
+| v@uv = set(dot(p, u), dot(p, v), 0) / m;
+
+== box ./nb_flue
+comment: "FLUE: the top inset to a rim, the mouth pushed down. Flat slabs pass"
+color: 0.700 0.500 0.400
+pos: 4.30 -13.10  size: 5.03 3.98
+nodes: OUT_FLAT OUT_FLUE flue_caps flue_rim flue_sink
+
+== box ./nb_output
+comment: "OUTPUT: parts, UVs, normals"
+color: 0.650 0.600 0.400
+pos: 4.30 -22.30  size: 1.53 7.28
+nodes: OUT_CAPS all_caps cap_parts drop_work_attribs normals output0 uv_face
+
+== box ./nb_qa
+comment: "QA: counts"
+color: 0.500 0.500 0.650
+pos: 8.80 -22.30  size: 1.53 1.78
+nodes: OUT_QA qa_count
+
+== box ./nb_slab
+comment: "SLAB: each outline extruded to its slab, a closed solid"
+color: 0.550 0.600 0.450
+pos: -0.20 -6.80  size: 1.53 7.28
+nodes: IN_CAPS OUT_SLAB cap_tag looks_down outline_face_up outline_normal slab_solid
+
+== box ./nb_spire
+comment: "SPIRE: the top rises to one point"
+color: 0.600 0.400 0.400
+pos: -0.20 -12.00  size: 1.53 3.98
+nodes: OUT_SPIRE apex_weld spire_caps spire_rise
+
+== sticky ./readme
+pos: 12.00 -8.00  size: 13.50 7.50
+color: 1.000 0.969 0.522
+| kt::tower_cap 1.0: what closes the top of a tower: a pyramid on its eave slab, a flat coping, or a coping with a flue.
+| TestNewPipelineP2 (standard: AIAssistent/design/QUY_CHUAN_PIPELINE_BUILDING.md, component L1).
+| 
+| INPUT 0   one flat outline per cap, at the foot of its slab (square or polygon, already as wide as the cap). Primitive
+|           attributes: cap_kind (0 flat slab, 1 pyramid, 2 slab with a flue), slab (thickness of the slab), height
+|           (rise of the pyramid, or depth of the flue: less than slab), inset (pyramid: the outline's apothem, so that
+|           the top closes in one point. flue: how far the flue's mouth lies inside the outline), mat_id, eid.
+| OUTPUT 0  one closed solid per cap: part (tower_eave | tower_cap | coping | flue), mat_id, eid, uv, N.
+| 
+| HOW       every outline is extruded to its slab (PolyExtrude, distance from `slab`). Then, by cap_kind (Split):
+|           SPIRE  the slab's top is extruded by `height` and inset by `inset` to one point, the points of the apex are
+|                  welded (Fuse): a pyramid of triangles on the slab, one solid with it.
+|           FLUE   the slab's top is inset by `inset` (PolyExtrude, no distance: the rim), then the mouth is pushed
+|                  down by `height` (PolyExtrude): a pocket in the slab, never through it.
+|           A flat slab goes on as it is. No Boolean.
+| RULES     cap_tag (what the extrusions take from the outline), cap_parts (the part of each face), uv_face (metric
+|           UVs in each face's own plane: U level, V up the face, so that a steep spire face is not stretched).
+| MODULES   SLAB -> SPIRE, FLUE -> OUTPUT. Each ends in an OUT_ null.
+| QA        OUT_QA: detail qa_caps, qa_spires, qa_flues.

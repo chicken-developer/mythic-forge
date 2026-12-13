@@ -1,0 +1,197 @@
+{
+ "building_id": "med_artisan_house",
+ "archetype": "kt::med_house::1.3",
+ "failures": [],
+ "not_migrated": [
+  "interior shell (floors, ceiling, stairs)"
+ ],
+ "bbox_min": [
+  -5.513,
+  0.0,
+  -4.643
+ ],
+ "bbox_max": [
+  4.915,
+  9.309,
+  4.643
+ ],
+ "size_m": [
+  10.428,
+  9.309,
+  9.286
+ ],
+ "body": {
+  "primitives": 5195,
+  "triangles": 8988,
+  "parts": {
+   "wall": 202,
+   "wall_cap": 252,
+   "pocket": 22,
+   "reveal": 84,
+   "gable": 7,
+   "timber_rail": 338,
+   "timber_post": 468,
+   "timber_brace": 40,
+   "timber_plate": 112,
+   "plinth": 82,
+   "rafter": 1174,
+   "purlin": 78,
+   "eave_block": 52,
+   "batten": 1144,
+   "timber_gable": 104,
+   "verge": 80,
+   "quoin": 728,
+   "ledger": 52,
+   "beam": 52,
+   "post": 104,
+   "roof_edge": 12,
+   "slope": 4,
+   "soffit": 4
+  },
+  "prim_attribs": [
+   "Cd",
+   "eid",
+   "mat_id",
+   "part",
+   "unreal_material"
+  ],
+  "vertex_attribs": [
+   "N",
+   "uv"
+  ],
+  "point_attribs": [
+   "Alpha",
+   "P"
+  ],
+  "detail": {
+   "hda_version": "1.3",
+   "building_id": "med_artisan_house",
+   "archetype": "kt::med_house::1.3",
+   "palette": "med_artisan_house",
+   "unreal_nanite_enabled": 1
+  },
+  "materials": [
+   "/Game/KinhThanh/Materials/Instances/MI_KT_stone_med_artisan_house",
+   "/Game/KinhThanh/Materials/Instances/MI_KT_timber_med_artisan_house",
+   "/Game/KinhThanh/Materials/Instances/MI_KT_wall_med_artisan_house"
+  ],
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area": 0,
+  "no_material": 0,
+  "inside_out_solids": 0
+ },
+ "texel_density": {
+  "wall": {
+   "area_m2": 551.22,
+   "m_per_uv_p5": 2.0,
+   "m_per_uv_p95": 2.278,
+   "ratio": 1.139,
+   "zero_uv": 0
+  },
+  "timber": {
+   "area_m2": 616.73,
+   "m_per_uv_p5": 0.841,
+   "m_per_uv_p95": 1.0,
+   "ratio": 1.189,
+   "zero_uv": 0
+  },
+  "stone": {
+   "area_m2": 57.94,
+   "m_per_uv_p5": 1.692,
+   "m_per_uv_p95": 2.0,
+   "ratio": 1.182,
+   "zero_uv": 0
+  }
+ },
+ "instances": {
+  "points": 1202,
+  "per_kit": {
+   "door_arch_m": 1,
+   "window_m": 19,
+   "ridge_boss_m": 2,
+   "chimney_m": 1,
+   "roof_tile_plain": 1156,
+   "ridge_seg_clay": 21,
+   "ridge_end_clay": 2
+  },
+  "triangles": 104410,
+  "point_attribs": [
+   "P",
+   "eid",
+   "kit_id",
+   "orient",
+   "scale",
+   "unreal_instance",
+   "unreal_num_custom_floats",
+   "unreal_per_instance_custom_data0",
+   "variant",
+   "variant_max"
+  ],
+  "meshes": 11,
+  "detail": {
+   "building_id": "med_artisan_house",
+   "palette": "med_artisan_house",
+   "archetype": "kt::med_house::1.3",
+   "hda_version": "1.3"
+  }
+ },
+ "walls": {
+  "qa_storeys": 2,
+  "qa_bays": 20,
+  "qa_pockets": 20,
+  "qa_no_pocket": 0
+ },
+ "kits": {
+  "qa_suppressed": 0,
+  "qa_suppress_unmatched": 0,
+  "qa_instances": 23,
+  "qa_no_kit_sockets": [],
+  "qa_no_kit": 0,
+  "qa_per_kit": [
+   "chimney_m 1",
+   "door_arch_m 1",
+   "ridge_boss_m 2",
+   "window_m 19"
+  ],
+  "qa_misfit": 0,
+  "qa_duplicate_eid": 0
+ },
+ "plan": {
+  "bays_with_opening": 20,
+  "notes": [
+   "eave_beam: not built since 1.3 (the rafters' tails carry the eave)"
+  ],
+  "kit_differs_from_pocket": []
+ },
+ "other_seed": {
+  "same_sockets": true,
+  "moved": 0,
+  "variant_changed": 0
+ },
+ "master_hip": {
+  "size_m": [
+   10.434,
+   9.563,
+   9.401
+  ],
+  "triangles": 39944,
+  "size_difference_m": [
+   -0.01,
+   -0.25,
+   -0.12
+  ]
+ },
+ "preview": {
+  "body_has_Cd": true,
+  "kit_primitives": 1202
+ },
+ "kits_bypassed": {
+  "instances": 0,
+  "body_primitives": 5195
+ },
+ "messages_preview": [],
+ "messages": [],
+ "regress_bbox_change": 0.0,
+ "status": "pass"
+}

@@ -1,0 +1,38 @@
+# Dialog script for kt::slabs::1.0 automatically generated
+
+{
+    name	kt::slabs::1.0
+    script	kt::slabs::1.0
+    label	"KT Slabs"
+
+    help {
+    }
+
+    inputlabel	1	"Sub-Network Input #1"
+    inputlabel	2	"Sub-Network Input #2"
+    inputlabel	3	"Sub-Network Input #3"
+    inputlabel	4	"Sub-Network Input #4"
+
+    group {
+        name    "f_rules"
+        label   "Rules"
+
+        parm {
+            name    "uv_m"
+            label   "UV Metres"
+            type    float
+            default { "2" }
+            help    "metres per UV unit (standards.uv.tiling_m_per_uv)"
+            range   { 0 10 }
+        }
+        parm {
+            name    "cusp"
+            label   "Cusp Angle"
+            type    float
+            default { "40" }
+            help    "degrees: edges sharper than this stay hard"
+            range   { 0 10 }
+        }
+    }
+
+}

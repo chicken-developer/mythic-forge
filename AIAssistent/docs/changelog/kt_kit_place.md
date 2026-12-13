@@ -1,0 +1,7 @@
+# Changelog: kt_kit_place
+
+One line per change: date | target | old -> new | why | ops file. Written by hb.py; the snapshots before / after are in the snapshots folder.
+
+- 2026-12-14 00:51 | kt_kit_place | type: kt::kit_place::1.1 -> kt::kit_place::1.2 (new version, old replaced) | review 2026-12-13: shutters ran into timber posts; the plan now says which variants fit a bay | ../../AIAssistent/edits/20261214_kt_kit_place.json
+- 2026-12-14 00:51 | kt_kit_place | place_rule.snippet: 50 lines -> 54 lines (+5 -1) (code replaced from snippets/kt_kit_place_1.2_place_rule.vfl) | honour i@variant_max of a socket: variant = 1 + hash % min(variant_max, variants); unlimited sockets keep their variant | ../../AIAssistent/edits/20261214_kt_kit_place.json
+- 2026-12-14 00:51 | kt_kit_place | sticky readme: kt::kit_place 1.1  -  component (L1): puts kit modules on... -> kt::kit_place 1.2  -  component (L1): puts kit modules on... | README of 1.2 | ../../AIAssistent/edits/20261214_kt_kit_place.json

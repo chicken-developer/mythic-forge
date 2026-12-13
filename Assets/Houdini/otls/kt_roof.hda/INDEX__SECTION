@@ -1,0 +1,15 @@
+Operator:     kt::roof::1.1
+Label:        KT Roof
+Path:         oplib:/kt::Sop/roof::1.1?kt::Sop/roof::1.1
+Icon:         SOP_subnet
+Table:        Sop
+License:      
+Extra:        visibleoutputs=3 
+User:         
+Inputs:       1 to 1
+Outputs:      3
+Subnet:       true
+Python:       false
+Empty:        false
+Modified:     Sun Dec  6 00:56:58 2026
+

@@ -1,0 +1,22 @@
+{
+	"values":["1.1","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/output2.userdata":1,
+		"hdaroot/output0.userdata":1,
+		"hdaroot/OUT_ROOF.userdata":1,
+		"hdaroot/standards_read.userdata":1,
+		"hdaroot/OUT_FRAME.userdata":1,
+		"hdaroot/OUT_DECK.userdata":1,
+		"hdaroot/OUT_SOCKETS.userdata":1,
+		"hdaroot/output1.userdata":1,
+		"hdaroot/slab_pieces.userdata":1,
+		"hdaroot/deck_normals.userdata":1,
+		"hdaroot/OUT_QA.userdata":1,
+		"hdaroot/slab_extrude.userdata":1,
+		"hdaroot.userdata":0,
+		"hdaroot/OUT_SPACE.userdata":1,
+		"hdaroot/OUT_STANDARDS.userdata":1,
+		"hdaroot/IN_VOLUMES.userdata":1
+	}
+}

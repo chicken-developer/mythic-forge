@@ -1,0 +1,105 @@
+{
+ "_doc": "The one place for project-wide numbers of the building pipeline (standard: AIAssistent/design/QUY_CHUAN_PIPELINE_BUILDING.md, 0.1). Read by the HDAs, the kit scene and the Unreal scripts; nobody copies a number out of it.",
+ "standards_version": 4,
+ "status": "proposed",
+ "units": {
+  "houdini_m_per_unit": 1.0,
+  "unreal_cm_per_unit": 1.0,
+  "maya_cm_per_unit": 1.0,
+  "up_axis_dcc": "Y",
+  "kit_axes": "+X repeat / length, +Y up, +Z front (outwards)"
+ },
+ "uv": {
+  "tiling_m_per_uv": 2.0,
+  "grain_m_per_uv": 1.0,
+  "texture_px": 2048,
+  "_doc": "tiling: plaster, stone, roof, fabric. grain: timber, frames, doors (1 m per UV unit along the member): the master hip's game meshes carry 2 m there, which AIAssistent/docs/maya_stage.md lists as a defect; this project follows the standard's number"
+ },
+ "kit": {
+  "grid_m": 0.05,
+  "repeat_stretch_max": 0.05,
+  "bevel_m": 0.012,
+  "bevel_share_of_thinnest": 0.12,
+  "bevel_min_m": 0.002,
+  "hard_angle_deg": 40.0,
+  "soft_angle_deg": 35.0,
+  "sculpt_cell_m": 0.1,
+  "_doc": "bevel_m: width of a kit's bevels (a kit may say otherwise in the manifest), never more than bevel_share_of_thinnest of the solid's thinnest side and none under bevel_min_m; an edge sharper than hard_angle_deg is bevelled; edges up to soft_angle_deg are shaded smooth; sculpt_cell_m: the size of the quads a solid that will be sculpted is divided into"
+ },
+ "openings": {
+  "_doc": "An opening of a facade is a pocket in the wall that a kit module fills. Its size is the kit's, never the bay's: a bay of any width takes the kit of the size class its storey offers. class_by_storey_m: a storey lower than the first number offers S, lower than the second M, else L. reveal_m: depth of the pocket. side_min_m: wall left on each side of a pocket; a bay too narrow for it stays a plain wall bay. shutter_clear_m: what a kit variant (sill, header, shutters) keeps free of a post, a brace or a strut beside it; a variant that does not keep it is not used in that bay (kit_manifest 'variant_reach_m').",
+  "class_by_storey_m": [
+   2.7,
+   3.5
+  ],
+  "reveal_m": 0.12,
+  "side_min_m": 0.22,
+  "shutter_clear_m": 0.03
+ },
+ "body": {
+  "_doc": "How the solids of the body stand in each other (topology rules: closed solids, no coincident faces). sink_m: a solid goes this far into the one that carries it. proud_m: an upper storey and a gable stand this far in front of the storey below (a jetty adds to it), so that their faces never lie in one plane. bevel_m: bevel of the swept members (timber, plinth, boards).",
+  "sink_m": 0.03,
+  "proud_m": 0.01,
+  "bevel_m": 0.012
+ },
+ "trims": {
+  "_doc": "Stone and trim on the body (kt::med_house 1.1). quoin_joint_m: the gap left between two quoin blocks (the wall shows in it; blocks never share a face). quoin_short_share: the short face of a quoin block as a share of pilaster_w (long and short alternate up the corner). plinth_over_pilaster_m: the plinth stands at least this far in front of the pilasters that stand on it. cornice_bed_share / cornice_bed_out_share: the lower band of a cornice as a share of its height and of its projection.",
+  "quoin_joint_m": 0.015,
+  "quoin_short_share": 0.6,
+  "plinth_over_pilaster_m": 0.03,
+  "cornice_bed_share": 0.45,
+  "cornice_bed_out_share": 0.5
+ },
+ "towers": {
+  "_doc": "Towers (kt::med_house 1.1, kt::tower_cap). eave_slab_m: the slab a pyramid cap stands on. coping_m: the slab of a flat cap; flue_floor_m: what is left of it under a flue (the flue is a pocket in the coping, never deeper than it). band_h_m / band_out_m: the string course between two levels. start_under_roof_m: a tower that stands wholly inside the body starts this far under the roof instead of on the ground. window_socket / window_class: socket type and size class of the kit a tower window takes; window_clear_m: wall left above and below it in its level.",
+  "eave_slab_m": 0.14,
+  "coping_m": 0.3,
+  "flue_floor_m": 0.05,
+  "band_h_m": 0.14,
+  "band_out_m": 0.05,
+  "start_under_roof_m": 0.4,
+  "window_socket": "tower_window",
+  "window_class": "S",
+  "window_clear_m": 0.3
+ },
+ "balcony": {
+  "_doc": "Balcony (kt::med_house 1.2). baluster_socket: the socket type of the kit that stands between the two rails; the top rail stands at balcony_rail_h and the foot rail where the kit ends, baluster_sink_m inside each rail. foot_rail_min_m / foot_rail_max_m: how high over the deck the foot rail may come to lie that way; outside it the railing gets no balusters (the plan notes it). bottom_rail_m: the foot rail's height when there is no baluster. bracket_reach_m: how far a bracket reaches out under the deck at most.",
+  "baluster_socket": "baluster",
+  "baluster_sink_m": 0.01,
+  "foot_rail_min_m": 0.05,
+  "foot_rail_max_m": 0.4,
+  "bottom_rail_m": 0.12,
+  "bracket_reach_m": 0.7
+ },
+ "unreal": {
+  "content_root": "/Game/KinhThanh",
+  "material_instance": "/Game/KinhThanh/Materials/Instances/MI_KT_{mat_id}_{palette}",
+  "master_material": "/Game/KinhThanh/Materials/Master/M_Building_Master",
+  "baked": "/Game/KinhThanh/Baked/{district}/{building_id}"
+ },
+ "qa": {
+  "regress_bbox_change_max": 0.01,
+  "texel_density_p5_p95_ratio_max": 2.0,
+  "_doc": "regress_bbox_change_max: share of the building's size its bounding box may move against the baseline. texel_density_p5_p95_ratio_max: per mat_id, the 95th percentile of metres per UV unit over the 5th (by area) may not exceed this (standard, 10.1)."
+ },
+ "roof_frame": {
+  "_doc": "The frame a tiled roof stands on (kt::med_house 1.3), outwards from the wall top: rafters (their underside rests on the wall top at the wall face, so no roof part hangs in front of a wall), a boarded deck on the rafters (kt::roof's slab, deck_t_m thick), battens across the deck, one under the head of every tile course, and the tiles hung on them. Purlins (the ridge beam and one purlin half way down each slope) carry the rafters and show at the gables; a board between the rafters closes the eave over each eave wall. A canopy or an awning rests on a ledger on the wall, in front of the wall's timber. rafter_spacing_m is the most between two rafters. tile_overlap_m: how much a course covers the one below (kt::roof_tiles 'overlap'); tile_lift_m: the tile's pivot over the deck (kt::roof_tiles 'lift': the batten plus the tile's tilt); ridge_seat_m: kt::ridge 'seat'. eave_block_t_m: the board over an eave wall. ledger_out_m: how far a ledger stands in front of the face it is fixed to (timber or plaster).",
+  "rafter_w_m": 0.1,
+  "rafter_d_m": 0.16,
+  "rafter_spacing_m": 0.6,
+  "deck_t_m": 0.03,
+  "batten_w_m": 0.05,
+  "batten_h_m": 0.035,
+  "purlin_w_m": 0.16,
+  "purlin_d_m": 0.18,
+  "canopy_rafter_w_m": 0.08,
+  "canopy_rafter_d_m": 0.1,
+  "canopy_rafter_spacing_m": 0.55,
+  "eave_block_t_m": 0.06,
+  "ledger_h_m": 0.2,
+  "ledger_out_m": 0.05,
+  "tile_overlap_m": 0.12,
+  "tile_lift_m": 0.06,
+  "ridge_seat_m": 0.07
+ }
+}

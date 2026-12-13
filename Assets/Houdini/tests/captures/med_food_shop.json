@@ -1,0 +1,22 @@
+{
+ "hip": "E:/Repos/mythic-forge/Assets/Houdini/hip/med_house_samples.hip",
+ "node": "/obj/samples/med_food_shop",
+ "parms": {
+  "export_mode": 0,
+  "preview_detail": 1,
+  "allow_unapproved": 1
+ },
+ "points": 3186,
+ "prims": 3381,
+ "packed": 522,
+ "size": [
+  7.04,
+  7.213,
+  7.066
+ ],
+ "views": {
+  "front": true,
+  "back": true
+ },
+ "time": "2026-12-14 01:31:35"
+}

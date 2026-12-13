@@ -1,0 +1,186 @@
+# Dialog script for kt::ridge::1.1 automatically generated
+
+{
+    name	kt::ridge::1.1
+    script	kt::ridge::1.0
+    label	"KT Ridge"
+
+    help {
+	""
+    }
+
+    inputlabel	1	"Sub-Network Input #1"
+    inputlabel	2	"Sub-Network Input #2"
+    inputlabel	3	"Sub-Network Input #3"
+    inputlabel	4	"Sub-Network Input #4"
+
+    group {
+        name    "f_kit"
+        label   "Kits"
+
+        parm {
+            name    "kit_seg"
+            label   "Segment Kit"
+            type    string
+            default { "ridge_seg_clay" }
+            help    "kit_id of the repeating segment (required)"
+        }
+        parm {
+            name    "kit_half"
+            label   "Half Filler Kit"
+            type    string
+            default { "ridge_half_clay" }
+            help    "kit_id of the 0.5 filler, empty = none"
+        }
+        parm {
+            name    "kit_quarter"
+            label   "Quarter Filler Kit"
+            type    string
+            default { "ridge_quarter_clay" }
+            help    "kit_id of the 0.25 filler, empty = none"
+        }
+        parm {
+            name    "kit_end"
+            label   "End Kit"
+            type    string
+            default { "ridge_end_clay" }
+            help    "kit_id of the fixed end on the sockets ridge_end_*, empty = none"
+        }
+        parm {
+            name    "allow_unapproved"
+            label   "Allow Unapproved Kits"
+            type    toggle
+            default { "0" }
+            help    "also use kits with status wip or blockout (previews, trials)"
+        }
+        parm {
+            name    "data_root"
+            label   "Data Root"
+            type    directory
+            default { [ "hou.pwd().hm().data_root(hou.pwd())" python ] }
+            help    "<repo>/Assets/data. Found from where the HDA is installed; set it when the HDA is loaded from elsewhere (Unreal)"
+        }
+        parm {
+            name    "reload"
+            label   "Reload Manifest"
+            type    button
+            default { "0" }
+            parmtag { "script_callback" "kwargs['node'].hm().reload_manifest(kwargs['node'])" }
+            parmtag { "script_callback_language" "python" }
+        }
+        parm {
+            name    "manifest_tick"
+            label   "Manifest Tick"
+            type    integer
+            invisible
+            default { "0" }
+            range   { 0 10 }
+        }
+    }
+
+    group {
+        name    "f_kit_1"
+        label   "Placement"
+
+        parm {
+            name    "sink"
+            label   "Sink (no pitch)"
+            type    float
+            default { "0.08" }
+            help    "metres the pieces sit below the ridge line where the socket carries no pitch (as in 1.0)"
+            range   { 0 10 }
+        }
+        parm {
+            name    "seat"
+            label   "Seat"
+            type    float
+            default { "0.04" }
+            help    "with the roof's pitch on the socket: metres above the roof plane, measured plumb, at which the rim sits (inside the tiles)"
+            range   { 0 10 }
+        }
+        parm {
+            name    "crown_clear"
+            label   "Crown Clearance"
+            type    float
+            default { "0.05" }
+            help    "metres the crown stays above the ridge line at least. On a roof too steep for the kit the rim then stays above its seat: QA reports the gap"
+            range   { 0 10 }
+        }
+        parm {
+            name    "embed"
+            label   "Embed"
+            type    float
+            default { "0.1" }
+            help    "metres a run goes on into the roof it disappears in"
+            range   { 0 10 }
+        }
+        parm {
+            name    "min_run"
+            label   "Shortest Run"
+            type    float
+            default { "0.3" }
+            help    "a visible stretch of ridge shorter than this gets nothing"
+            range   { 0 10 }
+        }
+        parm {
+            name    "cover_depth"
+            label   "Cover Depth"
+            type    float
+            default { "0.3" }
+            help    "metres the cover boxes of output 1 reach below the pieces"
+            range   { 0 10 }
+        }
+        parm {
+            name    "space_ray"
+            label   "Space Ray"
+            type    float
+            default { "1000" }
+            help    "metres a ray goes up from the ridge to count the walls of other roof spaces above it: longer than any building is high"
+            range   { 0 10 }
+        }
+        parm {
+            name    "suppress"
+            label   "Suppress"
+            type    string
+            default { "" }
+            help    "eid patterns of pieces to leave out, separated by spaces (roof1/ridge/seg05)"
+        }
+    }
+
+    group {
+        name    "f_kit_2"
+        label   "Identity"
+
+        parm {
+            name    "building_id"
+            label   "Building Id"
+            type    string
+            default { "" }
+            help    "part of every piece's seed: hash(building_id, eid, seed)"
+        }
+        parm {
+            name    "seed"
+            label   "Seed"
+            type    integer
+            default { "0" }
+            range   { 0 10 }
+        }
+    }
+
+    group {
+        name    "f_kit_3"
+        label   "Output"
+
+        parm {
+            name    "export_mode"
+            label   "Export Mode"
+            type    ordinal
+            default { "0" }
+            menu {
+                "0" "Preview: kit proxies"
+                "1" "Unreal: instance points"
+            }
+        }
+    }
+
+}

@@ -1,0 +1,428 @@
+# hbuild snapshot (hbuild 0.2.0)
+# root: /obj/_hb_edit/hda   type: kt::kit_place::1.2
+
+== hda kt::kit_place::1.2
+label: KT Kit Place
+version: 1.2
+min_inputs: 1
+max_inputs: 1
+library: .hb_edit_46128_kt_kit_place.hda
+-- interface
+f_kit  Folder  label="Kits"
+Kits/allow_unapproved  Toggle  default=false  help="also use kits with status wip or blockout (previews, trials)"  label="Allow Unapproved Kits"
+Kits/kit_overrides  String  default=[""]  help="key=kit_id pairs separated by spaces; key is a socket type or an eid pattern (a preset's kit_overrides)"  label="Kit Overrides"
+Kits/suppress  String  default=[""]  help="eid patterns of sockets to leave empty, separated by spaces (a preset's overrides)"  label="Suppress"
+Kits/data_root  String  default=["hou.pwd().hm().data_root(hou.pwd())"]  help="<project>/data. Found from where the HDA is installed; set it when the HDA is loaded from elsewhere (Unreal)"  label="Data Root"
+Kits/reload  Button  callback="kwargs['node'].hm().reload_data(kwargs['node'])"  label="Reload Data"
+Kits/data_tick  Int  default=[0]  hidden=true  label="Data Tick"  max=10  min=0
+f_kit_1  Folder  label="Identity"
+Identity/building_id  String  default=[""]  help="part of every piece's seed: hash(building_id, eid, seed)"  label="Building Id"
+Identity/seed  Int  default=[0]  label="Seed"  max=10  min=0
+f_kit_2  Folder  label="Output"
+Output/export_mode  Menu  default=0  label="Export Mode"  menu=["0", "1"]  menu_labels=["Preview: kit proxies", "Unreal: instance points"]
+Output/preview_detail  Menu  default=0  help="what Export Mode 0 shows on the sockets: the kits' proxy boxes, or their real meshes (the manifest's preview files)"  label="Preview Detail"  menu=["0", "1"]  menu_labels=["Bounding boxes (proxy)", "Kit meshes"]
+-- section Comment
+| Puts kit modules on sockets, by the kit manifest (standard: component L1)
+-- section PythonModule
+| """Where the project data is."""
+| import os
+| 
+| 
+| def data_root(node):
+|     """<project>/data, found from where this HDA is installed (<project>/houdini/otls)."""
+|     lib = node.type().definition().libraryFilePath().replace(os.sep, "/")
+|     if lib.endswith("/houdini.hdalibrary"):                # an expanded HDA: the library is a file inside the folder
+|         lib = os.path.dirname(lib)
+|     return os.path.normpath(os.path.join(os.path.dirname(lib), "..", "..", "data")).replace(os.sep, "/")
+| 
+| 
+| def reload_data(node):
+|     node.parm("data_tick").set(node.evalParm("data_tick") + 1)
+-- section Version
+binary: md5:e7cb3a023c3b8ab1087770e025693719, 7 bytes
+
+== node .
+type: kt::kit_place::1.2
+pos: 0.00 0.00
+color: 0.800 0.800 0.800
+flags: display render
+
+== node IN_SOCKETS
+type: null
+pos: 6.00 1.20
+color: 0.600 0.700 0.770
+input 0 <- <subnet input 0>[0]
+
+== node OUT_KITS
+type: null
+pos: 6.00 -14.20
+color: 0.600 0.700 0.770
+box: nb_deliver
+flags: display render
+input 0 <- trace[0]
+
+== node OUT_MANIFEST
+type: null
+pos: 0.00 -1.10
+color: 0.600 0.700 0.770
+box: nb_manifest
+input 0 <- manifest_read[0]
+
+== node OUT_PLACE
+type: null
+pos: 6.00 -5.50
+color: 0.600 0.700 0.770
+box: nb_place
+input 0 <- place_groups[0]
+
+== node OUT_PREVIEW
+type: null
+pos: 0.00 -10.20
+color: 0.600 0.700 0.770
+box: nb_preview
+input 0 <- proxy_copy[0]
+
+== node OUT_QA
+type: null
+pos: 12.00 -4.10
+color: 0.600 0.700 0.770
+box: nb_qa
+input 0 <- qa_counts[0]
+
+== node OUT_RULE
+type: null
+pos: 6.00 -1.10
+color: 0.600 0.700 0.770
+box: nb_place
+input 0 <- place_rule[0]
+
+== node export_switch
+type: switch
+pos: 6.00 -12.00
+color: 0.800 1.000 0.700
+box: nb_deliver
+input 0 <- OUT_PREVIEW[0]
+input 1 <- OUT_PLACE[0]
+parm input = "ch(\"../export_mode\")"   (hscript expr; value 0)
+
+== node manifest_read
+type: python
+pos: 0.00 0.00
+color: 0.800 0.800 0.800
+box: nb_manifest
+code python:
+| # MANIFEST / manifest_read: every usable kit of data/kit/kit_manifest.json as one point, and the stretch limit.
+| # point: kit_id, socket, classes (the size classes it serves), fit, width / height / length, variants,
+| #        unreal_paths[], proxy_paths[], preview_paths[].  detail: manifest_version, stretch_max.
+| # A kit that is not 'approved' is left out unless Allow Unapproved Kits is on (previews, trials).
+| import json
+| import os
+| 
+| node = hou.pwd()
+| geo = node.geometry()
+| hda = node.parent()
+| hda.evalParm("data_tick")
+| root = hda.evalParm("data_root")
+| path = os.path.join(root, "kit", "kit_manifest.json")
+| spath = os.path.join(root, "standards", "standards.json")
+| for p in (path, spath):
+|     if not os.path.exists(p):
+|         raise hou.NodeError("no %s (parameter Data Root)" % p)
+| with open(path, encoding="utf-8") as f:
+|     manifest = json.load(f)
+| with open(spath, encoding="utf-8") as f:
+|     standards = json.load(f)
+| allowed = ("approved", "wip", "blockout") if hda.evalParm("allow_unapproved") else ("approved",)
+| project = os.path.dirname(root)
+| for name in ("kit_id", "socket", "classes", "fit", "kit_status"):
+|     geo.addAttrib(hou.attribType.Point, name, "")
+| for name in ("width", "height", "length"):
+|     geo.addAttrib(hou.attribType.Point, name, 0.0)
+| geo.addAttrib(hou.attribType.Point, "variants", 0)
+| geo.addArrayAttrib(hou.attribType.Point, "unreal_paths", hou.attribData.String)
+| geo.addArrayAttrib(hou.attribType.Point, "proxy_paths", hou.attribData.String)
+| geo.addArrayAttrib(hou.attribType.Point, "preview_paths", hou.attribData.String)
+| for name, value in (("manifest_version", int(manifest["manifest_version"])), ("stretch_max", float(standards["kit"]["repeat_stretch_max"])),
+|                     ("kits_left_out", 0)):
+|     geo.addAttrib(hou.attribType.Global, name, value)
+|     geo.setGlobalAttribValue(name, value)
+| left_out = 0
+| for kit in manifest["kits"]:
+|     if kit["status"] not in allowed:
+|         left_out += 1
+|         continue
+|     count = int(kit["variants"])
+|     unreal = []
+|     for v in range(1, count + 1):
+|         package = kit["unreal_path"].format(v=v)
+|         unreal.append("%s.%s" % (package, package.rsplit("/", 1)[1]))
+|     point = geo.createPoint()
+|     point.setAttribValue("kit_id", kit["kit_id"])
+|     point.setAttribValue("socket", kit["socket"])
+|     point.setAttribValue("classes", " ".join(kit.get("size_classes", [])))
+|     point.setAttribValue("fit", kit.get("fit", ""))
+|     point.setAttribValue("kit_status", kit["status"])
+|     for name in ("width", "height", "length"):
+|         point.setAttribValue(name, float(kit[name]))
+|     point.setAttribValue("variants", count)
+|     point.setAttribValue("unreal_paths", unreal)
+|     point.setAttribValue("proxy_paths", [os.path.join(project, kit["proxy"].format(v=v)).replace(os.sep, "/") for v in range(1, count + 1)])
+|     point.setAttribValue("preview_paths", [os.path.join(project, kit.get("preview", kit["proxy"]).format(v=v)).replace(os.sep, "/")
+|                                            for v in range(1, count + 1)])
+| geo.setGlobalAttribValue("kits_left_out", left_out)
+
+== node output0
+type: output
+pos: 6.00 -15.30
+color: 0.800 0.800 0.800
+box: nb_deliver
+input 0 <- OUT_KITS[0]
+parm outputidx = 0
+
+== node place_attribs
+type: attribdelete
+pos: 6.00 -3.30
+color: 0.800 0.800 0.800
+box: nb_place
+input 0 <- placed_only[0]
+parm ptdel = "socket socket_size size_class"
+
+== node place_groups
+type: groupdelete
+pos: 6.00 -4.40
+color: 0.800 0.800 0.800
+box: nb_place
+input 0 <- place_attribs[0]
+parm group1 = "*"
+
+== node place_rule
+type: attribwrangle
+pos: 6.00 0.00
+color: 0.800 0.800 0.800
+box: nb_place
+input 0 <- IN_SOCKETS[0]
+input 1 <- OUT_MANIFEST[0]
+code snippet:
+| // PLACE / place_rule (run over the sockets of input 0; input 1 = the kits): each socket becomes the instance of a kit.
+| // Which kit: the first one of the manifest made for this socket (s@socket) that serves its size class
+| // (s@size_class). Kit Overrides ("key=kit_id ...", a preset's kit_overrides) names another kit: key is a socket
+| // type (every socket of that type) or an eid pattern (those sockets; it wins over a type).
+| // A kit with fit "width" is stretched along X to the socket's width, by at most standards.kit.repeat_stretch_max.
+| // Suppress = eid patterns of sockets to leave empty (a preset's overrides).
+| // variant and tone come from hash(building_id, eid, seed): never from a point number.
+| string patterns[] = split(chs("../suppress"));
+| foreach (string pattern; patterns) if (match(pattern, s@eid)) { setpointgroup(0, "suppressed", @ptnum, 1); return; }
+| string want = "";
+| string overrides[] = split(chs("../kit_overrides"));
+| foreach (string o; overrides) {                     // by socket type ...
+|     string kv[] = split(o, "=");
+|     if (len(kv) == 2 && kv[0] == s@socket) want = kv[1];
+| }
+| foreach (string o; overrides) {                     // ... and, stronger, by eid pattern
+|     string kv[] = split(o, "=");
+|     if (len(kv) == 2 && kv[0] != s@socket && match(kv[0], s@eid)) want = kv[1];
+| }
+| int kit = -1;
+| for (int i = 0; i < npoints(1); i++) {
+|     string id = point(1, "kit_id", i);
+|     if (want != "") { if (id == want) { kit = i; break; } continue; }
+|     string so = point(1, "socket", i);
+|     if (so != s@socket) continue;
+|     string cl = point(1, "classes", i);
+|     if (find(split(cl), s@size_class) < 0) continue;
+|     kit = i;
+|     break;
+| }
+| if (kit < 0) { setpointgroup(0, "no_kit", @ptnum, 1); return; }
+| float tol = detail(1, "stretch_max");
+| float kw = point(1, "width", kit), kh = point(1, "height", kit);
+| string fit = point(1, "fit", kit);
+| v@scale = {1, 1, 1};
+| if (fit == "width" && kw > 0) {
+|     float st = v@socket_size.x / kw;
+|     if (abs(st - 1) <= tol + 1e-5) v@scale = set(st, 1, 1);
+|     else setpointgroup(0, "misfit", @ptnum, 1);
+|     if (abs(kh - v@socket_size.y) > tol * kh) setpointgroup(0, "misfit", @ptnum, 1);
+| }
+| string paths[] = point(1, "unreal_paths", kit);
+| int variants = point(1, "variants", kit);
+| int h = random_ihash(random_shash(chs("../building_id") + "/" + s@eid) + chi("../seed") * 7919);
+| // 1.2: the plan may limit a socket to its first variants (i@variant_max: a window whose shutters would hit a post
+| // takes only variant 1). 0 or missing: every variant. The hash is the same, so an unlimited socket keeps its variant.
+| int vmax = haspointattrib(0, "variant_max") ? i@variant_max : 0;
+| int pick = vmax > 0 ? min(vmax, variants) : variants;
+| i@variant = 1 + abs(random_ihash(h + 1)) % max(pick, 1);
+| s@kit_id = point(1, "kit_id", kit);
+| s@unreal_instance = paths[i@variant - 1];
+| i@unreal_num_custom_floats = 1;
+| f@unreal_per_instance_custom_data0 = float(abs(h) % 65536) / 65535.0;      // tone of the piece, 0..1
+| setpointgroup(0, "placed", @ptnum, 1);
+
+== node placed_only
+type: blast
+pos: 6.00 -2.20
+color: 0.800 0.800 0.800
+box: nb_place
+input 0 <- OUT_RULE[0]
+parm group = "placed"
+parm grouptype = 3
+parm negate = 1
+
+== node proxy_copy
+type: copytopoints::2.0
+pos: 0.00 -9.10
+color: 1.000 0.650 0.100
+box: nb_preview
+input 0 <- proxy_load[0]
+input 1 <- OUT_PLACE[0]
+parm idattrib = "unreal_instance"
+parm pack = 1
+parm useidattrib = 1
+
+== node proxy_load
+type: python
+pos: 0.00 -8.00
+color: 0.800 0.800 0.800
+box: nb_preview
+input 0 <- OUT_MANIFEST[0]
+code python:
+| # PREVIEW / proxy_load: the preview of every variant of every kit, tagged with the Unreal path of that variant
+| # Preview Detail 0: its proxy (bounding box). 1: its real mesh (the manifest's 'preview'), the box where that file is missing.
+| # (s@unreal_instance): Copy to Points picks the proxy by that name.
+| import os
+| 
+| node = hou.pwd()
+| detail = node.parent().evalParm("preview_detail")
+| geo = node.geometry()
+| manifest = node.inputs()[0].geometry()
+| for point in manifest.points():
+|     unreal = point.attribValue("unreal_paths")
+|     paths = point.attribValue("proxy_paths")
+|     if detail:
+|         paths = [p if os.path.exists(p) else q for p, q in zip(point.attribValue("preview_paths"), paths)]
+|     for index, path in enumerate(paths):
+|         piece = hou.Geometry()
+|         piece.loadFromFile(path)
+|         attrib = piece.addAttrib(hou.attribType.Prim, "unreal_instance", "")
+|         for prim in piece.prims():
+|             prim.setAttribValue(attrib, unreal[index])
+|         geo.merge(piece)
+
+== node qa_counts
+type: attribwrangle
+pos: 12.00 -3.00
+color: 0.800 0.800 0.800
+box: nb_qa
+input 0 <- OUT_RULE[0]
+parm class = 0
+code snippet:
+| // QA / qa_counts (detail; input 0 = every socket after the rule, with its groups; never part of the output)
+| int placed = 0, nokit = 0, misfit = 0, suppressed = 0, dup = 0;
+| string kits[]; int counts[]; string missing[];
+| for (int i = 0; i < npoints(0); i++) {
+|     if (inpointgroup(0, "suppressed", i)) { suppressed++; continue; }
+|     if (inpointgroup(0, "no_kit", i)) {
+|         nokit++;
+|         string so = point(0, "socket", i), cl = point(0, "size_class", i);
+|         string m = so + "/" + cl;
+|         if (find(missing, m) < 0) append(missing, m);
+|         continue;
+|     }
+|     if (inpointgroup(0, "misfit", i)) misfit++;
+|     placed++;
+|     string e = point(0, "eid", i);
+|     if (findattribvalcount(0, "point", "eid", e) > 1) dup++;
+|     string k = point(0, "kit_id", i);
+|     int at = find(kits, k);
+|     if (at < 0) { append(kits, k); append(counts, 1); } else counts[at]++;
+| }
+| int unmatched = 0;
+| foreach (string pattern; split(chs("../suppress"))) {
+|     int hit = 0;
+|     for (int i = 0; i < npoints(0) && !hit; i++) { string e = point(0, "eid", i); hit = match(pattern, e); }
+|     if (!hit) unmatched++;
+| }
+| string per[];
+| for (int i = 0; i < len(kits); i++) append(per, sprintf("%s %d", kits[i], counts[i]));
+| i@qa_instances = placed;
+| s[]@qa_per_kit = sort(per);
+| i@qa_suppressed = suppressed;
+| i@qa_no_kit = nokit;
+| s[]@qa_no_kit_sockets = sort(missing);
+| i@qa_misfit = misfit;
+| i@qa_duplicate_eid = dup;
+| i@qa_suppress_unmatched = unmatched;
+
+== node trace
+type: attribwrangle
+pos: 6.00 -13.10
+color: 0.800 0.800 0.800
+box: nb_deliver
+input 0 <- export_switch[0]
+input 1 <- OUT_MANIFEST[0]
+parm class = 0
+parm version = "hou.pwd().parent().type().nameComponents()[3]"   (python expr; value "1.2")
+spare: folder11 version
+code snippet:
+| // DELIVER / trace: where this geometry came from (detail attributes of the attribute contract)
+| s@building_id = chs("../building_id");
+| s@component = "kt::kit_place";
+| s@hda_version = chs("version");
+| i@manifest_version = detail(1, "manifest_version");
+
+== box ./nb_deliver
+comment: "DELIVER: preview or Unreal points, trace attributes, output 0"
+color: 0.650 0.600 0.400
+pos: 5.80 -15.50  size: 1.53 3.98
+nodes: OUT_KITS export_switch output0 trace
+
+== box ./nb_manifest
+comment: "MANIFEST: the usable kits of kit_manifest.json"
+color: 0.450 0.550 0.700
+pos: -0.20 -1.30  size: 1.53 1.78
+nodes: OUT_MANIFEST manifest_read
+
+== box ./nb_place
+comment: "PLACE: a kit for every socket, stable variant and tone"
+color: 0.700 0.500 0.400
+pos: 5.80 -5.70  size: 1.53 6.18
+nodes: OUT_PLACE OUT_RULE place_attribs place_groups place_rule placed_only
+
+== box ./nb_preview
+comment: "PREVIEW: proxy meshes of the kits on the points"
+color: 0.500 0.650 0.500
+pos: -0.20 -10.40  size: 1.53 2.88
+nodes: OUT_PREVIEW proxy_copy proxy_load
+
+== box ./nb_qa
+comment: "QA: counts beside the output, never in it"
+color: 0.600 0.450 0.600
+pos: 11.80 -4.30  size: 1.53 1.78
+nodes: OUT_QA qa_counts
+
+== sticky ./readme
+pos: 17.00 -6.00  size: 13.50 7.80
+color: 1.000 0.969 0.522
+| kt::kit_place 1.2  -  component (L1): puts kit modules on sockets. It builds nothing and knows no building.
+| 
+| INPUT 0   sockets (points) of any component: s@socket, orient, v@socket_size, s@size_class, s@eid.
+| OUTPUT 0  Export Mode 0 (preview): packed, one per socket: the kits' proxy boxes, or their real meshes with
+|           Preview Detail = Kit meshes (the manifest's 'preview' files; tools/houdini/kit_preview.py writes them).
+|           Export Mode 1 (Unreal): points only, for Houdini Engine's instancer.
+|           point: orient, scale, s@eid, s@kit_id, i@variant (1-based), s@unreal_instance (from the manifest),
+|                  unreal_num_custom_floats = 1, unreal_per_instance_custom_data0 = tone 0..1
+|           detail: building_id, component, hda_version, manifest_version
+| SOCKETS   consumes every socket it is given; creates none.
+| KITS      data/kit/kit_manifest.json decides: the first kit whose 'socket' is the socket's type and whose
+|           'size_classes' hold the socket's class. Kit Overrides = "key=kit_id ..." (a preset's kit_overrides) names
+|           another kit: key = a socket type, or an eid pattern (stronger). Kits that are not 'approved' count only
+|           with Allow Unapproved Kits.
+|           A kit with "fit": "width" is stretched along X to the socket, by at most standards.kit.repeat_stretch_max.
+| SUPPRESS  eid patterns of sockets to leave empty (a preset's overrides).
+| SEED      variant and tone = hash(building_id, eid, seed). A socket with i@variant_max > 0 takes only the kit's
+|           variants 1 .. variant_max (the same hash: an unlimited socket keeps its variant).
+| QA        OUT_QA (detail): qa_instances, qa_per_kit, qa_suppressed; must be 0: qa_no_kit (qa_no_kit_sockets says
+|           which socket / class has no kit), qa_misfit, qa_duplicate_eid, qa_suppress_unmatched.
+| MODULES   MANIFEST -> PLACE -> PREVIEW / DELIVER; QA beside them. Each ends in an OUT_ null.
+| 1.1       Preview Detail. With 0 the result is that of 1.0.
+| 1.2       i@variant_max on a socket (kt::med_house 1.3: a window whose shutters would hit a post takes variant 1).

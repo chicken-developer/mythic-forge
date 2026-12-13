@@ -1,0 +1,14 @@
+Operator:     kt::slabs::1.0
+Label:        KT Slabs
+Path:         oplib:/kt::Sop/slabs::1.0?kt::Sop/slabs::1.0
+Icon:         SOP_subnet
+Table:        Sop
+License:      
+Extra:        
+User:         
+Inputs:       1 to 1
+Subnet:       true
+Python:       false
+Empty:        false
+Modified:     Sun Dec  6 19:50:45 2026
+
