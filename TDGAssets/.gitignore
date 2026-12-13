@@ -1,85 +1,70 @@
-# Ignore all files by default, but scan all directories.
-*
-!*/
+# Keep source scenes, HDAs, scripts, exported assets, previews and reports.
+# Ignore generated output by directory so published geometry can still be tracked.
+houdini_output/
+cache/
+caches/
+simcache/
+temp/
+tmp/
+pdgtemp/
 
-# Do not ignore git files in the root of the repo.
-!/.git*
-
-# Do not ignore current project's `.uproject`. & ref file
-!/*.uproject
-!/*.pur
-!/Docs/Architecture/RepositoryBaseline.md
-!/Docs/Architecture/EnginePluginPolicy.md
-!/Docs/Implementation/**
-!/Scripts/**
-!/Tests/**
-!/.github/**
-
-# Do not ignore source, config and plugins dirs.
-!/Source/**
-!/Config/**
-!/Plugins/**
-
-# Only allow .uasset and .umap files from /Content dir.
-# They're tracked by git-lfs, don't forget to track other
-# files if adding them here.
-!/Content/**/*.uasset
-!/Content/**/*.umap
-#Ignore temp folder from Houdini
-Content/HoudiniEngine/Temp/*
-
-# Allow any files from /RawContent dir.
-# Any file in /RawContent dir will be managed by git lfs.
-!/RawContent/**/*
-
-# hbuild building generator: Unreal import tooling, exported LOW/HIGH + bake, render checks.
-!/Tools/HBuild/**
-/Tools/HBuild/__pycache__/
-!/SourceAssets/HBuild/**
-!/RenderTests/HBuild/**
-
-# OS/platform generated files.
-
-# Windows
-ehthumbs.db
-Thumbs.db
-
-# Mac OS X
-.DS_Store
-.DS_Store?
-.AppleDouble
-.LSOverride
-._*
-
-# Linux
+# Houdini automatic backups, recovery files and scene locks.
+backup/
+backups/
+autosave/
+.autosave/
+*.autosave
+*.bak
+*.bak[0-9]*
+*.hip.lock
+*.hiplc.lock
+*.hipnc.lock
+*.hdalock
 *~
-.directory
 
-# vim
-[._]*.s[a-w][a-z]
-[._]s[a-w][a-z]
-*.un~
-Session.vim
-.netrwhist
+# Temporary OBJ files left by interrupted geometry exports.
+.*.obj.??????
 
-# Visual Studio
-.vs
+# Python bytecode, virtual environments and tool caches.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
 
-# Generated outputs from project-owned plugins and tooling.
-/Plugins/Knight/**/Binaries/
-/Plugins/Knight/**/Intermediate/
-/Scripts/**/__pycache__/
+# Runtime logs; JSON validation reports remain tracked.
+logs/
+*.log
+*.log.[0-9]*
 
-# Kingdom blockout map and Day/Night/Dream demo: the tools are source (their exports and reports stay ignored).
-!/Tools/Kingdom/**
-!/Tools/DreamDemo/**
-/Tools/**/__pycache__/
-/Tools/Kingdom/_job.json
+# OS metadata and editor temporary files.
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
 
-# Kit pipeline (standard of 2026-12-04): import / Houdini Engine tools are source; SourceAssets/KitPilot and
-# RenderTests/KitPilot stay ignored like every export and report.
-!/Tools/Kit/**
+# Tile sculpts (tools/tilesculpt): the ZBrush high-poly export is re-exported from the .ZTL, and zbrush_run.py
+# keeps one previous generation next to each result.
+ZBrush/**/*_high.obj
+ZBrush/**/*.prev
 
-# The Kingdom map's layout and terrain sources (the map is edited by hand since 2026-12-14).
-!/SourceAssets/Kingdom/**
-/Tools/**/__pycache__/
+# Third-party course material (109 lesson hips of a procedural house course, limited-commercial files): the
+# owner's local reference, not ours to publish. Keep it out of the repository.
+Houdini/SampleHips/
+
+# Blender keeps one previous save next to each .blend.
+*.blend1
+
+# Maya: incremental saves, swatches and crash files next to the scenes.
+Maya/**/incrementalSave/
+Maya/**/.mayaSwatches/
+Maya/**/*.swatches
+Maya/**/*.mel~
+
+# Backups written before every save by hb.py edit / asset (the HDA or hip of the previous version). They are local
+# recovery points; the text snapshots in AIAssistent/snapshots/ and the changelogs are what git keeps.
+_backup/
+*_v[0-9][0-9][0-9].hip
