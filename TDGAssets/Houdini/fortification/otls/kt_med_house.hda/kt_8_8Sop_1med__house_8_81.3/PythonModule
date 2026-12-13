@@ -6,11 +6,11 @@ _cache = {}
 
 
 def data_root(node):
-    """<repo>/Assets/data, found from where this HDA is installed (<repo>/Assets/Houdini/otls)."""
+    """<repo>/TDGAssets/Houdini/fortification/data, found from where this HDA is installed (<repo>/TDGAssets/Houdini/fortification/otls)."""
     lib = node.type().definition().libraryFilePath().replace(os.sep, "/")
     if lib.endswith("/houdini.hdalibrary"):
         lib = os.path.dirname(lib)
-    return os.path.normpath(os.path.join(os.path.dirname(lib), "..", "..", "data")).replace(os.sep, "/")
+    return os.path.normpath(os.path.join(os.path.dirname(lib), "..", "data")).replace(os.sep, "/")
 
 
 def _json(path):

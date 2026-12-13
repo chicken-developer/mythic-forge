@@ -1,6 +1,6 @@
 # Kingdom map
 
-The Golem city in `TDKProps`: `/Game/Kingdom/Maps/L_Kingdom_Main`, laid out from the two references in `Assets/img_refs`:
+The Golem city in `TDKProps`: `/Game/Kingdom/Maps/L_Kingdom_Main`, laid out from the two references in `TDGAssets/Refs`:
 `Map.jpg` (district plan, walls, gates, harbour) and `Map_Overview.png` (0 / +2 / +4 m tiers, scale). Scale 0.5 m per pixel
 of `Map.jpg` (walls about 480 m across), Unreal X = north, Y = east, origin = the central fountain.
 

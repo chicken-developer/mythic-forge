@@ -10,7 +10,7 @@ Toàn bộ logic nằm trong Blueprint. Project không cần build thêm C++ nà
 
 ## Xem demo (team art)
 
-1. Mở `TDGAssets/TDKProps.uproject`, mở map `Content/Kingdom/Maps/L_Kingdom_Main`.
+1. Mở `TDGAssets/UnrealEngine_Render/TDKProps.uproject`, mở map `Content/Kingdom/Maps/L_Kingdom_Main`.
 2. Bấm **Play**. Camera tự chuyển về góc demo (`CAM_Wide`).
 3. Phím:
 
@@ -60,7 +60,7 @@ Từ 2026-12-14 demo được chỉnh bằng tay trong Unreal (chủ dự án l�
 demo đã bị xoá vì chúng xoá và tạo lại actor, làm mất phần chỉnh tay.
 
 ```
-"E:\SideFX\Houdini 22.0.368in\hython.exe" TDGAssets/Tools/DreamDemo/capture_all.py
+"E:\SideFX\Houdini 22.0.368in\hython.exe" TDGAssets/UnrealEngine_Render/Tools/DreamDemo/capture_all.py
 ```
 
 - `capture_all.py` chỉ đọc: mở editor, chạy PIE, gọi các event của `BP_DreamWorldState` và chụp ảnh vào

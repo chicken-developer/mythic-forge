@@ -166,7 +166,7 @@
  "source": {
   "preset": "Assets/Houdini/presets/med_weapon_guild.json",
   "concept": [
-   "img_refs/medievals_refs/ConceptArt_04_WeaponGuild_V1.png"
+   "TDGAssets/Refs/medievals_refs/ConceptArt_04_WeaponGuild_V1.png"
   ],
   "not_migrated": [
    "interior shell (floors, ceiling, stairs)"

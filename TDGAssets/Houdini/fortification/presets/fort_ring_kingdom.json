@@ -1,7 +1,7 @@
 {
  "name": "fort_ring_kingdom",
  "label": "Vong thanh Kingdom",
- "generator": "hip/fortification_master.hip",
+ "generator": "fortification_master.hip",
  "concept": [
   "img_refs/Map.jpg"
  ],

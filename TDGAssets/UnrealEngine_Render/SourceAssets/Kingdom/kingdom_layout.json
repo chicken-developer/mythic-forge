@@ -1,8 +1,8 @@
 {
  "version": 1,
  "source": [
-  "Assets/img_refs/Map.jpg",
-  "Assets/img_refs/Map_Overview.png"
+  "TDGAssets/Refs/Map.jpg",
+  "TDGAssets/Refs/Map_Overview.png"
  ],
  "metres_per_pixel": 0.5,
  "frame": "Unreal: X north, Y east, Z up, metres; origin = central fountain",

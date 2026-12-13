@@ -163,7 +163,7 @@
  "source": {
   "preset": "Assets/Houdini/presets/med_mixed_shop.json",
   "concept": [
-   "img_refs/medievals_refs/ConceptArt_04_MixedShop_V1.png"
+   "TDGAssets/Refs/medievals_refs/ConceptArt_04_MixedShop_V1.png"
   ],
   "not_migrated": [
    "interior shell (floors, ceiling, stairs)"

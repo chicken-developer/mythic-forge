@@ -1,9 +1,9 @@
 {
  "name": "fort_watchtower",
  "label": "Watchtower",
- "generator": "hip/fortification_master.hip",
+ "generator": "fortification_master.hip",
  "concept": [
-  "img_refs/fortification_refs/ConceptArt_11_Watchtower.webp"
+  "TDGAssets/Refs/fortification_refs/ConceptArt_11_Watchtower.webp"
  ],
  "ref_kind": "concept",
  "notes": "sheet 11: battered stone shaft, corbelled platform, timber belfry with a pyramid roof. Bell, flag and banner are props (not built). Scale: door 2.8 m",

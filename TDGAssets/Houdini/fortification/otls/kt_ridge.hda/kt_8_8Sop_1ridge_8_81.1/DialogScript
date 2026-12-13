@@ -58,7 +58,7 @@
             label   "Data Root"
             type    directory
             default { [ "hou.pwd().hm().data_root(hou.pwd())" python ] }
-            help    "<repo>/Assets/data. Found from where the HDA is installed; set it when the HDA is loaded from elsewhere (Unreal)"
+            help    "<repo>/TDGAssets/Houdini/fortification/data. Found from where the HDA is installed; set it when the HDA is loaded from elsewhere (Unreal)"
         }
         parm {
             name    "reload"

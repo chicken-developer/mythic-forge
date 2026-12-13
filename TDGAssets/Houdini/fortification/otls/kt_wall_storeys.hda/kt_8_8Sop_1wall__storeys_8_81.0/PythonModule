@@ -7,4 +7,4 @@ def data_root(node):
     lib = node.type().definition().libraryFilePath().replace(os.sep, "/")
     if lib.endswith("/houdini.hdalibrary"):                # an expanded HDA: the library is a file inside the folder
         lib = os.path.dirname(lib)
-    return os.path.normpath(os.path.join(os.path.dirname(lib), "..", "..", "data")).replace(os.sep, "/")
+    return os.path.normpath(os.path.join(os.path.dirname(lib), "..", "data")).replace(os.sep, "/")

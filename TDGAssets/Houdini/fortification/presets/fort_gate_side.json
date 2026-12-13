@@ -1,9 +1,9 @@
 {
  "name": "fort_gate_side",
  "label": "Cong phu",
- "generator": "hip/fortification_master.hip",
+ "generator": "fortification_master.hip",
  "concept": [
-  "img_refs/fortification_refs/ConceptArt_01_MainGate_OuterWall.webp"
+  "TDGAssets/Refs/fortification_refs/ConceptArt_01_MainGate_OuterWall.webp"
  ],
  "ref_kind": "concept",
  "notes": "sheet 01, gate module 2: no towers, no portcullis",
