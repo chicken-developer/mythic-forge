@@ -29,8 +29,8 @@ a preset file chosen in a tab of the generator.
 | tools | none for Houdini since 2026-12-14: the hip is edited, checked (`OUT_QA`) and exported in the Houdini GUI; the Python tools of 2026-11-29 / 30 (`fort_hip.py`, `hbuild/fort.py`, captures) are in git history |
 | materials (Substance Designer) | `Assets/SubstanceDesigner/castle_{stone,paving,trim}.sbs` / `.sbsar` -> textures `TDGAssets/SourceAssets/Fortification/Materials/castle_*/` |
 | Unreal review | imported by hand since 2026-12-14 (the import tool `run_fort_batch.py` / `import_game.py` and its `fort_layout.json`, `fort_materials.json` are in git history) -> `/Game/Fortification`, map `/Game/Fortification/Maps/L_Fortification_Review`, captures `TDGAssets/RenderTests/Fortification/<piece>/` |
-| QA numbers | `AIAssistent/docs/fortification_qa.json` |
-| picture of the network | `AIAssistent/docs/fortification_generator_network.png` (screenshot of the real network editor) |
+| QA numbers | the node `OUT_QA` in the hip (the report file of 2026-11-30 is in git history) |
+| picture of the network | `fortification_generator_network.png` next to this file (screenshot of the real network editor) |
 
 Inside the hip:
 

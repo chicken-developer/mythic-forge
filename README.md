@@ -1,16 +1,14 @@
 # mythic-forge
 
-Game development and procedural asset authoring workspace.
+Game development and asset workspace of Three Dream Golems.
 
-- [ThreeDreamGolems](ThreeDreamGolems/README.md): main Unreal game project,
-  Three Dream Golems (renamed from ThreeDreamingKnights on 2026-11-12).
-- `Assets/`: the 3D workspace, one folder per software. `Houdini/`: the master
-  scene of the buildings (`hip/building_master.hip`, plain nodes, one preset file
-  per building in `presets/`) and previews (`renders/`); `ZBrush/` sculpts,
-  `SubstanceDesigner/` materials, `Blender/`, concept sheets in `img_refs/`.
-  Open, review and fix by hand here.
-- `TDGAssets/`: Unreal asset review project (`TDKProps.uproject`).
-- [AIAssistent](AIAssistent/README.md): the assistant's tools, documents,
-  specs, skills and project memory.
+- [ThreeDreamGolems](ThreeDreamGolems/README.md): the Unreal game project. Its documents are in `ThreeDreamGolems/Docs/`:
+  game design, dev spec, the dev and art milestones, and `Docs/Art/` (the building pipeline standard, the building and
+  fortification pipelines, topology rules, art define, dream visuals, the changelog of every asset change).
+- `Assets/`: the 3D workspace, worked on by hand. `data/` (standards, palettes, kit manifest, one preset per building),
+  `kit/` (kit modules: Houdini kit scene, Maya scenes, sculpts, exports), `Houdini/` (the building HDAs in `otls/`, the
+  fortification hip, renders), `SubstanceDesigner/`, concept sheets in `img_refs/`.
+- `TDGAssets/`: the Unreal asset project (`TDKProps.uproject`): buildings, the Kingdom city map, fortification, DreamDemo.
 
-Check source paths with `python AIAssistent/repo_tools/audit_paths.py` (Python 3.10+).
+The art is made by hand; an AI assistant may help by driving the programs through the desktop. Rules for assistants:
+[AGENTS.md](AGENTS.md).

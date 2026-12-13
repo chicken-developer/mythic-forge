@@ -88,7 +88,7 @@ Những điều kiện của kế hoạch cũ cần cả hai luồng thì nằm 
 
 ## Mốc cũ thành gì
 
-DEV_SPEC mục 17 vẫn dùng tên M0–M4. DEV_SPEC là bản đồng bộ từ bản nháp của chủ dự án (`AIAssistent/design/Dev.md`) nên không sửa ở đây.
+DEV_SPEC mục 17 vẫn dùng tên M0–M4. DEV_SPEC là bản sao tab Dev trong tài liệu thiết kế của chủ dự án nên tên mốc không được đổi ở đó.
 
 | Mốc cũ | Phần code | Phần art | Điều kiện cần cả hai |
 |---|---|---|---|

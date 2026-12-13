@@ -1,7 +1,7 @@
 # The building pipeline (kt): HDAs, kit modules, presets, Houdini Engine into TDGAssets
 
 Since 2026-12-14 this is the pipeline of the 14 medieval buildings. It is the generator tested in `TestNewPipelineP2/`
-(2026-12-06, on the owner's standard `AIAssistent/design/QUY_CHUAN_PIPELINE_BUILDING.md`), moved into the
+(2026-12-06, on the owner's standard `ThreeDreamGolems/Docs/Art/QUY_CHUAN_PIPELINE_BUILDING.md`), moved into the
 repository's folders and fixed after the owner's review of 2026-12-13. It replaced the master hip
 `building_master.hip` as the buildings' generator; the master hip, its tools and its Unreal content were removed on
 2026-12-14 (git history keeps them). The fortification (`fortification_master.hip`) is not part of it.
@@ -18,7 +18,7 @@ repository's folders and fixed after the owner's review of 2026-12-13. It replac
 | L5 Unreal | `TDGAssets` (TDKProps, UE 5.8), content under `/Game/KinhThanh`: `Kit/` (kit meshes), `Materials/` (`M_Building_Master`, `MI_KT_<mat_id>_<palette>`), `HDA/kt_med_house` (Houdini Engine asset, imported from `SourceAssets/KinhThanh/hda/kt_med_house.hda`), `Baked/Samples/<id>/`, `Buildings/BP_KT_<id>`, map `Maps/L_MedTown_Samples` |
 | tools | none: every step is done by hand in its program since 2026-12-14 (the scripts that did the kit chain, the Unreal bake and the city map are in git history) |
 | results | the last scripted runs of 2026-12-14: `TDGAssets/RenderTests/KinhThanh/*.png` and `unreal_report.json`; the last Houdini QA of 2026-12-14 in `Assets/Houdini/tests/` (`qa_<building_id>.json`, `kit_topology.json`, `captures/`, `kit_gallery.hip`); `Assets/kit/export/kit_*.json` |
-| history | `AIAssistent/docs/changelog/kt_pipeline.md` (every change), `AIAssistent/docs/changelog/<asset>.md` (one line per change of an HDA); the ops files and snapshots of the edits of 2026-12-14 are in git history (commit "feat(kt)") |
+| history | `ThreeDreamGolems/Docs/Art/changelog/kt_pipeline.md` (every change), `ThreeDreamGolems/Docs/Art/changelog/<asset>.md` (one line per change of an HDA); the ops files and snapshots of the edits of 2026-12-14 are in git history (commit "feat(kt)") |
 
 ## How the HDAs and hips are changed
 
@@ -26,7 +26,7 @@ By hand in the Houdini GUI: the owner, or the assistant through the desktop with
 2026-12-14; every script that edited, checked, exported or imported assets was removed). The HDA folders and the hips are the source; nothing regenerates them. Open the file in Houdini,
 read the network and the README sticky, change it in place (a parameter, one wrangle, a node in its box), save ("Save
 Node Type"; a new version from Type Properties when the interface changes), add a line to
-`AIAssistent/docs/changelog/<asset>.md`, check in the viewport (`Assets/Houdini/tests/kit_gallery.hip` shows every kit),
+`ThreeDreamGolems/Docs/Art/changelog/<asset>.md`, check in the viewport (`Assets/Houdini/tests/kit_gallery.hip` shows every kit),
 then in Unreal. Never open a file that a Houdini session already has open. Deleting a node or a module needs the
 owner's OK. A preset is data only: change the values in `Assets/data/presets/<id>.json` (or on the archetype's node and
 copy them back) and press Reload Data.

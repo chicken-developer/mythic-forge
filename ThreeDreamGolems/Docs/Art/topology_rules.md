@@ -1,6 +1,6 @@
 # Rule topology cho mesh hard surface
 
-Nguồn: `AIAssistent/Topology.pdf` (ebook "Mastering Topology & Hard Surface Modeling", ThomasColin3D, 122 trang).
+Nguồn: the owner's ebook `Topology.pdf` (not in the repository) (ebook "Mastering Topology & Hard Surface Modeling", ThomasColin3D, 122 trang).
 File này là bản rút gọn bằng lời của dự án, kèm số trang để tra hình gốc; không chép lại nội dung sách. Ebook viết
 cho Blender và mô hình subdivision; mục 9 đổi thao tác sang node Houdini, mục 10 nói rule nào đã có trong mesh QA.
 
@@ -178,11 +178,8 @@ Giới hạn phải nhớ khi đọc số:
 - Tam giác hoá dùng Divide mặc định, giống `game_export.py` và `bake_asset.py`, để số đếm đúng với mesh xuất.
 - Rule 2.2 (topology cục bộ), 2.3, 2.4 và 7 vẫn không đo được bằng số.
 
-Lệnh (hython, từ `Assets/Houdini/`):
-
-    hython ../../AIAssistent/tools/topo_report.py . [preset ...]      # ghi AIAssistent/docs/topology_qa.json
-    hython ../../AIAssistent/tools/topo_report.py --hip <file.hip> --sop <đường dẫn SOP>
-    hython ../../AIAssistent/tools/topo_report.py --selftest          # 8 hình mẫu có đáp án
+Bộ kiểm `topo_report.py` đã bị xoá ngày 2026-12-14 cùng các script khác (lịch sử git còn giữ): từ đó các rule trên được
+kiểm bằng mắt trong Houdini và Maya.
 
 ## 11. Chỗ generator hiện tại chưa theo rule (2026-11-26)
 

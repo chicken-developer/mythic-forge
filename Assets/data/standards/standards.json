@@ -1,5 +1,5 @@
 {
- "_doc": "The one place for project-wide numbers of the building pipeline (standard: AIAssistent/design/QUY_CHUAN_PIPELINE_BUILDING.md, 0.1). Read by the HDAs, the kit scene and the Unreal scripts; nobody copies a number out of it.",
+ "_doc": "The one place for project-wide numbers of the building pipeline (standard: ThreeDreamGolems/Docs/Art/QUY_CHUAN_PIPELINE_BUILDING.md, 0.1). Read by the HDAs, the kit scene and the Unreal scripts; nobody copies a number out of it.",
  "standards_version": 4,
  "status": "proposed",
  "units": {
@@ -13,7 +13,7 @@
   "tiling_m_per_uv": 2.0,
   "grain_m_per_uv": 1.0,
   "texture_px": 2048,
-  "_doc": "tiling: plaster, stone, roof, fabric. grain: timber, frames, doors (1 m per UV unit along the member): the master hip's game meshes carry 2 m there, which AIAssistent/docs/maya_stage.md lists as a defect; this project follows the standard's number"
+  "_doc": "tiling: plaster, stone, roof, fabric. grain: timber, frames, doors (1 m per UV unit along the member): the master hip's game meshes carry 2 m there, which the Maya trial of 2026-12-01 listed as a defect; this project follows the standard's number"
  },
  "kit": {
   "grid_m": 0.05,

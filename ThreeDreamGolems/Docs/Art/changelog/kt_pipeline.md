@@ -1,8 +1,8 @@
 # Changelog of the kt building pipeline (HDAs, kit, standards)
 
 One line per change: date, what (type, node, parm, file), old -> new where it applies, why. Since 2026-12-14 the HDAs
-and hips are edited in place (`hb.py edit`, see `AIAssistent/docs/kt_pipeline.md`): every such edit adds its own lines
-here and in `AIAssistent/docs/changelog/<asset>.md`, with the backup and the snapshots it wrote.
+and hips are edited in place (`hb.py edit`, see `ThreeDreamGolems/Docs/Art/kt_pipeline.md`): every such edit adds its own lines
+here and in `ThreeDreamGolems/Docs/Art/changelog/<asset>.md`, with the backup and the snapshots it wrote.
 
 ## Before the move into Assets/ (TestNewPipelineP2, 2026-12-06)
 
