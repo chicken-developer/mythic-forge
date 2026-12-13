@@ -11,19 +11,19 @@ repository's folders and fixed after the owner's review of 2026-12-13. It replac
 | Layer of the standard | Here |
 | --- | --- |
 | L0 standards | `Assets/data/standards/standards.json` (units, UV, kit and body numbers, openings, trims, towers, balcony, roof frame, Unreal paths), `Assets/data/standards/palettes.json` (base palette `town`, one palette per building) |
-| L0 kit | `Assets/data/kit/kit_manifest.json` (manifest 3: 20 kits, 28 meshes, all "wip"), `Assets/data/kit/kit_sculpt.json`. Scene `Assets/kit/source/med_town/med_town_blockout.hip` -> Maya cleanup -> sculpt of the stone (Blender for now) -> Maya finish -> `Assets/kit/export/<kit_id>/SM_KT_*.fbx`, with `preview_<v>.bgeo.sc` and `proxy_<v>.bgeo.sc` for Houdini. Paths in the manifest are relative to `Assets/` |
+| L0 kit | `Assets/data/kit/kit_manifest.json` (manifest 3: 20 kits, 28 meshes, all "wip"), `Assets/data/kit/kit_sculpt.json`. Scene `Assets/kit/source/med_town/med_town_blockout.hip` -> Maya (`source/<kit_id>/<kit_id>_0v.ma`: weld, bevel, UV) -> sculpt of the stone (`.blend`, Blender until ZBrush works) -> Maya -> `Assets/kit/export/<kit_id>/SM_KT_*.fbx`, with `preview_<v>.bgeo.sc` and `proxy_<v>.bgeo.sc` for Houdini. Paths in the manifest are relative to `Assets/` |
 | L1 components | `Assets/Houdini/otls/`: `kt_wall_storeys.hda/`, `kt_slabs.hda/`, `kt_members.hda/`, `kt_tower_cap.hda/`, `kt_roof.hda/` (1.1), `kt_roof_tiles.hda/` (1.1), `kt_ridge.hda/` (1.1), `kt_kit_place.hda/` (1.2) |
 | L2 archetype | `Assets/Houdini/otls/kt_med_house.hda/` (`kt::med_house::1.3`) |
 | L3 presets | `Assets/data/presets/med_*.json` (14) |
-| L5 Unreal | `TDGAssets` (TDKProps, UE 5.8), content under `/Game/KinhThanh`, driven by `TDGAssets/Tools/KT/run_unreal.py` |
-| tools | `AIAssistent/tools/kt/` (the kit chain in Maya and Blender; `ktpaths.py` knows the folders, `env.json` the programs), `TDGAssets/Tools/KT/` (Unreal), `TDGAssets/Tools/Kingdom/` (the city map) |
-| results | `TDGAssets/RenderTests/KinhThanh/*.png` and `unreal_report.json`; the Blueprints `/Game/KinhThanh/Buildings/BP_KT_<id>` and `TDGAssets/SourceAssets/KinhThanh/buildings.json`; the last Houdini QA of 2026-12-14 in `Assets/Houdini/tests/` (`qa_<building_id>.json`, `kit_topology.json`, `captures/`, `kit_gallery.hip`); `Assets/kit/export/kit_*.json` |
+| L5 Unreal | `TDGAssets` (TDKProps, UE 5.8), content under `/Game/KinhThanh`: `Kit/` (kit meshes), `Materials/` (`M_Building_Master`, `MI_KT_<mat_id>_<palette>`), `HDA/kt_med_house` (Houdini Engine asset, imported from `SourceAssets/KinhThanh/hda/kt_med_house.hda`), `Baked/Samples/<id>/`, `Buildings/BP_KT_<id>`, map `Maps/L_MedTown_Samples` |
+| tools | none: every step is done by hand in its program since 2026-12-14 (the scripts that did the kit chain, the Unreal bake and the city map are in git history) |
+| results | the last scripted runs of 2026-12-14: `TDGAssets/RenderTests/KinhThanh/*.png` and `unreal_report.json`; the last Houdini QA of 2026-12-14 in `Assets/Houdini/tests/` (`qa_<building_id>.json`, `kit_topology.json`, `captures/`, `kit_gallery.hip`); `Assets/kit/export/kit_*.json` |
 | history | `AIAssistent/docs/changelog/kt_pipeline.md` (every change), `AIAssistent/docs/changelog/<asset>.md` (one line per change of an HDA); the ops files and snapshots of the edits of 2026-12-14 are in git history (commit "feat(kt)") |
 
 ## How the HDAs and hips are changed
 
-Only in the Houdini GUI (the owner's decision of 2026-12-14; the Python tools that edited, checked or exported Houdini
-files were removed). The HDA folders and the hips are the source; nothing regenerates them. Open the file in Houdini,
+By hand in the Houdini GUI: the owner, or the assistant through the desktop with the owner's go (the owner's decision of
+2026-12-14; every script that edited, checked, exported or imported assets was removed). The HDA folders and the hips are the source; nothing regenerates them. Open the file in Houdini,
 read the network and the README sticky, change it in place (a parameter, one wrangle, a node in its box), save ("Save
 Node Type"; a new version from Type Properties when the interface changes), add a line to
 `AIAssistent/docs/changelog/<asset>.md`, check in the viewport (`Assets/Houdini/tests/kit_gallery.hip` shows every kit),
@@ -101,25 +101,37 @@ and header reach no further than the posts; its second variant (shutters) only w
 variants only. No kit may reach a canopy's ledger. The window kits are larger since manifest 3 (S 0.95 x 1.20,
 M 1.10 x 1.45, L 1.25 x 1.80, frames 0.10 m) and their shutters stand on the wall face.
 
-## Run
+## By hand, step by step
 
-Programs are named in `AIAssistent/tools/kt/env.json`. Maya, Blender and Unreal jobs run one after the other, and not
-while a Houdini session exports the same files.
+**A kit module** (window, door, chimney, tile ...):
+1. Houdini: the kit scene `Assets/kit/source/med_town/med_town_blockout.hip`, object `/obj/<kit_id>`: change the boxes and
+   wrangles, press its `export_blockout_v0N` and `export_proxy_v0N` ROPs (blockout FBX in cm for Maya, proxy box for
+   Houdini). Change `width` / `height` / `sill_m` / `variant_reach_m` in `Assets/data/kit/kit_manifest.json` if the size
+   changed (the plan fits kits by these numbers).
+2. Maya: `Assets/kit/source/<kit_id>/<kit_id>_0v.ma`: import the new blockout, weld, bevel (`standards.kit.bevel_m`),
+   soften edges up to `soft_angle_deg`, unwrap at 2 m per UV unit (1 m on timber), one material per `mat_id`.
+3. Stone only: sculpt in Blender (`<kit_id>_0v.blend`) or ZBrush when it works; bring the high mesh back to Maya and
+   reduce it.
+4. Maya: export `Assets/kit/export/<kit_id>/SM_KT_<Name>_0v.fbx` (cm, Y up, triangles, normals).
+5. Houdini: a File SOP on that FBX -> ROP Geometry Output `Assets/kit/export/<kit_id>/preview_0v.bgeo.sc` (the archetype
+   shows previews with Preview Detail = Kit meshes). `Assets/Houdini/tests/kit_gallery.hip` shows every kit.
+6. Unreal: reimport `/Game/KinhThanh/Kit/.../SM_KT_<Name>_0v` from the new FBX (keep its material slots).
 
-    # kit: in Houdini, the kit scene Assets/kit/source/med_town/med_town_blockout.hip -> press the export ROPs of the
-    # changed kits (blockout for Maya, proxy for Houdini)
-    mayapy AIAssistent/tools/kt/maya/kit_cleanup.py [kit_id ...]        # Maya welds, bevels, shades, unwraps
-    blender -b --factory-startup --python AIAssistent/tools/kt/blender/kit_sculpt.py -- [kit_id ...]   # stone only
-    mayapy AIAssistent/tools/kt/maya/kit_finish.py [kit_id ...]         # the FBX for Unreal
-    mayapy AIAssistent/tools/kt/maya/validate_kit.py [kit_id ...]
-    # kit previews for Houdini (preview_<v>.bgeo.sc): in Houdini, File SOP on the FBX -> ROP Geometry Output
-    python TDGAssets/Tools/KT/run_unreal.py                             # TDGAssets: materials, kit import, cook + bake,
-                                                                        # Blueprints BP_KT_<id>, renders
-    python TDGAssets/Tools/KT/run_unreal.py --blueprints-only           # the Blueprints again from the baked samples
-    UnrealEditor.exe TDGAssets/TDKProps.uproject -ExecutePythonScript=TDGAssets/Tools/Kingdom/build_kingdom_map.py
+**A building**: change its preset `Assets/data/presets/<id>.json` (values only) or the archetype in Houdini (see above).
+Then in Unreal:
+1. Houdini: save each changed HDA as one file into `TDGAssets/SourceAssets/KinhThanh/hda/` (Type Properties -> Save to
+   a library file, or `hotl -l <folder>.hda <file>.hda`).
+2. Unreal: reimport `/Game/KinhThanh/HDA/kt_med_house`; drag it into `/Game/KinhThanh/Maps/L_MedTown_Samples`; set
+   `preset_file` to the preset, Export Mode 1, Allow Unapproved Kits on; Recook.
+3. Bake to actors into `/Game/KinhThanh/Baked/Samples/<id>/` (or straight to a Blueprint). The kit components come with
+   the base palette `town`: give them the building's `MI_KT_<mat_id>_<palette>`.
+4. The Blueprint `/Game/KinhThanh/Buildings/BP_KT_<id>`: replace its components with the new bake (body as a static mesh
+   component, each kit as an instanced static mesh component, the building's materials). The 195 buildings of the Kingdom
+   map are instances of these Blueprints and follow.
 
-`python` is `E:/SideFX/Houdini 22.0.368/python313/python.exe` on this machine. The Unreal runs need TDGAssets closed
-in the editor.
+**Checks** (no QA script any more): the archetype's `OUT_QA` node (Geometry Spreadsheet, detail attributes: open and
+non-manifold edges, faces without UV, kits that do not fit, duplicate eids must be 0) and its node errors in Houdini; the
+instance count of the bake in Unreal against Houdini's; a look from every side.
 
 ## Measured (2026-12-14, kt::med_house 1.3, kit manifest 3, standards 4)
 

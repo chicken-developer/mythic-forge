@@ -28,7 +28,7 @@ a preset file chosen in a tab of the generator.
 | game FBX (git-ignored, regenerated) | `TDGAssets/SourceAssets/Fortification/<piece>/SM_<piece>.fbx` + `game.json` |
 | tools | none for Houdini since 2026-12-14: the hip is edited, checked (`OUT_QA`) and exported in the Houdini GUI; the Python tools of 2026-11-29 / 30 (`fort_hip.py`, `hbuild/fort.py`, captures) are in git history |
 | materials (Substance Designer) | `Assets/SubstanceDesigner/castle_{stone,paving,trim}.sbs` / `.sbsar` -> textures `TDGAssets/SourceAssets/Fortification/Materials/castle_*/` |
-| Unreal review | `TDGAssets/Tools/Fortification/run_fort_batch.py`, `fort_layout.json`, `fort_materials.json` -> `/Game/Fortification`, map `/Game/Fortification/Maps/L_Fortification_Review`, captures `TDGAssets/RenderTests/Fortification/<piece>/` |
+| Unreal review | imported by hand since 2026-12-14 (the import tool `run_fort_batch.py` / `import_game.py` and its `fort_layout.json`, `fort_materials.json` are in git history) -> `/Game/Fortification`, map `/Game/Fortification/Maps/L_Fortification_Review`, captures `TDGAssets/RenderTests/Fortification/<piece>/` |
 | QA numbers | `AIAssistent/docs/fortification_qa.json` |
 | picture of the network | `AIAssistent/docs/fortification_generator_network.png` (screenshot of the real network editor) |
 
@@ -207,8 +207,9 @@ reads as the chunky stone of the sheet.
 
 ## Unreal review (TDKProps, 2026-11-30)
 
-Export the pieces in Houdini first, then `python TDGAssets/Tools/Fortification/run_fort_batch.py [--pieces a,b]`: for
-each piece of `fort_layout.json` the editor with `Tools/Fortification/import_game.py` (it reads the request keys: `source`, `out`, `materials`, `folder`, `ground_m`, `shots`,
+By hand since 2026-12-14: export the piece in Houdini, import its FBX into `/Game/Fortification/<piece>/` in Unreal and
+give its slots the existing `MI_<piece>_<mat_id>` instances. What the import tool of 2026-11-30 did (removed, in git
+history; it read the request keys: `source`, `out`, `materials`, `folder`, `ground_m`, `shots`,
 `render`). Result: `/Game/Fortification/<piece>/SM_<piece>` with one instance
 `MI_<piece>_<mat_id>` per slot of `/Game/Fortification/_Shared/M_HB_Tile` (the tiling material of the buildings,
 a copy of its own), the piece on its spot of `/Game/Fortification/Maps/L_Fortification_Review`, five captures

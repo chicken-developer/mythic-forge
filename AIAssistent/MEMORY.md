@@ -1,6 +1,19 @@
 # Project memory
 
-Updated: 2026-12-14 (Asia/Saigon).
+Updated: 2026-12-14 evening (Asia/Saigon).
+
+## By hand, the assistant helps through the desktop (2026-12-14, evening)
+
+Owner: "tôi muốn làm manual nhiều hơn và AI hỗ trợ qua MCP điều khiển desktop là đủ. Hãy cleanup các file AI hoặc script
+có thể làm ảnh hưởng đến pipeline mới này". Chose "Xoá hết script ghi asset": removed the kit chain (Maya, Blender,
+`tools/kt`), `TDGAssets/Tools/KT` (bake, Blueprints), the Kingdom map builder, the fortification import, the DreamDemo
+build steps and `bp_generator`, and `SourceAssets/KinhThanh/buildings.json`. Kept: DreamDemo's read-only captures
+(`capture_all.py`, `tools/`, `ue/pie_tour.py`, `ue/autorun/`) and `repo_tools/sync_design_docs.py`.
+- The manual steps for a kit and a building are in `docs/kt_pipeline.md` ("By hand, step by step").
+- Known left-over of the Kingdom rebuild: the five `KD_*` lights lost the DreamDemo tags `DreamState` / `State_Day`;
+  re-tag them by hand.
+- The owner asked to remove the whole `AIAssistent/` folder but to review the list first: pending, nothing of the folder
+  removed except the scripts.
 
 ## Cleanup: Houdini only in the GUI, old pipeline gone, merged into master (2026-12-14)
 

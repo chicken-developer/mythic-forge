@@ -48,24 +48,27 @@ Stencil theo bảng của tài liệu: nhân vật 1, Xenon 2, điểm yếu và
 |---|---|
 | `Content/DreamDemo/` | Asset: `MPC_Dream`, `Materials/`, `Textures/`, `Meshes/`, `Blueprints/` |
 | (đã xoá 2026-12-14) | Script bake texture và mesh bằng hython: chủ dự án bỏ các tool Python cho file Houdini; kết quả bake vẫn ở `SourceAssets/DreamDemo/`, script ở lịch sử git |
-| `Tools/DreamDemo/ue/` | Script Unreal Python dựng asset và đặt actor lên map; `layout.json` là vị trí sân |
-| `Tools/DreamDemo/bp_generator/` | Công cụ một lần đã sinh hai Blueprint (xem README trong đó) |
+| `Tools/DreamDemo/ue/` | Chỉ còn `pie_tour.py` và `autorun/` cho việc chụp ảnh. Các script dựng asset và đặt actor (bước 3 tới 8), `layout.json` và công cụ sinh Blueprint `bp_generator/` đã xoá ngày 2026-12-14 (lịch sử git giữ lại) |
 | `SourceAssets/DreamDemo/` | Kết quả bake (PNG, EXR, HDR, FBX) |
 | `RenderTests/DreamDemo/` | Ảnh chụp, ảnh so sánh, kết quả kiểm tra; `forest_prototype/` là báo cáo của bản thử đầu tiên trên map rừng |
 
 Mọi actor của demo nằm trong folder Outliner `DreamDemo` và có tag `DreamDemo`. Ngoài ra demo chỉ gắn tag lên năm actor ánh sáng `KD_*`.
 
-## Dựng lại
+## Chỉnh sửa và chụp ảnh
+
+Từ 2026-12-14 demo được chỉnh bằng tay trong Unreal (chủ dự án làm, AI hỗ trợ qua điều khiển desktop). Các script dựng lại
+demo đã bị xoá vì chúng xoá và tạo lại actor, làm mất phần chỉnh tay.
 
 ```
-bash TDGAssets/Tools/DreamDemo/build_all.sh
-"E:\SideFX\Houdini 22.0.368\bin\hython.exe" TDGAssets/Tools/DreamDemo/capture_all.py
+"E:\SideFX\Houdini 22.0.368in\hython.exe" TDGAssets/Tools/DreamDemo/capture_all.py
 ```
 
-- `build_all.sh` chạy các bước 3, 4, 5, 6, 8 và kiểm tra cấp level (bước 7) trong commandlet. Chạy lại được nhiều lần: mỗi bước xoá actor của chính nó rồi tạo lại. **Chỉnh sửa tay trên các actor đó sẽ mất**; chỉnh sửa trong asset (MPC, material instance, Blueprint) được giữ, trừ các material mà script dựng lại graph.
-- `capture_all.py` mở editor, chạy PIE, gọi các event của `BP_DreamWorldState` và chụp ảnh vào `RenderTests/DreamDemo/captures/`. Đóng editor của `TDGAssets` trước khi chạy.
-- **Sau khi chạy `Tools/Kingdom/build_kingdom_map.py` phải chạy lại `build_all.sh`:** công cụ đó tạo lại các actor `KD_*` (mất tag Day) nhưng không đụng tới folder `DreamDemo`.
-- Xoá `Tools/DreamDemo/ue/layout.json` để script chọn lại vị trí sân; sửa tay file đó để dời sân.
+- `capture_all.py` chỉ đọc: mở editor, chạy PIE, gọi các event của `BP_DreamWorldState` và chụp ảnh vào
+  `RenderTests/DreamDemo/captures/`, ghép ảnh so sánh. Đóng editor của `TDGAssets` trước khi chạy.
+- **Việc cần làm tay sau ngày 2026-12-14:** bản đồ Kingdom được dựng lại bằng script trong ngày đó (195 nhà mới), việc này
+  tạo lại năm actor ánh sáng `KD_*` (mặt trời, sky light, sky atmosphere, sương, mây) mà không có tag của demo. Gắn lại
+  tag `DreamState` và `State_Day` cho năm actor đó trong Details, rồi lưu map; nếu không, trạng thái Night và Dream sẽ
+  không tắt chúng.
 
 ## Giới hạn hiện tại
 

@@ -6,7 +6,7 @@ Cập nhật 2026-12-14 (bảng chia mốc được duyệt ngày 2026-12-04). �
 
 **Trạng thái ngày 2026-12-14.** Phần nhà và bản đồ thành phố được kiểm bằng lượt chạy thật trong ngày: Houdini 14/14 nhà đạt QA của bản 1.3; Unreal bake 14/14 nhà vào `TDGAssets`; bản đồ `L_Kingdom_Main` dựng lại với 195 nhà mới. Phần còn lại đọc từ repo, không chạy lại. Chi tiết pipeline nhà: `AIAssistent/docs/kt_pipeline.md`.
 
-**Cách làm việc với file nguồn (từ 2026-12-14).** File Houdini (HDA, hip) chỉ được sửa trên giao diện Houdini, bằng tay hoặc do AI điều khiển giao diện. Không còn script Python nào dựng, sửa, kiểm tra hay export file Houdini. Mỗi thay đổi ghi một dòng vào `AIAssistent/docs/changelog/<asset>.md`. Các script còn lại chỉ làm chuỗi kit trong Maya / Blender và phần nhập vào Unreal (danh sách ở `AGENTS.md`).
+**Cách làm việc (từ 2026-12-14).** Art làm tay trong Houdini, Maya, Blender, ZBrush, Substance và Unreal; AI hỗ trợ bằng cách điều khiển desktop (nhìn màn hình, bấm, gõ) khi chủ dự án cho phép từng phần mềm. Không còn script nào dựng, sửa, kiểm tra, export hay import asset: chúng đã bị xoá vì có thể ghi đè phần làm tay. Mỗi thay đổi ghi một dòng vào `AIAssistent/docs/changelog/<asset>.md`. Các bước làm tay của nhà và kit: `AIAssistent/docs/kt_pipeline.md`.
 
 **Luồng art không chờ code của game.** Asset được làm trong `Assets/`, xuất và duyệt trong project `TDGAssets` (`TDKProps.uproject`) bằng map duyệt của nó. Không mốc nào dưới đây cần build game `ThreeDreamGolems`. Kích thước, tên socket và thời lượng animation mà asset phải theo nằm trong hợp đồng ghép ở [MILESTONES.md](MILESTONES.md).
 
@@ -32,7 +32,7 @@ Việc duyệt ngày 2026-12-04 là duyệt cách chia mốc. Ba điểm sau ch�
 1. **Âm thanh** có thuộc luồng art hay không. Nó đang được ghi ở ART_M0 và ART_M3 kèm ghi chú chờ quyết định.
 2. **Cung điện** chưa có thiết kế từ khi bỏ nhà gothic ngày 2026-11-28; việc này thuộc ART_M4.
 3. **Thời điểm làm Xenon và kẻ canh giữ** (ART_M2): làm ngay, hay chờ playtest DEV_M0 chốt luật trộn màu.
-4. **Kiểm tra tự động cho asset**: từ 2026-12-14 các script QA của Houdini đã bỏ theo yêu cầu "chỉ sửa trên giao diện". Các điều kiện "Đạt" dựa vào kiểm tra bằng mắt và báo cáo nhập Unreal, cho tới khi có công cụ khác (ví dụ một Houdini MCP).
+4. **Kiểm tra asset**: từ 2026-12-14 không còn script QA. Điều kiện "Đạt" dựa vào node `OUT_QA` của HDA (xem trong Houdini), kiểm tra bằng mắt và trong Unreal.
 
 ## ART_M0. Hướng art và pipeline
 
@@ -40,8 +40,8 @@ Việc duyệt ngày 2026-12-04 là duyệt cách chia mốc. Ba điểm sau ch�
 |---|---|---|
 | Hình ảnh hai thế giới (đời thực và giấc mơ "Bong bóng ký ức") | Art define H và tài liệu kỹ thuật; demo Day, Night, Dream trên `L_Kingdom_Main` (`/Game/DreamDemo`) | Kết quả sáu bài thử T1–T6 của art define: repo không ghi. Repo cũng không ghi việc chủ dự án đã duyệt hướng này hay chưa |
 | Pipeline nhà | Pipeline kt theo quy chuẩn `QUY_CHUAN_PIPELINE_BUILDING.md`: archetype HDA `kt::med_house::1.3` và 8 component trong `Assets/Houdini/otls/`, 14 preset trong `Assets/data/presets/`, mái có khung (rui, ván lót, li tô, xà gồ), kit 20 loại (cửa, cửa sổ, ống khói, ngói, bờ nóc...) đặt dạng instance. Houdini Engine bake vào `/Game/KinhThanh`, mỗi nhà một Blueprint `BP_KT_<id>`. Master hip cũ và `/Game/HBuildGame` đã xoá ngày 2026-12-14 | Vật liệu có texture (nhà đang dùng màu phẳng theo bảng màu từng nhà); ngói nửa viên ở mép đầu hồi; kiểm tra tự động (QA của Houdini đã bỏ cùng các script, nay kiểm bằng mắt trong Houdini và Unreal) |
-| Pipeline kit (module dùng chung) | Scene kit Houdini (`Assets/kit/source/med_town/med_town_blockout.hip`) -> Maya làm sạch, bevel, UV -> Blender sculpt đá (thay ZBrush, chưa chạy được license) -> Maya xuất FBX -> Unreal | Kit còn ở trạng thái "wip", chưa có kit nào được duyệt; ZBrush chưa dùng được |
-| Pipeline tường thành | `fortification_master.hip`, 12 mảnh; QA đạt 12 trên 12 (2026-11-30); đã nhập vào `/Game/Fortification`. Export FBX làm trong Houdini, nhập bằng `TDGAssets/Tools/Fortification/run_fort_batch.py` | Collision, cầu thang, vòng thành đặt lên địa hình và vào bản đồ Kingdom (trên bản đồ tường vẫn là khối cơ bản); chưa chuyển sang HDA theo quy chuẩn |
+| Pipeline kit (module dùng chung) | Scene kit Houdini (`Assets/kit/source/med_town/med_town_blockout.hip`) -> Maya làm sạch, bevel, UV -> Blender sculpt đá (thay ZBrush, chưa chạy được license) -> Maya xuất FBX -> Unreal. Đến 2026-12-14 chuỗi này chạy bằng script; từ đó làm tay | Kit còn ở trạng thái "wip", chưa có kit nào được duyệt; ZBrush chưa dùng được |
+| Pipeline tường thành | `fortification_master.hip`, 12 mảnh; QA đạt 12 trên 12 (2026-11-30); đã nhập vào `/Game/Fortification`. Export FBX trong Houdini, nhập vào Unreal bằng tay | Collision, cầu thang, vòng thành đặt lên địa hình và vào bản đồ Kingdom (trên bản đồ tường vẫn là khối cơ bản); chưa chuyển sang HDA theo quy chuẩn |
 | Vật liệu tiling | 3 bộ Substance của tường thành: `castle_stone`, `castle_paving`, `castle_trim` (`Assets/SubstanceDesigner`). Bốn bộ của nhà cũ (`stone_wall`, `plaster`, `roof_shingles`, `wood`) đã xoá cùng pipeline cũ | Vật liệu cho nhà kt (gỗ, vữa, ngói, đá); slot gỗ và mái của tường thành đang là màu phẳng |
 | Pipeline nhân vật: model, rig, quy cách xương, socket khoảng trống | Chỉ có Mannequin của engine | Toàn bộ |
 | Pipeline animation | Animation của Mannequin đang dùng trong game | Toàn bộ |
@@ -64,7 +64,7 @@ Khu để học luật: gần Cổng Bắc, nhiều sạp hàng và vật cản 
 | Bố cục khu theo kích thước sân của hợp đồng ghép: 5 sân đấu, chỗ kẻ canh giữ, điểm thức dậy, cổng mơ, sảnh mơ, điểm nghỉ | `L_Kingdom_Main`: địa hình có texture, 195 nhà mới, tường, tháp, cổng và cung điện còn là khối cơ bản | Bố cục riêng của khu chợ với các khoảng trống đúng kích thước |
 | Mặt đất và địa hình | Vật liệu `castle_paving` | Địa hình và mặt đường của khu |
 | Sạp hàng, vật cản, đồ trang trí | Không có | Toàn bộ |
-| Bản đời thực (ban ngày) và bản giấc mơ dùng chung hình khối | Demo ba trạng thái trên quảng trường của `L_Kingdom_Main` | Áp cho khu chợ |
+| Bản đời thực (ban ngày) và bản giấc mơ dùng chung hình khối | Demo ba trạng thái trên quảng trường của `L_Kingdom_Main` | Áp cho khu chợ. Năm đèn `KD_*` của bản đồ mất tag `DreamState` / `State_Day` khi bản đồ được dựng lại ngày 2026-12-14: gắn lại bằng tay (xem `TDGAssets/Tools/DreamDemo/README.md`) |
 | Bốn mức màu của khu (trạng thái khu) | Nhà mới mang màu theo bảng màu từng nhà (`Assets/data/standards/palettes.json`, material instance trong `/Game/KinhThanh`) | Thử khu ở 4 mức bão hoà |
 
 **Đạt khi:** có một map duyệt của khu chợ trong `TDGAssets`, đi lại được bằng Mannequin, xem được ở cả bản đời thực và bản giấc mơ; nhà và tường qua bước kiểm tra của chúng; chi phí thêm của giấc mơ nằm trong ngân sách của `TECH_DREAM_VISUALS.md` mục 9; chủ dự án duyệt.

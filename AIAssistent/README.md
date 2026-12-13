@@ -8,15 +8,14 @@ Unreal project is `../TDGAssets`.
 | [MEMORY.md](MEMORY.md) | project memory: current layout, entry points, state of each workstream. Read first. |
 | `design/` | the owner's design exports (`Dev.md`, `Overview.md`: they win over `ThreeDreamGolems/Docs`), art / tech briefs, and `QUY_CHUAN_PIPELINE_BUILDING.md`, the building pipeline standard |
 | `docs/` | [kt_pipeline.md](docs/kt_pipeline.md) (the buildings), [fortification_generator.md](docs/fortification_generator.md), [topology_rules.md](docs/topology_rules.md) (rules for every mesh, from `Topology.pdf`), `changelog/` (one line per change of an HDA, a hip or the kit) |
-| `tools/kt/` | the kit chain outside Houdini: `maya/` (mayapy: cleanup, finish, validation), `blender/` (stone sculpt, previews of a sculpt), `ktpaths.py` (the folders), `env.json` (the programs) |
 | `repo_tools/` | `sync_design_docs.py` (the owner's design exports into `ThreeDreamGolems/Docs`) |
 | `skills/dist/` | `houdini-procedural-builder.skill`, `houdini-gameready-building.skill`: the two Houdini skills as packages |
 
-## How Houdini files are changed
+## How the art is made
 
-Only in the Houdini GUI (since 2026-12-14; the owner removed the Python tools that built, edited, checked or exported
-Houdini files). Open the file, read the network, change it in place, save, add a line to `docs/changelog/<asset>.md`,
-check by eye, then in Unreal. The rules are in `../AGENTS.md` (Asset pipeline).
+By hand, in Houdini, Maya, Blender, ZBrush, Substance and Unreal (the owner's decision of 2026-12-14); the assistant helps
+through the desktop-control MCP with the owner's go for each program. Every script that built, edited, checked,
+exported or imported assets was removed (git history keeps them). One line per change in `docs/changelog/<asset>.md`.
+The rules are in `../AGENTS.md` (Asset pipeline).
 
-The older sections of MEMORY.md name tools and folders that no longer exist (`tools/hbuild`, `master_hip.py`,
-`diagnostics/`, the master hip): git history keeps them.
+The older sections of MEMORY.md name tools and folders that no longer exist: git history keeps them.
