@@ -8,15 +8,13 @@ Unreal X = north, Y = east, origin = central fountain.
 
 ## Run
 
-`run_kingdom_blockout.bat` does both steps (set `HYTHON` / `UE_EDITOR` first if the defaults are wrong):
+The buildings are the Blueprints of the kt pipeline (`/Game/KinhThanh/Buildings/BP_KT_<building_id>`, listed with their
+bounds in `SourceAssets/KinhThanh/buildings.json`): make them first with `python TDGAssets/Tools/KT/run_unreal.py`
+(or `--blueprints-only`). Then, with TDGAssets closed:
 
-1. `hython export_hip_buildings.py <repo>/Assets/Houdini --assets <building,...>` opens the master hip
-   `Assets/Houdini/hip/building_master.hip` (never saves it), chooses each building (a file of
-   `Assets/Houdini/presets`; since 2026-11-28 there is no hip per building and no gothic preset) and writes
-   `SourceAssets/KingdomBlockout/<asset>/SM_<asset>_BLK.fbx` + `blockout.json` (LOW output, no textures).
-2. `UnrealEditor.exe TDKProps.uproject -ExecutePythonScript=build_kingdom_map.py` imports the terrain and the
-   buildings, places everything, saves the level, writes `RenderTests/Kingdom/report.json` and six captures.
+    UnrealEditor.exe TDGAssets/TDKProps.uproject -ExecutePythonScript=TDGAssets/Tools/Kingdom/build_kingdom_map.py
 
+It imports the terrain, places everything, saves the level, writes `RenderTests/Kingdom/report.json` and six captures.
 A second run keeps unchanged imports and replaces only the actors in the Outliner folder `Kingdom`.
 
 ## What is in the level
@@ -24,7 +22,7 @@ A second run keeps unchanged imports and replaces only the actors in the Outline
 | Part | How it is made |
 | --- | --- |
 | Terrain (tiers, roads, district plots, cliffs, sea bed) | one mesh, `SourceAssets/Kingdom/SM_KD_Terrain.glb`, 1 m grid, flat colours per surface type |
-| Buildings | the 14 medieval hbuild buildings from the master hip `Assets/Houdini/hip/building_master.hip`, flat base colour per material slot (preset `col_*`) |
+| Buildings | the 14 medieval buildings of the kt pipeline as Blueprints (body + instanced kits, the building's palette), facade to the street |
 | Walls, towers, gates, fountain, lighthouse, piers, trees, sea | scaled `/Engine/BasicShapes` actors, one actor per block (listed in `kingdom_layout.json` -> `props`) |
 
 Districts (numbers of `Map.jpg`): 7 8 13 14 15 18 19 commercial (+4 m), 9 11 12 17 21 residential (0 m),
@@ -33,13 +31,12 @@ Hidden `KD_Label_*` text actors mark the plots.
 
 ## Files
 
-- `kingdom_config.json`: map path, seed, `quit`, `captures`, `front_axis` (`auto`, `+Y`, `-Y`), `front_flip`
-  (`{"med_tavern": true}` turns one building type by 180 degrees), `skip_meshes`.
+- `kingdom_config.json`: map path, seed, `quit`, `captures`, `front_axis` (`+Y`: the Blueprints' facade), `front_flip`
+  (`{"med_tavern": true}` turns one building type by 180 degrees), `skip_meshes`, the environment packs.
 - `kingdom_place.py`: building placement (pure Python): which buildings go to which zone, palace layout.
 - `SourceAssets/Kingdom/kingdom_layout.json`: plots, gates, towers, props. `manifest.json`: meshes and palette.
-- `generator/`: `seg.py` -> `gen.py` -> `export_glb.py` rebuild the terrain and the layout from `Map.jpg`
-  (plain Python with numpy, scipy, opencv; run the three in one scratch folder). The hand-digitised wall, tower
-  and gate positions and the district seeds are at the top of `seg.py`.
+  The terrain `SM_KD_Terrain.glb` and the layout were made from `Map.jpg` by a generator removed on 2026-12-14 (git
+  history keeps it); they are the source now.
 
 ## Limits
 

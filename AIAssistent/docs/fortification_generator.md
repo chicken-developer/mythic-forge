@@ -26,9 +26,9 @@ a preset file chosen in a tab of the generator.
 | the pieces (12 presets) | `Assets/Houdini/presets/fortification/<piece>.json` (a sub-folder: the building tools list `presets/*.json` only) |
 | viewport captures | `Assets/Houdini/renders/fortification/<piece>/{persp,inside,front,side}.png` |
 | game FBX (git-ignored, regenerated) | `TDGAssets/SourceAssets/Fortification/<piece>/SM_<piece>.fbx` + `game.json` |
-| tools | `AIAssistent/tools/fort_hip.py` (list / qa / export), `tools/hbuild/fort.py` (opens the hip read-only), `tools/hgui/fort_capture.py` + `diagnostics/run_fort_capture.py` (GUI captures) |
-| materials (Substance Designer) | graphs `AIAssistent/tools/substance/materials/castle_{stone,paving,trim}.json` -> `Assets/SubstanceDesigner/castle_*.sbs` / `.sbsar` -> textures `TDGAssets/SourceAssets/HBuildGame/Materials/castle_*/` |
-| Unreal review | `TDGAssets/Tools/HBuild/run_fort_batch.py`, `fort_layout.json`, `fort_materials.json` -> `/Game/Fortification`, map `/Game/Fortification/Maps/L_Fortification_Review`, captures `TDGAssets/RenderTests/Fortification/<piece>/` |
+| tools | none for Houdini since 2026-12-14: the hip is edited, checked (`OUT_QA`) and exported in the Houdini GUI; the Python tools of 2026-11-29 / 30 (`fort_hip.py`, `hbuild/fort.py`, captures) are in git history |
+| materials (Substance Designer) | `Assets/SubstanceDesigner/castle_{stone,paving,trim}.sbs` / `.sbsar` -> textures `TDGAssets/SourceAssets/Fortification/Materials/castle_*/` |
+| Unreal review | `TDGAssets/Tools/Fortification/run_fort_batch.py`, `fort_layout.json`, `fort_materials.json` -> `/Game/Fortification`, map `/Game/Fortification/Maps/L_Fortification_Review`, captures `TDGAssets/RenderTests/Fortification/<piece>/` |
 | QA numbers | `AIAssistent/docs/fortification_qa.json` |
 | picture of the network | `AIAssistent/docs/fortification_generator_network.png` (screenshot of the real network editor) |
 
@@ -166,7 +166,7 @@ mitred wall would fold over itself there).
 
 ## Export
 
-`hython tools/fort_hip.py . export [piece ...]` or the buttons of the tab. One FBX per piece, centimetres,
+The buttons of the tab "Fortification" in Houdini (Export) write `TDGAssets/SourceAssets/Fortification/<piece>/`. One FBX per piece, centimetres,
 triangles (Divide, avoid small angles), authored vertex normals, one material slot `M_<mat_id>` per material id.
 UV0 in metres: 1 UV = `uv_tile` 2 m (stone, roof), `uv_tile_wood` 1 m along the member (timber, iron, door). A wall
 face: U along it, V = height. A flat top (wall walk, platform, top of a merlon): U along its longest edge, so the
@@ -176,14 +176,14 @@ ring, corbel; `paving` wall walk and platforms; `timber` posts, beams, finial; `
 `door`; `dark` the inside of a slit.
 Vertex colour as on the buildings: R = bevel strips, G = recess (slits, passages), B = ground dirt up to `dirt_h`,
 Alpha = random per solid. `game.json` next to the FBX: triangles per material, size, colours, sha256.
-`check_fbx.py` on the 12 files of 2026-11-30: no non-finite position / normal / UV, no bad index, no degenerate
-triangle, all triangles.
+Checked on the 12 files of 2026-11-30: no non-finite position / normal / UV, no bad index, no degenerate triangle, all
+triangles.
 
 ## Materials (Substance Designer, 2026-11-30)
 
 Asked by the owner: "Làm texture stylized trong Substance Designer". Three procedural graphs, built by Designer
-from their JSON description like the other materials (`tools/substance/materials/<m>.json` ->
-`hython tools/substance/render_material.py . <m> [--size 4096]`), no sculpt behind them:
+from a JSON description by a tool of that day (since removed; the graphs `Assets/SubstanceDesigner/castle_*.sbs` are
+the source now, their rendered textures are in `TDGAssets/SourceAssets/Fortification/Materials/`), no sculpt behind them:
 
 | Material | Slot | Tile | What |
 |---|---|---|---|
@@ -198,8 +198,8 @@ chipped edges, a soft blur so the planes stay clean. Normal, AO and curvature co
 colour is the usual TINT MAP round mid grey (light and dark blocks, warm blocks, a light gradient across each
 block, cool shadow in the joints, light edges), so the colour of a piece is its `col_*` parameter. Roughness
 0.88, 0.66 on the edges.
-The other slots reuse what the buildings have: `wood` (timber, door), `roof_shingles` (roof); `metal` and `dark`
-are flat colours.
+The other slots used the materials of the old buildings (`wood`, `roof_shingles`), removed on 2026-12-14 with them:
+they are flat colours until the fortification gets its own; `metal` and `dark` are flat colours.
 Three things found while building them: the Kuwahara "paint" filter of the other materials leaves black cracks
 along the blocks here (no filter is used); an enum of a library graph cannot be set through `SDValueEnum` (see
 `game_pipeline.md`); with blocks of 0.5 m (the first try, tile 4 m) a 17 m tower read as brickwork, with 0.8 m it
@@ -207,10 +207,9 @@ reads as the chunky stone of the sheet.
 
 ## Unreal review (TDKProps, 2026-11-30)
 
-`python TDGAssets/Tools/HBuild/run_fort_batch.py [--pieces a,b] [--skip-export]`: for each piece of
-`fort_layout.json`, `fort_hip.py export`, then the editor with `Tools/HBuild/import_game.py` (the import of the
-buildings, which now reads optional request keys: `source`, `out`, `materials`, `folder`, `ground_m`, `shots`,
-`render`; without them it does what it did). Result: `/Game/Fortification/<piece>/SM_<piece>` with one instance
+Export the pieces in Houdini first, then `python TDGAssets/Tools/Fortification/run_fort_batch.py [--pieces a,b]`: for
+each piece of `fort_layout.json` the editor with `Tools/Fortification/import_game.py` (it reads the request keys: `source`, `out`, `materials`, `folder`, `ground_m`, `shots`,
+`render`). Result: `/Game/Fortification/<piece>/SM_<piece>` with one instance
 `MI_<piece>_<mat_id>` per slot of `/Game/Fortification/_Shared/M_HB_Tile` (the tiling material of the buildings,
 a copy of its own), the piece on its spot of `/Game/Fortification/Maps/L_Fortification_Review`, five captures
 (`persp_a/b/c`, `close_wall`, `close_roof`) plus the `shots` of the layout in
@@ -230,14 +229,12 @@ editor has TDKProps open.
 
 ## QA
 
-`hython tools/fort_hip.py . qa [piece ...]` cooks each piece, reads `OUT_QA` and the messages of every node, writes
-`docs/fortification_qa.json`, exit code 1 on an error. Blocking counters (all 0 on the 12 pieces, 2026-11-30):
+In Houdini: choose the piece, look at the detail attributes of `OUT_QA` (Geometry Spreadsheet) and the node errors.
+Blocking counters (all 0 on the 12 pieces, 2026-11-30):
 `qa_open`, `qa_nonmanifold` (edges with one / more than two faces), `qa_nonfinite`, `qa_inverted` (solids that look
 inwards), `qa_concave`, `qa_zero_uv` (faces over 1 cm2 whose UVs cover no area). Listed: `qa_tris`, `qa_pieces`.
 The whole set cooks in about 6 s.
-Captures: `python AIAssistent/diagnostics/run_fort_capture.py <piece> ...` (one Houdini window per piece, opened
-and closed; the automatic views) or a job file with own cameras, wireframe, parameter overrides and
-`"network": true` for a screenshot of the network editor.
+Captures: in the Houdini viewport (the capture tools of 2026-11-30 are in git history).
 
 ## Limits (2026-11-30)
 

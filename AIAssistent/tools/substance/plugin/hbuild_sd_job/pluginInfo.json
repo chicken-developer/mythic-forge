@@ -1,8 +1,0 @@
-{
-  "metadata_format_version": "1",
-  "name": "hbuild Substance job",
-  "version": "1.0.0",
-  "author": "mythic-forge hbuild",
-  "min_designer_version": "14.1.0",
-  "platform": "any"
-}

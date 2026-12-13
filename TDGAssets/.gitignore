@@ -86,3 +86,4 @@ Session.vim
 !/Tools/Fortification/**
 !/SourceAssets/KinhThanh/buildings.json
 !/SourceAssets/Kingdom/**
+/Tools/**/__pycache__/

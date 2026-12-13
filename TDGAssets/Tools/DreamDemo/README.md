@@ -47,7 +47,7 @@ Stencil theo bảng của tài liệu: nhân vật 1, Xenon 2, điểm yếu và
 | Thư mục | Nội dung |
 |---|---|
 | `Content/DreamDemo/` | Asset: `MPC_Dream`, `Materials/`, `Textures/`, `Meshes/`, `Blueprints/` |
-| `Tools/DreamDemo/houdini/` | Script bake texture và mesh (mỗi script một tiến trình hython) |
+| (đã xoá 2026-12-14) | Script bake texture và mesh bằng hython: chủ dự án bỏ các tool Python cho file Houdini; kết quả bake vẫn ở `SourceAssets/DreamDemo/`, script ở lịch sử git |
 | `Tools/DreamDemo/ue/` | Script Unreal Python dựng asset và đặt actor lên map; `layout.json` là vị trí sân |
 | `Tools/DreamDemo/bp_generator/` | Công cụ một lần đã sinh hai Blueprint (xem README trong đó) |
 | `SourceAssets/DreamDemo/` | Kết quả bake (PNG, EXR, HDR, FBX) |
@@ -60,7 +60,6 @@ Mọi actor của demo nằm trong folder Outliner `DreamDemo` và có tag `Drea
 ```
 bash TDGAssets/Tools/DreamDemo/build_all.sh
 "E:\SideFX\Houdini 22.0.368\bin\hython.exe" TDGAssets/Tools/DreamDemo/capture_all.py
-"E:\SideFX\Houdini 22.0.368\python313\python.exe" -X utf8 TDGAssets/Tools/DreamDemo/houdini/run_all_bakes.py
 ```
 
 - `build_all.sh` chạy các bước 3, 4, 5, 6, 8 và kiểm tra cấp level (bước 7) trong commandlet. Chạy lại được nhiều lần: mỗi bước xoá actor của chính nó rồi tạo lại. **Chỉnh sửa tay trên các actor đó sẽ mất**; chỉnh sửa trong asset (MPC, material instance, Blueprint) được giữ, trừ các material mà script dựng lại graph.

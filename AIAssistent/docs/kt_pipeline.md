@@ -2,10 +2,9 @@
 
 Since 2026-12-14 this is the pipeline of the 14 medieval buildings. It is the generator tested in `TestNewPipelineP2/`
 (2026-12-06, on the owner's standard `AIAssistent/design/QUY_CHUAN_PIPELINE_BUILDING.md`), moved into the
-repository's folders and fixed after the owner's review of 2026-12-13. It replaces the master hip
-`Assets/Houdini/hip/building_master.hip` as the buildings' generator; what is left of the old pipeline and how to take
-it away is in `cleanup_plan.md` at the repository root. The fortification (`fortification_master.hip`) is not part of
-it and stays as it is.
+repository's folders and fixed after the owner's review of 2026-12-13. It replaced the master hip
+`building_master.hip` as the buildings' generator; the master hip, its tools and its Unreal content were removed on
+2026-12-14 (git history keeps them). The fortification (`fortification_master.hip`) is not part of it.
 
 ## Where everything is
 
@@ -17,28 +16,20 @@ it and stays as it is.
 | L2 archetype | `Assets/Houdini/otls/kt_med_house.hda/` (`kt::med_house::1.3`) |
 | L3 presets | `Assets/data/presets/med_*.json` (14) |
 | L5 Unreal | `TDGAssets` (TDKProps, UE 5.8), content under `/Game/KinhThanh`, driven by `TDGAssets/Tools/KT/run_unreal.py` |
-| tools | `AIAssistent/tools/kt/` (`ktpaths.py` knows every folder; `env.json` the programs), `AIAssistent/tools/hbuild/` + `AIAssistent/tools/hb.py` (inspect, snapshot, edit of HDAs and hips) |
-| results | `TDGAssets/RenderTests/KinhThanh/*.png` and `unreal_report.json`, `Assets/Houdini/tests/qa_<building_id>.json`, `kit_topology.json`, `captures/*.png`, `Assets/kit/export/kit_*.json` |
-| history | `AIAssistent/docs/changelog/kt_pipeline.md` (every change), `AIAssistent/docs/changelog/<asset>.md` (written by `hb.py edit`), `AIAssistent/snapshots/<asset>/` (text snapshots before and after each edit), `AIAssistent/edits/` (the ops files and snippets of each edit) |
+| tools | `AIAssistent/tools/kt/` (the kit chain in Maya and Blender; `ktpaths.py` knows the folders, `env.json` the programs), `TDGAssets/Tools/KT/` (Unreal), `TDGAssets/Tools/Kingdom/` (the city map) |
+| results | `TDGAssets/RenderTests/KinhThanh/*.png` and `unreal_report.json`; the Blueprints `/Game/KinhThanh/Buildings/BP_KT_<id>` and `TDGAssets/SourceAssets/KinhThanh/buildings.json`; the last Houdini QA of 2026-12-14 in `Assets/Houdini/tests/` (`qa_<building_id>.json`, `kit_topology.json`, `captures/`, `kit_gallery.hip`); `Assets/kit/export/kit_*.json` |
+| history | `AIAssistent/docs/changelog/kt_pipeline.md` (every change), `AIAssistent/docs/changelog/<asset>.md` (one line per change of an HDA); the ops files and snapshots of the edits of 2026-12-14 are in git history (commit "feat(kt)") |
 
-## How the HDAs and hips are changed (since 2026-12-14)
+## How the HDAs and hips are changed
 
-The HDA folders and the hips are the source. Nothing regenerates them. A change is made the way a technical artist
-makes it, on the file as it is now:
-
-1. Read it first: `hython AIAssistent/tools/hb.py inspect --hda Assets/Houdini/otls/<x>.hda ...` (nodes, wires,
-   non-default parms and expressions, wrangle code, sections such as `PythonModule`, the interface).
-2. Write the change as an ops file in `AIAssistent/edits/<stamp>_<asset>.json` (set a parm, replace a snippet or a
-   section, insert and wire a node, change a sub-HDA's version, copy the definition to a new version).
-3. `hython AIAssistent/tools/hb.py edit ... --ops <file>`: it applies the ops, cooks and validates, backs the old file
-   up (`_backup/`, ignored by git), writes a snapshot before and after, appends the changelog lines, saves. An op that
-   fails saves nothing.
-4. QA, captures, Unreal (below).
-
-The owner edits the same files in Houdini: those edits are as valid as the tool's and survive it. One writer at a
-time: never edit with hython a file that a Houdini session has open; close it there first. A deletion of a node or a
-module needs the owner's OK (`--allow-delete`). A preset is data only: values changed by hand on a node are pulled
-back with `hb.py preset-pull`.
+Only in the Houdini GUI (the owner's decision of 2026-12-14; the Python tools that edited, checked or exported Houdini
+files were removed). The HDA folders and the hips are the source; nothing regenerates them. Open the file in Houdini,
+read the network and the README sticky, change it in place (a parameter, one wrangle, a node in its box), save ("Save
+Node Type"; a new version from Type Properties when the interface changes), add a line to
+`AIAssistent/docs/changelog/<asset>.md`, check in the viewport (`Assets/Houdini/tests/kit_gallery.hip` shows every kit),
+then in Unreal. Never open a file that a Houdini session already has open. Deleting a node or a module needs the
+owner's OK. A preset is data only: change the values in `Assets/data/presets/<id>.json` (or on the archetype's node and
+copy them back) and press Reload Data.
 
 ## How a building is put together (kt::med_house 1.3)
 
@@ -56,9 +47,21 @@ back with `hb.py preset-pull`.
             |
     output 0 body mesh, output 1 instance points  ->  Houdini Engine in TDGAssets  ->  bake  ->  renders
 
-What 1.0 to 1.2 built (storeys, jetty, pockets, half-timbering, gables, wings, canopies, towers, balcony, quoins,
-cornice, chimneys, dormers, tiles) is described in `TestNewPipelineP2/docs/pipeline_test.md` until that folder is
-removed; this section keeps what a reader needs today.
+- **Plan** (`plan()` in the archetype's PythonModule, plain Python, no shape): from the preset it works out the storeys
+  (an upper storey stands `proud_m` plus the jetty in front of the one below), the bays of every wall (the token
+  pattern of the old generator: `W` `WA` `D` `DA` `S`, the door centred), the kit of each opening, the cutting planes
+  round it, the gables, the roof volumes, the centre line of every swept member and the sockets of chimneys, dormers,
+  ridge bosses and balusters. Eight Python SOPs `plan_<stream>` lay the streams out as geometry.
+- **Walls** (`kt::wall_storeys`): each storey outline extruded to a closed solid, divided by the planes round its
+  openings, the faces inside an opening pushed in by the reveal: no hole, no Boolean.
+- **Members** (`kt::members`): a unit square swept along each centre line, mitred at bends, capped, bevelled; timber,
+  the roof frame, plinth, quoins, cornice, balcony, tower string courses.
+- **Openings**: a kit of fixed size in a pocket of the wall (classes S / M / L by storey height; nothing is stretched).
+- **Towers** (since 1.1): a shaft is one more storey of `kt::wall_storeys`, its windows the kit `window_slit_s`, its
+  top `kt::tower_cap` (pyramid, coping, coping with a flue). Also since 1.1: balcony (balusters are kit instances),
+  pilasters / quoins on the corners of the body (the bays start after them), cornice.
+- Not built: the interior, corner pinnacles of a tower, tiles on a tower's pyramid (a preset lists what its building
+  loses under `source.not_migrated`).
 
 ### The roof is a frame (1.3)
 
@@ -100,29 +103,31 @@ M 1.10 x 1.45, L 1.25 x 1.80, frames 0.10 m) and their shutters stand on the wal
 
 ## Run
 
-Programs are named in `AIAssistent/tools/kt/env.json`. Houdini, Maya and Unreal jobs run one after the other.
+Programs are named in `AIAssistent/tools/kt/env.json`. Maya, Blender and Unreal jobs run one after the other, and not
+while a Houdini session exports the same files.
 
-    hython AIAssistent/tools/kt/houdini/kit_blockout.py [kit_id ...]    # kit: blockouts for Maya + proxies, from the kit scene
+    # kit: in Houdini, the kit scene Assets/kit/source/med_town/med_town_blockout.hip -> press the export ROPs of the
+    # changed kits (blockout for Maya, proxy for Houdini)
     mayapy AIAssistent/tools/kt/maya/kit_cleanup.py [kit_id ...]        # Maya welds, bevels, shades, unwraps
     blender -b --factory-startup --python AIAssistent/tools/kt/blender/kit_sculpt.py -- [kit_id ...]   # stone only
     mayapy AIAssistent/tools/kt/maya/kit_finish.py [kit_id ...]         # the FBX for Unreal
     mayapy AIAssistent/tools/kt/maya/validate_kit.py [kit_id ...]
-    hython AIAssistent/tools/kt/houdini/kit_preview.py [kit_id ...]     # previews, topology counters, kit gallery
-    hython AIAssistent/tools/kt/houdini/qa_presets.py [building_id ...] # QA gate: cooks every preset, exit 1 on a failure
-    python AIAssistent/tools/kt/houdini/run_gui_capture.py all          # Houdini viewport captures (or a building id, gallery, kit:<id>)
-    python TDGAssets/Tools/KT/run_unreal.py                             # TDGAssets: materials, kit import, cook + bake, renders
-    python TDGAssets/Tools/KT/run_unreal.py --render-only --uv-check
+    # kit previews for Houdini (preview_<v>.bgeo.sc): in Houdini, File SOP on the FBX -> ROP Geometry Output
+    python TDGAssets/Tools/KT/run_unreal.py                             # TDGAssets: materials, kit import, cook + bake,
+                                                                        # Blueprints BP_KT_<id>, renders
+    python TDGAssets/Tools/KT/run_unreal.py --blueprints-only           # the Blueprints again from the baked samples
+    UnrealEditor.exe TDGAssets/TDKProps.uproject -ExecutePythonScript=TDGAssets/Tools/Kingdom/build_kingdom_map.py
 
-`python` is `E:/SideFX/Houdini 22.0.368/python313/python.exe` on this machine. The Unreal run needs TDGAssets closed
+`python` is `E:/SideFX/Houdini 22.0.368/python313/python.exe` on this machine. The Unreal runs need TDGAssets closed
 in the editor.
 
 ## Measured (2026-12-14, kt::med_house 1.3, kit manifest 3, standards 4)
 
-QA gate (`qa_presets.py`): 14 of 14 pass (0 open / non-manifold edges, 0 inside-out solids, UV and texel density in
+QA gate (the Houdini QA tool of that day, since removed): 14 of 14 pass (0 open / non-manifold edges, 0 inside-out solids, UV and texel density in
 limits, every bay has its pocket and kit, seeds stable). The bounding-box baselines were accepted anew for 1.3 (the roof
 now stands on the wall top and the verge boards in front of the deck: 1.3 - 4.8 % against 1.2; the sizes came closer to
 the master hip's). Unreal (`run_unreal.py` in TDGAssets): status pass, 14 buildings cooked and baked, instance counts
-equal Houdini's, renders in `TDGAssets/RenderTests/KinhThanh/`.
+equal Houdini's, renders in `TDGAssets/RenderTests/KinhThanh/`. The Kingdom map places 195 of the buildings' Blueprints (`TDGAssets/RenderTests/Kingdom/kingdom_*.png`).
 
 | building | QA | size m (X x Y x Z) | body triangles 1.2 -> 1.3 | instances 1.2 -> 1.3 | openings 1.2 -> 1.3 |
 | --- | --- | --- | --- | --- | --- |
@@ -145,7 +150,7 @@ The body roughly doubles: the roof frame (rafters, battens, purlins, eave boards
 opening stood against the side wall of its wing once it moved to the middle of the free wall; weapon_guild gained the
 upper bay that did not fit before.
 
-The defects of the owner's review of 2026-12-13, measured on the 14 buildings (read-only hython, ray tests):
+The defects of the owner's review of 2026-12-13, measured on the 14 buildings (read-only Houdini ray tests of 2026-12-14):
 
 | defect | 1.2 | 1.3 |
 | --- | --- | --- |

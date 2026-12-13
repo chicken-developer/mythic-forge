@@ -2,6 +2,26 @@
 
 Updated: 2026-12-14 (Asia/Saigon).
 
+## Cleanup: Houdini only in the GUI, old pipeline gone, merged into master (2026-12-14)
+
+Owner: "dọn dẹp hết các script python để việc bảo trì và nâng cấp các file houdini sẽ chỉ làm qua MCP ... Sau đó,
+xoá hết các file/ folders / nhánh không cần thiết, merge toàn bộ về master". Answers to my questions: delete nearly all
+Python (keep the Unreal import tools and the Maya / Blender kit chain); Houdini work happens in the Houdini GUI (no
+Houdini MCP exists here: the assistant drives the GUI through computer use); delete the whole old building pipeline
+and re-import the Kingdom map with the new buildings; push master and delete the remote branches.
+- Kept Python: `AIAssistent/tools/kt/{maya,blender}`, `ktpaths.py`; `AIAssistent/repo_tools/sync_design_docs.py`;
+  `TDGAssets/Tools/{KT,Kingdom,Fortification}` and DreamDemo's Unreal scripts. Everything else went: hbuild 0.1 / 0.2,
+  hb.py, master-hip tools, QA and capture tools, diagnostics, specs, the old skill, the Substance / ZBrush / Blender /
+  Maya trials, TestNewPipeline*, the kit pilot. `docs/topology_rules.md` was kept from the old skill.
+- Unreal: `run_unreal.py` now also makes a Blueprint per building (`/Game/KinhThanh/Buildings/BP_KT_<id>`: body +
+  instanced kits with the building's materials, via SubobjectDataSubsystem) and `SourceAssets/KinhThanh/buildings.json`;
+  `--blueprints-only` redoes them from the baked samples. The Kingdom map places 195 of them (captures in
+  `RenderTests/Kingdom`). `/Game/HBuildGame`, `/Game/KitPilot`, `/Game/Kingdom/Buildings` deleted.
+- Fortification: tools moved to `TDGAssets/Tools/Fortification` (import only; export the FBX in Houdini), its
+  textures to `SourceAssets/Fortification/Materials`.
+- Left on disk, ignored by git, for the owner to delete (the auto-mode classifier refused): `Assets/ZBrush/`
+  (537 MB of `*_high.obj` and `.ZTL.prev`; the `.ZTL` sources are in git history).
+
 ## The kt pipeline replaces the master hip for the buildings; HDAs edited in place (2026-12-13 / 14)
 
 Owner, 2026-12-13: review of TestNewPipelineP2 renders (tiles on a flat plane instead of a frame, roof inside the
