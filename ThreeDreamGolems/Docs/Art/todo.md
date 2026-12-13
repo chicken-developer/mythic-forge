@@ -1,0 +1,129 @@
+# TODO: chuyển tường thành sang HDA theo quy chuẩn (bắt đầu 2026-12-15)
+
+Kế hoạch đầy đủ đã thống nhất ngày 2026-12-14. Mỗi bước làm xong thì: so sánh với bản trước (regress), chủ dự án mở xem trong
+Houdini, ghi một dòng vào `ThreeDreamGolems/Docs/Art/changelog/<asset>.md`, commit lên `master`, rồi **dừng chờ duyệt** mới
+sang bước sau.
+
+## Quyết định của chủ dự án (2026-12-14)
+
+| Câu hỏi | Chọn |
+| --- | --- |
+| Ai làm | Assistant làm bằng hython từng bước; chủ dự án duyệt và mở xem sau mỗi bước |
+| Namespace | `kt::fort_*` (chung `kt` với nhà) |
+| Standards | Dùng chung ngay với nhà: chuyển ra `TDGAssets/Houdini/_shared/standards/`, sửa cả HDA của nhà |
+| Đường vào Unreal | Houdini Engine + bake + Blueprint như nhà |
+| Kit | Toàn bộ: corbel, finial, cánh cửa, đai sắt, khung lỗ châu mai |
+
+## Trước khi bắt đầu mỗi phiên
+
+- [ ] Houdini đang không mở `fortification_master.hip`, `medieval_building_master.hip` hay các hip kit (`Get-Process houdini*`).
+- [ ] `git status` sạch, đang ở `master`.
+- [ ] Đọc lại `ThreeDreamGolems/Docs/Art/fortification_generator.md` và `QUY_CHUAN_PIPELINE_BUILDING.md` (mục 2, 3, 6).
+
+## Đã tìm hiểu (2026-12-14, đọc trong hython, không sửa gì)
+
+- `/obj/fortification/generator`: subnet có 133 node con, 18 network box (module), 121 tham số trên 9 tab
+  (Fortification, Piece, Wall, Parapet, Tower, Gate, Watchtower, Ring, Look).
+- Ngoài subnet, trong hip còn: `/obj/fortification` (`OUT`, chuỗi `game_*`, `OUT_GAME_FBX`), `/obj/fortification_game_fbx`,
+  `/obj/fortification_ring` (Add SOP `wall` / `towers` / `gates` + `OUT_*`), `/out/export_fortification_game`,
+  8 material `/mat/M_<mat_id>`.
+- Code của tab Fortification nằm trong code Python của hip (`fort_dir`, `fort_apply`, `fort_save`, `fort_export`,
+  `fort_export_all`). Preset dùng khoá `parms`.
+- Tab Look trùng với số liệu đã có trong `standards.json` của nhà: `uv_tile` 2.0 = `uv.tiling_m_per_uv`,
+  `uv_tile_wood` 1.0 = `uv.grain_m_per_uv`, `bevel_angle` 35 = `kit.soft_angle_deg`. Riêng của tường thành:
+  `bevel_w` 0.06, `dirt_h` 1.5, các màu `col_*` (stone, trim, paving, timber, metal, roof, door, dark).
+- Những chỗ trong HDA của nhà đọc `data_root/standards/...` (phải sửa khi chuyển standards ra `_shared`):
+  - `kt_med_house` PythonModule: `standards()` (dòng 42), `palette_looks()` (dòng 51)
+  - `kt_kit_place` Contents.mime dòng 357 (Python SOP `manifest_read`)
+  - `kt_ridge` Contents.mime dòng 596, `kt_roof` Contents.mime dòng 399
+  - các hip kit trong `medieval_building/kit/source/` (`ridge_clay_blockout.hip`, `roof_tile_plain_blockout.hip`,
+    có thể cả `med_town_blockout.hip`): code Python của hip đọc `$HIP/../../../data/standards/...`
+- `Contents.mime` của HDA dạng thư mục là MIME multipart (phân cách bằng boundary, không ghi độ dài), nhưng vẫn nên
+  sửa qua Houdini (cài HDA, Allow Editing of Contents, sửa parm, `definition.updateFromNode()`, lưu) thay vì sửa text.
+  Thử trước trên một bản copy để chắc Houdini lưu lại đúng dạng thư mục.
+- Lỗi nhỏ đã thấy: `presets/fort_ring_kingdom.json` vẫn ghi `"img_refs/Map.jpg"` → `TDGAssets/Refs/Map.jpg`.
+- Script hython dùng hôm qua (ngoài repo, có thể dùng lại):
+  `C:\Users\quynh\.gemini\antigravity\brain\a3960dc5-0547-49f7-b9ee-367239d57588\scratch\`
+  (`dump_fort.py`, `fort_dump.json`, `check_med_house.py`, `make_med_hip.py`, `fix_fort_hip.py`).
+- hython: `E:\SideFX\Houdini 22.0.368\bin\hython.exe`, license Commercial. Houdini đang bật
+  "Save Operator Definitions to Hip File": hip nào có HDA sẽ lưu kèm bản sao HDA.
+
+## Bước 1: standards dùng chung và data của tường thành
+
+- [ ] **Baseline regress** (chỉ đọc): cook 12 mảnh của `fortification_master.hip` và 14 nhà của
+      `medieval_building_master.hip`. Ghi số tam giác, bounding box, các bộ đếm `qa_*` và một hash hình học
+      (vị trí điểm làm tròn rồi sắp xếp) vào `scratch/baseline_*.json`.
+- [ ] Tạo `TDGAssets/Houdini/_shared/standards/`. `git mv` `standards.json` và `palettes.json` từ
+      `medieval_building/data/standards/` sang đó.
+- [ ] `standards.json`: tăng `standards_version` 4 → 5, thêm phần `fortification` (`bevel_m` 0.06, `dirt_h_m` 1.5,
+      `unreal.content_root` `/Game/Fortification`…). Không chép số đã có (uv, bevel angle).
+- [ ] `palettes.json`: thêm palette `fortification` với 8 mã vật liệu, lấy màu `col_*` làm `base` / `preview`.
+- [ ] Sửa các chỗ đọc standards của nhà (danh sách ở trên) sang `<data_root>/../../_shared/standards/`. Nên viết một hàm
+      `standards_root()` trong PythonModule. Sửa HDA qua Houdini, rồi kiểm tra `git diff` chỉ đổi đúng các dòng đó.
+- [ ] Sửa code Python của các hip kit đọc standards (hython: `hou.setSessionModuleSource`, lưu).
+- [ ] `fortification/presets/` → `fortification/data/presets/` (`git mv`), đổi sang mẫu 3.5 của quy chuẩn:
+      `piece_id`, `archetype` (`kt::fort_piece::1.0`), `seed`, `params` (chỉ giá trị khác mặc định), `label`,
+      `concept`, `ref_kind`, `notes`. Sửa đường dẫn concept của `fort_ring_kingdom`.
+- [ ] Code Python của `fortification_master.hip`: `fort_dir()` → `$HIP/data/presets`, đọc `params` (vẫn chấp nhận
+      `parms`), `fort_save()` ghi theo mẫu mới, help của tham số `piece`.
+- [ ] **Regress**: 12 mảnh và 14 nhà giống hệt baseline.
+- [ ] Cập nhật `.gitattributes` nếu cần. Cập nhật `kt_pipeline.md`, `fortification_generator.md`, `AGENTS.md`
+      (thư mục `_shared`). Changelog: `kt_med_house.md`, `kt_kit_place.md`, `kt_pipeline.md`, `fortification_master.md`.
+- [ ] Commit, dừng chờ duyệt.
+
+## Bước 2: archetype HDA `kt::fort_piece::1.0`
+
+- [ ] Create Digital Asset từ `/obj/fortification/generator`, giữ nguyên 18 module, 121 tham số và các help text.
+      Lưu thành thư mục `fortification/otls/kt_fort_piece.hda/`.
+- [ ] Thêm tham số `data_root` / `preset_file` / Reload Data giống `kt_med_house`. Chuyển `fort_*` vào PythonModule của HDA,
+      đọc preset từ `data_root/presets`. Số liệu chung đọc từ `_shared/standards`.
+- [ ] README sticky trong HDA: input, output, tham số chính, phiên bản. Không dùng dấu `;` trong comment của network box.
+- [ ] Thêm `Houdini/fortification/otls/*.hda/** -text` vào `TDGAssets/.gitattributes`.
+- [ ] **Regress**: 12 mảnh giống hệt bước 1 (số tam giác bằng bảng trong tài liệu, bbox, `qa_*` = 0).
+- [ ] Commit, dừng chờ duyệt.
+
+## Bước 3: tách thành component L1
+
+Mỗi lần tách một component rồi chạy regress ngay. Thứ tự đề xuất:
+
+- [ ] `kt::fort_finish` (ASSEMBLE, BEVEL, FINISH, PUBLISH, QA)
+- [ ] `kt::fort_plan` (PLAN, PATHS, GATE_PLAN)
+- [ ] `kt::fort_wall` (WALL, WALL_EDGES)
+- [ ] `kt::fort_mass` (CUTTERS, MASS)
+- [ ] `kt::fort_parapet` (PARAPET)
+- [ ] `kt::fort_top` (TOP_PLAN, BELFRY)
+- [ ] `kt::fort_gate` (GATE)
+- [ ] `kt::fort_blocks` (BLOCKS; sẽ thay bằng `kt::kit_place` ở bước 5)
+- [ ] Archetype chỉ còn ghép các component. Regress giống hệt bước 2. Commit, dừng chờ duyệt.
+
+## Bước 4: vòng thành là layout (L4)
+
+- [ ] `/obj/fortification_ring` → `fortification/data/layout/fort_ring.json` (tường 21 đỉnh, 12 tháp, 4 cổng, kiểu cổng).
+- [ ] Component `kt::fort_ring` đọc file đó. Preset `fort_ring_kingdom` trỏ tới layout.
+- [ ] Regress: vòng thành 94.588 tam giác, giống hệt. Commit, dừng chờ duyệt.
+
+## Bước 5: kit
+
+- [ ] `fortification/data/kit/kit_manifest.json` (hoặc gộp vào manifest chung, quyết định khi làm):
+      `fort_corbel`, `fort_finial`, `fort_door_leaf`, `fort_strap`, `fort_slit_frame`, trạng thái `blockout`.
+- [ ] Houdini xuất khối thô vào `fortification/kit/source/<kit_id>/`. Maya/Blender làm tay (chủ dự án).
+      Export vào `fortification/kit/export/<kit_id>/`.
+- [ ] Đặt kit bằng socket (`kt::kit_place` hoặc component riêng). Tăng phiên bản minor. Ảnh so sánh trước/sau.
+- [ ] Commit, dừng chờ duyệt.
+
+## Bước 6: Unreal (Houdini Engine)
+
+- [ ] HDA vào `/Game/Fortification/HDA/`, cook từng mảnh, bake, Blueprint `BP_KT_<piece>` (giống `BP_KT_<id>` của nhà).
+- [ ] Chỉ xoá các mesh FBX cũ trong `/Game/Fortification/<piece>` khi chủ dự án đồng ý.
+- [ ] `fortification_master.hip` làm lại theo mẫu `medieval_building_master.hip` (mỗi mảnh một object).
+- [ ] Kiểm tra trong Unreal: số tam giác khớp, nhìn ở ba khoảng cách. Cập nhật tài liệu. Commit.
+
+## Việc còn tồn từ 2026-12-14
+
+- [ ] `git push` các commit hôm nay (chưa push): `17d2102c`, `79035dce`, `f26a4804`, `614f0ad9`.
+- [ ] Mở `medieval_building_master.hip` và `fortification_master.hip` trong Houdini GUI để xem bằng mắt (chưa làm).
+- [ ] Unreal: đường dẫn file gốc để Reimport của các mesh `/Game/KinhThanh/Kit/...` vẫn là `Assets/kit/export/...`
+      → `TDGAssets/Houdini/medieval_building/kit/export/...` (Asset Details → Source File).
+- [ ] Kiểm tra `houdini.env` / thư mục packages có trỏ tới đường dẫn HDA cũ không.
+- [ ] Sticky / ghi chú còn nhắc `AIAssistent/`, `Assets/data` trong HDA, và "presets/fortification" trong sticky của
+      `fortification_master.hip`: sửa khi mở các file đó.
