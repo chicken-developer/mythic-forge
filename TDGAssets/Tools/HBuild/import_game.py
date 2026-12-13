@@ -5,6 +5,15 @@ Run in the full Unreal editor (not a commandlet):
 Request: RenderTests/HBuildGame/request.json
   {"asset": "med_tavern", "map": "/Game/HBuildGame/Maps/L_HBuildGame_Review", "dest_root": "/Game/HBuildGame", "quit": true,
    "offset_m": [0, 0]}                                   (offset_m: the asset's spot, written by run_game_batch.py)
+Optional keys, for another family of assets (the fortification: run_fort_batch.py). The defaults are the buildings:
+  "source": "SourceAssets/HBuildGame"        folder that holds <asset>/SM_<asset>.fbx and game.json
+  "out": "RenderTests/HBuildGame"            folder of the captures and report.json
+  "materials": "game_materials.json"         table mat_id -> material, next to this file
+  "folder": "HBuildGame"                     outliner folder of the actors (the actors of <folder>/<asset> are replaced)
+  "ground_m": 60                             side of the ground slab
+  "render": {...}                            lighting of the map and colour of the ground (see render_setup)
+  "shots": [{"id": "gate", "eye": [x, y, z], "target": [x, y, z], "fov": 40}]   extra cameras, metres in Unreal
+                                             axes from the asset's spot
 Reads   SourceAssets/HBuildGame/<asset>/{SM_<asset>.fbx, game.json}            (tools/master_hip.py export)
         SourceAssets/HBuildGame/Materials/<material>/T_<material>_{BC,N,ORM}.png (tools/substance/render_material.py)
         Tools/HBuild/game_materials.json                                        (mat_id -> material, mask strengths)
@@ -27,14 +36,15 @@ REQ = json.loads((P / "RenderTests/HBuildGame/request.json").read_text(encoding=
 ASSET = REQ["asset"]
 MAP = REQ.get("map", "/Game/HBuildGame/Maps/L_HBuildGame_Review")
 ROOT = REQ.get("dest_root", "/Game/HBuildGame").rstrip("/")
-SRC = P / "SourceAssets/HBuildGame" / ASSET
-MATSRC = P / "SourceAssets/HBuildGame/Materials"
-OUT = P / "RenderTests/HBuildGame" / ASSET
+SRC = P / REQ.get("source", "SourceAssets/HBuildGame") / ASSET
+MATSRC = P / "SourceAssets/HBuildGame/Materials"            # every material is rendered there (render_material.py)
+OUT = P / REQ.get("out", "RenderTests/HBuildGame") / ASSET
+FOLDER = REQ.get("folder", "HBuildGame")
 OUT.mkdir(parents=True, exist_ok=True)
 DEST = ROOT + "/" + ASSET
 SHARED = ROOT + "/_Shared"
 GAME = json.loads((SRC / "game.json").read_text(encoding="utf-8"))
-CFG = json.loads((Path(__file__).resolve().parent / "game_materials.json").read_text(encoding="utf-8"))
+CFG = json.loads((Path(__file__).resolve().parent / REQ.get("materials", "game_materials.json")).read_text(encoding="utf-8"))
 AT = u.AssetToolsHelpers.get_asset_tools()
 ML = u.MaterialEditingLibrary
 SM = u.get_editor_subsystem(u.StaticMeshEditorSubsystem)
@@ -199,10 +209,17 @@ def parent_material(defaults):
     dmask = mul(mul(vc, vc, -950, 420, "B", "B"), dirt, -800, 440)
     base = lerp(base, mul(base, dcol, -350, 200), dmask, -50, -100)
     ML.connect_material_property(base, "", u.MaterialProperty.MP_BASE_COLOR)
-    ML.connect_material_property(nm, "RGB", u.MaterialProperty.MP_NORMAL)
     rough = lerp(scalar("Roughness", 0.8, -1500, 760), orm, use, -1100, 700, bo="G")
     ML.connect_material_property(rough, "", u.MaterialProperty.MP_ROUGHNESS)
-    ML.connect_material_property(orm, "R", u.MaterialProperty.MP_AMBIENT_OCCLUSION)
+    if CFG.get("flat_normal"):
+        # UseTex 0 also means no relief and no occlusion from the textures (the fortification table asks for
+        # it; the buildings keep the sampled normal and AO on their flat slots, as before)
+        flat = _expr(mat, E.MaterialExpressionConstant3Vector, -1500, 380, constant=u.LinearColor(0, 0, 1, 0))
+        ML.connect_material_property(lerp(flat, nm, use, -1100, 330, bo="RGB"), "", u.MaterialProperty.MP_NORMAL)
+        ML.connect_material_property(lerp(one, orm, use, -1100, 560, bo="R"), "", u.MaterialProperty.MP_AMBIENT_OCCLUSION)
+    else:
+        ML.connect_material_property(nm, "RGB", u.MaterialProperty.MP_NORMAL)
+        ML.connect_material_property(orm, "R", u.MaterialProperty.MP_AMBIENT_OCCLUSION)
     em = mul(tint, scalar("Emissive", 0.0, -1500, 920), -1100, 900)
     ML.connect_material_property(em, "", u.MaterialProperty.MP_EMISSIVE_COLOR)
     ML.recompile_material(mat)
@@ -249,8 +266,66 @@ def instance(name, mid, parent, textures):
 def spawn(cls, label, loc, rot=None):
     a = EA.spawn_actor_from_class(cls, loc, rot or u.Rotator())
     a.set_actor_label(label)
-    a.set_folder_path("HBuildGame/" + ASSET)
+    a.set_folder_path(FOLDER + "/" + ASSET)
     return a
+
+
+def flat_instance(name, parent, colour, roughness):
+    """An instance of M_HB_Tile without textures (the ground slab of a render set-up)."""
+    mi = u.load_asset(SHARED + "/" + name)
+    if mi is None:
+        mi = AT.create_asset(name, SHARED, u.MaterialInstanceConstant, u.MaterialInstanceConstantFactoryNew())
+    ML.set_material_instance_parent(mi, parent)
+    ML.set_material_instance_vector_parameter_value(mi, "Tint", u.LinearColor(colour[0], colour[1], colour[2], 1.0))
+    for p, v in (("UseTex", 0.0), ("Roughness", roughness), ("EdgeWear", 0.0), ("Recess", 0.0), ("Dirt", 0.0),
+                 ("Variation", 0.0), ("Emissive", 0.0)):
+        ML.set_material_instance_scalar_parameter_value(mi, p, v)
+    ML.update_material_instance(mi)
+    u.EditorAssetLibrary.save_loaded_asset(mi)
+    return mi
+
+
+def render_setup(look):
+    """The lighting of a review map, from the request key "render" (the buildings' map has none: there the first
+    asset brings a default sun and sky). The actors live in the outliner folder <folder>/_render and are replaced
+    on every run, so the numbers of the request are what the map shows.
+      {"sun": {"pitch": -40, "yaw": -35, "intensity": 5, "colour": [1, 0.95, 0.85]}, "sky_intensity": 1.0,
+       "fog_density": 0.01, "exposure_ev": 0.0 (exposure compensation of an unbound post-process volume),
+       "ground_colour": [r, g, b]}"""
+    folder = FOLDER + "/_render"
+    for a in EA.get_all_level_actors():
+        if str(a.get_folder_path()) == folder:
+            EA.destroy_actor(a)
+
+    def add(cls, label, loc=u.Vector(0, 0, 0), rot=None):
+        a = EA.spawn_actor_from_class(cls, loc, rot or u.Rotator())
+        a.set_actor_label(label)
+        a.set_folder_path(folder)
+        return a
+
+    s = look.get("sun", {})
+    sun = add(u.DirectionalLight, "RENDER sun", u.Vector(0, 0, 3000),
+              u.Rotator(roll=0.0, pitch=float(s.get("pitch", -42.0)), yaw=float(s.get("yaw", -35.0))))
+    c = s.get("colour", [1.0, 1.0, 1.0])
+    sun.light_component.set_editor_property("intensity", float(s.get("intensity", 6.0)))
+    sun.light_component.set_editor_property("light_color", u.Color(r=int(c[0] * 255), g=int(c[1] * 255),
+                                                                   b=int(c[2] * 255), a=255))
+    sun.light_component.set_editor_property("atmosphere_sun_light", True)
+    sky = add(u.SkyLight, "RENDER sky light", u.Vector(0, 0, 2500))
+    sky.light_component.set_editor_property("real_time_capture", True)
+    sky.light_component.set_editor_property("intensity", float(look.get("sky_intensity", 1.0)))
+    add(u.SkyAtmosphere, "RENDER sky")
+    if look.get("fog_density"):
+        fog = add(u.ExponentialHeightFog, "RENDER fog")
+        fog.component.set_editor_property("fog_density", float(look["fog_density"]))
+    if "exposure_ev" in look:
+        pp = add(u.PostProcessVolume, "RENDER post process")
+        pp.set_editor_property("unbound", True)
+        st = pp.get_editor_property("settings")
+        st.set_editor_property("override_auto_exposure_bias", True)
+        st.set_editor_property("auto_exposure_bias", float(look["exposure_ev"]))
+        pp.set_editor_property("settings", st)
+    report["render"] = look
 
 
 jobs = []
@@ -317,6 +392,8 @@ def main():
     size = [round(2 * ext.x / 100, 3), round(2 * ext.y / 100, 3), round(2 * ext.z / 100, 3)]
     report["mesh"] = {"asset": mesh.get_path_name(), "triangles": mesh.get_num_triangles(0),
                       "expected_triangles": GAME["triangles"], "size_m": size, "expected_size_m_houdini_xyz": GAME["size_m"],
+                      "centre_m": [round(v / 100, 3) for v in (mesh.get_bounds().origin.x, mesh.get_bounds().origin.y,
+                                                                mesh.get_bounds().origin.z)],
                       "size_ok": max(abs(a - b) for a, b in zip(sorted(size), sorted(GAME["size_m"]))) < 0.03,
                       "slots": used, "textures": sorted(textures)}
     step("mesh imported: %d triangles, slots %s" % (report["mesh"]["triangles"], used))
@@ -328,15 +405,21 @@ def main():
     elif not LE.load_level(MAP):
         raise RuntimeError("cannot load " + MAP)
     for a in EA.get_all_level_actors():                       # re-run: replace our own actors only
-        if str(a.get_folder_path()).startswith("HBuildGame/" + ASSET):
+        if str(a.get_folder_path()) == FOLDER + "/" + ASSET:
             EA.destroy_actor(a)
+    look = REQ.get("render")
+    if look:
+        render_setup(look)
     kinds = set(a.get_class().get_name() for a in EA.get_all_level_actors())
     off = REQ.get("offset_m") or [0, 0]                       # the asset's spot in the map (run_game_batch.py)
     base = u.Vector(off[0] * 100.0, off[1] * 100.0, 0)
     report["offset_m"] = list(off)
     g = spawn(u.StaticMeshActor, "%s ground" % ASSET, base + u.Vector(0, 0, -28))   # top 3 cm under z = 0
     g.static_mesh_component.set_static_mesh(u.load_asset("/Engine/BasicShapes/Cube.Cube"))
-    g.set_actor_scale3d(u.Vector(60, 60, 0.5))
+    gm = float(REQ.get("ground_m", 60))
+    g.set_actor_scale3d(u.Vector(gm, gm, 0.5))
+    if look and look.get("ground_colour"):
+        g.static_mesh_component.set_material(0, flat_instance("MI_Ground", parent, look["ground_colour"], 0.95))
     act = spawn(u.StaticMeshActor, "%s_GAME" % ASSET, base)
     act.static_mesh_component.set_static_mesh(mesh)
     if "DirectionalLight" not in kinds:
@@ -356,6 +439,9 @@ def main():
             ("persp_c", c + u.Vector(-3.2 * R, -3.5 * R, 1.2 * R), lowc, (1920, 1080), 45.0),
             ("close_wall", c + u.Vector(1.25 * R, -1.5 * R, 0.1 * R), c + u.Vector(0, 0, -0.25 * R), (1920, 1080), 40.0),
             ("close_roof", c + u.Vector(1.2 * R, -1.5 * R, 1.5 * R), c + u.Vector(0, 0, 0.45 * R), (1920, 1080), 40.0)]
+    for s in REQ.get("shots") or []:                         # extra cameras of the request
+        cams.append((s["id"], base + u.Vector(*[v * 100.0 for v in s["eye"]]),
+                     base + u.Vector(*[v * 100.0 for v in s["target"]]), (1920, 1080), float(s.get("fov", 40.0))))
     for cid, eye, tgt, sz, fov in cams:
         cam = spawn(u.CameraActor, "CAM_%s_%s" % (ASSET, cid), eye, u.MathLibrary.find_look_at_rotation(eye, tgt))
         cam.camera_component.set_editor_property("field_of_view", fov)

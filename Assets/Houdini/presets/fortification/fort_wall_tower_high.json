@@ -1,0 +1,17 @@
+{
+ "name": "fort_wall_tower_high",
+ "label": "Thap tuong cao",
+ "generator": "hip/fortification_master.hip",
+ "concept": [
+  "img_refs/fortification_refs/ConceptArt_01_MainGate_OuterWall.webp"
+ ],
+ "ref_kind": "concept",
+ "notes": "sheet 01, wall module 3: tall tower in the wall line",
+ "parms": {
+  "kind": 1,
+  "tower_w": 7.5,
+  "tower_d": 7.5,
+  "tower_h": 19.0,
+  "slit_rows": 3
+ }
+}

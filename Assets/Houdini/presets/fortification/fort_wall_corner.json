@@ -1,0 +1,16 @@
+{
+ "name": "fort_wall_corner",
+ "label": "Tuong goc",
+ "generator": "hip/fortification_master.hip",
+ "concept": [
+  "img_refs/fortification_refs/ConceptArt_01_MainGate_OuterWall.webp"
+ ],
+ "ref_kind": "concept",
+ "notes": "sheet 01, wall module 2: corner wall",
+ "parms": {
+  "kind": 0,
+  "corner": 1,
+  "wall_len": 14.0,
+  "corner_len": 14.0
+ }
+}

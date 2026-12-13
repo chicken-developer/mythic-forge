@@ -1,0 +1,19 @@
+{
+ "name": "fort_ring_kingdom",
+ "label": "Vong thanh Kingdom",
+ "generator": "hip/fortification_master.hip",
+ "concept": [
+  "img_refs/Map.jpg"
+ ],
+ "ref_kind": "concept",
+ "notes": "the whole ring of the Kingdom map along the curves of /obj/fortification_ring: 12 round towers, 4 gates (west postern = side gate)",
+ "parms": {
+  "kind": 4,
+  "found_d": 4.0,
+  "tower_shape": 1,
+  "tower_w": 16.0,
+  "tower_h": 15.0,
+  "slit_n": 2,
+  "ring_gate_kinds": "side main main main"
+ }
+}

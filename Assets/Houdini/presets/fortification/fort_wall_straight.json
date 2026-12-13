@@ -1,0 +1,13 @@
+{
+ "name": "fort_wall_straight",
+ "label": "Tuong thang",
+ "generator": "hip/fortification_master.hip",
+ "concept": [
+  "img_refs/fortification_refs/ConceptArt_01_MainGate_OuterWall.webp"
+ ],
+ "ref_kind": "concept",
+ "notes": "sheet 01, wall module 1: straight wall",
+ "parms": {
+  "kind": 0
+ }
+}

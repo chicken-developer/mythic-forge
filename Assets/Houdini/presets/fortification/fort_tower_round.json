@@ -1,0 +1,17 @@
+{
+ "name": "fort_tower_round",
+ "label": "Thap tron",
+ "generator": "hip/fortification_master.hip",
+ "concept": [
+  "img_refs/fortification_refs/ConceptArt_01_MainGate_OuterWall.webp"
+ ],
+ "ref_kind": "concept",
+ "notes": "sheet 01, tower module 3; 16 m like KD_Tower of the Kingdom blockout",
+ "parms": {
+  "kind": 1,
+  "tower_shape": 1,
+  "tower_w": 16.0,
+  "tower_h": 15.0,
+  "slit_n": 2
+ }
+}

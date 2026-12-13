@@ -1,0 +1,15 @@
+{
+ "name": "fort_wall_ramp",
+ "label": "Tuong doc / ket noi",
+ "generator": "hip/fortification_master.hip",
+ "concept": [
+  "img_refs/fortification_refs/ConceptArt_01_MainGate_OuterWall.webp"
+ ],
+ "ref_kind": "concept",
+ "notes": "sheet 01, wall module 5: the wall walk drops 4.5 m along the wall (connector between two heights, walkable slope 13 degrees)",
+ "parms": {
+  "kind": 0,
+  "wall_len": 20.0,
+  "wall_drop": 4.5
+ }
+}

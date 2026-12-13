@@ -88,6 +88,14 @@ does not move the joints. The artists' steps for a new high-poly export are in `
 Base colour is a TINT MAP centred on mid grey: the engine multiplies it by 2 x the preset colour, so one texture
 set serves every palette. `stone_wall` and `roof_shingles` read the sculpt maps as linked bitmaps (the `.sbs`
 opens in Designer with them); `plaster` and `wood` are procedural (wood: grain along U, tile 1 m).
+The fortification has three more graphs, all procedural (2026-11-30): `castle_stone` (tile 8 m, render with
+`--size 4096`), `castle_paving`, `castle_trim` (tile 4 m): blocks from the library node Tile Random 2, whose
+flood-fill output gives every block its own height, lean and colour. They have no Kuwahara "paint" filter: on the
+even colour of a joint it left black cracks along the blocks. See `fortification_generator.md`, "Materials".
+An enum of a library graph (the `mode` of Slope Blur) cannot be set as `SDValueEnum` (ItemNotFound, by name or by
+number): the plugin now falls back to the index as an int, which the node accepts without an error. The one try
+("Min" = index 1) gave a result that looked like the wrong mode (block tops went to full white), so this is not
+confirmed; the castle graphs leave the mode at its default (Blur).
 Designer facts (16.0.3): no headless Python and no standalone `sd`; `APIException` derives from BaseException
 (catch BaseException); enum values are set by name as listed by `getEnumerators()` or by number; started from
 inside hython it needs a clean environment (`render_material.clean_env`) or it dies with 0xC0000409 and restarts

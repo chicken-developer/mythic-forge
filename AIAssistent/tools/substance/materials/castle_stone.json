@@ -1,0 +1,1097 @@
+{
+ "_doc": "Stylised ashlar of the fortification walls and towers, procedural in Designer (no sculpt): courses of blocks of uneven length, every block with its own height and lean, chiselled planes, chipped edges. Tile 8 m: 10 courses of 0.8 m, about 5 blocks of 1.6 m per course (a merlon is about one block). Render it at 4096. Base colour is a TINT MAP centred on mid grey (engine: map x 2 x the colour of the piece), so one texture set serves every palette.",
+ "surface_cm": 800.0,
+ "sculpt": null,
+ "graph": {
+  "identifier": "castle_stone",
+  "nodes": {
+   "blocks": {
+    "lib": [
+     "pattern_tile_random_2.sbs",
+     "tile_random_2"
+    ],
+    "params": {
+     "amount_x": 5,
+     "amount_y": 10,
+     "random_size_multiplier": 1.0,
+     "random_size_x": 0.55,
+     "random_size_y": 0.0,
+     "interstice_thickness": 0.02,
+     "round_corners_radius": 0.12,
+     "shape_corners_position_random": 0.06,
+     "bevel_distance_multiplier": 0.18,
+     "bevel_rounded_curve": 0.5
+    },
+    "pos": [
+     -12,
+     0
+    ]
+   },
+   "id": {
+    "lib": [
+     "flood_fill.sbs",
+     "flood_fill_to_random_grayscale"
+    ],
+    "params": {},
+    "pos": [
+     -10,
+     3
+    ]
+   },
+   "tilt": {
+    "lib": [
+     "flood_fill.sbs",
+     "flood_fill_to_gradient"
+    ],
+    "params": {
+     "angle": 0.0,
+     "angle_variation": 1.0,
+     "multiply_by_bbox_size": 0.0
+    },
+    "pos": [
+     -10,
+     1
+    ]
+   },
+   "id2": {
+    "lib": [
+     "flood_fill.sbs",
+     "flood_fill_to_random_grayscale"
+    ],
+    "params": {
+     "$randomseed": 7
+    },
+    "pos": [
+     -10,
+     4
+    ]
+   },
+   "facets": {
+    "lib": [
+     "noise_crystal_1.sbs",
+     "crystal_1"
+    ],
+    "params": {
+     "scale": 3,
+     "disorder": 0.0
+    },
+    "pos": [
+     -10,
+     -3
+    ]
+   },
+   "clouds": {
+    "lib": [
+     "noise_clouds_2.sbs",
+     "clouds_2"
+    ],
+    "params": {
+     "scale": 2
+    },
+    "pos": [
+     -10,
+     5
+    ]
+   },
+   "clouds_s": {
+    "lib": [
+     "noise_clouds_2.sbs",
+     "clouds_2"
+    ],
+    "params": {
+     "scale": 9
+    },
+    "pos": [
+     -10,
+     -4
+    ]
+   },
+   "grunge": {
+    "lib": [
+     "noise_grunge_map_005.sbs",
+     "grunge_map_005"
+    ],
+    "params": {
+     "contrast": 0.3
+    },
+    "pos": [
+     -10,
+     6
+    ]
+   },
+   "id_level": {
+    "def": "sbs::compositing::levels",
+    "pos": [
+     -9,
+     0
+    ],
+    "params": {
+     "clampinterm": true,
+     "levelinlow": [
+      0.0,
+      0.0,
+      0.0,
+      0
+     ],
+     "levelinhigh": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ],
+     "leveloutlow": [
+      0.7,
+      0.7,
+      0.7,
+      0
+     ],
+     "levelouthigh": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ]
+    }
+   },
+   "top_tilt": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.2
+    },
+    "pos": [
+     -8,
+     0
+    ]
+   },
+   "top_facets": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.025
+    },
+    "pos": [
+     -7,
+     0
+    ]
+   },
+   "top_wave": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.08
+    },
+    "pos": [
+     -6,
+     0
+    ]
+   },
+   "raised": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 1.0,
+     "blendingmode": 3
+    },
+    "pos": [
+     -5,
+     0
+    ]
+   },
+   "chipped": {
+    "lib": [
+     "slope_blur.sbs",
+     "slope_blur_grayscale"
+    ],
+    "params": {
+     "Samples": 16,
+     "Intensity": 0.14
+    },
+    "pos": [
+     -4,
+     0
+    ]
+   },
+   "soft": {
+    "lib": [
+     "blur_hq.sbs",
+     "blur_hq_grayscale"
+    ],
+    "params": {
+     "Intensity": 1.6
+    },
+    "pos": [
+     -3.5,
+     1
+    ]
+   },
+   "height": {
+    "def": "sbs::compositing::levels",
+    "pos": [
+     -3,
+     0
+    ],
+    "params": {
+     "clampinterm": true,
+     "levelinlow": [
+      0.0,
+      0.0,
+      0.0,
+      0
+     ],
+     "levelinhigh": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ],
+     "leveloutlow": [
+      0.0,
+      0.0,
+      0.0,
+      0
+     ],
+     "levelouthigh": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ]
+    }
+   },
+   "normal": {
+    "lib": [
+     "height_to_normal_world_units.sbs",
+     "height_to_normal_world_units"
+    ],
+    "params": {
+     "surface_size": 800.0,
+     "height_depth": 16.0
+    },
+    "pos": [
+     -1,
+     -2
+    ]
+   },
+   "ao": {
+    "lib": [
+     "hbao.sbs",
+     "hbao"
+    ],
+    "params": {
+     "use_world_units": true,
+     "surface_size": 800.0,
+     "height_depth_cm": 16.0,
+     "radius": 0.1
+    },
+    "pos": [
+     -1,
+     -1
+    ]
+   },
+   "curv": {
+    "lib": [
+     "curvature_smooth.sbs",
+     "curvature_smooth"
+    ],
+    "params": {},
+    "pos": [
+     0,
+     -2
+    ]
+   },
+   "edge": {
+    "def": "sbs::compositing::levels",
+    "pos": [
+     1,
+     -2
+    ],
+    "params": {
+     "clampinterm": true,
+     "levelinlow": [
+      0.52,
+      0.52,
+      0.52,
+      0
+     ],
+     "levelinhigh": [
+      0.64,
+      0.64,
+      0.64,
+      1
+     ],
+     "leveloutlow": [
+      0.0,
+      0.0,
+      0.0,
+      0
+     ],
+     "levelouthigh": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ]
+    }
+   },
+   "shade": {
+    "def": "sbs::compositing::levels",
+    "pos": [
+     1,
+     -1
+    ],
+    "params": {
+     "clampinterm": true,
+     "levelinlow": [
+      0.45,
+      0.45,
+      0.45,
+      0
+     ],
+     "levelinhigh": [
+      0.97,
+      0.97,
+      0.97,
+      1
+     ],
+     "leveloutlow": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ],
+     "levelouthigh": [
+      0.0,
+      0.0,
+      0.0,
+      0
+     ]
+    }
+   },
+   "joint": {
+    "def": "sbs::compositing::levels",
+    "pos": [
+     1,
+     0
+    ],
+    "params": {
+     "clampinterm": true,
+     "levelinlow": [
+      0.04,
+      0.04,
+      0.04,
+      0
+     ],
+     "levelinhigh": [
+      0.2,
+      0.2,
+      0.2,
+      1
+     ],
+     "leveloutlow": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ],
+     "levelouthigh": [
+      0.0,
+      0.0,
+      0.0,
+      0
+     ]
+    }
+   },
+   "id_light": {
+    "def": "sbs::compositing::levels",
+    "pos": [
+     -8,
+     3
+    ],
+    "params": {
+     "clampinterm": true,
+     "levelinlow": [
+      0.5,
+      0.5,
+      0.5,
+      0
+     ],
+     "levelinhigh": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ],
+     "leveloutlow": [
+      0.0,
+      0.0,
+      0.0,
+      0
+     ],
+     "levelouthigh": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ]
+    }
+   },
+   "id_dark": {
+    "def": "sbs::compositing::levels",
+    "pos": [
+     -8,
+     4
+    ],
+    "params": {
+     "clampinterm": true,
+     "levelinlow": [
+      0.0,
+      0.0,
+      0.0,
+      0
+     ],
+     "levelinhigh": [
+      0.38,
+      0.38,
+      0.38,
+      1
+     ],
+     "leveloutlow": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ],
+     "levelouthigh": [
+      0.0,
+      0.0,
+      0.0,
+      0
+     ]
+    }
+   },
+   "id_warm": {
+    "def": "sbs::compositing::levels",
+    "pos": [
+     -8,
+     5
+    ],
+    "params": {
+     "clampinterm": true,
+     "levelinlow": [
+      0.45,
+      0.45,
+      0.45,
+      0
+     ],
+     "levelinhigh": [
+      0.9,
+      0.9,
+      0.9,
+      1
+     ],
+     "leveloutlow": [
+      0.0,
+      0.0,
+      0.0,
+      0
+     ],
+     "levelouthigh": [
+      1.0,
+      1.0,
+      1.0,
+      1
+     ]
+    }
+   },
+   "lit": {
+    "lib": [
+     "flood_fill.sbs",
+     "flood_fill_to_gradient"
+    ],
+    "params": {
+     "angle": 0.25,
+     "angle_variation": 0.0,
+     "multiply_by_bbox_size": 1.0
+    },
+    "pos": [
+     -10,
+     2
+    ]
+   },
+   "c_base": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.5,
+      0.5,
+      0.5,
+      1
+     ]
+    },
+    "pos": [
+     3,
+     2
+    ]
+   },
+   "c_light": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.66,
+      0.62,
+      0.54,
+      1
+     ]
+    },
+    "pos": [
+     3,
+     3
+    ]
+   },
+   "b_light": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.8
+    },
+    "pos": [
+     5,
+     2
+    ]
+   },
+   "c_dark": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.37,
+      0.39,
+      0.45,
+      1
+     ]
+    },
+    "pos": [
+     3,
+     4
+    ]
+   },
+   "b_dark": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.75
+    },
+    "pos": [
+     6,
+     2
+    ]
+   },
+   "c_warm": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.62,
+      0.53,
+      0.4,
+      1
+     ]
+    },
+    "pos": [
+     3,
+     5
+    ]
+   },
+   "b_warm": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.6
+    },
+    "pos": [
+     7,
+     2
+    ]
+   },
+   "c_patch": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.55,
+      0.5,
+      0.43,
+      1
+     ]
+    },
+    "pos": [
+     3,
+     6
+    ]
+   },
+   "b_patch": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.4
+    },
+    "pos": [
+     8,
+     2
+    ]
+   },
+   "c_lit": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.66,
+      0.64,
+      0.58,
+      1
+     ]
+    },
+    "pos": [
+     3,
+     7
+    ]
+   },
+   "b_lit": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.3
+    },
+    "pos": [
+     9,
+     2
+    ]
+   },
+   "c_grunge": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.38,
+      0.41,
+      0.46,
+      1
+     ]
+    },
+    "pos": [
+     3,
+     8
+    ]
+   },
+   "b_grunge": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.3
+    },
+    "pos": [
+     10,
+     2
+    ]
+   },
+   "c_shadow": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.21,
+      0.22,
+      0.31,
+      1
+     ]
+    },
+    "pos": [
+     3,
+     9
+    ]
+   },
+   "b_shadow": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.85
+    },
+    "pos": [
+     11,
+     2
+    ]
+   },
+   "c_edge": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.84,
+      0.8,
+      0.7,
+      1
+     ]
+    },
+    "pos": [
+     3,
+     10
+    ]
+   },
+   "b_edge": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.6
+    },
+    "pos": [
+     12,
+     2
+    ]
+   },
+   "c_joint": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.27,
+      0.26,
+      0.28,
+      1
+     ]
+    },
+    "pos": [
+     3,
+     11
+    ]
+   },
+   "b_joint": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 0.9
+    },
+    "pos": [
+     13,
+     2
+    ]
+   },
+   "r_base": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.88,
+      0.88,
+      0.88,
+      1
+     ],
+     "colorswitch": false
+    },
+    "pos": [
+     3,
+     -4
+    ]
+   },
+   "r_edge": {
+    "def": "sbs::compositing::uniform",
+    "params": {
+     "outputcolor": [
+      0.66,
+      0.66,
+      0.66,
+      1
+     ],
+     "colorswitch": false
+    },
+    "pos": [
+     3,
+     -3
+    ]
+   },
+   "b_rough": {
+    "def": "sbs::compositing::blend",
+    "params": {
+     "opacitymult": 1.0
+    },
+    "pos": [
+     5,
+     -4
+    ]
+   },
+   "out_basecolor": {
+    "def": "sbs::compositing::output",
+    "usage": "baseColor",
+    "identifier": "basecolor",
+    "pos": [
+     16,
+     2
+    ],
+    "colorspace": "sRGB"
+   },
+   "out_normal": {
+    "def": "sbs::compositing::output",
+    "usage": "normal",
+    "identifier": "normal",
+    "pos": [
+     16,
+     -2
+    ]
+   },
+   "out_roughness": {
+    "def": "sbs::compositing::output",
+    "usage": "roughness",
+    "identifier": "roughness",
+    "pos": [
+     16,
+     -4
+    ],
+    "components": "R"
+   },
+   "out_ao": {
+    "def": "sbs::compositing::output",
+    "usage": "ambientOcclusion",
+    "identifier": "ambientocclusion",
+    "pos": [
+     16,
+     -1
+    ],
+    "components": "R"
+   },
+   "out_height": {
+    "def": "sbs::compositing::output",
+    "usage": "height",
+    "identifier": "height",
+    "pos": [
+     16,
+     0
+    ],
+    "components": "R"
+   }
+  },
+  "links": [
+   [
+    "blocks.flood_fill_data1",
+    "id.input"
+   ],
+   [
+    "blocks.flood_fill_data1",
+    "tilt.input"
+   ],
+   [
+    "blocks.flood_fill_data1",
+    "id2.input"
+   ],
+   [
+    "id",
+    "id_level.input1"
+   ],
+   [
+    "tilt",
+    "top_tilt.source"
+   ],
+   [
+    "id_level",
+    "top_tilt.destination"
+   ],
+   [
+    "facets",
+    "top_facets.source"
+   ],
+   [
+    "top_tilt",
+    "top_facets.destination"
+   ],
+   [
+    "clouds",
+    "top_wave.source"
+   ],
+   [
+    "top_facets",
+    "top_wave.destination"
+   ],
+   [
+    "top_wave",
+    "raised.source"
+   ],
+   [
+    "blocks.output",
+    "raised.destination"
+   ],
+   [
+    "raised",
+    "chipped.Source"
+   ],
+   [
+    "clouds_s",
+    "chipped.Effect"
+   ],
+   [
+    "chipped",
+    "soft.Source"
+   ],
+   [
+    "soft",
+    "height.input1"
+   ],
+   [
+    "height",
+    "normal.input"
+   ],
+   [
+    "height",
+    "ao.input"
+   ],
+   [
+    "normal",
+    "curv.input"
+   ],
+   [
+    "curv",
+    "edge.input1"
+   ],
+   [
+    "ao",
+    "shade.input1"
+   ],
+   [
+    "height",
+    "joint.input1"
+   ],
+   [
+    "id",
+    "id_light.input1"
+   ],
+   [
+    "id",
+    "id_dark.input1"
+   ],
+   [
+    "id2",
+    "id_warm.input1"
+   ],
+   [
+    "blocks.flood_fill_data1",
+    "lit.input"
+   ],
+   [
+    "c_light",
+    "b_light.source"
+   ],
+   [
+    "c_base",
+    "b_light.destination"
+   ],
+   [
+    "id_light",
+    "b_light.opacity"
+   ],
+   [
+    "c_dark",
+    "b_dark.source"
+   ],
+   [
+    "b_light",
+    "b_dark.destination"
+   ],
+   [
+    "id_dark",
+    "b_dark.opacity"
+   ],
+   [
+    "c_warm",
+    "b_warm.source"
+   ],
+   [
+    "b_dark",
+    "b_warm.destination"
+   ],
+   [
+    "id_warm",
+    "b_warm.opacity"
+   ],
+   [
+    "c_patch",
+    "b_patch.source"
+   ],
+   [
+    "b_warm",
+    "b_patch.destination"
+   ],
+   [
+    "clouds",
+    "b_patch.opacity"
+   ],
+   [
+    "c_lit",
+    "b_lit.source"
+   ],
+   [
+    "b_patch",
+    "b_lit.destination"
+   ],
+   [
+    "lit",
+    "b_lit.opacity"
+   ],
+   [
+    "c_grunge",
+    "b_grunge.source"
+   ],
+   [
+    "b_lit",
+    "b_grunge.destination"
+   ],
+   [
+    "grunge",
+    "b_grunge.opacity"
+   ],
+   [
+    "c_shadow",
+    "b_shadow.source"
+   ],
+   [
+    "b_grunge",
+    "b_shadow.destination"
+   ],
+   [
+    "shade",
+    "b_shadow.opacity"
+   ],
+   [
+    "c_edge",
+    "b_edge.source"
+   ],
+   [
+    "b_shadow",
+    "b_edge.destination"
+   ],
+   [
+    "edge",
+    "b_edge.opacity"
+   ],
+   [
+    "c_joint",
+    "b_joint.source"
+   ],
+   [
+    "b_edge",
+    "b_joint.destination"
+   ],
+   [
+    "joint",
+    "b_joint.opacity"
+   ],
+   [
+    "r_edge",
+    "b_rough.source"
+   ],
+   [
+    "r_base",
+    "b_rough.destination"
+   ],
+   [
+    "edge",
+    "b_rough.opacity"
+   ],
+   [
+    "b_joint",
+    "out_basecolor.inputNodeOutput"
+   ],
+   [
+    "b_rough",
+    "out_roughness.inputNodeOutput"
+   ],
+   [
+    "normal",
+    "out_normal.inputNodeOutput"
+   ],
+   [
+    "ao",
+    "out_ao.inputNodeOutput"
+   ],
+   [
+    "height",
+    "out_height.inputNodeOutput"
+   ]
+  ]
+ }
+}

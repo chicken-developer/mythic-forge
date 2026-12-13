@@ -22,7 +22,11 @@ if _job:
         status = {"asset": job["asset"]}
         try:
             import capture
-            if job.get("mode") == "shots":                  # close-ups: cameras given by the job (capture_shots)
+            if job.get("mode") == "fort":                   # a piece of the fortification hip (fort_capture.py)
+                import fort_capture
+                fn = fort_capture.capture
+                kw = {k: job[k] for k in ("views", "shots", "parms", "wire", "res", "network") if k in job}
+            elif job.get("mode") == "shots":                # close-ups: cameras given by the job (capture_shots)
                 fn = capture.capture_shots
                 kw = {k: job[k] for k in ("shots", "parms", "output", "texture", "wire") if k in job}
             else:

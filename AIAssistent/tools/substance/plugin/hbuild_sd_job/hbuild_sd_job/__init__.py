@@ -175,6 +175,15 @@ def build(ctx):
                     enum = [x.getId() for x in p.getType().getEnumerators()]
                 except BaseException:                             # noqa: BLE001  (not an enum)
                     pass
+                # the enum of a library graph (e.g. the mode of Slope Blur) is not a registered type: SDValueEnum
+                # cannot be made for it, but the property takes the index of the value as an int
+                if enum and (isinstance(v, int) or v in enum):
+                    try:
+                        from sd.api.sdvalueint import SDValueInt
+                        n.setPropertyValue(p, SDValueInt.sNew(v if isinstance(v, int) else enum.index(v)))
+                        continue
+                    except BaseException as e2:                   # noqa: BLE001
+                        e = e2
                 log("param_error", node=name, param=pid, type=p.getType().getId(), value=v, error=repr(e)[:200], enum=enum)
         if nd.get("def") == "sbs::compositing::output":
             arr = SDValueArray.sNew(SDTypeUsage.sNew(), 0)

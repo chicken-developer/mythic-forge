@@ -1,0 +1,15 @@
+{
+ "name": "fort_tower_low",
+ "label": "Thap thap",
+ "generator": "hip/fortification_master.hip",
+ "concept": [
+  "img_refs/fortification_refs/ConceptArt_01_MainGate_OuterWall.webp"
+ ],
+ "ref_kind": "concept",
+ "notes": "sheet 01, tower module 2",
+ "parms": {
+  "kind": 1,
+  "tower_h": 11.5,
+  "slit_rows": 1
+ }
+}

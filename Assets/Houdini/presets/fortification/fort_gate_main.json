@@ -1,0 +1,13 @@
+{
+ "name": "fort_gate_main",
+ "label": "Cong chinh",
+ "generator": "hip/fortification_master.hip",
+ "concept": [
+  "img_refs/fortification_refs/ConceptArt_01_MainGate_OuterWall.webp"
+ ],
+ "ref_kind": "concept",
+ "notes": "sheet 01, gate module 1: gatehouse, two flank towers, portcullis, timber posts; passage 10 x 7 m like KD_Gate_north",
+ "parms": {
+  "kind": 2
+ }
+}
