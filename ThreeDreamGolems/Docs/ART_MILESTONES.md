@@ -1,12 +1,14 @@
 # Milestone của luồng art
 
-Cập nhật 2026-12-04. Đây là một trong hai luồng độc lập; luồng kia là [DEV_MILESTONES.md](DEV_MILESTONES.md). Quy tắc chung, hợp đồng ghép giữa hai luồng và các cổng phát hành nằm ở [MILESTONES.md](MILESTONES.md).
+Cập nhật 2026-12-14 (bảng chia mốc được duyệt ngày 2026-12-04). Đây là một trong hai luồng độc lập; luồng kia là [DEV_MILESTONES.md](DEV_MILESTONES.md). Quy tắc chung, hợp đồng ghép giữa hai luồng và các cổng phát hành nằm ở [MILESTONES.md](MILESTONES.md).
 
 **Chủ dự án duyệt sáu mốc của luồng này ngày 2026-12-04.** Trước ngày đó chưa có tài liệu nào chia mốc cho art: kế hoạch cũ chỉ ghi "art làm song song và ghép vào từ M2". Phạm vi từng mốc dưới đây được suy ra từ GAME_DESIGN.md (nhân vật, thế giới, phạm vi bản Early Access), DEV_SPEC mục 15 và 16, và hai tài liệu hình ảnh giấc mơ ở `AIAssistent/design/` (`art_define_HSR_bong_bong_ky_uc.md`, `TECH_DREAM_VISUALS.md`).
 
-**Trạng thái được đọc từ repo, không kiểm lại.** Cột "Hiện có" lấy từ `AIAssistent/MEMORY.md` và các thư mục `Assets/`, `TDGAssets/` ngày 2026-12-04. Không có lượt Houdini hay Unreal nào được chạy lại để xác nhận.
+**Trạng thái ngày 2026-12-14.** Phần nhà và bản đồ thành phố được kiểm bằng lượt chạy thật trong ngày: Houdini 14/14 nhà đạt QA của bản 1.3; Unreal bake 14/14 nhà vào `TDGAssets`; bản đồ `L_Kingdom_Main` dựng lại với 195 nhà mới. Phần còn lại đọc từ repo, không chạy lại. Chi tiết pipeline nhà: `AIAssistent/docs/kt_pipeline.md`.
 
-**Luồng art không chờ code của game.** Asset được làm trong `Assets/`, xuất và duyệt trong project `TDGAssets` (`TDKProps.uproject`) bằng cổng QA và map duyệt của nó. Không mốc nào dưới đây cần build game `ThreeDreamGolems`. Kích thước, tên socket và thời lượng animation mà asset phải theo nằm trong hợp đồng ghép ở [MILESTONES.md](MILESTONES.md).
+**Cách làm việc với file nguồn (từ 2026-12-14).** File Houdini (HDA, hip) chỉ được sửa trên giao diện Houdini, bằng tay hoặc do AI điều khiển giao diện. Không còn script Python nào dựng, sửa, kiểm tra hay export file Houdini. Mỗi thay đổi ghi một dòng vào `AIAssistent/docs/changelog/<asset>.md`. Các script còn lại chỉ làm chuỗi kit trong Maya / Blender và phần nhập vào Unreal (danh sách ở `AGENTS.md`).
+
+**Luồng art không chờ code của game.** Asset được làm trong `Assets/`, xuất và duyệt trong project `TDGAssets` (`TDKProps.uproject`) bằng map duyệt của nó. Không mốc nào dưới đây cần build game `ThreeDreamGolems`. Kích thước, tên socket và thời lượng animation mà asset phải theo nằm trong hợp đồng ghép ở [MILESTONES.md](MILESTONES.md).
 
 ## Bảng tổng
 
@@ -30,24 +32,26 @@ Việc duyệt ngày 2026-12-04 là duyệt cách chia mốc. Ba điểm sau ch�
 1. **Âm thanh** có thuộc luồng art hay không. Nó đang được ghi ở ART_M0 và ART_M3 kèm ghi chú chờ quyết định.
 2. **Cung điện** chưa có thiết kế từ khi bỏ nhà gothic ngày 2026-11-28; việc này thuộc ART_M4.
 3. **Thời điểm làm Xenon và kẻ canh giữ** (ART_M2): làm ngay, hay chờ playtest DEV_M0 chốt luật trộn màu.
+4. **Kiểm tra tự động cho asset**: từ 2026-12-14 các script QA của Houdini đã bỏ theo yêu cầu "chỉ sửa trên giao diện". Các điều kiện "Đạt" dựa vào kiểm tra bằng mắt và báo cáo nhập Unreal, cho tới khi có công cụ khác (ví dụ một Houdini MCP).
 
 ## ART_M0. Hướng art và pipeline
 
 | Việc | Hiện có | Còn thiếu |
 |---|---|---|
 | Hình ảnh hai thế giới (đời thực và giấc mơ "Bong bóng ký ức") | Art define H và tài liệu kỹ thuật; demo Day, Night, Dream trên `L_Kingdom_Main` (`/Game/DreamDemo`) | Kết quả sáu bài thử T1–T6 của art define: repo không ghi. Repo cũng không ghi việc chủ dự án đã duyệt hướng này hay chưa |
-| Pipeline nhà | Master hip `building_master.hip`, 14 nhà medieval; cổng QA đạt 14 trên 14 (2026-11-29); đã nhập vào `/Game/HBuildGame` | — |
-| Pipeline tường thành | `fortification_master.hip`, 12 mảnh; QA đạt 12 trên 12; đã nhập vào `/Game/Fortification` (2026-11-30) | Collision, cầu thang, vòng thành đặt lên địa hình |
-| Vật liệu tiling | 7 bộ Substance: `stone_wall`, `plaster`, `roof_shingles`, `wood`, `castle_stone`, `castle_paving`, `castle_trim` | — |
+| Pipeline nhà | Pipeline kt theo quy chuẩn `QUY_CHUAN_PIPELINE_BUILDING.md`: archetype HDA `kt::med_house::1.3` và 8 component trong `Assets/Houdini/otls/`, 14 preset trong `Assets/data/presets/`, mái có khung (rui, ván lót, li tô, xà gồ), kit 20 loại (cửa, cửa sổ, ống khói, ngói, bờ nóc...) đặt dạng instance. Houdini Engine bake vào `/Game/KinhThanh`, mỗi nhà một Blueprint `BP_KT_<id>`. Master hip cũ và `/Game/HBuildGame` đã xoá ngày 2026-12-14 | Vật liệu có texture (nhà đang dùng màu phẳng theo bảng màu từng nhà); ngói nửa viên ở mép đầu hồi; kiểm tra tự động (QA của Houdini đã bỏ cùng các script, nay kiểm bằng mắt trong Houdini và Unreal) |
+| Pipeline kit (module dùng chung) | Scene kit Houdini (`Assets/kit/source/med_town/med_town_blockout.hip`) -> Maya làm sạch, bevel, UV -> Blender sculpt đá (thay ZBrush, chưa chạy được license) -> Maya xuất FBX -> Unreal | Kit còn ở trạng thái "wip", chưa có kit nào được duyệt; ZBrush chưa dùng được |
+| Pipeline tường thành | `fortification_master.hip`, 12 mảnh; QA đạt 12 trên 12 (2026-11-30); đã nhập vào `/Game/Fortification`. Export FBX làm trong Houdini, nhập bằng `TDGAssets/Tools/Fortification/run_fort_batch.py` | Collision, cầu thang, vòng thành đặt lên địa hình và vào bản đồ Kingdom (trên bản đồ tường vẫn là khối cơ bản); chưa chuyển sang HDA theo quy chuẩn |
+| Vật liệu tiling | 3 bộ Substance của tường thành: `castle_stone`, `castle_paving`, `castle_trim` (`Assets/SubstanceDesigner`). Bốn bộ của nhà cũ (`stone_wall`, `plaster`, `roof_shingles`, `wood`) đã xoá cùng pipeline cũ | Vật liệu cho nhà kt (gỗ, vữa, ngói, đá); slot gỗ và mái của tường thành đang là màu phẳng |
 | Pipeline nhân vật: model, rig, quy cách xương, socket khoảng trống | Chỉ có Mannequin của engine | Toàn bộ |
 | Pipeline animation | Animation của Mannequin đang dùng trong game | Toàn bộ |
 | Ký hiệu nguyên tố và kiểu giao diện | Ký hiệu tạm bằng chữ (`^`, `O`, `~`) | Toàn bộ. DEV_SPEC mục 15: hình dạng cuối cùng do art quyết định |
 | Hiệu ứng | Hiệu ứng giấc mơ trong demo (vân gợn, bong bóng, bụi) | Hiệu ứng của trận đấu: trạng thái khoảng trống, đặt màu, Xenon lấy lại màu |
 | Âm thanh | Không có | Chưa nằm trong kế hoạch nào: cần chủ dự án quyết định có thuộc luồng này không |
 
-Thử nghiệm bên lề, không nằm trên đường chính: project Godot `TDGGodot` (đọc master hip qua HEGo), Maya làm trạm giữa Houdini và engine (đã thử, không khuyến nghị), Blender bake. Chi tiết ở `AIAssistent/MEMORY.md`.
+Các thử nghiệm bên lề (Godot qua HEGo, Maya làm trạm giữa Houdini và engine, Blender bake, pilot ngói, hai project TestNewPipeline) đã kết thúc và bị xoá; lịch sử git giữ lại.
 
-**Đạt khi:** mỗi loại asset (nhà, tường thành, nhân vật, animation, hiệu ứng, giao diện) có một mẫu đi trọn từ file nguồn tới `TDGAssets` qua cổng QA của loại đó; sáu bài thử T1–T6 có kết quả ghi lại; chủ dự án duyệt hướng hình ảnh.
+**Đạt khi:** mỗi loại asset (nhà, tường thành, nhân vật, animation, hiệu ứng, giao diện) có một mẫu đi trọn từ file nguồn tới `TDGAssets` và qua bước kiểm tra của loại đó; sáu bài thử T1–T6 có kết quả ghi lại; chủ dự án duyệt hướng hình ảnh.
 
 ## ART_M1. Khu chợ
 
@@ -55,15 +59,15 @@ Khu để học luật: gần Cổng Bắc, nhiều sạp hàng và vật cản 
 
 | Việc | Hiện có | Còn thiếu |
 |---|---|---|
-| Nhà của khu chợ | Lấy từ 14 nhà medieval đã có | Chọn nhà và bố trí cho khu |
+| Nhà của khu chợ | 14 nhà medieval dạng Blueprint; bản đồ Kingdom đã đặt nhà lên các ô quận thương mại (gồm khu gần Cổng Bắc) | Chọn nhà và bố trí riêng cho khu chợ |
 | Cổng Bắc và tường thành quanh khu | 12 mảnh tường, tháp, cổng | Đặt vào khu; collision; cầu thang |
-| Bố cục khu theo kích thước sân của hợp đồng ghép: 5 sân đấu, chỗ kẻ canh giữ, điểm thức dậy, cổng mơ, sảnh mơ, điểm nghỉ | Blockout cả thành trên `L_Kingdom_Main`, màu phẳng | Bố cục riêng của khu chợ với các khoảng trống đúng kích thước |
+| Bố cục khu theo kích thước sân của hợp đồng ghép: 5 sân đấu, chỗ kẻ canh giữ, điểm thức dậy, cổng mơ, sảnh mơ, điểm nghỉ | `L_Kingdom_Main`: địa hình có texture, 195 nhà mới, tường, tháp, cổng và cung điện còn là khối cơ bản | Bố cục riêng của khu chợ với các khoảng trống đúng kích thước |
 | Mặt đất và địa hình | Vật liệu `castle_paving` | Địa hình và mặt đường của khu |
 | Sạp hàng, vật cản, đồ trang trí | Không có | Toàn bộ |
 | Bản đời thực (ban ngày) và bản giấc mơ dùng chung hình khối | Demo ba trạng thái trên quảng trường của `L_Kingdom_Main` | Áp cho khu chợ |
-| Bốn mức màu của khu (trạng thái khu) | Không có | Khu phải đọc được ở 4 mức bão hoà; bản khối xám hiện không có gì mang màu để thử |
+| Bốn mức màu của khu (trạng thái khu) | Nhà mới mang màu theo bảng màu từng nhà (`Assets/data/standards/palettes.json`, material instance trong `/Game/KinhThanh`) | Thử khu ở 4 mức bão hoà |
 
-**Đạt khi:** có một map duyệt của khu chợ trong `TDGAssets`, đi lại được bằng Mannequin, xem được ở cả bản đời thực và bản giấc mơ; cổng QA của nhà và tường đạt; chi phí thêm của giấc mơ nằm trong ngân sách của `TECH_DREAM_VISUALS.md` mục 9; chủ dự án duyệt.
+**Đạt khi:** có một map duyệt của khu chợ trong `TDGAssets`, đi lại được bằng Mannequin, xem được ở cả bản đời thực và bản giấc mơ; nhà và tường qua bước kiểm tra của chúng; chi phí thêm của giấc mơ nằm trong ngân sách của `TECH_DREAM_VISUALS.md` mục 9; chủ dự án duyệt.
 
 ## ART_M2. Nhân vật lõi
 
@@ -97,14 +101,14 @@ Hình dáng Xenon và kẻ canh giữ phụ thuộc cách khoảng trống hoạ
 
 | Việc | Số lượng | Hiện có |
 |---|---|---|
-| Khu còn lại: quảng trường, khu lò rèn, bến cảng, cung điện | 4 | Blockout cả thành; bộ nhà và tường dùng chung. Ô cung điện đang là khối thay thế: nhà gothic đã bị bỏ ngày 2026-11-28, cung điện chưa có thiết kế |
+| Khu còn lại: quảng trường, khu lò rèn, bến cảng, cung điện | 4 | Bản đồ cả thành với 195 nhà mới; bộ nhà và tường dùng chung. Ô cung điện đang là khối thay thế: nhà gothic đã bị bỏ ngày 2026-11-28, cung điện chưa có thiết kế |
 | Xenon bóng đêm còn lại: Ném và Húc; bản tinh anh của cả bốn loại | 2 loại, 4 bản tinh anh | Không có |
 | Khung kẻ canh giữ còn lại | 2 | Không có |
 | Xeros, và Xeros phiên bản Fey cho cảnh kết | 2 | Không có |
 | Icon: 11 sách, 15 dream stone, 16 lá tarot còn lại | 42 | Không có |
 | Đoạn cảnh: mở đầu, 4 đoạn nguồn gốc Lithea, kết | 6 | Không có |
 
-**Đạt khi:** mọi mục trên xem được trong `TDGAssets` qua cổng QA của loại đó, và chủ dự án duyệt.
+**Đạt khi:** mọi mục trên xem được trong `TDGAssets` và qua bước kiểm tra của loại đó, và chủ dự án duyệt.
 
 ## ART_M5. Hoàn thiện phát hành
 
@@ -115,4 +119,4 @@ Hình dáng Xenon và kẻ canh giữ phụ thuộc cách khoảng trống hoạ
 | Ảnh và trailer của bản phát hành | Trailer quay từ bản build đã ghép, xem cổng G2 |
 | Rà lại toàn bộ theo góp ý playtest | |
 
-**Đạt khi:** mọi asset qua cổng QA và nằm trong ngân sách hiệu năng; ba bộ font hiện đủ ký tự; chủ dự án duyệt.
+**Đạt khi:** mọi asset qua bước kiểm tra và nằm trong ngân sách hiệu năng; ba bộ font hiện đủ ký tự; chủ dự án duyệt.
