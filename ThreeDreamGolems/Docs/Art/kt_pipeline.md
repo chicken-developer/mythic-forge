@@ -4,20 +4,23 @@ Since 2026-12-14 this is the pipeline of the 14 medieval buildings. It is the ge
 (2026-12-06, on the owner's standard `ThreeDreamGolems/Docs/Art/QUY_CHUAN_PIPELINE_BUILDING.md`), moved into the
 repository's folders and fixed after the owner's review of 2026-12-13. It replaced the master hip
 `building_master.hip` as the buildings' generator; the master hip, its tools and its Unreal content were removed on
-2026-12-14 (git history keeps them). The fortification (`fortification_master.hip`) is not part of it.
+2026-12-14 (git history keeps them). The fortification (`TDGAssets/Houdini/fortification/fortification_master.hip`) is
+not part of it. Since 2026-12-14 everything of the buildings is in `TDGAssets/Houdini/medieval_building/`, and
+`medieval_building_master.hip` there shows the 14 buildings side by side.
 
 ## Where everything is
 
 | Layer of the standard | Here |
 | --- | --- |
-| L0 standards | `Assets/data/standards/standards.json` (units, UV, kit and body numbers, openings, trims, towers, balcony, roof frame, Unreal paths), `Assets/data/standards/palettes.json` (base palette `town`, one palette per building) |
-| L0 kit | `Assets/data/kit/kit_manifest.json` (manifest 3: 20 kits, 28 meshes, all "wip"), `Assets/data/kit/kit_sculpt.json`. Scene `Assets/kit/source/med_town/med_town_blockout.hip` -> Maya (`source/<kit_id>/<kit_id>_0v.ma`: weld, bevel, UV) -> sculpt of the stone (`.blend`, Blender until ZBrush works) -> Maya -> `Assets/kit/export/<kit_id>/SM_KT_*.fbx`, with `preview_<v>.bgeo.sc` and `proxy_<v>.bgeo.sc` for Houdini. Paths in the manifest are relative to `Assets/` |
-| L1 components | `Assets/Houdini/otls/`: `kt_wall_storeys.hda/`, `kt_slabs.hda/`, `kt_members.hda/`, `kt_tower_cap.hda/`, `kt_roof.hda/` (1.1), `kt_roof_tiles.hda/` (1.1), `kt_ridge.hda/` (1.1), `kt_kit_place.hda/` (1.2) |
-| L2 archetype | `Assets/Houdini/otls/kt_med_house.hda/` (`kt::med_house::1.3`) |
-| L3 presets | `Assets/data/presets/med_*.json` (14) |
-| L5 Unreal | `TDGAssets` (TDKProps, UE 5.8), content under `/Game/KinhThanh`: `Kit/` (kit meshes), `Materials/` (`M_Building_Master`, `MI_KT_<mat_id>_<palette>`), `HDA/kt_med_house` (Houdini Engine asset, imported from `SourceAssets/KinhThanh/hda/kt_med_house.hda`), `Baked/Samples/<id>/`, `Buildings/BP_KT_<id>`, map `Maps/L_MedTown_Samples` |
+| L0 standards | `TDGAssets/Houdini/medieval_building/data/standards/standards.json` (units, UV, kit and body numbers, openings, trims, towers, balcony, roof frame, Unreal paths), `TDGAssets/Houdini/medieval_building/data/standards/palettes.json` (base palette `town`, one palette per building) |
+| L0 kit | `TDGAssets/Houdini/medieval_building/data/kit/kit_manifest.json` (manifest 3: 20 kits, 28 meshes, all "wip"), `TDGAssets/Houdini/medieval_building/data/kit/kit_sculpt.json`. Scene `TDGAssets/Houdini/medieval_building/kit/source/med_town/med_town_blockout.hip` -> Maya (`source/<kit_id>/<kit_id>_0v.ma`: weld, bevel, UV) -> sculpt of the stone (`.blend`, Blender until ZBrush works) -> Maya -> `TDGAssets/Houdini/medieval_building/kit/export/<kit_id>/SM_KT_*.fbx`, with `preview_<v>.bgeo.sc` and `proxy_<v>.bgeo.sc` for Houdini. Paths in the manifest are relative to `TDGAssets/Houdini/medieval_building/` |
+| L1 components | `TDGAssets/Houdini/medieval_building/otls/`: `kt_wall_storeys.hda/`, `kt_slabs.hda/`, `kt_members.hda/`, `kt_tower_cap.hda/`, `kt_roof.hda/` (1.1), `kt_roof_tiles.hda/` (1.1), `kt_ridge.hda/` (1.1), `kt_kit_place.hda/` (1.2) |
+| L2 archetype | `TDGAssets/Houdini/medieval_building/otls/kt_med_house.hda/` (`kt::med_house::1.3`) |
+| L3 presets | `TDGAssets/Houdini/medieval_building/data/presets/med_*.json` (14) |
+| scene | `TDGAssets/Houdini/medieval_building/medieval_building_master.hip`: one object `/obj/<building_id>` per preset, each holding a `kt::med_house` node `house` with its Preset File; the HDAs are not embedded by path, Houdini finds them in `$HIP/otls` |
+| L5 Unreal | `TDGAssets/UnrealEngine_Render` (TDKProps, UE 5.8), content under `/Game/KinhThanh`: `Kit/` (kit meshes), `Materials/` (`M_Building_Master`, `MI_KT_<mat_id>_<palette>`), `HDA/kt_med_house` (Houdini Engine asset, imported from `SourceAssets/KinhThanh/hda/kt_med_house.hda`), `Baked/Samples/<id>/`, `Buildings/BP_KT_<id>`, map `Maps/L_MedTown_Samples` |
 | tools | none: every step is done by hand in its program since 2026-12-14 (the scripts that did the kit chain, the Unreal bake and the city map are in git history) |
-| results | the last scripted runs of 2026-12-14: `TDGAssets/RenderTests/KinhThanh/*.png` and `unreal_report.json`; the last Houdini QA of 2026-12-14 in `Assets/Houdini/tests/` (`qa_<building_id>.json`, `kit_topology.json`, `captures/`, `kit_gallery.hip`); `Assets/kit/export/kit_*.json` |
+| results | the last scripted runs of 2026-12-14: `TDGAssets/UnrealEngine_Render/RenderTests/KinhThanh/*.png` and `unreal_report.json`; the last Houdini QA of 2026-12-14 (`qa_<building_id>.json`, `kit_topology.json`, `captures/`, `kit_gallery.hip`) was in `Assets/Houdini/tests/` and is in git history only (removed with the move into `TDGAssets`); `TDGAssets/Houdini/medieval_building/kit/export/kit_*.json` |
 | history | `ThreeDreamGolems/Docs/Art/changelog/kt_pipeline.md` (every change), `ThreeDreamGolems/Docs/Art/changelog/<asset>.md` (one line per change of an HDA); the ops files and snapshots of the edits of 2026-12-14 are in git history (commit "feat(kt)") |
 
 ## How the HDAs and hips are changed
@@ -26,14 +29,14 @@ By hand in the Houdini GUI: the owner, or the assistant through the desktop with
 2026-12-14; every script that edited, checked, exported or imported assets was removed). The HDA folders and the hips are the source; nothing regenerates them. Open the file in Houdini,
 read the network and the README sticky, change it in place (a parameter, one wrangle, a node in its box), save ("Save
 Node Type"; a new version from Type Properties when the interface changes), add a line to
-`ThreeDreamGolems/Docs/Art/changelog/<asset>.md`, check in the viewport (`Assets/Houdini/tests/kit_gallery.hip` shows every kit),
+`ThreeDreamGolems/Docs/Art/changelog/<asset>.md`, check in the viewport (`TDGAssets/Houdini/medieval_building/medieval_building_master.hip` shows every building),
 then in Unreal. Never open a file that a Houdini session already has open. Deleting a node or a module needs the
-owner's OK. A preset is data only: change the values in `Assets/data/presets/<id>.json` (or on the archetype's node and
+owner's OK. A preset is data only: change the values in `TDGAssets/Houdini/medieval_building/data/presets/<id>.json` (or on the archetype's node and
 copy them back) and press Reload Data.
 
 ## How a building is put together (kt::med_house 1.3)
 
-    Assets/data/presets/<id>.json                  L3  values only (the master hip's parameter names)
+    TDGAssets/Houdini/medieval_building/data/presets/<id>.json                  L3  values only (the master hip's parameter names)
             |
     kt::med_house 1.3 (archetype)                  L2  PLAN: plain elements in eight streams
             |-- kt::wall_storeys 1.0               L1  storeys + bays + cuts  -> walls and tower shafts with pockets
@@ -104,22 +107,22 @@ M 1.10 x 1.45, L 1.25 x 1.80, frames 0.10 m) and their shutters stand on the wal
 ## By hand, step by step
 
 **A kit module** (window, door, chimney, tile ...):
-1. Houdini: the kit scene `Assets/kit/source/med_town/med_town_blockout.hip`, object `/obj/<kit_id>`: change the boxes and
+1. Houdini: the kit scene `TDGAssets/Houdini/medieval_building/kit/source/med_town/med_town_blockout.hip`, object `/obj/<kit_id>`: change the boxes and
    wrangles, press its `export_blockout_v0N` and `export_proxy_v0N` ROPs (blockout FBX in cm for Maya, proxy box for
-   Houdini). Change `width` / `height` / `sill_m` / `variant_reach_m` in `Assets/data/kit/kit_manifest.json` if the size
+   Houdini). Change `width` / `height` / `sill_m` / `variant_reach_m` in `TDGAssets/Houdini/medieval_building/data/kit/kit_manifest.json` if the size
    changed (the plan fits kits by these numbers).
-2. Maya: `Assets/kit/source/<kit_id>/<kit_id>_0v.ma`: import the new blockout, weld, bevel (`standards.kit.bevel_m`),
+2. Maya: `TDGAssets/Houdini/medieval_building/kit/source/<kit_id>/<kit_id>_0v.ma`: import the new blockout, weld, bevel (`standards.kit.bevel_m`),
    soften edges up to `soft_angle_deg`, unwrap at 2 m per UV unit (1 m on timber), one material per `mat_id`.
 3. Stone only: sculpt in Blender (`<kit_id>_0v.blend`) or ZBrush when it works; bring the high mesh back to Maya and
    reduce it.
-4. Maya: export `Assets/kit/export/<kit_id>/SM_KT_<Name>_0v.fbx` (cm, Y up, triangles, normals).
-5. Houdini: a File SOP on that FBX -> ROP Geometry Output `Assets/kit/export/<kit_id>/preview_0v.bgeo.sc` (the archetype
-   shows previews with Preview Detail = Kit meshes). `Assets/Houdini/tests/kit_gallery.hip` shows every kit.
+4. Maya: export `TDGAssets/Houdini/medieval_building/kit/export/<kit_id>/SM_KT_<Name>_0v.fbx` (cm, Y up, triangles, normals).
+5. Houdini: a File SOP on that FBX -> ROP Geometry Output `TDGAssets/Houdini/medieval_building/kit/export/<kit_id>/preview_0v.bgeo.sc` (the archetype
+   shows previews with Preview Detail = Kit meshes). `medieval_building_master.hip` shows them on every building.
 6. Unreal: reimport `/Game/KinhThanh/Kit/.../SM_KT_<Name>_0v` from the new FBX (keep its material slots).
 
-**A building**: change its preset `Assets/data/presets/<id>.json` (values only) or the archetype in Houdini (see above).
+**A building**: change its preset `TDGAssets/Houdini/medieval_building/data/presets/<id>.json` (values only) or the archetype in Houdini (see above).
 Then in Unreal:
-1. Houdini: save each changed HDA as one file into `TDGAssets/SourceAssets/KinhThanh/hda/` (Type Properties -> Save to
+1. Houdini: save each changed HDA as one file into `TDGAssets/UnrealEngine_Render/SourceAssets/KinhThanh/hda/` (Type Properties -> Save to
    a library file, or `hotl -l <folder>.hda <file>.hda`).
 2. Unreal: reimport `/Game/KinhThanh/HDA/kt_med_house`; drag it into `/Game/KinhThanh/Maps/L_MedTown_Samples`; set
    `preset_file` to the preset, Export Mode 1, Allow Unapproved Kits on; Recook.
@@ -139,7 +142,7 @@ QA gate (the Houdini QA tool of that day, since removed): 14 of 14 pass (0 open 
 limits, every bay has its pocket and kit, seeds stable). The bounding-box baselines were accepted anew for 1.3 (the roof
 now stands on the wall top and the verge boards in front of the deck: 1.3 - 4.8 % against 1.2; the sizes came closer to
 the master hip's). Unreal (`run_unreal.py` in TDGAssets): status pass, 14 buildings cooked and baked, instance counts
-equal Houdini's, renders in `TDGAssets/RenderTests/KinhThanh/`. The Kingdom map places 195 of the buildings' Blueprints (`TDGAssets/RenderTests/Kingdom/kingdom_*.png`).
+equal Houdini's, renders in `TDGAssets/UnrealEngine_Render/RenderTests/KinhThanh/`. The Kingdom map places 195 of the buildings' Blueprints (`TDGAssets/UnrealEngine_Render/RenderTests/Kingdom/kingdom_*.png`).
 
 | building | QA | size m (X x Y x Z) | body triangles 1.2 -> 1.3 | instances 1.2 -> 1.3 | openings 1.2 -> 1.3 |
 | --- | --- | --- | --- | --- | --- |

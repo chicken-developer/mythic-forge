@@ -1,6 +1,6 @@
 # Fortification generator (walls, towers, gates, watchtower)
 
-Made on 2026-11-29 / 30 from two concept sheets of the owner (`Assets/img_refs/fortification_refs/`:
+Made on 2026-11-29 / 30 from two concept sheets of the owner (`TDGAssets/Refs/fortification_refs/`:
 `ConceptArt_01_MainGate_OuterWall.webp` = sheet 01 "Main Gate & Outer Wall, modular asset list",
 `ConceptArt_11_Watchtower.webp` = sheet 11) and the numbered city map. It is the wall round the city of the
 Kingdom map. It follows the pattern of the building master hip: ONE Houdini scene, plain nodes, no HDA, a piece =
@@ -10,7 +10,7 @@ a preset file chosen in a tab of the generator.
 
 | Question | Answer |
 |---|---|
-| Where | a hip of its own, `fortification_master.hip` (the building hip is not touched) |
+| Where | a hip of its own, `fortification_master.hip` (the buildings are in `TDGAssets/Houdini/medieval_building/`, not touched) |
 | What it makes | modules that export one by one AND a mode that lays them along a curve (the ring of the map) |
 | Scope | wall modules (5), tower modules (3), gate modules (2), watchtower (sheet 11) |
 | Stones | flat walls + tiling texture, like the buildings: geometry is the silhouette only |
@@ -22,13 +22,13 @@ a preset file chosen in a tab of the generator.
 
 | What | Where |
 |---|---|
-| the hip | `Assets/Houdini/hip/fortification_master.hip` |
-| the pieces (12 presets) | `Assets/Houdini/presets/fortification/<piece>.json` (a sub-folder: the building tools list `presets/*.json` only) |
-| viewport captures | `Assets/Houdini/renders/fortification/<piece>/{persp,inside,front,side}.png` |
-| game FBX (git-ignored, regenerated) | `TDGAssets/SourceAssets/Fortification/<piece>/SM_<piece>.fbx` + `game.json` |
+| the hip | `TDGAssets/Houdini/fortification/fortification_master.hip` |
+| the pieces (12 presets) | `TDGAssets/Houdini/fortification/presets/<piece>.json` |
+| viewport captures | the captures of 2026-11-30 (`Assets/Houdini/renders/fortification/<piece>/`) are in git history only (removed with the move into `TDGAssets`) |
+| game FBX (git-ignored, regenerated) | `TDGAssets/UnrealEngine_Render/SourceAssets/Fortification/<piece>/SM_<piece>.fbx` + `game.json` |
 | tools | none for Houdini since 2026-12-14: the hip is edited, checked (`OUT_QA`) and exported in the Houdini GUI; the Python tools of 2026-11-29 / 30 (`fort_hip.py`, `hbuild/fort.py`, captures) are in git history |
-| materials (Substance Designer) | `Assets/SubstanceDesigner/castle_{stone,paving,trim}.sbs` / `.sbsar` -> textures `TDGAssets/SourceAssets/Fortification/Materials/castle_*/` |
-| Unreal review | imported by hand since 2026-12-14 (the import tool `run_fort_batch.py` / `import_game.py` and its `fort_layout.json`, `fort_materials.json` are in git history) -> `/Game/Fortification`, map `/Game/Fortification/Maps/L_Fortification_Review`, captures `TDGAssets/RenderTests/Fortification/<piece>/` |
+| materials (Substance Designer) | `TDGAssets/SubstanceDesigner/castle_{stone,paving,trim}.sbs` / `.sbsar` -> textures `TDGAssets/UnrealEngine_Render/SourceAssets/Fortification/Materials/castle_*/` |
+| Unreal review | imported by hand since 2026-12-14 (the import tool `run_fort_batch.py` / `import_game.py` and its `fort_layout.json`, `fort_materials.json` are in git history) -> `/Game/Fortification`, map `/Game/Fortification/Maps/L_Fortification_Review`, captures `TDGAssets/UnrealEngine_Render/RenderTests/Fortification/<piece>/` |
 | QA numbers | the node `OUT_QA` in the hip (the report file of 2026-11-30 is in git history) |
 | picture of the network | `fortification_generator_network.png` next to this file (screenshot of the real network editor) |
 
@@ -154,7 +154,7 @@ Every parameter has a help text in the hip. Summary:
 
 `/obj/fortification_ring` holds three Add SOPs (every point a row of numbers; a hand-drawn Curve SOP can be wired
 into an `OUT_` null instead): `wall` 21 vertices, closed; `towers` 12 points; `gates` 4 points. They were taken
-from `TDGAssets/SourceAssets/Kingdom/kingdom_layout.json` (the `KD_Wall_*`, `KD_Tower_*`, `KD_Gate_*_Lintel`
+from `TDGAssets/UnrealEngine_Render/SourceAssets/Kingdom/kingdom_layout.json` (the `KD_Wall_*`, `KD_Tower_*`, `KD_Gate_*_Lintel`
 props of the blockout): vertex = start of a wall span, y = the ground height the blockout wall stood on (mean of
 the two pieces that meet there); tower y = prop z - 5; gate y = lintel z - 9.5.
 Frame: Houdini X = east, Z = south (-north), Y = up, origin = the central fountain. The Unreal layout has
@@ -166,7 +166,7 @@ mitred wall would fold over itself there).
 
 ## Export
 
-The buttons of the tab "Fortification" in Houdini (Export) write `TDGAssets/SourceAssets/Fortification/<piece>/`. One FBX per piece, centimetres,
+The buttons of the tab "Fortification" in Houdini (Export) write `TDGAssets/UnrealEngine_Render/SourceAssets/Fortification/<piece>/`. One FBX per piece, centimetres,
 triangles (Divide, avoid small angles), authored vertex normals, one material slot `M_<mat_id>` per material id.
 UV0 in metres: 1 UV = `uv_tile` 2 m (stone, roof), `uv_tile_wood` 1 m along the member (timber, iron, door). A wall
 face: U along it, V = height. A flat top (wall walk, platform, top of a merlon): U along its longest edge, so the
@@ -182,8 +182,8 @@ triangles.
 ## Materials (Substance Designer, 2026-11-30)
 
 Asked by the owner: "Làm texture stylized trong Substance Designer". Three procedural graphs, built by Designer
-from a JSON description by a tool of that day (since removed; the graphs `Assets/SubstanceDesigner/castle_*.sbs` are
-the source now, their rendered textures are in `TDGAssets/SourceAssets/Fortification/Materials/`), no sculpt behind them:
+from a JSON description by a tool of that day (since removed; the graphs `TDGAssets/SubstanceDesigner/castle_*.sbs` are
+the source now, their rendered textures are in `TDGAssets/UnrealEngine_Render/SourceAssets/Fortification/Materials/`), no sculpt behind them:
 
 | Material | Slot | Tile | What |
 |---|---|---|---|
@@ -214,7 +214,7 @@ history; it read the request keys: `source`, `out`, `materials`, `folder`, `grou
 `MI_<piece>_<mat_id>` per slot of `/Game/Fortification/_Shared/M_HB_Tile` (the tiling material of the buildings,
 a copy of its own), the piece on its spot of `/Game/Fortification/Maps/L_Fortification_Review`, five captures
 (`persp_a/b/c`, `close_wall`, `close_roof`) plus the `shots` of the layout in
-`TDGAssets/RenderTests/Fortification/<piece>/`, and `report.json`.
+`TDGAssets/UnrealEngine_Render/RenderTests/Fortification/<piece>/`, and `report.json`.
 - `fort_materials.json`: mat_id -> material (see above), mask strengths, dirt colour; `flat_normal`: a slot
   without textures gets a flat normal and no occlusion (on the buildings such a slot still samples the default
   normal and AO: not changed there).

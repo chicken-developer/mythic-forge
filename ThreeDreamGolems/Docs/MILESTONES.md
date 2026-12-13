@@ -5,7 +5,7 @@ Cập nhật 2026-12-04. Từ ngày này kế hoạch chia thành hai luồng đ
 | Luồng | File | Làm ở đâu | Nghiệm thu bằng gì |
 |---|---|---|---|
 | Dev | [DEV_MILESTONES.md](DEV_MILESTONES.md) | `ThreeDreamGolems/` | Test tự động và playtest trên bản khối xám |
-| Art | [ART_MILESTONES.md](ART_MILESTONES.md) | `Assets/`, duyệt trong `TDGAssets/` | Cổng QA, map duyệt, chủ dự án duyệt |
+| Art | [ART_MILESTONES.md](ART_MILESTONES.md) | `TDGAssets/` (Houdini, Refs, Substance), duyệt trong `TDGAssets/UnrealEngine_Render/` | Cổng QA, map duyệt, chủ dự án duyệt |
 
 File này giữ những gì chung cho cả hai: quy tắc, hợp đồng ghép, các điểm ghép và các cổng phát hành. Đặc tả của từng hệ thống nằm ở [DEV_SPEC.md](DEV_SPEC.md).
 
