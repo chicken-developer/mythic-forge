@@ -3,8 +3,9 @@
 Made on 2026-11-29 / 30 from two concept sheets of the owner (`TDGAssets/Refs/fortification_refs/`:
 `ConceptArt_01_MainGate_OuterWall.webp` = sheet 01 "Main Gate & Outer Wall, modular asset list",
 `ConceptArt_11_Watchtower.webp` = sheet 11) and the numbered city map. It is the wall round the city of the
-Kingdom map. It follows the pattern of the building master hip: ONE Houdini scene, plain nodes, no HDA, a piece =
-a preset file chosen in a tab of the generator.
+Kingdom map. It follows the pattern of the building master hip: ONE Houdini scene, a piece = a preset file chosen
+in a tab of the generator. Since 2026-12-15 the generator is the HDA `kt::fort_piece::1.0` (archetype L2 of the
+standard, `TDGAssets/Houdini/fortification/otls/kt_fort_piece.hda/`, step 2 of `todo.md`), its network unchanged.
 
 ## Decisions of the owner (Q&A, 2026-11-29)
 
@@ -23,6 +24,7 @@ a preset file chosen in a tab of the generator.
 | What | Where |
 |---|---|
 | the hip | `TDGAssets/Houdini/fortification/fortification_master.hip` |
+| the HDA | `TDGAssets/Houdini/fortification/otls/kt_fort_piece.hda/` (expanded, `hotl -t`: the source; change it in Houdini, Type Properties, Save Node Type), changelog `changelog/kt_fort_piece.md` |
 | the pieces (12 presets) | `TDGAssets/Houdini/fortification/data/presets/<piece>.json`, the standard's preset (3.5): `piece_id`, `archetype` (`kt::fort_piece::1.0`, the HDA of step 2 of `todo.md`), `seed`, `label`, `concept`, `ref_kind`, `notes`, `params` (only the values that differ from the defaults) |
 | shared numbers | `TDGAssets/Houdini/_shared/standards/standards.json` (section `fortification`: bevel, dirt height, Unreal paths) and `palettes.json` (palette `fortification`), shared with the buildings. The hip does not read them yet: its tab Look still holds the same values (step 2 of `todo.md`) |
 | viewport captures | the captures of 2026-11-30 (`Assets/Houdini/renders/fortification/<piece>/`) are in git history only (removed with the move into `TDGAssets`) |
@@ -37,12 +39,12 @@ Inside the hip:
 
 | Node | What |
 |---|---|
-| `/obj/fortification/generator` | subnet with the whole network; its parameters are the interface (9 tabs, 134 parameters) |
+| `/obj/fortification/generator` | a `kt::fort_piece::1.0` node (the HDA, found in `$HIP/otls`); its parameters are the interface (9 tabs, 122 parameters: those of the old subnet and Data Root). The tab Look's defaults are expressions on `_shared/standards` (`uv`, `kit.soft_angle_deg`, `fortification`, the palette `fortification`) |
 | `/obj/fortification/OUT`, `game_*`, `OUT_GAME_FBX` | display; the export chain (triangles, masks, material slots) |
 | `/obj/fortification_ring` | the curves of the ring: `wall` (closed line), `towers`, `gates` (one point each) and their `OUT_` nulls |
 | `/obj/fortification_game_fbx`, `/out/export_fortification_game` | what the FBX ROP reads (cm) and the ROP |
 | `/mat/M_<mat_id>` | one flat material per material id: stone, trim, paving, timber, metal, roof, door, dark |
-| `hou.session.fort_*` | the Python behind the tab (Windows > Python Source Editor): `fort_names`, `fort_menu`, `fort_apply(node, name)`, `fort_save(node)`, `fort_export(names, node)`, `fort_export_all` |
+| the HDA's PythonModule | the Python behind the tab (Type Properties > Scripts): `fort_names(node)`, `fort_menu(node)`, `fort_apply(node, name)`, `fort_save(node)`, `fort_export(node, names)`, `fort_export_all(node)`, `data_root`, `std`, `look`. The hip's session module only points there |
 
 No script builds the hip. It was created once through HOM (a scratch script, not kept); from now on the network
 is edited in Houdini, or through HOM on the nodes and then saved. The tools never save it.

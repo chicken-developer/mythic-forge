@@ -85,14 +85,28 @@ Kết quả bước 1 (2026-12-15, làm trong Houdini GUI qua Python Shell, khô
 
 ## Bước 2: archetype HDA `kt::fort_piece::1.0`
 
-- [ ] Create Digital Asset từ `/obj/fortification/generator`, giữ nguyên 18 module, 121 tham số và các help text.
+- [x] Create Digital Asset từ `/obj/fortification/generator`, giữ nguyên 18 module, 121 tham số và các help text.
       Lưu thành thư mục `fortification/otls/kt_fort_piece.hda/`.
-- [ ] Thêm tham số `data_root` / `preset_file` / Reload Data giống `kt_med_house`. Chuyển `fort_*` vào PythonModule của HDA,
+- [x] Thêm tham số `data_root` / `preset_file` / Reload Data giống `kt_med_house`. Chuyển `fort_*` vào PythonModule của HDA,
       đọc preset từ `data_root/presets`. Số liệu chung đọc từ `_shared/standards`.
-- [ ] README sticky trong HDA: input, output, tham số chính, phiên bản. Không dùng dấu `;` trong comment của network box.
-- [ ] Thêm `Houdini/fortification/otls/*.hda/** -text` vào `TDGAssets/.gitattributes`.
-- [ ] **Regress**: 12 mảnh giống hệt bước 1 (số tam giác bằng bảng trong tài liệu, bbox, `qa_*` = 0).
-- [ ] Commit, dừng chờ duyệt.
+- [x] README sticky trong HDA: input, output, tham số chính, phiên bản. Không dùng dấu `;` trong comment của network box.
+- [x] Thêm `Houdini/fortification/otls/*.hda/** -text` vào `TDGAssets/.gitattributes`.
+- [x] **Regress**: 12 mảnh giống hệt bước 1 (số tam giác bằng bảng trong tài liệu, bbox, `qa_*` = 0).
+- [x] Commit, dừng chờ duyệt.
+
+Kết quả bước 2 (2026-12-15, Houdini GUI, Python Shell):
+
+- `/obj/fortification/generator` giờ là node `kt::fort_piece::1.0`; HDA ở `fortification/otls/kt_fort_piece.hda/`
+  (dạng `hotl -t`, giống các HDA của nhà). Mạng bên trong giữ nguyên (177 node, 18 box). 122 tham số = 121 cũ + Data Root.
+- Không thêm `preset_file`: tham số `piece` (menu các file trong `<Data Root>/presets`) đã làm việc đó; nút
+  `Reload From Preset File` là Reload Data. Code `fort_*` ở PythonModule, hip chỉ còn một docstring trỏ tới HDA.
+- Tab Look: mặc định là biểu thức đọc `_shared/standards` (`uv`, `kit.soft_angle_deg`, `fortification`, palette
+  `fortification`). Regress tìm ra một lỗi (giá trị preset không ghi đè được biểu thức: `fort_watchtower` mất
+  `bevel_w` 0.04), đã sửa trong `fort_apply` trước khi commit.
+- Regress: 12 mảnh giống hệt bước 1 và baseline đầu; `fort_save` ghi lại 12 preset không đổi.
+- Còn tham chiếu ra ngoài HDA: Kind Ring đọc `/obj/fortification_ring/OUT_*` của hip (bước 4 thay bằng layout).
+  Nút Export gọi ROP `/out/export_fortification_game` của hip.
+- Chủ dự án mở xem trong Houdini: chưa.
 
 ## Bước 3: tách thành component L1
 

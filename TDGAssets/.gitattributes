@@ -91,3 +91,4 @@
 # Expanded HDA libraries (hotl -t): Houdini reads these files byte for byte. No end-of-line conversion; git still
 # diffs them as text.
 Houdini/medieval_building/otls/*.hda/** -text
+Houdini/fortification/otls/*.hda/** -text
