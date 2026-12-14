@@ -1,0 +1,3 @@
+# Changelog: kt_ridge
+
+- 2026-12-15 03:35 | kt_ridge | Python SOP standards_read: <data_root>/standards/standards.json -> <data_root>/../../_shared/standards/standards.json; box nb_standards comment data/standards -> _shared/standards | standards shared with the fortification | Houdini GUI: fresh instance, Allow Editing of Contents, updateFromNode (the saved root record now has no input and display on: the template instance, not used when instancing); 14 buildings cook the same as the baseline before the change (points, prims, triangles, bbox, position hash, also the kit output with Allow Unapproved Kits on)

@@ -23,7 +23,8 @@ a preset file chosen in a tab of the generator.
 | What | Where |
 |---|---|
 | the hip | `TDGAssets/Houdini/fortification/fortification_master.hip` |
-| the pieces (12 presets) | `TDGAssets/Houdini/fortification/presets/<piece>.json` |
+| the pieces (12 presets) | `TDGAssets/Houdini/fortification/data/presets/<piece>.json`, the standard's preset (3.5): `piece_id`, `archetype` (`kt::fort_piece::1.0`, the HDA of step 2 of `todo.md`), `seed`, `label`, `concept`, `ref_kind`, `notes`, `params` (only the values that differ from the defaults) |
+| shared numbers | `TDGAssets/Houdini/_shared/standards/standards.json` (section `fortification`: bevel, dirt height, Unreal paths) and `palettes.json` (palette `fortification`), shared with the buildings. The hip does not read them yet: its tab Look still holds the same values (step 2 of `todo.md`) |
 | viewport captures | the captures of 2026-11-30 (`Assets/Houdini/renders/fortification/<piece>/`) are in git history only (removed with the move into `TDGAssets`) |
 | game FBX (git-ignored, regenerated) | `TDGAssets/UnrealEngine_Render/SourceAssets/Fortification/<piece>/SM_<piece>.fbx` + `game.json` |
 | tools | none for Houdini since 2026-12-14: the hip is edited, checked (`OUT_QA`) and exported in the Houdini GUI; the Python tools of 2026-11-29 / 30 (`fort_hip.py`, `hbuild/fort.py`, captures) are in git history |
@@ -50,9 +51,10 @@ is edited in Houdini, or through HOM on the nodes and then saved. The tools neve
 
 Open the hip, select `/obj/fortification/generator`. Tab **Fortification**: `Piece` lists the preset files;
 choosing one sets every parameter to its default and then to the values of the file. `Reload From Preset File`,
-`Save Values To Preset File` (writes the values that differ from the defaults, and every key the file already
-has), `Export Game FBX (this piece / all pieces)`. A value typed on the node and not saved to the file is lost at
-the next choice, as on the buildings. A new piece = a new JSON file with `{"name": ..., "parms": {"kind": ...}}`.
+`Save Values To Preset File` (keeps label, concept, ref_kind and notes, writes Seed and the values that differ from
+the defaults), `Export Game FBX (this piece / all pieces)`. A value typed on the node and not saved to the file is lost at
+the next choice, as on the buildings. A new piece = a new JSON file with `{"piece_id": ..., "archetype": "kt::fort_piece::1.0", "seed": 0, "label": ...,
+"params": {"kind": ...}}`; a file of the older form (`parms`) is still read.
 
 ## The pieces
 

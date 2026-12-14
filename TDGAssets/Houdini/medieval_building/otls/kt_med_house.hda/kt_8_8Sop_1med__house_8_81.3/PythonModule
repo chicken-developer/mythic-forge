@@ -38,8 +38,14 @@ def preset(node):
     return _json(path)
 
 
+def standards_root(node):
+    """<repo>/TDGAssets/Houdini/_shared/standards: the numbers the buildings share with the fortification, two
+    folders above Data Root (<repo>/TDGAssets/Houdini/medieval_building/data)."""
+    return os.path.normpath(os.path.join(node.evalParm("data_root"), "..", "..", "_shared", "standards"))
+
+
 def standards(node):
-    return _json(os.path.join(node.evalParm("data_root"), "standards", "standards.json"))
+    return _json(os.path.join(standards_root(node), "standards.json"))
 
 
 def manifest(node):
@@ -48,10 +54,10 @@ def manifest(node):
 
 def palette_looks(node):
     """The looks of the preset's palette, with what it inherits."""
-    palettes = _json(os.path.join(node.evalParm("data_root"), "standards", "palettes.json"))
+    palettes = _json(os.path.join(standards_root(node), "palettes.json"))
     name = palette(node)
     if name not in palettes:
-        raise ValueError("palette '%s' is not in standards/palettes.json" % name)
+        raise ValueError("palette '%s' is not in _shared/standards/palettes.json" % name)
     looks = dict(palettes.get(palettes[name].get("inherits", ""), {}))
     for mat_id, look in palettes[name].items():
         if isinstance(look, dict):

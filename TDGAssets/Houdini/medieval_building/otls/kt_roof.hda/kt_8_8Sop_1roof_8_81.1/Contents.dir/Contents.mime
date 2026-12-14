@@ -33,18 +33,16 @@ Content-Type: text/plain
 sopflags sopflags = 
 comment ""
 position 0 0
-connectornextid 1
-flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
+connectornextid 0
+flags =  lock off model off template off footprint off xray off bypass off display on render on highlight off unload off savedata off compress on colordefault on exposed on
 outputsNamed3
 {
 }
 inputsNamed3
 {
-0 	plan 0 1 "input1"
 }
 inputs
 {
-0 	plan 0 1
 }
 stat
 {
@@ -78,7 +76,7 @@ Content-Type: text/plain
 {
 	autofit := 1;
 	color := "UT_Color RGB 0.45 0.55 0.7 ";
-	comment := "STANDARDS: numbers of data/standards/standards.json";
+	comment := "STANDARDS: numbers of _shared/standards/standards.json, two folders above Data Root";
 	height := 1.7824000059604646;
 	minimized := 0;
 	width := 1.5296000059604644;
@@ -259,7 +257,7 @@ OUTPUT 0  the slabs, one closed solid per volume, sunk into each other where vol
           prim: s@part (slope | soffit | roof_edge), s@mat_id, s@volume, s@eid = <volume>/<face>
                 (slope_a looks along -frame_s, slope_b along +frame_s; a shed has slope), i@piece
           prim group roof_plane = the up-facing faces (input of kt::roof_tiles)
-          vertex: N, uv (metric tiling, uv_m from data/standards/standards.json)
+          vertex: N, uv (metric tiling, uv_m from _shared/standards/standards.json)
           detail: building_id, component, hda_version
 OUTPUT 1  sockets (points): s@socket, orient (+X along the ridge, +Y up, +Z outwards), v@socket_size,
           s@size_class (S | M | L by ridge length), s@eid = <volume>/<socket>, f@pitch (degrees, of the volume)
@@ -277,7 +275,7 @@ flags = minimize off
 stat
 {
   create 1796404885
-  modify 1796493418
+  modify 1797280241
   author quynh@DESKTOP-HD490U8
   access 0777
 }
@@ -396,7 +394,7 @@ import os
 node = hou.pwd()
 geo = node.geometry()
 hda = node.parent()
-path = os.path.join(hda.evalParm(\"data_root\"), \"standards\", \"standards.json\")
+path = os.path.normpath(os.path.join(hda.evalParm(\"data_root\"), \"..\", \"..\", \"_shared\", \"standards\", \"standards.json\"))
 if not os.path.exists(path):
     raise hou.NodeError(\"no standards file at %s (parameter Data Root)\" % path)
 with open(path, encoding=\"utf-8\") as f:

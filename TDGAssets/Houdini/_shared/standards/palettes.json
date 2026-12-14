@@ -1,5 +1,5 @@
 {
- "_doc": "Looks per mat_id. 'preview' is the colour Houdini shows in Export Mode 0; the rest are the parameters of the Unreal material instance MI_KT_<mat_id>_<palette> (linear colours). 'town' is the base palette, written by hand; a palette with 'inherits' takes every value it does not give from that palette. The palettes named after a building are written by tools/convert_presets.py from the colours of the master hip's presets (col_*).",
+ "_doc": "Looks per mat_id. 'preview' is the colour Houdini shows in Export Mode 0; the rest are the parameters of the Unreal material instance MI_KT_<mat_id>_<palette> (linear colours). 'town' is the base palette, written by hand; a palette with 'inherits' takes every value it does not give from that palette. The palettes named after a building are written by tools/convert_presets.py from the colours of the master hip's presets (col_*). 'fortification' is the palette of the walls, towers and gates: its colours are the defaults of the col_* parameters of fortification_master.hip (tab Look); paving and dark have no entry in 'town', so they carry only preview and base.",
  "town": {
   "wall": {
    "preview": [
@@ -264,6 +264,105 @@
    "emissive_strength": 0.0,
    "variation": 0.0,
    "noise": 0.35
+  }
+ },
+ "fortification": {
+  "inherits": "town",
+  "stone": {
+   "preview": [
+    0.62,
+    0.53,
+    0.39
+   ],
+   "base": [
+    0.62,
+    0.53,
+    0.39
+   ]
+  },
+  "trim": {
+   "preview": [
+    0.7,
+    0.62,
+    0.47
+   ],
+   "base": [
+    0.7,
+    0.62,
+    0.47
+   ]
+  },
+  "paving": {
+   "preview": [
+    0.5,
+    0.45,
+    0.36
+   ],
+   "base": [
+    0.5,
+    0.45,
+    0.36
+   ]
+  },
+  "timber": {
+   "preview": [
+    0.3,
+    0.17,
+    0.08
+   ],
+   "base": [
+    0.3,
+    0.17,
+    0.08
+   ]
+  },
+  "metal": {
+   "preview": [
+    0.07,
+    0.07,
+    0.08
+   ],
+   "base": [
+    0.07,
+    0.07,
+    0.08
+   ]
+  },
+  "roof": {
+   "preview": [
+    0.55,
+    0.21,
+    0.1
+   ],
+   "base": [
+    0.55,
+    0.21,
+    0.1
+   ]
+  },
+  "door": {
+   "preview": [
+    0.25,
+    0.14,
+    0.07
+   ],
+   "base": [
+    0.25,
+    0.14,
+    0.07
+   ]
+  },
+  "dark": {
+   "preview": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "base": [
+    0.03,
+    0.03,
+    0.03
+   ]
   }
  },
  "med_artisan_house": {

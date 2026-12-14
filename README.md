@@ -7,9 +7,10 @@ Game development and asset workspace of Three Dream Golems.
   fortification pipelines, topology rules, art define, dream visuals, the changelog of every asset change).
 - `TDGAssets/`: the 3D workspace, worked on by hand.
   - `Houdini/medieval_building/`: the 14 buildings. `medieval_building_master.hip`, the building HDAs in `otls/`,
-    `data/` (standards, palettes, kit manifest, one preset per building), `kit/` (kit modules: Houdini kit scene, Maya
+    `data/` (kit manifest, one preset per building), `kit/` (kit modules: Houdini kit scene, Maya
     scenes, sculpts, exports).
-  - `Houdini/fortification/`: walls, towers and gates. `fortification_master.hip` and its `presets/`.
+  - `Houdini/fortification/`: walls, towers and gates. `fortification_master.hip` and its `data/presets/`.
+  - `Houdini/_shared/standards/`: the numbers and palettes both share (`standards.json`, `palettes.json`).
   - `Refs/` (concept sheets, moodboards), `SubstanceDesigner/`, `Zbrush_Maya/`.
   - `UnrealEngine_Render/`: the Unreal asset project (`TDKProps.uproject`): buildings, the Kingdom city map,
     fortification, DreamDemo.

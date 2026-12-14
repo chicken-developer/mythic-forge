@@ -354,7 +354,7 @@ hda = node.parent()
 hda.evalParm(\"data_tick\")
 root = hda.evalParm(\"data_root\")
 path = os.path.join(root, \"kit\", \"kit_manifest.json\")
-spath = os.path.join(root, \"standards\", \"standards.json\")
+spath = os.path.normpath(os.path.join(root, \"..\", \"..\", \"_shared\", \"standards\", \"standards.json\"))
 for p in (path, spath):
     if not os.path.exists(p):
         raise hou.NodeError(\"no %s (parameter Data Root)\" % p)

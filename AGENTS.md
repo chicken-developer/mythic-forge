@@ -9,8 +9,9 @@ asset project's notes in `TDGAssets/UnrealEngine_Render/Tools/*/README.md`.
 | Folder | What it is | Who works there |
 | --- | --- | --- |
 | `ThreeDreamGolems/` | the game (Unreal project, C++ and its `Docs/`: `GAME_DESIGN.md`, `DEV_SPEC.md`, `DEV_MILESTONES.md`, `ART_MILESTONES.md`, `MILESTONES.md`; `Docs/Art/` = the pipeline standard, `kt_pipeline.md`, `fortification_generator.md`, `topology_rules.md`, art define, dream visuals, `changelog/`) | game code; documents |
-| `TDGAssets/Houdini/medieval_building/` | the 14 medieval buildings: `medieval_building_master.hip` (one object per building, each a `kt::med_house` node; the HDAs are found in `$HIP/otls`), `otls/` = the expanded HDAs `kt_<component>.hda/`, `data/` (`standards/standards.json`, `standards/palettes.json`, `kit/kit_manifest.json`, `presets/med_*.json` = the 14 buildings), `kit/` (`source/<kit_id>/` = Maya `.ma`, sculpt `.blend`, blockout / base FBX; `source/med_town/med_town_blockout.hip` = the kit scene; `export/<kit_id>/` = the final FBX and the Houdini previews) | the owner, by hand; an assistant through the desktop |
-| `TDGAssets/Houdini/fortification/` | walls, towers, gates: `fortification_master.hip`, `presets/<piece>.json` (12 pieces) | the owner, by hand; an assistant through the desktop |
+| `TDGAssets/Houdini/_shared/` | `standards/standards.json`, `standards/palettes.json`: the numbers and palettes the buildings and the fortification share (L0 of the standard) | the owner, by hand; an assistant through the desktop |
+| `TDGAssets/Houdini/medieval_building/` | the 14 medieval buildings: `medieval_building_master.hip` (one object per building, each a `kt::med_house` node; the HDAs are found in `$HIP/otls`), `otls/` = the expanded HDAs `kt_<component>.hda/`, `data/` (`kit/kit_manifest.json`, `presets/med_*.json` = the 14 buildings; standards and palettes from `../_shared/standards/`), `kit/` (`source/<kit_id>/` = Maya `.ma`, sculpt `.blend`, blockout / base FBX; `source/med_town/med_town_blockout.hip` = the kit scene; `export/<kit_id>/` = the final FBX and the Houdini previews) | the owner, by hand; an assistant through the desktop |
+| `TDGAssets/Houdini/fortification/` | walls, towers, gates: `fortification_master.hip`, `data/presets/<piece>.json` (12 pieces, the standard's preset 3.5) | the owner, by hand; an assistant through the desktop |
 | `TDGAssets/` (other) | `Refs/` (concept sheets, moodboards, the city map references), `SubstanceDesigner/` (`castle_*.sbs` / `.sbsar`), `Zbrush_Maya/`, `Houdini/todo_assets/` (placeholders) | the owner, by hand |
 | `TDGAssets/UnrealEngine_Render/` | Unreal asset project (`TDKProps.uproject`): `/Game/KinhThanh` (buildings: kit meshes, materials, HDA, baked samples, `Buildings/BP_KT_<id>`), `/Game/Kingdom` (the city map), `/Game/Fortification`, `/Game/DreamDemo`; `SourceAssets/` = files imported from; `RenderTests/` = captures; `Tools/DreamDemo` = read-only capture tools | the owner, by hand; an assistant through the desktop |
 
@@ -57,7 +58,7 @@ side in `TDGAssets/Houdini/medieval_building/medieval_building_master.hip`. The 
 Blueprints `/Game/KinhThanh/Buildings/BP_KT_<id>` and is edited by hand (`TDGAssets/UnrealEngine_Render/Tools/Kingdom/README.md`).
 
 **Fortification** (`ThreeDreamGolems/Docs/Art/fortification_generator.md`):
-`TDGAssets/Houdini/fortification/fortification_master.hip`, a piece is a file `presets/<piece>.json` chosen in the
+`TDGAssets/Houdini/fortification/fortification_master.hip`, a piece is a file `data/presets/<piece>.json` chosen in the
 tab "Fortification", which also exports its FBX; import it into `/Game/Fortification/<piece>` by hand.
 
 Open items (the full list: `ThreeDreamGolems/Docs/Art/todo.md`): the five `KD_*` lights of the Kingdom map need the DreamDemo tags back

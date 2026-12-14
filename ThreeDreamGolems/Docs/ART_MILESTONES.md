@@ -65,7 +65,7 @@ Khu để học luật: gần Cổng Bắc, nhiều sạp hàng và vật cản 
 | Mặt đất và địa hình | Vật liệu `castle_paving` | Địa hình và mặt đường của khu |
 | Sạp hàng, vật cản, đồ trang trí | Không có | Toàn bộ |
 | Bản đời thực (ban ngày) và bản giấc mơ dùng chung hình khối | Demo ba trạng thái trên quảng trường của `L_Kingdom_Main` | Áp cho khu chợ. Năm đèn `KD_*` của bản đồ mất tag `DreamState` / `State_Day` khi bản đồ được dựng lại ngày 2026-12-14: gắn lại bằng tay (xem `TDGAssets/UnrealEngine_Render/Tools/DreamDemo/README.md`) |
-| Bốn mức màu của khu (trạng thái khu) | Nhà mới mang màu theo bảng màu từng nhà (`TDGAssets/Houdini/medieval_building/data/standards/palettes.json`, material instance trong `/Game/KinhThanh`) | Thử khu ở 4 mức bão hoà |
+| Bốn mức màu của khu (trạng thái khu) | Nhà mới mang màu theo bảng màu từng nhà (`TDGAssets/Houdini/_shared/standards/palettes.json`, material instance trong `/Game/KinhThanh`) | Thử khu ở 4 mức bão hoà |
 
 **Đạt khi:** có một map duyệt của khu chợ trong `TDGAssets`, đi lại được bằng Mannequin, xem được ở cả bản đời thực và bản giấc mơ; nhà và tường qua bước kiểm tra của chúng; chi phí thêm của giấc mơ nằm trong ngân sách của `TECH_DREAM_VISUALS.md` mục 9; chủ dự án duyệt.
 

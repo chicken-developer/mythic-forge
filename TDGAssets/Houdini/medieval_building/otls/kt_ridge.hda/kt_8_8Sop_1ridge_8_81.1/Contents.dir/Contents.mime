@@ -99,7 +99,7 @@ Content-Type: text/plain
 {
 	autofit := 1;
 	color := "UT_Color RGB 0.45 0.55 0.7 ";
-	comment := "STANDARDS: numbers of data/standards/standards.json";
+	comment := "STANDARDS: numbers of _shared/standards/standards.json, two folders above Data Root";
 	height := 1.782400005960464;
 	minimized := 0;
 	width := 1.5296000059604644;
@@ -593,7 +593,7 @@ import os
 node = hou.pwd()
 geo = node.geometry()
 hda = node.parent()
-path = os.path.join(hda.evalParm(\"data_root\"), \"standards\", \"standards.json\")
+path = os.path.normpath(os.path.join(hda.evalParm(\"data_root\"), \"..\", \"..\", \"_shared\", \"standards\", \"standards.json\"))
 if not os.path.exists(path):
     raise hou.NodeError(\"no standards file at %s (parameter Data Root)\" % path)
 with open(path, encoding=\"utf-8\") as f:

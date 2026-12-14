@@ -45,31 +45,43 @@ sang bước sau.
 - Script hython dùng hôm qua (ngoài repo, có thể dùng lại):
   `C:\Users\quynh\.gemini\antigravity\brain\a3960dc5-0547-49f7-b9ee-367239d57588\scratch\`
   (`dump_fort.py`, `fort_dump.json`, `check_med_house.py`, `make_med_hip.py`, `fix_fort_hip.py`).
-- hython: `E:\SideFX\Houdini 22.0.368\bin\hython.exe`, license Commercial. Houdini đang bật
-  "Save Operator Definitions to Hip File": hip nào có HDA sẽ lưu kèm bản sao HDA.
+- hython: `E:\SideFX\Houdini 22.0.368\bin\hython.exe`, license Commercial. "Save Operator Definitions to Hip File"
+  đã tắt từ 2026-12-15 (trước đó hip nào có HDA cũng lưu kèm bản sao HDA).
 
 ## Bước 1: standards dùng chung và data của tường thành
 
-- [ ] **Baseline regress** (chỉ đọc): cook 12 mảnh của `fortification_master.hip` và 14 nhà của
+- [x] **Baseline regress** (chỉ đọc): cook 12 mảnh của `fortification_master.hip` và 14 nhà của
       `medieval_building_master.hip`. Ghi số tam giác, bounding box, các bộ đếm `qa_*` và một hash hình học
       (vị trí điểm làm tròn rồi sắp xếp) vào `scratch/baseline_*.json`.
-- [ ] Tạo `TDGAssets/Houdini/_shared/standards/`. `git mv` `standards.json` và `palettes.json` từ
+- [x] Tạo `TDGAssets/Houdini/_shared/standards/`. `git mv` `standards.json` và `palettes.json` từ
       `medieval_building/data/standards/` sang đó.
-- [ ] `standards.json`: tăng `standards_version` 4 → 5, thêm phần `fortification` (`bevel_m` 0.06, `dirt_h_m` 1.5,
+- [x] `standards.json`: tăng `standards_version` 4 → 5, thêm phần `fortification` (`bevel_m` 0.06, `dirt_h_m` 1.5,
       `unreal.content_root` `/Game/Fortification`…). Không chép số đã có (uv, bevel angle).
-- [ ] `palettes.json`: thêm palette `fortification` với 8 mã vật liệu, lấy màu `col_*` làm `base` / `preview`.
-- [ ] Sửa các chỗ đọc standards của nhà (danh sách ở trên) sang `<data_root>/../../_shared/standards/`. Nên viết một hàm
+- [x] `palettes.json`: thêm palette `fortification` với 8 mã vật liệu, lấy màu `col_*` làm `base` / `preview`.
+- [x] Sửa các chỗ đọc standards của nhà (danh sách ở trên) sang `<data_root>/../../_shared/standards/`. Nên viết một hàm
       `standards_root()` trong PythonModule. Sửa HDA qua Houdini, rồi kiểm tra `git diff` chỉ đổi đúng các dòng đó.
-- [ ] Sửa code Python của các hip kit đọc standards (hython: `hou.setSessionModuleSource`, lưu).
-- [ ] `fortification/presets/` → `fortification/data/presets/` (`git mv`), đổi sang mẫu 3.5 của quy chuẩn:
+- [x] Sửa code Python của các hip kit đọc standards (hython: `hou.setSessionModuleSource`, lưu).
+- [x] `fortification/presets/` → `fortification/data/presets/` (`git mv`), đổi sang mẫu 3.5 của quy chuẩn:
       `piece_id`, `archetype` (`kt::fort_piece::1.0`), `seed`, `params` (chỉ giá trị khác mặc định), `label`,
       `concept`, `ref_kind`, `notes`. Sửa đường dẫn concept của `fort_ring_kingdom`.
-- [ ] Code Python của `fortification_master.hip`: `fort_dir()` → `$HIP/data/presets`, đọc `params` (vẫn chấp nhận
+- [x] Code Python của `fortification_master.hip`: `fort_dir()` → `$HIP/data/presets`, đọc `params` (vẫn chấp nhận
       `parms`), `fort_save()` ghi theo mẫu mới, help của tham số `piece`.
-- [ ] **Regress**: 12 mảnh và 14 nhà giống hệt baseline.
-- [ ] Cập nhật `.gitattributes` nếu cần. Cập nhật `kt_pipeline.md`, `fortification_generator.md`, `AGENTS.md`
+- [x] **Regress**: 12 mảnh và 14 nhà giống hệt baseline.
+- [x] Cập nhật `.gitattributes` nếu cần. Cập nhật `kt_pipeline.md`, `fortification_generator.md`, `AGENTS.md`
       (thư mục `_shared`). Changelog: `kt_med_house.md`, `kt_kit_place.md`, `kt_pipeline.md`, `fortification_master.md`.
-- [ ] Commit, dừng chờ duyệt.
+- [x] Commit, dừng chờ duyệt.
+
+Kết quả bước 1 (2026-12-15, làm trong Houdini GUI qua Python Shell, không dùng hython):
+
+- Baseline và regress lưu ngoài repo, trong scratchpad của phiên (`baseline_*_{before,after}.json`): 14 nhà và 12 mảnh
+  giống hệt (số điểm, prim, tam giác, bbox, hash vị trí, `qa_*`; với nhà cả đầu ra kit khi bật Allow Unapproved Kits).
+- Đầu ra 1 (kit cho Unreal) của cả 14 nhà báo lỗi từ trước: kit `roof_tile_plain` có trạng thái `wip`, HDA chỉ
+  nhận kit `approved` khi Allow Unapproved Kits tắt. Không đổi ở bước này.
+- Preset: các khoá bằng mặc định bị bỏ (`kind` 0 của 4 mảnh tường, `tower_h` 15, `crenel_w` 1.0); `seed` = 0 = mặc định
+  của tham số Seed. `fort_save` ghi lại 12 preset y hệt.
+- `.gitattributes`: không cần đổi. `med_town_blockout.hip` không đọc standards, không đổi.
+- Palette `fortification` thừa kế `town`; `paving` và `dark` không có trong `town` nên chỉ có `preview` / `base`.
+- Chủ dự án mở xem trong Houdini: chưa.
 
 ## Bước 2: archetype HDA `kt::fort_piece::1.0`
 
