@@ -84,7 +84,7 @@
 *.sbsar filter=lfs diff=lfs merge=lfs -text
 *.glb filter=lfs diff=lfs merge=lfs -text
 
-# Maya scenes (Assets/Maya, one per building: tools/maya/maya_stage.py and hand-made UV fixes).
+# Maya scenes (made by hand: the kit sources in Houdini/medieval_building/kit/source/<kit_id>/, Zbrush_Maya/).
 *.mb filter=lfs diff=lfs merge=lfs -text
 *.ma filter=lfs diff=lfs merge=lfs -text
 

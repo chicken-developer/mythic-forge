@@ -60,8 +60,7 @@ Blueprints `/Game/KinhThanh/Buildings/BP_KT_<id>` and is edited by hand (`TDGAss
 `TDGAssets/Houdini/fortification/fortification_master.hip`, a piece is a file `presets/<piece>.json` chosen in the
 tab "Fortification", which also exports its FBX; import it into `/Game/Fortification/<piece>` by hand.
 
-Open items: the README stickies and PythonModule of some HDAs still name the old notes folder `AIAssistent/`; correct
-them in Houdini when the HDA is next opened. The five `KD_*` lights of the Kingdom map need the DreamDemo tags back
+Open items (the full list: `ThreeDreamGolems/Docs/Art/todo.md`): the five `KD_*` lights of the Kingdom map need the DreamDemo tags back
 (`TDGAssets/UnrealEngine_Render/Tools/DreamDemo/README.md`).
 
 ## Paths

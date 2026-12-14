@@ -204,7 +204,7 @@ text "kt::kit_place 1.2  -  component (L1): puts kit modules on sockets. It buil
 
 INPUT 0   sockets (points) of any component: s@socket, orient, v@socket_size, s@size_class, s@eid.
 OUTPUT 0  Export Mode 0 (preview): packed, one per socket: the kits' proxy boxes, or their real meshes with
-          Preview Detail = Kit meshes (the manifest's 'preview' files; tools/houdini/kit_preview.py writes them).
+          Preview Detail = Kit meshes (the manifest's 'preview' files, kit/export/<kit_id>/preview_<nn>.bgeo.sc).
           Export Mode 1 (Unreal): points only, for Houdini Engine's instancer.
           point: orient, scale, s@eid, s@kit_id, i@variant (1-based), s@unreal_instance (from the manifest),
                  unreal_num_custom_floats = 1, unreal_per_instance_custom_data0 = tone 0..1
@@ -229,7 +229,7 @@ flags = minimize off
 stat
 {
   create 1796495288
-  modify 1797184288
+  modify 1797277973
   author quynh@DESKTOP-HD490U8
   access 0777
 }

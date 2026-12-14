@@ -228,7 +228,7 @@ hands it to the components as plain elements:
   sockets    points for the kits that are not bays (chimney, dormer, ridge boss, -> kt::kit_place
              balusters)
 
-The parameter names and their meaning are those of the master hip's generator (AIAssistent/docs/building_generator.md).
+The parameter names and their meaning are those of the master hip's generator (its notes, building_generator.md, are in git history).
 Frame: the body is a rectangle `width` (X) by `depth` (Z) round the origin, +Y up, the front looks along +Z. Side k of a
 rectangle: 0 front (+Z), 1 right (+X), 2 back (-Z), 3 left (-X); "along" a side runs +X, -Z, -X, +Z.
 plan() is plain Python (no hou): tools can run it outside Houdini.

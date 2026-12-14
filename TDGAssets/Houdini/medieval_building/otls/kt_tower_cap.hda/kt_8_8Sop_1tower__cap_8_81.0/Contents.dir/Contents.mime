@@ -201,7 +201,7 @@ Content-Disposition: attachment; filename="hdaroot/readme.postitdef"
 Content-Type: text/plain
 
 text "kt::tower_cap 1.0: what closes the top of a tower: a pyramid on its eave slab, a flat coping, or a coping with a flue.
-TestNewPipelineP2 (standard: AIAssistent/design/QUY_CHUAN_PIPELINE_BUILDING.md, component L1).
+TestNewPipelineP2 (standard: ThreeDreamGolems/Docs/Art/QUY_CHUAN_PIPELINE_BUILDING.md, component L1).
 
 INPUT 0   one flat outline per cap, at the foot of its slab (square or polygon, already as wide as the cap). Primitive
           attributes: cap_kind (0 flat slab, 1 pyramid, 2 slab with a flue), slab (thickness of the slab), height
@@ -226,7 +226,7 @@ flags = minimize off
 stat
 {
   create 1796571172
-  modify 1796571173
+  modify 1797277970
   author quynh@DESKTOP-HD490U8
   access 0777
 }

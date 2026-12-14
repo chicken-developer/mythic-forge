@@ -46,10 +46,9 @@ Desktop.ini
 *.swp
 *.swo
 
-# Tile sculpts (tools/tilesculpt): the ZBrush high-poly export is re-exported from the .ZTL, and zbrush_run.py
-# keeps one previous generation next to each result.
-ZBrush/**/*_high.obj
-ZBrush/**/*.prev
+# ZBrush sculpts: the high-poly export is re-exported from the .ZTL; *.prev = the previous generation kept next to it.
+Zbrush_Maya/**/*_high.obj
+Zbrush_Maya/**/*.prev
 
 # Third-party course material (109 lesson hips of a procedural house course, limited-commercial files): the
 # owner's local reference, not ours to publish. Keep it out of the repository.
@@ -58,13 +57,14 @@ Houdini/SampleHips/
 # Blender keeps one previous save next to each .blend.
 *.blend1
 
-# Maya: incremental saves, swatches and crash files next to the scenes.
-Maya/**/incrementalSave/
-Maya/**/.mayaSwatches/
-Maya/**/*.swatches
-Maya/**/*.mel~
+# Maya: incremental saves, swatches and crash files next to the scenes (Zbrush_Maya/, the kit sources in
+# Houdini/medieval_building/kit/source/<kit_id>/).
+**/incrementalSave/
+**/.mayaSwatches/
+*.swatches
+*.mel~
 
-# Backups written before every save by hb.py edit / asset (the HDA or hip of the previous version). They are local
-# recovery points; the text snapshots in AIAssistent/snapshots/ and the changelogs are what git keeps.
+# Copies of a previous version kept next to a hip or HDA (_backup/, <name>_v001.hip): local recovery points; git and
+# the changelogs in ThreeDreamGolems/Docs/Art/changelog/ keep the history.
 _backup/
 *_v[0-9][0-9][0-9].hip

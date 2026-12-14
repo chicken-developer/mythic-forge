@@ -41,7 +41,7 @@ sang bước sau.
 - `Contents.mime` của HDA dạng thư mục là MIME multipart (phân cách bằng boundary, không ghi độ dài), nhưng vẫn nên
   sửa qua Houdini (cài HDA, Allow Editing of Contents, sửa parm, `definition.updateFromNode()`, lưu) thay vì sửa text.
   Thử trước trên một bản copy để chắc Houdini lưu lại đúng dạng thư mục.
-- Lỗi nhỏ đã thấy: `presets/fort_ring_kingdom.json` vẫn ghi `"img_refs/Map.jpg"` → `TDGAssets/Refs/Map.jpg`.
+- Lỗi nhỏ đã thấy: `presets/fort_ring_kingdom.json` vẫn ghi `"img_refs/Map.jpg"` → `TDGAssets/Refs/Map.jpg` (đã sửa 2026-12-15).
 - Script hython dùng hôm qua (ngoài repo, có thể dùng lại):
   `C:\Users\quynh\.gemini\antigravity\brain\a3960dc5-0547-49f7-b9ee-367239d57588\scratch\`
   (`dump_fort.py`, `fort_dump.json`, `check_med_house.py`, `make_med_hip.py`, `fix_fort_hip.py`).
@@ -120,10 +120,25 @@ Mỗi lần tách một component rồi chạy regress ngay. Thứ tự đề xu
 
 ## Việc còn tồn từ 2026-12-14
 
-- [ ] `git push` các commit hôm nay (chưa push): `17d2102c`, `79035dce`, `f26a4804`, `614f0ad9`.
-- [ ] Mở `medieval_building_master.hip` và `fortification_master.hip` trong Houdini GUI để xem bằng mắt (chưa làm).
+- [x] `git push` các commit hôm nay: `17d2102c`, `79035dce`, `f26a4804`, `614f0ad9` (đã có trên `origin/master`,
+      kiểm tra 2026-12-15).
+- [x] Mở `medieval_building_master.hip` và `fortification_master.hip` trong Houdini GUI để xem bằng mắt (2026-12-15):
+      14 nhà cook không lỗi / cảnh báo, HDA lấy từ `otls/` (bản nhúng trong hip không dùng); 12 mảnh tường thành
+      cook không lỗi, `qa_*` = 0, số tam giác đúng bảng của `fortification_generator.md`. Nhìn: 14 nhà, cổng chính,
+      vòng thành. Chưa xem từng mảnh còn lại và chưa xem trong Unreal.
 - [ ] Unreal: đường dẫn file gốc để Reimport của các mesh `/Game/KinhThanh/Kit/...` vẫn là `Assets/kit/export/...`
       → `TDGAssets/Houdini/medieval_building/kit/export/...` (Asset Details → Source File).
-- [ ] Kiểm tra `houdini.env` / thư mục packages có trỏ tới đường dẫn HDA cũ không.
-- [ ] Sticky / ghi chú còn nhắc `AIAssistent/`, `Assets/data` trong HDA, và "presets/fortification" trong sticky của
-      `fortification_master.hip`: sửa khi mở các file đó.
+- [x] `houdini.env` và `packages/` (`OneDrive/Documents/houdini22.0`) không trỏ tới đường dẫn nào của repo; HDA chỉ
+      được tìm qua `$HIP/otls` (kiểm tra 2026-12-15).
+- [x] Sticky / ghi chú còn nhắc `AIAssistent/`, `Assets/data` trong HDA, và "presets/fortification" trong sticky của
+      `fortification_master.hip` (sửa trong Houdini 2026-12-15): README sticky của `kt_med_house`, `kt_tower_cap`,
+      `kt_wall_storeys`, `kt_kit_place` (`tools/houdini/kit_preview.py`), docstring PythonModule của `kt_med_house`,
+      sticky của `/obj/fortification/generator`. Changelog từng asset.
+- [ ] Hip phình to vì Houdini đang bật "Save Operator Definitions to Hip File" (`hopmanager.pref`
+      `SaveToHipFile := 1`): lần lưu bằng hython ngày 2026-12-14 nhúng `.defotl` 18,6 MB (recipe có sẵn của SideFX)
+      vào `fortification_master.hip` (911 KB → 19,5 MB) và 17,9 MB (9 HDA `kt` + recipe) vào
+      `medieval_building_master.hip`. Chủ dự án quyết: tắt tuỳ chọn (Assets → Asset Manager → Configuration) rồi lưu
+      lại hai hip, hay để nguyên.
+- [x] `TDGAssets/.gitignore`: luật Maya / ZBrush theo thư mục mới (`Zbrush_Maya/`, nguồn kit trong
+      `medieval_building/kit/source/`); chú thích cũ (`Assets/Maya`, `hb.py`, `AIAssistent/snapshots`) đã sửa
+      (2026-12-15).

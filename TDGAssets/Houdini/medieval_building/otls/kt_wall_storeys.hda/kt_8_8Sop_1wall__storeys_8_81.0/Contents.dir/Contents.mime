@@ -203,7 +203,7 @@ Content-Disposition: attachment; filename="hdaroot/readme.postitdef"
 Content-Type: text/plain
 
 text "kt::wall_storeys 1.0: the walls of a body, storey by storey, with a pocket for every opening.
-TestNewPipelineP2 (standard: AIAssistent/design/QUY_CHUAN_PIPELINE_BUILDING.md, component L1).
+TestNewPipelineP2 (standard: ThreeDreamGolems/Docs/Art/QUY_CHUAN_PIPELINE_BUILDING.md, component L1).
 
 INPUT 0   storeys: one closed outline per storey at its foot. Primitive attributes: eid, height, mat_id, part.
 INPUT 1   bays: one point per opening, on the wall face at the opening's foot: N (outwards), storey (the eid of its
@@ -225,7 +225,7 @@ flags = minimize off
 stat
 {
   create 1796561445
-  modify 1796561446
+  modify 1797277971
   author quynh@DESKTOP-HD490U8
   access 0777
 }
