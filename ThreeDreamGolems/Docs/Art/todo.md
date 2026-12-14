@@ -135,11 +135,10 @@ Mỗi lần tách một component rồi chạy regress ngay. Thứ tự đề xu
       `fortification_master.hip` (sửa trong Houdini 2026-12-15): README sticky của `kt_med_house`, `kt_tower_cap`,
       `kt_wall_storeys`, `kt_kit_place` (`tools/houdini/kit_preview.py`), docstring PythonModule của `kt_med_house`,
       sticky của `/obj/fortification/generator`. Changelog từng asset.
-- [ ] Hip phình to vì Houdini đang bật "Save Operator Definitions to Hip File" (`hopmanager.pref`
-      `SaveToHipFile := 1`): lần lưu bằng hython ngày 2026-12-14 nhúng `.defotl` 18,6 MB (recipe có sẵn của SideFX)
-      vào `fortification_master.hip` (911 KB → 19,5 MB) và 17,9 MB (9 HDA `kt` + recipe) vào
-      `medieval_building_master.hip`. Chủ dự án quyết: tắt tuỳ chọn (Assets → Asset Manager → Configuration) rồi lưu
-      lại hai hip, hay để nguyên.
+- [x] Hip phình to vì "Save Operator Definitions to Hip File" đang bật: chủ dự án chọn tắt (2026-12-15). Tuỳ chọn đã
+      tắt (`hopmanager.pref` `SaveToHipFile := 0`), bỏ các định nghĩa nhúng và lưu lại: `fortification_master.hip`
+      19,5 MB → 0,9 MB, `medieval_building_master.hip` 18,4 MB → 0,5 MB; cook lại giống hệt. Các hip kit trong
+      `kit/source/` chưa lưu lại.
 - [x] `TDGAssets/.gitignore`: luật Maya / ZBrush theo thư mục mới (`Zbrush_Maya/`, nguồn kit trong
       `medieval_building/kit/source/`); chú thích cũ (`Assets/Maya`, `hb.py`, `AIAssistent/snapshots`) đã sửa
       (2026-12-15).
