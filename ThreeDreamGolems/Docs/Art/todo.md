@@ -137,7 +137,7 @@ Kết quả bước 3 (2026-12-15, Houdini GUI, Python Shell):
 
 ## Tạm dừng 2026-12-15, làm tiếp bước 4-6 vào phiên sau
 
-- Commit chưa push: `00e094c7`, `0e337aa1`, `f38466db`, `108733ac` (và commit ghi chú này).
+- Đã push tới `3e6e15b2` (2026-12-15).
 - Houdini và Unreal (TDKProps, đang thu nhỏ) để mở sau phiên; đóng chúng trước khi bắt đầu bước 4 (xem "Trước khi
   bắt đầu mỗi phiên").
 - Baseline của bước 1-3 nằm trong scratchpad của phiên này (mất khi phiên đóng): bước 4 lấy baseline mới từ
