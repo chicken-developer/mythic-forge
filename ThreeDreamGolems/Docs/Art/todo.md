@@ -126,8 +126,9 @@ Mỗi lần tách một component rồi chạy regress ngay. Thứ tự đề xu
       14 nhà cook không lỗi / cảnh báo, HDA lấy từ `otls/` (bản nhúng trong hip không dùng); 12 mảnh tường thành
       cook không lỗi, `qa_*` = 0, số tam giác đúng bảng của `fortification_generator.md`. Nhìn: 14 nhà, cổng chính,
       vòng thành. Chưa xem từng mảnh còn lại và chưa xem trong Unreal.
-- [ ] Unreal: đường dẫn file gốc để Reimport của các mesh `/Game/KinhThanh/Kit/...` vẫn là `Assets/kit/export/...`
-      → `TDGAssets/Houdini/medieval_building/kit/export/...` (Asset Details → Source File).
+- [x] Unreal: đường dẫn file gốc để Reimport của các mesh `/Game/KinhThanh/Kit/...` vẫn là `Assets/kit/export/...`
+      → `TDGAssets/Houdini/medieval_building/kit/export/...` (Asset Details → Source File). Xong 2026-12-15: 31 mesh,
+      không reimport; không asset nào khác trong `Content/` trỏ tới đường dẫn cũ của repo.
 - [x] `houdini.env` và `packages/` (`OneDrive/Documents/houdini22.0`) không trỏ tới đường dẫn nào của repo; HDA chỉ
       được tìm qua `$HIP/otls` (kiểm tra 2026-12-15).
 - [x] Sticky / ghi chú còn nhắc `AIAssistent/`, `Assets/data` trong HDA, và "presets/fortification" trong sticky của
