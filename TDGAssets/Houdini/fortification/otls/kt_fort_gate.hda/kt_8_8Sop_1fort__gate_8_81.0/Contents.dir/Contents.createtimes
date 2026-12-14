@@ -1,0 +1,15 @@
+{
+	"hdaroot/nb_gate.netboxinit":1797283330,
+	"hdaroot/gate_keep.def":1795973266,
+	"hdaroot/gate_leaf_pick.def":1795973266,
+	"hdaroot/OUT_GATE.def":1795973266,
+	"hdaroot/output_out_gate.def":1797283331,
+	"hdaroot/gate_ring_pick.def":1795973266,
+	"hdaroot/gate_bars_pick.def":1795973266,
+	"hdaroot/gate_bars_sweep.def":1795973266,
+	"hdaroot/gate_merge.def":1795973266,
+	"hdaroot.def":1797283331,
+	"hdaroot/gate_ring_rect.def":1795973266,
+	"hdaroot/gate_ring_sweep.def":1795973266,
+	"hdaroot/gate_leaf_extrude.def":1795973266
+}

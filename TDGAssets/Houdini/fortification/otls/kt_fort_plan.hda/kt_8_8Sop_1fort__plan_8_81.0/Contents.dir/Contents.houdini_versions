@@ -1,0 +1,17 @@
+{
+	"values":["1.0","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/OUT_GATE_PLAN_BLOCKS.userdata":1,
+		"hdaroot/OUT_PLAN_SLITS.userdata":1,
+		"hdaroot/output_out_paths.userdata":1,
+		"hdaroot/output_out_gate_plan.userdata":1,
+		"hdaroot/output_out_plan.userdata":1,
+		"hdaroot/output_out_gate_plan_blocks.userdata":1,
+		"hdaroot/OUT_GATE_PLAN.userdata":1,
+		"hdaroot/OUT_PLAN.userdata":1,
+		"hdaroot/output_out_plan_slits.userdata":1,
+		"hdaroot.userdata":0,
+		"hdaroot/OUT_PATHS.userdata":1
+	}
+}

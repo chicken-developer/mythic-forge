@@ -1,0 +1,137 @@
+# Dialog script for kt::fort_top::1.0 automatically generated
+
+{
+    name	kt::fort_top::1.0
+    script	kt::fort_top::1.0
+    label	"KT Fort Top"
+
+    help {
+    }
+
+    inputlabel	1	"Sub-Network Input #1"
+    inputlabel	2	"Sub-Network Input #2"
+    inputlabel	3	"Sub-Network Input #3"
+    inputlabel	4	"Sub-Network Input #4"
+
+    parm {
+        name    "label1"
+        label   "Input #1 Label"
+        type    string
+        default { "Sub-Network Input #1" }
+        export  all
+    }
+    parm {
+        name    "label2"
+        label   "Input #2 Label"
+        type    string
+        default { "Sub-Network Input #2" }
+        export  all
+    }
+    parm {
+        name    "label3"
+        label   "Input #3 Label"
+        type    string
+        default { "Sub-Network Input #3" }
+        export  all
+    }
+    parm {
+        name    "label4"
+        label   "Input #4 Label"
+        type    string
+        default { "Sub-Network Input #4" }
+        export  all
+    }
+    group {
+        name    "f_watchtower"
+        label   "Watchtower"
+
+        parm {
+            name    "corbel_w"
+            label   "Corbel Width"
+            type    float
+            default { "0.45" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.1 1.5 }
+        }
+        parm {
+            name    "corbel_h"
+            label   "Corbel Height"
+            type    float
+            default { "0.7" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.2 2 }
+        }
+        parm {
+            name    "corbel_gap"
+            label   "Corbel Spacing"
+            type    float
+            default { "1.2" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.3 4 }
+        }
+        parm {
+            name    "bel_inset"
+            label   "Post Inset"
+            type    float
+            default { "0.35" }
+            help    "Posts stand this far in from the edge of the platform. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 2 }
+        }
+        parm {
+            name    "bel_post_w"
+            label   "Post Width"
+            type    float
+            default { "0.32" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.1 1 }
+        }
+        parm {
+            name    "bel_post_h"
+            label   "Post Height"
+            type    float
+            default { "3" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 1 8 }
+        }
+        parm {
+            name    "bel_mid"
+            label   "Posts At Mid Side"
+            type    toggle
+            default { "1" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+        }
+        parm {
+            name    "bel_beam"
+            label   "Beam Size"
+            type    float
+            default { "0.3" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.1 1 }
+        }
+        parm {
+            name    "bel_roof_h"
+            label   "Roof Height"
+            type    float
+            default { "2.4" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.3 8 }
+        }
+        parm {
+            name    "bel_roof_over"
+            label   "Roof Overhang"
+            type    float
+            default { "0.9" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 3 }
+        }
+        parm {
+            name    "bel_eave"
+            label   "Eave Thickness"
+            type    float
+            default { "0.18" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.03 0.6 }
+        }
+    }
+
+}

@@ -1,0 +1,164 @@
+# Dialog script for kt::fort_wall::1.0 automatically generated
+
+{
+    name	kt::fort_wall::1.0
+    script	kt::fort_wall::1.0
+    label	"KT Fort Wall"
+
+    help {
+    }
+
+    inputlabel	1	"Sub-Network Input #1"
+    inputlabel	2	"Sub-Network Input #2"
+    inputlabel	3	"Sub-Network Input #3"
+    inputlabel	4	"Sub-Network Input #4"
+
+    parm {
+        name    "label1"
+        label   "Input #1 Label"
+        type    string
+        default { "Sub-Network Input #1" }
+        export  all
+    }
+    parm {
+        name    "label2"
+        label   "Input #2 Label"
+        type    string
+        default { "Sub-Network Input #2" }
+        export  all
+    }
+    parm {
+        name    "label3"
+        label   "Input #3 Label"
+        type    string
+        default { "Sub-Network Input #3" }
+        export  all
+    }
+    parm {
+        name    "label4"
+        label   "Input #4 Label"
+        type    string
+        default { "Sub-Network Input #4" }
+        export  all
+    }
+    group {
+        name    "f_piece"
+        label   "Piece"
+
+        parm {
+            name    "found_d"
+            label   "Foundation Depth"
+            type    float
+            default { "0" }
+            help    "How far walls and towers go below the ground (uneven terrain). Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 8 }
+        }
+    }
+
+    group {
+        name    "f_piece_1"
+        label   "Wall"
+
+        parm {
+            name    "wall_h"
+            label   "Wall Walk Height"
+            type    float
+            default { "9" }
+            help    "Ground to the wall walk. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 2 20 }
+        }
+        parm {
+            name    "wall_t"
+            label   "Thickness"
+            type    float
+            default { "4" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.6 8 }
+        }
+        parm {
+            name    "plinth_h"
+            label   "Plinth Height"
+            type    float
+            default { "1.2" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 4 }
+        }
+        parm {
+            name    "plinth_out"
+            label   "Plinth Out"
+            type    float
+            default { "0.25" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 1 }
+        }
+        parm {
+            name    "plinth_ch"
+            label   "Plinth Chamfer"
+            type    float
+            default { "0.2" }
+            help    "Height of the sloped top of the plinth. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.02 1 }
+        }
+        parm {
+            name    "band_h"
+            label   "Band Height"
+            type    float
+            default { "0.5" }
+            help    "The projecting course under the battlements. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.05 2 }
+        }
+        parm {
+            name    "band_out"
+            label   "Band Out"
+            type    float
+            default { "0.3" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 1.5 }
+        }
+        parm {
+            name    "flare_h"
+            label   "Band Flare"
+            type    float
+            default { "0.3" }
+            help    "Height of the slope from the wall face out to the band. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.02 2 }
+        }
+        parm {
+            name    "rail"
+            label   "Inner Rail"
+            type    toggle
+            default { "1" }
+            help    "Low wall on the city side of the wall walk. Linked to the parameter of the same name of kt::fort_piece."
+        }
+        parm {
+            name    "rail_h"
+            label   "Inner Rail Height"
+            type    float
+            default { "1" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.2 2 }
+        }
+    }
+
+    group {
+        name    "f_piece_2"
+        label   "Parapet"
+
+        parm {
+            name    "par_h"
+            label   "Parapet Height"
+            type    float
+            default { "1" }
+            help    "Wall walk to the sill of the gaps. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.2 2 }
+        }
+        parm {
+            name    "merlons"
+            label   "Merlons"
+            type    toggle
+            default { "1" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+        }
+    }
+
+}

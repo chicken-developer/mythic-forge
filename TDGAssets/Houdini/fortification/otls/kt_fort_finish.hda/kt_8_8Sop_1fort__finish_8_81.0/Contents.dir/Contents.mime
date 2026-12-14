@@ -1,0 +1,2256 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY"
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename=".OPfallbacks"
+Content-Type: application/external-reference
+
+.OPfallbacks
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename=".OPdummydefs"
+Content-Type: application/external-reference
+
+.OPdummydefs
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="node_type"
+Content-Type: text/plain
+
+Sop
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot.init"
+Content-Type: text/plain
+
+type = kt::fort_finish::1.0
+matchesdef = 0
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 11.2 -62.6875
+connectornextid 3
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
+outputsNamed3
+{
+0 "output1"
+1 "output2"
+}
+inputsNamed3
+{
+2 	asm_merge 6 1 "input1"
+}
+inputs
+{
+0 	asm_merge 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/nb_assemble.netboxinit"
+Content-Type: text/plain
+
+2
+2
+{
+	autofit := 1;
+	color := "UT_Color RGB 0.7 0.6 0.72 ";
+	comment := "ASSEMBLE all parts together (closed solids, sunk into each other)";
+	height := 2.9824000059604643;
+	minimized := 0;
+	width := 4.729600005960465;
+	x_position := -0.20000000298023224;
+	y_position := -59.50000000298023;
+}
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/nb_bevel.netboxinit"
+Content-Type: text/plain
+
+2
+2
+{
+	autofit := 1;
+	color := "UT_Color RGB 0.7 0.6 0.72 ";
+	comment := "BEVEL one chamfer on every hard edge (tab Look, Bevel off = straight through)";
+	height := 4.13240000596047;
+	minimized := 0;
+	width := 4.729600005960465;
+	x_position := 7.799999997019768;
+	y_position := -60.650000002980235;
+}
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/nb_finish.netboxinit"
+Content-Type: text/plain
+
+2
+2
+{
+	autofit := 1;
+	color := "UT_Color RGB 0.7 0.6 0.72 ";
+	comment := "FINISH convex faces, material and colour, UVs in metres, normals";
+	height := 12.182400005960467;
+	minimized := 0;
+	width := 4.729600005960465;
+	x_position := 15.799999997019768;
+	y_position := -68.70000000298023;
+}
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/nb_publish.netboxinit"
+Content-Type: text/plain
+
+2
+2
+{
+	autofit := 1;
+	color := "UT_Color RGB 0.7 0.6 0.72 ";
+	comment := "PUBLISH output 0 of the generator";
+	height := 2.982400005960457;
+	minimized := 0;
+	width := 4.729600005960465;
+	x_position := -0.20000000298023224;
+	y_position := -72.50000000298023;
+}
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/nb_qa.netboxinit"
+Content-Type: text/plain
+
+2
+2
+{
+	autofit := 1;
+	color := "UT_Color RGB 0.7 0.6 0.72 ";
+	comment := "QA counters of the finished mesh (detail attributes qa_*)";
+	height := 1.8324000059604657;
+	minimized := 0;
+	width := 4.729600005960465;
+	x_position := 7.799999997019768;
+	y_position := -71.35000000298024;
+}
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot.inp"
+Content-Type: text/plain
+
+1
+0 0 6 2 0 __NO_OWNER_NETWORK_BOX__ "FROMOUTPUT"
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/readme.postitinit"
+Content-Type: text/plain
+
+type = postitnote
+matchesdef = 0
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/readme.postitdef"
+Content-Type: text/plain
+
+text "kt::fort_finish 1.0: the merged parts of a piece made a game mesh: groups, one chamfer on every hard edge, convex faces, material and colour, UVs in metres, normals, and the QA counters (qa_*).
+Component L1 of kt::fort_piece (ThreeDreamGolems/Docs/Art/fortification_generator.md, changelog
+ThreeDreamGolems/Docs/Art/changelog/kt_fort_finish.md). This HDA is the source: change it in place in Houdini.
+
+INPUT     0 asm_merge
+OUTPUT    0 OUT_PUBLISH   1 OUT_QA
+PARAMETERS bevel, bevel_w, bevel_angle, uv_tile, uv_tile_wood, col_stone, col_trim, col_paving, col_timber, col_metal, col_roof, col_door, col_dark (each linked to the parameter of the same name of kt::fort_piece)
+MODULES   ASSEMBLE, BEVEL, FINISH, PUBLISH, QA. Every box is one module and ends in a null OUT_<MODULE>.
+1.0       2026-12-15: split from kt::fort_piece 1.0, its nodes unchanged.
+"
+position -8 -55
+size 7 5
+flags = minimize off
+stat
+{
+  create 1797282130
+  modify 1797282131
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 1 0.969 0.522 
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/output_out_publish.init"
+Content-Type: text/plain
+
+type = output
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/output_out_publish.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 0 -71.2
+connectornextid 1
+flags =  lock off model off template off footprint off xray off bypass off display on render on highlight off unload off savedata off compress on colordefault on exposed on
+outputsNamed3
+{
+}
+inputsNamed3
+{
+0 	OUT_PUBLISH 1 1 "input1"
+}
+inputs
+{
+0 	OUT_PUBLISH 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/output_out_publish.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+outputidx	[ 0	locks=0 ]	(	0	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/output_out_publish.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/output_out_qa.init"
+Content-Type: text/plain
+
+type = output
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/output_out_qa.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 8 -72.35
+connectornextid 1
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
+outputsNamed3
+{
+}
+inputsNamed3
+{
+0 	OUT_QA 1 1 "input1"
+}
+inputs
+{
+0 	OUT_QA 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/output_out_qa.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+outputidx	[ 0	locks=0 ]	(	1	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/output_out_qa.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/asm_groups.init"
+Content-Type: text/plain
+
+type = groupdelete
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/asm_groups.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment "the groups of the modules end here"
+position 0 -58.15
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight on unload off savedata off compress on colordefault on exposed on displaycomment on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	(0) "" 1 "input1"
+}
+inputs
+{
+0 	(0) 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/asm_groups.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+deletions	[ 0	locks=0 ]	(	1	)
+removegrp	[ 0	locks=0 ]	(	"off"	)
+selection_folder	[ 0	locks=0 ]	(	0	)
+selectiongroup	[ 0	locks=0 ]	(	""	)
+selectiongrouptype	[ 0	locks=0 ]	(	"guess"	)
+enable1	[ 0	locks=0 ]	(	"on"	)
+grouptype1	[ 0	locks=0 ]	(	"any"	)
+group1	[ 0	locks=0 ]	(	*	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/asm_groups.netbox"
+Content-Type: text/plain
+
+nb_assemble
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/asm_groups.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_ASSEMBLE.init"
+Content-Type: text/plain
+
+type = null
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_ASSEMBLE.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 0 -59.3
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault off exposed on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	asm_groups 1 1 "input1"
+}
+inputs
+{
+0 	asm_groups 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.1 0.1 0.1 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_ASSEMBLE.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+copyinput	[ 0	locks=0 ]	(	"on"	)
+cacheinput	[ 0	locks=0 ]	(	"off"	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_ASSEMBLE.netbox"
+Content-Type: text/plain
+
+nb_assemble
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_ASSEMBLE.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_edges.init"
+Content-Type: text/plain
+
+type = groupcreate
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_edges.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment "edges sharper than Bevel Min Angle"
+position 8 -57
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight on unload off savedata off compress on colordefault on exposed on displaycomment on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	OUT_ASSEMBLE 1 1 "input1"
+}
+inputs
+{
+0 	OUT_ASSEMBLE 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_edges.chn"
+Content-Type: text/plain
+
+{
+    channel minedgeangle {
+      lefttype = extend
+      righttype = extend
+      default = 20
+      flags = 0
+      segment { options = {	 untie  iv ov is os ia oa }
+
+	 length = 0 expr = ch(\"../bevel_angle\") }
+    }
+  }
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_edges.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+groupname	[ 0	locks=0 ]	(	sharp	)
+grouptype	[ 0	locks=0 ]	(	"edge"	)
+mergeop	[ 0	locks=0 ]	(	"replace"	)
+folder0	[ 0	locks=0 ]	(	0	)
+groupbase	[ 0	locks=0 ]	(	"off"	)
+basegroup	[ 0	locks=0 ]	(	""	)
+ordered	[ 0	locks=0 ]	(	"off"	)
+geotype	[ 0	locks=0 ]	(	"all"	)
+switcher3	[ 0	locks=0 ]	(	0	)
+groupbounding	[ 0	locks=0 ]	(	"off"	)
+boundtype	[ 0	locks=0 ]	(	"usebbox"	)
+size	[ 0	locks=0 ]	(	1	1	1	)
+t	[ 0	locks=0 ]	(	0	0	0	)
+initbounds	[ 0	locks=0 ]	(	0	)
+includenotwhollycontained	[ 0	locks=0 ]	(	"off"	)
+iso	[ 0	locks=0 ]	(	0	)
+invertvolume	[ 0	locks=0 ]	(	"off"	)
+switcher4	[ 0	locks=0 ]	(	0	)
+groupnormal	[ 0	locks=0 ]	(	"off"	)
+camerapath	[ 0	locks=0 ]	(	""	)
+nonplanar	[ 0	locks=0 ]	(	"off"	)
+nonplanartol	[ 0	locks=0 ]	(	0.001	)
+dir	[ 0	locks=0 ]	(	0	0	1	)
+angle	[ 0	locks=0 ]	(	180	)
+oppositenormals	[ 0	locks=0 ]	(	"off"	)
+switcher5	[ 0	locks=0 ]	(	0	)
+groupedges	[ 0	locks=0 ]	(	"on"	)
+dominedgeangle	[ 0	locks=0 ]	(	"on"	)
+minedgeangle	[ 0	locks=0 ]	(	[ minedgeangle	20 ] 	)
+domaxedgeangle	[ 0	locks=0 ]	(	"off"	)
+maxedgeangle	[ 0	locks=0 ]	(	20	)
+edgeanglebetweenedges	[ 0	locks=0 ]	(	"off"	)
+dominedgelen	[ 0	locks=0 ]	(	"off"	)
+minedgelen	[ 0	locks=0 ]	(	0	)
+domaxedgelen	[ 0	locks=0 ]	(	"off"	)
+maxedgelen	[ 0	locks=0 ]	(	0	)
+dodepth	[ 0	locks=0 ]	(	"off"	)
+edgestep	[ 0	locks=0 ]	(	0	)
+edgeptgrp	[ 0	locks=0 ]	(	0	)
+unshared	[ 0	locks=0 ]	(	"off"	)
+boundarygroups	[ 0	locks=0 ]	(	"off"	)
+switcher6	[ 0	locks=0 ]	(	0	)
+grouprandom	[ 0	locks=0 ]	(	"off"	)
+globalseed	[ 0	locks=0 ]	(	1	)
+useseedattrib	[ 0	locks=0 ]	(	"off"	)
+seedattrib	[ 0	locks=0 ]	(	id	)
+percent	[ 0	locks=0 ]	(	50	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_edges.netbox"
+Content-Type: text/plain
+
+nb_bevel
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_edges.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_all.init"
+Content-Type: text/plain
+
+type = polybevel::3.0
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_all.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 8 -58.15
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	bevel_edges 1 1 "input1"
+}
+inputs
+{
+0 	bevel_edges 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_all.chn"
+Content-Type: text/plain
+
+{
+    channel offset {
+      lefttype = extend
+      righttype = extend
+      flags = 0
+      segment { options = {	 untie  iv ov is os ia oa }
+
+	 length = 0 expr = ch(\"../bevel_w\") }
+    }
+  }
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_all.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+group	[ 0	locks=0 ]	(	sharp	)
+grouptype	[ 0	locks=0 ]	(	"edges"	)
+ignoregroup	[ 0	locks=0 ]	(	0	)
+ignorebridgededges	[ 0	locks=0 ]	(	"on"	)
+ignoresharededges	[ 0	locks=0 ]	(	"off"	)
+ignoreflatedges	[ 0	locks=0 ]	(	"off"	)
+ignoreflatpoints	[ 0	locks=0 ]	(	"off"	)
+ignoreinlinepoints	[ 0	locks=0 ]	(	"off"	)
+flatangle	[ 0	locks=0 ]	(	2	)
+offsettingsection	[ 0	locks=0 ]	(	0	)
+offset	[ 0	locks=0 ]	(	[ offset	0 ] 	)
+useoffsetscale	[ 0	locks=0 ]	(	"unscaled"	)
+pointscaleattr	[ 0	locks=0 ]	(	pscale	)
+sliding	[ 0	locks=0 ]	(	"auto"	)
+asymtol	[ 0	locks=0 ]	(	0.5	)
+slideedges	[ 0	locks=0 ]	(	""	)
+collisionsandlimits	[ 0	locks=0 ]	(	0	)
+detectcollisions	[ 0	locks=0 ]	(	"on"	)
+restrictslides	[ 0	locks=0 ]	(	"on"	)
+limit	[ 0	locks=0 ]	(	"individually"	)
+stopatslideend	[ 0	locks=0 ]	(	"on"	)
+stopatpinches	[ 0	locks=0 ]	(	"on"	)
+pinchangle	[ 0	locks=0 ]	(	0	)
+stopatcollisions	[ 0	locks=0 ]	(	"on"	)
+filletsection	[ 0	locks=0 ]	(	0	)
+filletshape	[ 0	locks=0 ]	(	"round"	)
+divisions	[ 0	locks=0 ]	(	1	)
+profilesampling	[ 0	locks=0 ]	(	"uniform"	)
+convexity	[ 0	locks=0 ]	(	1	)
+profilesource	[ 0	locks=0 ]	(	"basic"	)
+profilegroup	[ 0	locks=0 ]	(	0	)
+profilescale	[ 0	locks=0 ]	(	1	)
+reverseprofile	[ 0	locks=0 ]	(	"off"	)
+symmetrizeprofile	[ 0	locks=0 ]	(	"on"	)
+profiledirection	[ 0	locks=0 ]	(	""	)
+profileramp	[ 0	locks=0 ]	(	2	)
+flatboost	[ 0	locks=0 ]	(	30	)
+outputgroupssection	[ 0	locks=0 ]	(	0	)
+useptfilletgroup	[ 0	locks=0 ]	(	"on"	)
+ptfilletgroup	[ 0	locks=0 ]	(	pointfilletpolys	)
+useptfilletedges	[ 0	locks=0 ]	(	"off"	)
+ptfilletedges	[ 0	locks=0 ]	(	pointfilletedges	)
+useedgefilletgroup	[ 0	locks=0 ]	(	"on"	)
+edgeprims	[ 0	locks=0 ]	(	edgefilletpolys	)
+useoffsetedges	[ 0	locks=0 ]	(	"off"	)
+offsetedges	[ 0	locks=0 ]	(	offsetedges	)
+useoffsetpoints	[ 0	locks=0 ]	(	"off"	)
+offsetpoints	[ 0	locks=0 ]	(	offsetpoints	)
+usemergedpoints	[ 0	locks=0 ]	(	"off"	)
+mergedpoints	[ 0	locks=0 ]	(	mergedpoints	)
+profileramp1pos	[ 0	locks=0 ]	(	0	)
+profileramp1value	[ 0	locks=0 ]	(	0.5	)
+profileramp1interp	[ 0	locks=0 ]	(	"catmull-rom"	)
+profileramp2pos	[ 0	locks=0 ]	(	1	)
+profileramp2value	[ 0	locks=0 ]	(	0.5	)
+profileramp2interp	[ 0	locks=0 ]	(	"catmull-rom"	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_all.netbox"
+Content-Type: text/plain
+
+nb_bevel
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_all.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_on.init"
+Content-Type: text/plain
+
+type = switch
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_on.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment Bevel
+position 8 -59.3
+connectornextid 3
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on displaycomment on
+outputsNamed3
+{
+2 "output1"
+}
+inputsNamed3
+{
+0 	OUT_ASSEMBLE 1 1 "input1"
+1 	bevel_all 1 1 "input2"
+}
+inputs
+{
+0 	OUT_ASSEMBLE 0 1
+1 	bevel_all 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 1 0.7 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_on.chn"
+Content-Type: text/plain
+
+{
+    channel input {
+      lefttype = extend
+      righttype = extend
+      flags = 0
+      segment { options = {	 untie  iv ov is os ia oa }
+
+	 length = 0 expr = ch(\"../bevel\") }
+    }
+  }
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_on.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+input	[ 0	locks=0 ]	(	[ input	0 ] 	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_on.netbox"
+Content-Type: text/plain
+
+nb_bevel
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/bevel_on.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_BEVEL.init"
+Content-Type: text/plain
+
+type = null
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_BEVEL.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 8 -60.45
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault off exposed on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	bevel_on 2 1 "input1"
+}
+inputs
+{
+0 	bevel_on 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.1 0.1 0.1 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_BEVEL.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+copyinput	[ 0	locks=0 ]	(	"on"	)
+cacheinput	[ 0	locks=0 ]	(	"off"	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_BEVEL.netbox"
+Content-Type: text/plain
+
+nb_bevel
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_BEVEL.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_weld_piece.init"
+Content-Type: text/plain
+
+type = connectivity
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_weld_piece.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 16 -57
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	OUT_BEVEL 1 1 "input1"
+}
+inputs
+{
+0 	OUT_BEVEL 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_weld_piece.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+connecttype	[ 0	locks=0 ]	(	"point"	)
+primincgroup	[ 0	locks=0 ]	(	""	)
+pointincgroup	[ 0	locks=0 ]	(	""	)
+attribname	[ 0	locks=0 ]	(	weld	)
+attribtype	[ 0	locks=0 ]	(	"int"	)
+prefix	[ 0	locks=0 ]	(	piece	)
+createvarmap	[ 0	locks=0 ]	(	"off"	)
+varname	[ 0	locks=0 ]	(	""	)
+seamgroup	[ 0	locks=0 ]	(	""	)
+byuv	[ 0	locks=0 ]	(	"off"	)
+uvattrib	[ 0	locks=0 ]	(	uv	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_weld_piece.netbox"
+Content-Type: text/plain
+
+nb_finish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_weld_piece.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_weld.init"
+Content-Type: text/plain
+
+type = fuse::2.0
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_weld.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment "points 1 mm apart, inside one solid only"
+position 16 -58.15
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on displaycomment on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	fin_weld_piece 1 1 "input1"
+}
+inputs
+{
+0 	fin_weld_piece 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_weld.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+querygroup	[ 0	locks=0 ]	(	""	)
+usetargetgroup	[ 0	locks=0 ]	(	"off"	)
+targetgroup	[ 0	locks=0 ]	(	""	)
+modifyboth	[ 0	locks=0 ]	(	"off"	)
+posattrib	[ 0	locks=0 ]	(	P	)
+snapgroup	[ 0	locks=0 ]	(	0	)
+snaptype	[ 0	locks=0 ]	(	"distancesnap"	)
+algorithm	[ 0	locks=0 ]	(	"lowest"	)
+usetol3d	[ 0	locks=0 ]	(	"on"	)
+tol3d	[ 0	locks=0 ]	(	0.001	)
+targetptattrib	[ 0	locks=0 ]	(	snap_to	)
+targetclass	[ 0	locks=0 ]	(	"point"	)
+usepositionsnapmethod	[ 0	locks=0 ]	(	"on"	)
+positionsnapmethod	[ 0	locks=0 ]	(	"average"	)
+positionsnapweightname	[ 0	locks=0 ]	(	weight	)
+useradiusattrib	[ 0	locks=0 ]	(	"off"	)
+radiusattrib	[ 0	locks=0 ]	(	pscale	)
+usematchattrib	[ 0	locks=0 ]	(	"on"	)
+matchattrib	[ 0	locks=0 ]	(	weld	)
+matchtype	[ 0	locks=0 ]	(	"match"	)
+matchtol	[ 0	locks=0 ]	(	0	)
+gridtype	[ 0	locks=0 ]	(	"spacing"	)
+gridspacing	[ 0	locks=0 ]	(	0.1	0.1	0.1	)
+gridlines	[ 0	locks=0 ]	(	10	10	10	)
+gridpow2	[ 0	locks=0 ]	(	3	3	3	)
+gridoffset	[ 0	locks=0 ]	(	0	0	0	)
+gridround	[ 0	locks=0 ]	(	"nearest"	)
+usegridtol	[ 0	locks=0 ]	(	"on"	)
+gridtol	[ 0	locks=0 ]	(	10	)
+consolidategroup	[ 0	locks=0 ]	(	0	)
+consolidatesnappedpoints	[ 0	locks=0 ]	(	"on"	)
+keepconsolidatedpoints	[ 0	locks=0 ]	(	"off"	)
+deldegen	[ 0	locks=0 ]	(	"on"	)
+deldegenpoints	[ 0	locks=0 ]	(	"on"	)
+delunusedpoints	[ 0	locks=0 ]	(	"off"	)
+outputgroup	[ 0	locks=0 ]	(	0	)
+recomputenml	[ 0	locks=0 ]	(	"on"	)
+createsnappedgroup	[ 0	locks=0 ]	(	"off"	)
+snappedgroupname	[ 0	locks=0 ]	(	snapped_points	)
+createsnappedattrib	[ 0	locks=0 ]	(	"off"	)
+snappedattribname	[ 0	locks=0 ]	(	snapped_to	)
+numpointattribs	[ 0	locks=0 ]	(	0	)
+numgroups	[ 0	locks=0 ]	(	0	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_weld.netbox"
+Content-Type: text/plain
+
+nb_finish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_weld.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_concave.init"
+Content-Type: text/plain
+
+type = attribwrangle
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_concave.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment "faces round an opening"
+position 16 -59.3
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on displaycomment on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	fin_weld 1 1 "input1"
+}
+inputs
+{
+0 	fin_weld 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_concave.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+folder0	[ 0	locks=0 ]	(	0	0	)
+group	[ 0	locks=0 ]	(	""	)
+grouptype	[ 0	locks=0 ]	(	"guess"	)
+class	[ 0	locks=0 ]	(	"primitive"	)
+vex_numcount	[ 0	locks=0 ]	(	10	)
+vex_threadjobsize	[ 0	locks=0 ]	(	1024	)
+snippet	[ 0	locks=0 ]	(	"i@group_concave = 0;
+
+// a face with a reflex corner (the wall face around an arch, around a slit): Divide cuts these into convex ones
+int pts[] = primpoints(0, @primnum);
+int n = len(pts);
+if (n < 4) return;
+vector nn = prim_normal(0, @primnum, 0.5, 0.5);
+float pos = 0, neg = 0;
+for (int i = 0; i < n; i++) {
+    vector a = point(0, \"P\", pts[i]), b = point(0, \"P\", pts[(i + 1) % n]), c = point(0, \"P\", pts[(i + 2) % n]);
+    float s = dot(cross(normalize(b - a), normalize(c - b)), nn);
+    if (s > 1e-3) pos += 1; else if (s < -1e-3) neg += 1;
+}
+if (pos > 0 && neg > 0) i@group_concave = 1;
+"	)
+exportlist	[ 0	locks=0 ]	(	*	)
+vex_strict	[ 0	locks=0 ]	(	"off"	)
+vex_strictvariables	[ 0	locks=0 ]	(	"on"	)
+autobind	[ 0	locks=0 ]	(	"on"	)
+bindings	[ 0	locks=0 ]	(	0	)
+groupautobind	[ 0	locks=0 ]	(	"on"	)
+groupbindings	[ 0	locks=0 ]	(	0	)
+vex_cwdpath	[ 0	locks=0 ]	(	.	)
+vex_outputmask	[ 0	locks=0 ]	(	*	)
+vex_updatenmls	[ 0	locks=0 ]	(	"off"	)
+vex_matchattrib	[ 0	locks=0 ]	(	id	)
+vex_inplace	[ 0	locks=0 ]	(	"off"	)
+vex_selectiongroup	[ 0	locks=0 ]	(	""	)
+vex_precision	[ 0	locks=0 ]	(	auto	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_concave.netbox"
+Content-Type: text/plain
+
+nb_finish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_concave.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":""
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_convex.init"
+Content-Type: text/plain
+
+type = divide
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_convex.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 16 -60.45
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	fin_concave 1 1 "input1"
+}
+inputs
+{
+0 	fin_concave 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_convex.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+group	[ 0	locks=0 ]	(	concave	)
+convex	[ 0	locks=0 ]	(	"on"	)
+usemaxsides	[ 0	locks=0 ]	(	"off"	)
+numsides	[ 0	locks=0 ]	(	3	)
+planar	[ 0	locks=0 ]	(	"on"	)
+plantol	[ 0	locks=0 ]	(	0.0001	)
+noslivers	[ 0	locks=0 ]	(	"off"	)
+avoidsmallangles	[ 0	locks=0 ]	(	"on"	)
+smooth	[ 0	locks=0 ]	(	"off"	)
+weight	[ 0	locks=0 ]	(	1	0.5	)
+divs	[ 0	locks=0 ]	(	1	)
+brick	[ 0	locks=0 ]	(	"off"	)
+size	[ 0	locks=0 ]	(	1	1	1	)
+offset	[ 0	locks=0 ]	(	0	0	0	)
+angle	[ 0	locks=0 ]	(	0	0	0	)
+fixsharededges	[ 0	locks=0 ]	(	"on"	)
+removesh	[ 0	locks=0 ]	(	"off"	)
+dual	[ 0	locks=0 ]	(	"off"	)
+dualattribstoswap	[ 0	locks=0 ]	(	"* ^P"	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_convex.netbox"
+Content-Type: text/plain
+
+nb_finish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_convex.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_piece.init"
+Content-Type: text/plain
+
+type = connectivity
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_piece.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 16 -61.6
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	fin_convex 1 1 "input1"
+}
+inputs
+{
+0 	fin_convex 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_piece.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+connecttype	[ 0	locks=0 ]	(	"prim"	)
+primincgroup	[ 0	locks=0 ]	(	""	)
+pointincgroup	[ 0	locks=0 ]	(	""	)
+attribname	[ 0	locks=0 ]	(	piece	)
+attribtype	[ 0	locks=0 ]	(	"int"	)
+prefix	[ 0	locks=0 ]	(	piece	)
+createvarmap	[ 0	locks=0 ]	(	"off"	)
+varname	[ 0	locks=0 ]	(	""	)
+seamgroup	[ 0	locks=0 ]	(	""	)
+byuv	[ 0	locks=0 ]	(	"off"	)
+uvattrib	[ 0	locks=0 ]	(	uv	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_piece.netbox"
+Content-Type: text/plain
+
+nb_finish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_piece.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_look.init"
+Content-Type: text/plain
+
+type = attribwrangle
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_look.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment "mat_id and Cd from part"
+position 16 -62.75
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on displaycomment on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	fin_piece 1 1 "input1"
+}
+inputs
+{
+0 	fin_piece 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_look.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+folder0	[ 0	locks=0 ]	(	0	0	)
+group	[ 0	locks=0 ]	(	""	)
+grouptype	[ 0	locks=0 ]	(	"guess"	)
+class	[ 0	locks=0 ]	(	"primitive"	)
+vex_numcount	[ 0	locks=0 ]	(	10	)
+vex_threadjobsize	[ 0	locks=0 ]	(	1024	)
+snippet	[ 0	locks=0 ]	(	"// material and colour of a face from its part. bevel_faces = the strips PolyBevel made (edge mask of the export)
+string mat = \"stone\";
+string p = s@part;
+if (p == \"band\" || p == \"arch_ring\" || p == \"corbel\") mat = \"trim\";
+if (p == \"walkway\") mat = \"paving\";
+if (p == \"gate_post\" || p == \"bel_post\" || p == \"bel_plate\" || p == \"finial\") mat = \"timber\";
+if (p == \"bars\" || p == \"gate_strap\") mat = \"metal\";
+if (p == \"roof\") mat = \"roof\";
+if (p == \"door\") mat = \"door\";
+if (p == \"slit\") mat = \"dark\";
+s@mat_id = mat;
+v@Cd = chv(\"../col_\" + mat);
+if (inprimgroup(0, \"edgefilletpolys\", @primnum) || inprimgroup(0, \"pointfilletpolys\", @primnum)) i@group_bevel_faces = 1;
+"	)
+exportlist	[ 0	locks=0 ]	(	*	)
+vex_strict	[ 0	locks=0 ]	(	"off"	)
+vex_strictvariables	[ 0	locks=0 ]	(	"on"	)
+autobind	[ 0	locks=0 ]	(	"on"	)
+bindings	[ 0	locks=0 ]	(	0	)
+groupautobind	[ 0	locks=0 ]	(	"on"	)
+groupbindings	[ 0	locks=0 ]	(	0	)
+vex_cwdpath	[ 0	locks=0 ]	(	.	)
+vex_outputmask	[ 0	locks=0 ]	(	*	)
+vex_updatenmls	[ 0	locks=0 ]	(	"off"	)
+vex_matchattrib	[ 0	locks=0 ]	(	id	)
+vex_inplace	[ 0	locks=0 ]	(	"off"	)
+vex_selectiongroup	[ 0	locks=0 ]	(	""	)
+vex_precision	[ 0	locks=0 ]	(	auto	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_look.netbox"
+Content-Type: text/plain
+
+nb_finish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_look.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":""
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_uv.init"
+Content-Type: text/plain
+
+type = attribwrangle
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_uv.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment "1 UV = uv_tile metres"
+position 16 -63.9
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on displaycomment on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	fin_look 1 1 "input1"
+}
+inputs
+{
+0 	fin_look 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_uv.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+folder0	[ 0	locks=0 ]	(	0	0	)
+group	[ 0	locks=0 ]	(	""	)
+grouptype	[ 0	locks=0 ]	(	"guess"	)
+class	[ 0	locks=0 ]	(	"vertex"	)
+vex_numcount	[ 0	locks=0 ]	(	10	)
+vex_threadjobsize	[ 0	locks=0 ]	(	1024	)
+snippet	[ 0	locks=0 ]	(	"// UV (over vertices), in metres: 1 UV = uv_tile m (wood and iron: uv_tile_wood m), so a tiling texture has the same
+// size on every piece. A wall face: U runs along it, V is the height. A flat top: along its longest edge. A round tower:
+// U runs round it. Timber: U follows the longest edge of the face (the grain follows the member).
+vector n = prim_normal(0, @primnum, 0.5, 0.5);
+vector P = @P;
+string mat = prim(0, \"mat_id\", @primnum);
+float tile = max(ch(\"../uv_tile\"), 1e-3);
+if (mat == \"timber\" || mat == \"metal\" || mat == \"door\") {
+    int pv[] = primpoints(0, @primnum);
+    vector tg = {1,0,0};
+    float best = 0;
+    for (int e = 0; e < len(pv); e++) {
+        vector d = vector(point(0, \"P\", pv[(e + 1) % len(pv)])) - vector(point(0, \"P\", pv[e]));
+        if (length(d) > best + 1e-4) { best = length(d); tg = normalize(d); }
+    }
+    vector bt = normalize(cross(n, tg));
+    v@uv = set(dot(P, tg), dot(P, bt), 0) / max(ch(\"../uv_tile_wood\"), 1e-3);
+    return;
+}
+if (abs(n.y) > 0.7) {
+    // a flat top (wall walk, platform, top of a merlon): U runs along its longest edge, so the paving follows
+    // the wall whichever way the wall runs
+    int tv[] = primpoints(0, @primnum);
+    vector tu = {1,0,0};
+    float longest = 0;
+    for (int e = 0; e < len(tv); e++) {
+        vector d = vector(point(0, \"P\", tv[(e + 1) % len(tv)])) - vector(point(0, \"P\", tv[e]));
+        d.y = 0;
+        if (length(d) > longest + 1e-4) { longest = length(d); tu = normalize(d); }
+    }
+    v@uv = set(dot(P, tu), dot(P, cross({0,1,0}, tu)), 0) / tile;
+    return;
+}
+// a face belongs to a round mass when one of its points does: the points the Boolean makes on a cut (the
+// corners of a slit) carry nothing
+int pv[] = primpoints(0, @primnum);
+float mr = 0;
+vector mc = 0;
+foreach (int q; pv) {
+    float r = point(0, \"mr\", q);
+    if (r > mr) { mr = r; mc = point(0, \"mc\", q); }
+}
+if (mr > 0) {
+    vector c = 0;
+    foreach (int q; pv) c += vector(point(0, \"P\", q));
+    c /= len(pv);
+    // only a face that looks away from the axis runs round the tower: the side of a slit or of a corridor is
+    // mapped like any wall face
+    vector rc = normalize(set(c.x - mc.x, 0, c.z - mc.z));
+    if (abs(dot(rc, normalize(set(n.x, 0, n.z)))) > 0.7) {
+        float a0 = atan2(c.z - mc.z, c.x - mc.x), a = atan2(P.z - mc.z, P.x - mc.x);
+        if (a - a0 > M_PI) a -= 2 * M_PI;
+        if (a0 - a > M_PI) a += 2 * M_PI;
+        v@uv = set(a * mr, P.y, 0) / tile;
+        return;
+    }
+}
+vector tg = normalize(cross({0,1,0}, n));
+v@uv = set(dot(P, tg), P.y, 0) / tile;
+"	)
+exportlist	[ 0	locks=0 ]	(	*	)
+vex_strict	[ 0	locks=0 ]	(	"off"	)
+vex_strictvariables	[ 0	locks=0 ]	(	"on"	)
+autobind	[ 0	locks=0 ]	(	"on"	)
+bindings	[ 0	locks=0 ]	(	0	)
+groupautobind	[ 0	locks=0 ]	(	"on"	)
+groupbindings	[ 0	locks=0 ]	(	0	)
+vex_cwdpath	[ 0	locks=0 ]	(	.	)
+vex_outputmask	[ 0	locks=0 ]	(	*	)
+vex_updatenmls	[ 0	locks=0 ]	(	"off"	)
+vex_matchattrib	[ 0	locks=0 ]	(	id	)
+vex_inplace	[ 0	locks=0 ]	(	"off"	)
+vex_selectiongroup	[ 0	locks=0 ]	(	""	)
+vex_precision	[ 0	locks=0 ]	(	auto	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_uv.netbox"
+Content-Type: text/plain
+
+nb_finish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_uv.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":""
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_normal.init"
+Content-Type: text/plain
+
+type = normal
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_normal.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment "soft across the chamfers"
+position 16 -65.05
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on displaycomment on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	fin_uv 1 1 "input1"
+}
+inputs
+{
+0 	fin_uv 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_normal.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+group	[ 0	locks=0 ]	(	""	)
+grouptype	[ 0	locks=0 ]	(	"guess"	)
+overridenormal	[ 0	locks=0 ]	(	"off"	)
+normalattrib	[ 0	locks=0 ]	(	N	)
+construct	[ 0	locks=0 ]	(	0	)
+docompute	[ 0	locks=0 ]	(	"on"	)
+type	[ 0	locks=0 ]	(	"typevertex"	)
+cuspangle	[ 0	locks=0 ]	(	50	)
+method	[ 0	locks=0 ]	(	2	)
+origifzero	[ 0	locks=0 ]	(	"on"	)
+modify	[ 0	locks=0 ]	(	0	)
+normalize	[ 0	locks=0 ]	(	"off"	)
+reverse	[ 0	locks=0 ]	(	"off"	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_normal.netbox"
+Content-Type: text/plain
+
+nb_finish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_normal.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_flat_normals.init"
+Content-Type: text/plain
+
+type = attribwrangle
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_flat_normals.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment "flat faces ignore the chamfers"
+position 16 -66.2
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on displaycomment on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	fin_normal 1 1 "input1"
+}
+inputs
+{
+0 	fin_normal 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_flat_normals.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+folder0	[ 0	locks=0 ]	(	0	0	)
+group	[ 0	locks=0 ]	(	""	)
+grouptype	[ 0	locks=0 ]	(	"guess"	)
+class	[ 0	locks=0 ]	(	"vertex"	)
+vex_numcount	[ 0	locks=0 ]	(	10	)
+vex_threadjobsize	[ 0	locks=0 ]	(	1024	)
+snippet	[ 0	locks=0 ]	(	"// A face that is not a bevel strip takes its normal from itself and from the faces it bends into (the segments of
+// an arch, the facets of a round tower), never from the chamfers beside it: a flat wall shades flat right up to its
+// edge, and the chamfer alone carries the turn from one face to the next.
+if (inprimgroup(0, \"bevel_faces\", @primnum)) return;
+vector nf = prim_normal(0, @primnum, 0.5, 0.5);
+float cusp = cos(radians(ch(\"../fin_normal/cuspangle\")));
+vector sum = 0;
+foreach (int g; pointprims(0, @ptnum)) {
+    if (inprimgroup(0, \"bevel_faces\", g)) continue;
+    vector ng = prim_normal(0, g, 0.5, 0.5);
+    if (dot(nf, ng) < cusp) continue;
+    sum += ng * float(primintrinsic(0, \"measuredarea\", g));
+}
+if (length(sum) > 1e-9) v@N = normalize(sum);
+"	)
+exportlist	[ 0	locks=0 ]	(	*	)
+vex_strict	[ 0	locks=0 ]	(	"off"	)
+vex_strictvariables	[ 0	locks=0 ]	(	"on"	)
+autobind	[ 0	locks=0 ]	(	"on"	)
+bindings	[ 0	locks=0 ]	(	0	)
+groupautobind	[ 0	locks=0 ]	(	"on"	)
+groupbindings	[ 0	locks=0 ]	(	0	)
+vex_cwdpath	[ 0	locks=0 ]	(	.	)
+vex_outputmask	[ 0	locks=0 ]	(	*	)
+vex_updatenmls	[ 0	locks=0 ]	(	"off"	)
+vex_matchattrib	[ 0	locks=0 ]	(	id	)
+vex_inplace	[ 0	locks=0 ]	(	"off"	)
+vex_selectiongroup	[ 0	locks=0 ]	(	""	)
+vex_precision	[ 0	locks=0 ]	(	auto	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_flat_normals.netbox"
+Content-Type: text/plain
+
+nb_finish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_flat_normals.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":""
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_round_normals.init"
+Content-Type: text/plain
+
+type = attribwrangle
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_round_normals.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment "round shafts shade as cones"
+position 16 -67.35
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on displaycomment on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	fin_flat_normals 1 1 "input1"
+}
+inputs
+{
+0 	fin_flat_normals 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_round_normals.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+folder0	[ 0	locks=0 ]	(	0	0	)
+group	[ 0	locks=0 ]	(	""	)
+grouptype	[ 0	locks=0 ]	(	"guess"	)
+class	[ 0	locks=0 ]	(	"vertex"	)
+vex_numcount	[ 0	locks=0 ]	(	10	)
+vex_threadjobsize	[ 0	locks=0 ]	(	1024	)
+snippet	[ 0	locks=0 ]	(	"// A round tower is a many-sided prism. The Boolean leaves the facets round a slit as triangles, and smoothing
+// those gives uneven shading. On the facets of a round shaft the normal is therefore the one of the cone the
+// shaft stands for: radial, tilted like the facet. Bevel strips, slits and flat tops keep their normals.
+// a face belongs to a round mass when one of its points does: the points the Boolean makes on a cut (the
+// corners of a slit) carry nothing
+int pv[] = primpoints(0, @primnum);
+float mr = 0;
+vector mc = 0;
+foreach (int q; pv) {
+    float r = point(0, \"mr\", q);
+    if (r > mr) { mr = r; mc = point(0, \"mc\", q); }
+}
+if (mr <= 0 || inprimgroup(0, \"bevel_faces\", @primnum)) return;
+vector n = prim_normal(0, @primnum, 0.5, 0.5);
+if (abs(n.y) > 0.95) return;
+vector c = 0;
+foreach (int q; pv) c += vector(point(0, \"P\", q));
+c /= len(pv);
+vector rc = normalize(set(c.x - mc.x, 0, c.z - mc.z));
+vector nh = normalize(set(n.x, 0, n.z));
+if (dot(rc, nh) < 0.97) return;                     // not a facet of the shaft (a slit, a corridor)
+vector r = normalize(set(@P.x - mc.x, 0, @P.z - mc.z));
+v@N = normalize(r * sqrt(max(1 - n.y * n.y, 0)) + set(0, n.y, 0));
+"	)
+exportlist	[ 0	locks=0 ]	(	*	)
+vex_strict	[ 0	locks=0 ]	(	"off"	)
+vex_strictvariables	[ 0	locks=0 ]	(	"on"	)
+autobind	[ 0	locks=0 ]	(	"on"	)
+bindings	[ 0	locks=0 ]	(	0	)
+groupautobind	[ 0	locks=0 ]	(	"on"	)
+groupbindings	[ 0	locks=0 ]	(	0	)
+vex_cwdpath	[ 0	locks=0 ]	(	.	)
+vex_outputmask	[ 0	locks=0 ]	(	*	)
+vex_updatenmls	[ 0	locks=0 ]	(	"off"	)
+vex_matchattrib	[ 0	locks=0 ]	(	id	)
+vex_inplace	[ 0	locks=0 ]	(	"off"	)
+vex_selectiongroup	[ 0	locks=0 ]	(	""	)
+vex_precision	[ 0	locks=0 ]	(	auto	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_round_normals.netbox"
+Content-Type: text/plain
+
+nb_finish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/fin_round_normals.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":""
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_FINISH.init"
+Content-Type: text/plain
+
+type = null
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_FINISH.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 16 -68.5
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault off exposed on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	fin_round_normals 1 1 "input1"
+}
+inputs
+{
+0 	fin_round_normals 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.1 0.1 0.1 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_FINISH.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+copyinput	[ 0	locks=0 ]	(	"on"	)
+cacheinput	[ 0	locks=0 ]	(	"off"	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_FINISH.netbox"
+Content-Type: text/plain
+
+nb_finish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_FINISH.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_PUBLISH.init"
+Content-Type: text/plain
+
+type = null
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_PUBLISH.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 0 -70
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault off exposed on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	OUT_FINISH 1 1 "input1"
+}
+inputs
+{
+0 	OUT_FINISH 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.1 0.1 0.1 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_PUBLISH.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+copyinput	[ 0	locks=0 ]	(	"on"	)
+cacheinput	[ 0	locks=0 ]	(	"off"	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_PUBLISH.netbox"
+Content-Type: text/plain
+
+nb_publish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_PUBLISH.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/qa_counts.init"
+Content-Type: text/plain
+
+type = attribwrangle
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/qa_counts.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 8 -70
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	OUT_FINISH 1 1 "input1"
+}
+inputs
+{
+0 	OUT_FINISH 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/qa_counts.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+folder0	[ 0	locks=0 ]	(	0	0	)
+group	[ 0	locks=0 ]	(	""	)
+grouptype	[ 0	locks=0 ]	(	"guess"	)
+class	[ 0	locks=0 ]	(	"detail"	)
+vex_numcount	[ 0	locks=0 ]	(	10	)
+vex_threadjobsize	[ 0	locks=0 ]	(	1024	)
+snippet	[ 0	locks=0 ]	(	"// QA: numbers of the finished mesh, as detail attributes.
+//   qa_open / qa_nonmanifold   edges with one face / more than two faces
+//   qa_inverted                closed pieces whose faces look inwards
+//   qa_zero_uv                 faces larger than 1 cm2 whose UVs cover no area
+//   qa_nonfinite, qa_concave, qa_tris (triangles after triangulation), qa_pieces
+int open = 0, nm = 0;
+for (int v = 0; v < nvertices(0); v++) {
+    int h = vertexhedge(0, v);
+    if (h < 0) continue;
+    int c = hedge_equivcount(0, h);
+    if (c == 1) open++;
+    if (c > 2) nm++;
+}
+int bad = 0;
+for (int p = 0; p < npoints(0); p++) {
+    vector q = point(0, \"P\", p);
+    if (isnan(q.x) || isnan(q.y) || isnan(q.z) || length(q) > 1e6) bad++;
+}
+int tris = 0, concave = 0, pieces = 0, zero_uv = 0;
+float vol[];
+for (int pr = 0; pr < nprimitives(0); pr++) {
+    int pts[] = primpoints(0, pr);
+    int n = len(pts);
+    tris += max(n - 2, 0);
+    vector nn = prim_normal(0, pr, 0.5, 0.5);
+    vector c = 0;
+    foreach (int p; pts) c += vector(point(0, \"P\", p));
+    c /= max(n, 1);
+    int piece = prim(0, \"piece\", pr);
+    pieces = max(pieces, piece + 1);
+    if (len(vol) <= piece) resize(vol, piece + 1);
+    vol[piece] += dot(c, nn) * primintrinsic(0, \"measuredarea\", pr) / 3.0;
+    float pos = 0, neg = 0;
+    for (int i = 0; i < n && n > 3; i++) {
+        vector a = point(0, \"P\", pts[i]), b = point(0, \"P\", pts[(i + 1) % n]), d = point(0, \"P\", pts[(i + 2) % n]);
+        float s = dot(cross(normalize(b - a), normalize(d - b)), nn);
+        if (s > 1e-3) pos += 1; else if (s < -1e-3) neg += 1;
+    }
+    if (pos > 0 && neg > 0) concave++;
+    int vs[] = primvertices(0, pr);
+    float ua = 0;
+    vector o = vertex(0, \"uv\", vs[0]);              // measured from the first corner: UVs far from 0 lose digits
+    for (int i = 1; i + 1 < len(vs); i++) {
+        vector a = vector(vertex(0, \"uv\", vs[i])) - o, b = vector(vertex(0, \"uv\", vs[i + 1])) - o;
+        ua += a.x * b.y - b.x * a.y;
+    }
+    if (abs(ua) < 1e-9 && float(primintrinsic(0, \"measuredarea\", pr)) > 1e-4) zero_uv++;
+}
+int inv = 0;
+foreach (float v; vol) if (v < 0) inv++;
+i@qa_open = open;
+i@qa_nonmanifold = nm;
+i@qa_nonfinite = bad;
+i@qa_concave = concave;
+i@qa_inverted = inv;
+i@qa_zero_uv = zero_uv;
+i@qa_pieces = pieces;
+i@qa_tris = tris;
+"	)
+exportlist	[ 0	locks=0 ]	(	*	)
+vex_strict	[ 0	locks=0 ]	(	"off"	)
+vex_strictvariables	[ 0	locks=0 ]	(	"on"	)
+autobind	[ 0	locks=0 ]	(	"on"	)
+bindings	[ 0	locks=0 ]	(	0	)
+groupautobind	[ 0	locks=0 ]	(	"on"	)
+groupbindings	[ 0	locks=0 ]	(	0	)
+vex_cwdpath	[ 0	locks=0 ]	(	.	)
+vex_outputmask	[ 0	locks=0 ]	(	*	)
+vex_updatenmls	[ 0	locks=0 ]	(	"off"	)
+vex_matchattrib	[ 0	locks=0 ]	(	id	)
+vex_inplace	[ 0	locks=0 ]	(	"off"	)
+vex_selectiongroup	[ 0	locks=0 ]	(	""	)
+vex_precision	[ 0	locks=0 ]	(	auto	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/qa_counts.netbox"
+Content-Type: text/plain
+
+nb_qa
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/qa_counts.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":""
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_QA.init"
+Content-Type: text/plain
+
+type = null
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_QA.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 8 -71.15
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault off exposed on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	qa_counts 1 1 "input1"
+}
+inputs
+{
+0 	qa_counts 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.1 0.1 0.1 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_QA.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+copyinput	[ 0	locks=0 ]	(	"on"	)
+cacheinput	[ 0	locks=0 ]	(	"off"	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_QA.netbox"
+Content-Type: text/plain
+
+nb_qa
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/OUT_QA.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot.order"
+Content-Type: text/plain
+
+22
+output_out_publish
+output_out_qa
+asm_groups
+OUT_ASSEMBLE
+bevel_edges
+bevel_all
+bevel_on
+OUT_BEVEL
+fin_weld_piece
+fin_weld
+fin_concave
+fin_convex
+fin_piece
+fin_look
+fin_uv
+fin_normal
+fin_flat_normals
+fin_round_normals
+OUT_FINISH
+OUT_PUBLISH
+qa_counts
+OUT_QA
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot.net"
+Content-Type: text/plain
+
+1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY--

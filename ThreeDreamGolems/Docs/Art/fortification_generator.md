@@ -90,7 +90,25 @@ Sizes and triangles of the build of 2026-11-30 (bevel on, as exported):
 
 ## Network
 
-Six rows, 18 modules (one network box each, ending in a null `OUT_<MODULE>`), 133 nodes. A module reads another
+Since step 3 (2026-12-15) the archetype `kt::fort_piece` only puts eight L1 components together, one row per sticky;
+the modules below live inside them, nodes unchanged (`otls/kt_fort_<name>.hda/`, 1.0):
+
+| Component | Modules | Inputs -> outputs |
+|---|---|---|
+| (archetype) | RING, the Merge of ASSEMBLE, PUBLISH (`OUT`, `output_main`), `OUT_QA` | the curves of the hip (until step 4) |
+| `kt::fort_plan` | PLAN, PATHS, GATE_PLAN | OUT_RING, OUT_RING_TOWERS, OUT_RING_GATES -> OUT_PLAN, OUT_PLAN_SLITS, OUT_PATHS, OUT_GATE_PLAN, OUT_GATE_PLAN_BLOCKS |
+| `kt::fort_wall` | WALL, WALL_EDGES | OUT_PATHS -> OUT_WALL, OUT_WALL_EDGES |
+| `kt::fort_mass` | CUTTERS, MASS | OUT_PLAN, OUT_PLAN_SLITS, OUT_PATHS, OUT_GATE_PLAN -> OUT_MASS, OUT_MASS_TOPS |
+| `kt::fort_parapet` | PARAPET | OUT_WALL_EDGES, OUT_MASS_TOPS -> OUT_PARAPET |
+| `kt::fort_top` | TOP_PLAN, BELFRY | OUT_MASS_TOPS -> OUT_BELFRY, OUT_TOP_PLAN_BLOCKS |
+| `kt::fort_gate` | GATE | OUT_GATE_PLAN -> OUT_GATE |
+| `kt::fort_blocks` | BLOCKS | OUT_GATE_PLAN_BLOCKS, OUT_TOP_PLAN_BLOCKS -> OUT_BLOCKS |
+| `kt::fort_finish` | ASSEMBLE (after the Merge), BEVEL, FINISH, QA | the merged parts -> OUT_PUBLISH (output 0), OUT_QA |
+
+A component's parameters carry the names of the archetype's and are linked to them with `ch("../name")`, so the
+expressions inside did not change. Two parameters of the tab Look are read by no node: `dirt_h`, `seed`.
+
+The network before step 3: six rows, 18 modules (one network box each, ending in a null `OUT_<MODULE>`), 133 nodes. A module reads another
 one only at an `OUT_` null. The sticky note `readme` in the network says how to read it; one note names each row.
 Checked with the project's lint (`hb.py validate`): 0 errors, 0 "reads from inside a module", 0 module without an
 OUT null, no node message on any of the 12 pieces. Boxes checked after a reload of the hip: none overlaps. No

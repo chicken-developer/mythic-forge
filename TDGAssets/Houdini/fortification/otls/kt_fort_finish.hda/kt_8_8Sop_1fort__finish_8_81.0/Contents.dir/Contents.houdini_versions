@@ -1,0 +1,23 @@
+{
+	"values":["1.0","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/output_out_qa.userdata":1,
+		"hdaroot/fin_piece.userdata":1,
+		"hdaroot/fin_weld_piece.userdata":1,
+		"hdaroot/output_out_publish.userdata":1,
+		"hdaroot/fin_normal.userdata":1,
+		"hdaroot/bevel_all.userdata":1,
+		"hdaroot/OUT_FINISH.userdata":1,
+		"hdaroot/fin_weld.userdata":1,
+		"hdaroot/OUT_ASSEMBLE.userdata":1,
+		"hdaroot/asm_groups.userdata":1,
+		"hdaroot/OUT_PUBLISH.userdata":1,
+		"hdaroot/bevel_edges.userdata":1,
+		"hdaroot/OUT_QA.userdata":1,
+		"hdaroot/fin_convex.userdata":1,
+		"hdaroot/bevel_on.userdata":1,
+		"hdaroot.userdata":0,
+		"hdaroot/OUT_BEVEL.userdata":1
+	}
+}

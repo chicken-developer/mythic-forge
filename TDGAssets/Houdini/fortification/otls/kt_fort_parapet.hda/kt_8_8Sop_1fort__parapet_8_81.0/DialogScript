@@ -1,0 +1,114 @@
+# Dialog script for kt::fort_parapet::1.0 automatically generated
+
+{
+    name	kt::fort_parapet::1.0
+    script	kt::fort_parapet::1.0
+    label	"KT Fort Parapet"
+
+    help {
+    }
+
+    inputlabel	1	"Sub-Network Input #1"
+    inputlabel	2	"Sub-Network Input #2"
+    inputlabel	3	"Sub-Network Input #3"
+    inputlabel	4	"Sub-Network Input #4"
+
+    parm {
+        name    "label1"
+        label   "Input #1 Label"
+        type    string
+        default { "Sub-Network Input #1" }
+        export  all
+    }
+    parm {
+        name    "label2"
+        label   "Input #2 Label"
+        type    string
+        default { "Sub-Network Input #2" }
+        export  all
+    }
+    parm {
+        name    "label3"
+        label   "Input #3 Label"
+        type    string
+        default { "Sub-Network Input #3" }
+        export  all
+    }
+    parm {
+        name    "label4"
+        label   "Input #4 Label"
+        type    string
+        default { "Sub-Network Input #4" }
+        export  all
+    }
+    group {
+        name    "f_parapet"
+        label   "Parapet"
+
+        parm {
+            name    "par_h"
+            label   "Parapet Height"
+            type    float
+            default { "1" }
+            help    "Wall walk to the sill of the gaps. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.2 2 }
+        }
+        parm {
+            name    "par_t"
+            label   "Parapet Thickness"
+            type    float
+            default { "0.6" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.15 1.5 }
+        }
+        parm {
+            name    "par_lip"
+            label   "Set Back"
+            type    float
+            default { "0.06" }
+            help    "The parapet stands this far in from the edge under it. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 0.5 }
+        }
+        parm {
+            name    "par_sink"
+            label   "Sunk Into Wall"
+            type    float
+            default { "0.15" }
+            help    "Overlap with the masonry under it. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.02 0.5 }
+        }
+        parm {
+            name    "merlon_w"
+            label   "Merlon Width"
+            type    float
+            default { "1.4" }
+            help    "Target: merlons and gaps are stretched to fit between corners. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.2 4 }
+        }
+        parm {
+            name    "merlon_h"
+            label   "Merlon Height"
+            type    float
+            default { "0.9" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.05 3 }
+        }
+        parm {
+            name    "crenel_w"
+            label   "Gap Width"
+            type    float
+            default { "1" }
+            help    "Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.2 4 }
+        }
+        parm {
+            name    "corner_min"
+            label   "Corner Angle"
+            type    float
+            default { "30" }
+            help    "A turn sharper than this gets a corner block. A round tower (many small turns) gets an even rhythm instead. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 5 80 }
+        }
+    }
+
+}

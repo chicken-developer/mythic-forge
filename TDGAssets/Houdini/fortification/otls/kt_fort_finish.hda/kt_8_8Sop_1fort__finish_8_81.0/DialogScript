@@ -1,0 +1,161 @@
+# Dialog script for kt::fort_finish::1.0 automatically generated
+
+{
+    name	kt::fort_finish::1.0
+    script	kt::fort_finish::1.0
+    label	"KT Fort Finish"
+
+    help {
+    }
+
+    inputlabel	1	"Sub-Network Input #1"
+    inputlabel	2	"Sub-Network Input #2"
+    inputlabel	3	"Sub-Network Input #3"
+    inputlabel	4	"Sub-Network Input #4"
+
+    parm {
+        name    "label1"
+        label   "Input #1 Label"
+        type    string
+        default { "Sub-Network Input #1" }
+        export  all
+    }
+    parm {
+        name    "label2"
+        label   "Input #2 Label"
+        type    string
+        default { "Sub-Network Input #2" }
+        export  all
+    }
+    parm {
+        name    "label3"
+        label   "Input #3 Label"
+        type    string
+        default { "Sub-Network Input #3" }
+        export  all
+    }
+    parm {
+        name    "label4"
+        label   "Input #4 Label"
+        type    string
+        default { "Sub-Network Input #4" }
+        export  all
+    }
+    group {
+        name    "f_look"
+        label   "Look"
+
+        parm {
+            name    "bevel"
+            label   "Bevel"
+            type    toggle
+            default { "1" }
+            help    "One chamfer on every hard edge. Off = the unbevelled mesh. Linked to the parameter of the same name of kt::fort_piece."
+        }
+        parm {
+            name    "bevel_w"
+            label   "Bevel Width"
+            type    float
+            default { "0" }
+            help    "Default: _shared/standards/standards.json fortification.bevel_m. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.005 0.3 }
+        }
+        parm {
+            name    "bevel_angle"
+            label   "Bevel Min Angle"
+            type    float
+            default { "0" }
+            help    "Edges flatter than this stay as they are. Default: _shared/standards/standards.json kit.soft_angle_deg. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 5 90 }
+        }
+        parm {
+            name    "uv_tile"
+            label   "UV Tile (m)"
+            type    float
+            default { "0" }
+            help    "Metres per UV unit (stone, roof). Default: _shared/standards/standards.json uv.tiling_m_per_uv. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.25 8 }
+        }
+        parm {
+            name    "uv_tile_wood"
+            label   "UV Tile Wood (m)"
+            type    float
+            default { "0" }
+            help    "Metres per UV unit (timber, iron), along the member. Default: _shared/standards/standards.json uv.grain_m_per_uv. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0.25 8 }
+        }
+        parm {
+            name    "col_stone"
+            label   "Stone"
+            type    color
+            size    3
+            default { "0" "0" "0" }
+            help    "Default: the preview colour of stone in the palette fortification of _shared/standards/palettes.json. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_trim"
+            label   "Trim Stone"
+            type    color
+            size    3
+            default { "0" "0" "0" }
+            help    "Default: the preview colour of trim in the palette fortification of _shared/standards/palettes.json. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_paving"
+            label   "Paving"
+            type    color
+            size    3
+            default { "0" "0" "0" }
+            help    "Default: the preview colour of paving in the palette fortification of _shared/standards/palettes.json. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_timber"
+            label   "Timber"
+            type    color
+            size    3
+            default { "0" "0" "0" }
+            help    "Default: the preview colour of timber in the palette fortification of _shared/standards/palettes.json. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_metal"
+            label   "Iron"
+            type    color
+            size    3
+            default { "0" "0" "0" }
+            help    "Default: the preview colour of metal in the palette fortification of _shared/standards/palettes.json. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_roof"
+            label   "Roof"
+            type    color
+            size    3
+            default { "0" "0" "0" }
+            help    "Default: the preview colour of roof in the palette fortification of _shared/standards/palettes.json. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_door"
+            label   "Door"
+            type    color
+            size    3
+            default { "0" "0" "0" }
+            help    "Default: the preview colour of door in the palette fortification of _shared/standards/palettes.json. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_dark"
+            label   "Slit"
+            type    color
+            size    3
+            default { "0" "0" "0" }
+            help    "Default: the preview colour of dark in the palette fortification of _shared/standards/palettes.json. Linked to the parameter of the same name of kt::fort_piece."
+            range   { 0 1 }
+        }
+    }
+
+}

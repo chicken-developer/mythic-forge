@@ -1,0 +1,17 @@
+{
+	"values":["1.0","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/bel_merge.userdata":1,
+		"hdaroot/bel_plate_rect.userdata":1,
+		"hdaroot/OUT_TOP_PLAN_BLOCKS.userdata":1,
+		"hdaroot/bel_roof_pyramid.userdata":1,
+		"hdaroot/output_out_belfry.userdata":1,
+		"hdaroot/bel_plate_sweep.userdata":1,
+		"hdaroot/output_out_top_plan_blocks.userdata":1,
+		"hdaroot/OUT_BELFRY.userdata":1,
+		"hdaroot/OUT_TOP_PLAN.userdata":1,
+		"hdaroot/bel_roof_eave.userdata":1,
+		"hdaroot.userdata":0
+	}
+}

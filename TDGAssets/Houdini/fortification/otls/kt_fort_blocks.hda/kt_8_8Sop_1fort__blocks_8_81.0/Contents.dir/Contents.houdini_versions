@@ -1,0 +1,12 @@
+{
+	"values":["1.0","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/blk_points.userdata":1,
+		"hdaroot.userdata":0,
+		"hdaroot/OUT_BLOCKS.userdata":1,
+		"hdaroot/blk_copy.userdata":1,
+		"hdaroot/output_out_blocks.userdata":1,
+		"hdaroot/blk_box.userdata":1
+	}
+}

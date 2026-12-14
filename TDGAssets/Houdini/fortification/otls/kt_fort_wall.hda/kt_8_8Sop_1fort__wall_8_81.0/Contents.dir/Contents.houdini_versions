@@ -1,0 +1,12 @@
+{
+	"values":["1.0","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/OUT_WALL.userdata":1,
+		"hdaroot.userdata":0,
+		"hdaroot/output_out_wall_edges.userdata":1,
+		"hdaroot/wall_sweep.userdata":1,
+		"hdaroot/OUT_WALL_EDGES.userdata":1,
+		"hdaroot/output_out_wall.userdata":1
+	}
+}

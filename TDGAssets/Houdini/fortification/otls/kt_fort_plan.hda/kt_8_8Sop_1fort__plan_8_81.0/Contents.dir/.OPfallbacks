@@ -1,0 +1,4 @@
+Sop/attribdelete E:/SideFX/Houdini 22.0.368/houdini/otls/OPlibSop.hda
+Sop/attribdelete otls/OPlibSop.hda
+Sop/attribwrangle E:/SideFX/Houdini 22.0.368/houdini/otls/OPlibSop.hda
+Sop/attribwrangle otls/OPlibSop.hda

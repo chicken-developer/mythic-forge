@@ -1,0 +1,12 @@
+{
+	"values":["1.0","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/par_sweep.userdata":1,
+		"hdaroot/par_merlons.userdata":1,
+		"hdaroot.userdata":0,
+		"hdaroot/output_out_parapet.userdata":1,
+		"hdaroot/par_paths.userdata":1,
+		"hdaroot/OUT_PARAPET.userdata":1
+	}
+}

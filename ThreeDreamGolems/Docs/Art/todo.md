@@ -112,15 +112,28 @@ Kết quả bước 2 (2026-12-15, Houdini GUI, Python Shell):
 
 Mỗi lần tách một component rồi chạy regress ngay. Thứ tự đề xuất:
 
-- [ ] `kt::fort_finish` (ASSEMBLE, BEVEL, FINISH, PUBLISH, QA)
-- [ ] `kt::fort_plan` (PLAN, PATHS, GATE_PLAN)
-- [ ] `kt::fort_wall` (WALL, WALL_EDGES)
-- [ ] `kt::fort_mass` (CUTTERS, MASS)
-- [ ] `kt::fort_parapet` (PARAPET)
-- [ ] `kt::fort_top` (TOP_PLAN, BELFRY)
-- [ ] `kt::fort_gate` (GATE)
-- [ ] `kt::fort_blocks` (BLOCKS; sẽ thay bằng `kt::kit_place` ở bước 5)
-- [ ] Archetype chỉ còn ghép các component. Regress giống hệt bước 2. Commit, dừng chờ duyệt.
+- [x] `kt::fort_finish` (ASSEMBLE, BEVEL, FINISH, PUBLISH, QA)
+- [x] `kt::fort_plan` (PLAN, PATHS, GATE_PLAN)
+- [x] `kt::fort_wall` (WALL, WALL_EDGES)
+- [x] `kt::fort_mass` (CUTTERS, MASS)
+- [x] `kt::fort_parapet` (PARAPET)
+- [x] `kt::fort_top` (TOP_PLAN, BELFRY)
+- [x] `kt::fort_gate` (GATE)
+- [x] `kt::fort_blocks` (BLOCKS; sẽ thay bằng `kt::kit_place` ở bước 5)
+- [x] Archetype chỉ còn ghép các component. Regress giống hệt bước 2. Commit, dừng chờ duyệt.
+
+Kết quả bước 3 (2026-12-15, Houdini GUI, Python Shell):
+
+- 8 component `kt::fort_*::1.0` trong `fortification/otls/kt_fort_<name>.hda/` (dạng `hotl -t`), node chép nguyên,
+  mỗi module một box như cũ. Dây qua ranh giới thành input / output; tham số đọc qua `ch("../x")` thành tham số cùng
+  tên trên component, nối `ch("../x")` về archetype.
+- Khác kế hoạch: Merge `asm_merge` (6 đầu vào, subnet SOP chỉ có 4) ở lại archetype, `kt::fort_finish` nhận kết quả
+  merge. Module RING ở lại archetype tới bước 4. Archetype giữ null `OUT_QA` (đầu ra 1 của finish).
+- Regress sau từng component và cuối cùng (GUI sau khi nạp lại, và hython mới từ đĩa): 12 mảnh giống hệt baseline đầu.
+  Regress bắt được 2 dây Merge bị mất khi tách (`blk_points` 1, `cut_points` 1), đã nối lại trước khi commit;
+  một kiểm tra so toàn bộ dây với bản bước 2 chạy sau mỗi lần tách.
+- `dirt_h` và `seed` của tab Look không node nào đọc.
+- Chủ dự án mở xem trong Houdini: chưa.
 
 ## Bước 4: vòng thành là layout (L4)
 

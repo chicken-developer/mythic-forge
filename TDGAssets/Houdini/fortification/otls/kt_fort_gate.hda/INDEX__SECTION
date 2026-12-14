@@ -1,0 +1,14 @@
+Operator:     kt::fort_gate::1.0
+Label:        KT Fort Gate
+Path:         oplib:/kt::Sop/fort_gate::1.0?kt::Sop/fort_gate::1.0
+Icon:         SOP_subnet
+Table:        Sop
+License:      
+Extra:        
+User:         
+Inputs:       1 to 1
+Subnet:       true
+Python:       false
+Empty:        false
+Modified:     Tue Dec 15 04:22:14 2026
+

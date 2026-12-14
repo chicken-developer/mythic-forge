@@ -1,0 +1,15 @@
+Operator:     kt::fort_plan::1.0
+Label:        KT Fort Plan
+Path:         oplib:/kt::Sop/fort_plan::1.0?kt::Sop/fort_plan::1.0
+Icon:         SOP_subnet
+Table:        Sop
+License:      
+Extra:        visibleoutputs=5 
+User:         
+Inputs:       3 to 3
+Outputs:      5
+Subnet:       true
+Python:       false
+Empty:        false
+Modified:     Tue Dec 15 04:04:30 2026
+

@@ -1,0 +1,14 @@
+{
+	"values":["1.0","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/gate_leaf_extrude.userdata":1,
+		"hdaroot/gate_bars_sweep.userdata":1,
+		"hdaroot/OUT_GATE.userdata":1,
+		"hdaroot.userdata":0,
+		"hdaroot/gate_ring_sweep.userdata":1,
+		"hdaroot/gate_ring_rect.userdata":1,
+		"hdaroot/gate_merge.userdata":1,
+		"hdaroot/output_out_gate.userdata":1
+	}
+}
