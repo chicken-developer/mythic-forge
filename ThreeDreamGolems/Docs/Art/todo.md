@@ -133,7 +133,17 @@ Kết quả bước 3 (2026-12-15, Houdini GUI, Python Shell):
   Regress bắt được 2 dây Merge bị mất khi tách (`blk_points` 1, `cut_points` 1), đã nối lại trước khi commit;
   một kiểm tra so toàn bộ dây với bản bước 2 chạy sau mỗi lần tách.
 - `dirt_h` và `seed` của tab Look không node nào đọc.
-- Chủ dự án mở xem trong Houdini: chưa.
+- Chủ dự án mở xem trong Houdini: chưa. Duyệt bước 1, 2, 3: 2026-12-15.
+
+## Tạm dừng 2026-12-15, làm tiếp bước 4-6 vào phiên sau
+
+- Commit chưa push: `00e094c7`, `0e337aa1`, `f38466db`, `108733ac` (và commit ghi chú này).
+- Houdini và Unreal (TDKProps, đang thu nhỏ) để mở sau phiên; đóng chúng trước khi bắt đầu bước 4 (xem "Trước khi
+  bắt đầu mỗi phiên").
+- Baseline của bước 1-3 nằm trong scratchpad của phiên này (mất khi phiên đóng): bước 4 lấy baseline mới từ
+  `fortification_master.hip` trước khi đổi. Số tam giác vẫn là bảng trong `fortification_generator.md`.
+- Công cụ tách component và kiểm tra dây (scratch) chỉ dùng cho bước 3; bước 4 cần `kt::fort_ring` mới, đọc
+  `data/layout/fort_ring.json`, thay box RING và ba Object Merge trong archetype.
 
 ## Bước 4: vòng thành là layout (L4)
 
