@@ -1,6 +1,6 @@
-Operator:     kt::fort_piece::1.0
+Operator:     kt::fort_piece::1.1
 Label:        KT Fort Piece
-Path:         oplib:/kt::Sop/fort_piece::1.0?kt::Sop/fort_piece::1.0
+Path:         oplib:/kt::Sop/fort_piece::1.1?kt::Sop/fort_piece::1.1
 Icon:         SOP_subnet
 Table:        Sop
 License:      
@@ -10,5 +10,5 @@ Inputs:       0 to 0
 Subnet:       true
 Python:       false
 Empty:        false
-Modified:     Tue Dec 15 04:26:30 2026
+Modified:     Tue Dec 15 21:58:10 2026
 

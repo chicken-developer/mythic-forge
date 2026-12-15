@@ -15,7 +15,7 @@ import os
 
 import hou
 
-ARCHETYPE = "kt::fort_piece::1.0"
+ARCHETYPE = "kt::fort_piece::1.1"
 ROP = "/out/export_fortification_game"
 META = ("label", "concept", "ref_kind", "notes")
 CONTROL = ("piece", "seed", "data_root")
@@ -58,6 +58,21 @@ def std(node, *keys):
 def look(node, mat_id, i):
     """Component i of the preview colour of mat_id in the palette 'fortification' of palettes.json."""
     return _json(os.path.join(standards_root(node), "palettes.json"))["fortification"][mat_id]["preview"][i]
+
+
+def layout(node):
+    """The ring layout file <Data Root>/layout/<Ring Layout> as a dictionary, or None when Ring Layout is empty."""
+    name = node.evalParm("ring_layout")
+    if not name:
+        return None
+    path = name if os.path.isabs(name) else os.path.join(node.evalParm("data_root"), "layout", name)
+    return _json(path)
+
+
+def ring_gate_kinds(node):
+    """The kinds of the layout's gates, in their order (the default of Ring Gate Kinds)."""
+    lay = layout(node)
+    return " ".join(g.get("kind", "main") for g in lay["gates"]) if lay else "main"
 
 
 def fort_dir(node):

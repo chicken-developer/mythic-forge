@@ -1,11 +1,12 @@
-# Dialog script for kt::fort_piece::1.0 automatically generated
+# Dialog script for kt::fort_piece::1.1 automatically generated
 
 {
-    name	kt::fort_piece::1.0
+    name	kt::fort_piece::1.1
     script	kt::fort_piece::1.0
     label	"KT Fort Piece"
 
     help {
+	""
     }
 
     inputlabel	1	"Sub-Network Input #1"
@@ -803,35 +804,18 @@
         label   "Ring"
 
         parm {
-            name    "ring_wall"
-            label   "Wall Line"
-            type    oppath
-            default { "/obj/fortification_ring/OUT_WALL" }
-            help    "Curve of the wall line (closed or open), drawn at ground height. A closed curve is walked with the outside on the right whichever way it was drawn; an open one as drawn."
-            parmtag { "oprelative" "." }
-        }
-        parm {
-            name    "ring_towers"
-            label   "Tower Points"
-            type    oppath
-            default { "/obj/fortification_ring/OUT_TOWERS" }
-            help    "One tower (tab Tower) at every point."
-            parmtag { "oprelative" "." }
-        }
-        parm {
-            name    "ring_gates"
-            label   "Gate Points"
-            type    oppath
-            default { "/obj/fortification_ring/OUT_GATES" }
-            help    "One gate at every point, moved onto the wall line."
-            parmtag { "oprelative" "." }
+            name    "ring_layout"
+            label   "Ring Layout"
+            type    file
+            default { "" }
+            help    "Kind Ring: a layout file of <Data Root>/layout (the standard's L4), e.g. fort_ring.json: the wall line, the towers, the gates and their kinds. Read by kt::fort_ring."
         }
         parm {
             name    "ring_gate_kinds"
             label   "Gate Kinds"
             type    string
-            default { "main" }
-            help    "One word per gate point, in order: main (tab Gate) or side (no towers, no portcullis, size below). The last word repeats."
+            default { [ "hou.pwd().hm().ring_gate_kinds(hou.pwd())" python ] }
+            help    "One word per gate point, in order: main (tab Gate) or side (no towers, no portcullis, size below). The last word repeats. Default: the kinds of the gates of the Ring Layout, in their order."
         }
         parm {
             name    "ring_embed"

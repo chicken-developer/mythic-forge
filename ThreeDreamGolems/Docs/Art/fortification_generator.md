@@ -41,7 +41,7 @@ Inside the hip:
 |---|---|
 | `/obj/fortification/generator` | a `kt::fort_piece::1.0` node (the HDA, found in `$HIP/otls`); its parameters are the interface (9 tabs, 122 parameters: those of the old subnet and Data Root). The tab Look's defaults are expressions on `_shared/standards` (`uv`, `kit.soft_angle_deg`, `fortification`, the palette `fortification`) |
 | `/obj/fortification/OUT`, `game_*`, `OUT_GAME_FBX` | display; the export chain (triangles, masks, material slots) |
-| `/obj/fortification_ring` | the curves of the ring: `wall` (closed line), `towers`, `gates` (one point each) and their `OUT_` nulls |
+| `/obj/fortification_ring` | the curves the ring layout was taken from on 2026-12-15 (`wall`, `towers`, `gates` and their `OUT_` nulls); no longer read by the HDA (step 4), kept until the owner decides |
 | `/obj/fortification_game_fbx`, `/out/export_fortification_game` | what the FBX ROP reads (cm) and the ROP |
 | `/mat/M_<mat_id>` | one flat material per material id: stone, trim, paving, timber, metal, roof, door, dark |
 | the HDA's PythonModule | the Python behind the tab (Type Properties > Scripts): `fort_names(node)`, `fort_menu(node)`, `fort_apply(node, name)`, `fort_save(node)`, `fort_export(node, names)`, `fort_export_all(node)`, `data_root`, `std`, `look`. The hip's session module only points there |
@@ -169,19 +169,26 @@ Every parameter has a help text in the hip. Summary:
 | Tower | `tower_shape` (square / round), `tower_w`, `tower_d`, `tower_sides`, `tower_h`, `tower_batter`, `tower_top_out`, `tower_plinth_h/out`, slits (`slit_n`, `slit_rows`, `slit_w/h/d`), corridor (`walk_door`, `walk_door_w/h`) |
 | Gate | passage `gate_w`, `gate_h`, `arch_seg`; gatehouse `gate_jamb`, `gate_block_d`, `gate_block_h`; flank towers `gate_tower`, `gate_tower_w/d/h/fwd`; stone ring `ring_w/d/in`; `portcullis`, `port_open`, `port_z`, `bar_w`, `bar_gap`; `gate_frame`, `frame_w/d`, `strap_n` |
 | Watchtower | `watch_w`, `watch_h`, `watch_batter`, `watch_top_out`, `watch_plinth_h/out`, door `watch_door_w/h/d`, `corbel`, `corbel_w/h/gap`, `belfry`, `bel_inset`, `bel_post_w/h`, `bel_mid`, `bel_beam`, `bel_roof_h/over`, `bel_eave` |
-| Ring | `ring_wall`, `ring_towers`, `ring_gates` (node paths), `ring_gate_kinds` ("main" or "side" per gate point), `ring_embed`, `side_gate_w/h` |
+| Ring | `ring_layout` (a file of `data/layout`, since 1.1), `ring_gate_kinds` ("main" or "side" per gate point; default: the kinds of the layout's gates), `ring_embed`, `side_gate_w/h` |
 | Look | `bevel`, `bevel_w`, `bevel_angle`, `uv_tile`, `uv_tile_wood`, `dirt_h`, `seed`, colours `col_stone/trim/paving/timber/metal/roof/door/dark` (linear albedo: the game material multiplies its tint map by them) |
 
 ## The ring
 
-`/obj/fortification_ring` holds three Add SOPs (every point a row of numbers; a hand-drawn Curve SOP can be wired
+Since step 4 (kt::fort_piece 1.1) the ring is a layout file, the standard's L4:
+`TDGAssets/Houdini/fortification/data/layout/fort_ring.json` (`wall`: closed, 21 points; `towers`: 12 points; `gates`: 4
+points with their kind, west postern = side). The preset `fort_ring_kingdom` names it in `ring_layout`; the component
+`kt::fort_ring` reads it (three Python SOPs, outputs wall / towers / gates) where the archetype had three Object Merges.
+The file was written point for point from the hip's curves below (same float32 values, the ring cooks the same 94588
+triangles). To change the ring, edit the file (or draw new curves and write their points into it).
+
+Before step 4, `/obj/fortification_ring` held three Add SOPs (every point a row of numbers; a hand-drawn Curve SOP can be wired
 into an `OUT_` null instead): `wall` 21 vertices, closed; `towers` 12 points; `gates` 4 points. They were taken
 from `TDGAssets/UnrealEngine_Render/SourceAssets/Kingdom/kingdom_layout.json` (the `KD_Wall_*`, `KD_Tower_*`, `KD_Gate_*_Lintel`
 props of the blockout): vertex = start of a wall span, y = the ground height the blockout wall stood on (mean of
 the two pieces that meet there); tower y = prop z - 5; gate y = lintel z - 9.5.
 Frame: Houdini X = east, Z = south (-north), Y = up, origin = the central fountain. The Unreal layout has
 X = north, Y = east: a point (north, east, up) is (east, up, -north) here.
-Gate kinds of the preset: `side main main main` (west postern, south, harbor, north).
+Gate kinds (in the layout since step 4): `side main main main` (west postern, south, harbor, north).
 A closed wall line is walked with the outside on the right whichever way it was drawn; an open one as drawn.
 A vertex of the line closer than `wall_t / 2 + band_out + 0.5` m to the end of a wall piece is left out (the
 mitred wall would fold over itself there).

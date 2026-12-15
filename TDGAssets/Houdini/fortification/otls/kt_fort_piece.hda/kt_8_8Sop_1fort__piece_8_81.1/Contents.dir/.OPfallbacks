@@ -14,6 +14,8 @@ kt::Sop/fort_parapet::1.0 E:/Repos/mythic-forge/TDGAssets/Houdini/fortification/
 kt::Sop/fort_parapet::1.0 otls/kt_fort_parapet.hda
 kt::Sop/fort_plan::1.0 E:/Repos/mythic-forge/TDGAssets/Houdini/fortification/otls/kt_fort_plan.hda
 kt::Sop/fort_plan::1.0 otls/kt_fort_plan.hda
+kt::Sop/fort_ring::1.0 E:/Repos/mythic-forge/TDGAssets/Houdini/fortification/otls/_tmp_kt_fort_ring.hda
+kt::Sop/fort_ring::1.0 otls/_tmp_kt_fort_ring.hda
 kt::Sop/fort_top::1.0 E:/Repos/mythic-forge/TDGAssets/Houdini/fortification/otls/kt_fort_top.hda
 kt::Sop/fort_top::1.0 otls/kt_fort_top.hda
 kt::Sop/fort_wall::1.0 E:/Repos/mythic-forge/TDGAssets/Houdini/fortification/otls/kt_fort_wall.hda

@@ -1,6 +1,6 @@
 {
  "piece_id": "fort_wall_straight",
- "archetype": "kt::fort_piece::1.0",
+ "archetype": "kt::fort_piece::1.1",
  "seed": 0,
  "label": "Tuong thang",
  "concept": [

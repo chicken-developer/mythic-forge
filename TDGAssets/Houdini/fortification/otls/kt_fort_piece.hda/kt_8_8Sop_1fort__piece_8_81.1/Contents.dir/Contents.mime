@@ -23,7 +23,7 @@ Sop
 Content-Disposition: attachment; filename="hdaroot.init"
 Content-Type: text/plain
 
-type = kt::fort_piece::1.0
+type = kt::fort_piece::1.1
 matchesdef = 0
 
 --HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
@@ -77,7 +77,7 @@ Content-Type: text/plain
 {
 	autofit := 0;
 	color := "UT_Color RGB 0.52 0.62 0.74 ";
-	comment := "RING the curves of the ring, read from the tab Ring";
+	comment := "RING the ring layout file of the tab Ring (kt::fort_ring), the wall line oriented";
 	height := 2.9824000059604643;
 	minimized := 0;
 	width := 8.329600005960465;
@@ -148,11 +148,11 @@ matchesdef = 0
 Content-Disposition: attachment; filename="hdaroot/readme.postitdef"
 Content-Type: text/plain
 
-text "kt::fort_piece 1.0: a piece of the fortification, by Kind: Wall, Tower, Gate, Watchtower, Ring (curve).
+text "kt::fort_piece 1.1: a piece of the fortification, by Kind: Wall, Tower, Gate, Watchtower, Ring (curve).
 Archetype L2 of the standard ThreeDreamGolems/Docs/Art/QUY_CHUAN_PIPELINE_BUILDING.md. Docs ThreeDreamGolems/Docs/Art/fortification_generator.md,
 changelog ThreeDreamGolems/Docs/Art/changelog/kt_fort_piece.md. This HDA is the source: change it in place in Houdini (Type Properties, Save Node Type).
 
-INPUT     none. Kind Ring reads the curves of the hip's /obj/fortification_ring (OUT_WALL, OUT_TOWERS, OUT_GATES).
+INPUT     none. Kind Ring reads the layout file Data Root/layout/<Ring Layout> (kt::fort_ring).
 OUTPUT 0  the piece (output_main): closed solids, prim piece, mat_id, part, Cd, point mr, P, mc, weld, vertex uv, N. QA counters qa_* on the null OUT_QA.
 PARAMETERS Data Root (<fortification>/data), Piece (a preset file of Data Root/presets, the standard's 3.5: defaults,
           then Seed and the file's values), the tabs Piece, Wall, Parapet, Tower, Gate, Watchtower, Ring, Look. The Look
@@ -160,11 +160,13 @@ PARAMETERS Data Root (<fortification>/data), Piece (a preset file of Data Root/p
 1.0       2026-12-15: made from the subnet /obj/fortification/generator of fortification_master.hip, its network unchanged.
           Same day, step 3: the modules moved into the components kt::fort_plan, _wall, _mass, _parapet, _top,
           _gate, _blocks, _finish (1.0, otls/kt_fort_<name>.hda), nodes unchanged, the 12 presets cook the same.
+1.1       2026-12-15, step 4: the ring from a layout file (kt::fort_ring), parameter Ring Layout instead of
+          Ring Wall / Towers / Gates (object paths), Ring Gate Kinds from the layout.
 
 FORTIFICATION GENERATOR
 
 COMPONENTS (step 3, 2026-12-15): this network only puts the L1 components together, one row per sticky:
-  RING (box nb_ring: the curves of the hip, until the layout file of step 4) -> kt::fort_plan
+  RING (box nb_ring: kt::fort_ring reads the layout file, ring_orient orients the wall line) -> kt::fort_plan
   -> kt::fort_wall, kt::fort_mass, kt::fort_gate -> kt::fort_parapet, kt::fort_top -> kt::fort_blocks
   -> asm_merge (all parts) -> kt::fort_finish -> OUT, output_main (output 0) and OUT_QA (the qa_* counters).
 Inside a component: one box per module, every box ends in a null OUT_<MODULE>, a component reads another only at its inputs.
@@ -181,7 +183,7 @@ flags = minimize off
 stat
 {
   create 1795973266
-  modify 1797283590
+  modify 1797346690
   author quynh@DESKTOP-HD490U8
   access 0777
 }
@@ -345,91 +347,6 @@ color UT_Color RGB 0.95 0.9 0.7
 end
 
 --HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_wall_in.init"
-Content-Type: text/plain
-
-type = object_merge
-matchesdef = 1
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_wall_in.def"
-Content-Type: text/plain
-
-sopflags sopflags = 
-comment ""
-position 0 0
-connectornextid 1
-flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
-outputsNamed3
-{
-0 "output1"
-}
-inputsNamed3
-{
-}
-inputs
-{
-}
-stat
-{
-  create -1
-  modify -1
-  author quynh@DESKTOP-HD490U8
-  access 0777
-}
-color UT_Color RGB 0.8 0.8 0.8 
-delscript ""
-exprlanguage hscript
-end
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_wall_in.parm"
-Content-Type: text/plain
-
-{
-version 0.8
-numobj	[ 0	locks=0 ]	(	1	)
-_separator	[ 0	locks=0 ]	(	)
-xformtype	[ 0	locks=0 ]	(	"none"	)
-xformpath	[ 0	locks=0 ]	(	""	)
-invertxform	[ 0	locks=0 ]	(	"off"	)
-createptgroups	[ 0	locks=0 ]	(	"off"	)
-ptgroupprefix	[ 0	locks=0 ]	(	_ptgrp_	)
-createprimgroups	[ 0	locks=0 ]	(	"off"	)
-primgroupprefix	[ 0	locks=0 ]	(	_primgrp_	)
-verbosegroups	[ 0	locks=0 ]	(	"off"	)
-suffixfirstgroup	[ 0	locks=0 ]	(	"on"	)
-createptstring	[ 0	locks=0 ]	(	"off"	)
-createprimstring	[ 0	locks=0 ]	(	"off"	)
-pathattrib	[ 0	locks=0 ]	(	objname	)
-pack	[ 0	locks=0 ]	(	"off"	)
-pivot	[ 0	locks=0 ]	(	"centroid"	)
-viewportlod	[ 0	locks=0 ]	(	"full"	)
-addpath	[ 0	locks=0 ]	(	"on"	)
-enable1	[ 0	locks=0 ]	(	"on"	)
-objpath1	[ 0	locks=0 ]	(	`chsop(\"../ring_wall\")`	)
-group1	[ 0	locks=0 ]	(	""	)
-expand1	[ 0	locks=0 ]	(	"off"	)
-}
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_wall_in.netbox"
-Content-Type: text/plain
-
-nb_ring
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_wall_in.userdata"
-Content-Type: text/plain
-
-{
-	"___Version___":{
-		"type":"string",
-		"value":"___EXTERNAL___"
-	}
-}
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
 Content-Disposition: attachment; filename="hdaroot/ring_orient.init"
 Content-Type: text/plain
 
@@ -452,12 +369,12 @@ outputsNamed3
 inputsNamed3
 {
 0 	"" "" 1 "input1"
-1 	ring_wall_in 0 1 "input2"
+1 	ring 0 1 "input2"
 }
 inputs
 {
 0 	"" 0 1
-1 	ring_wall_in 0 1
+1 	ring 0 1
 }
 stat
 {
@@ -621,91 +538,6 @@ Content-Type: text/plain
 }
 
 --HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_towers_in.init"
-Content-Type: text/plain
-
-type = object_merge
-matchesdef = 1
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_towers_in.def"
-Content-Type: text/plain
-
-sopflags sopflags = 
-comment ""
-position 3.4 0
-connectornextid 1
-flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
-outputsNamed3
-{
-0 "output1"
-}
-inputsNamed3
-{
-}
-inputs
-{
-}
-stat
-{
-  create -1
-  modify -1
-  author quynh@DESKTOP-HD490U8
-  access 0777
-}
-color UT_Color RGB 0.8 0.8 0.8 
-delscript ""
-exprlanguage hscript
-end
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_towers_in.parm"
-Content-Type: text/plain
-
-{
-version 0.8
-numobj	[ 0	locks=0 ]	(	1	)
-_separator	[ 0	locks=0 ]	(	)
-xformtype	[ 0	locks=0 ]	(	"none"	)
-xformpath	[ 0	locks=0 ]	(	""	)
-invertxform	[ 0	locks=0 ]	(	"off"	)
-createptgroups	[ 0	locks=0 ]	(	"off"	)
-ptgroupprefix	[ 0	locks=0 ]	(	_ptgrp_	)
-createprimgroups	[ 0	locks=0 ]	(	"off"	)
-primgroupprefix	[ 0	locks=0 ]	(	_primgrp_	)
-verbosegroups	[ 0	locks=0 ]	(	"off"	)
-suffixfirstgroup	[ 0	locks=0 ]	(	"on"	)
-createptstring	[ 0	locks=0 ]	(	"off"	)
-createprimstring	[ 0	locks=0 ]	(	"off"	)
-pathattrib	[ 0	locks=0 ]	(	objname	)
-pack	[ 0	locks=0 ]	(	"off"	)
-pivot	[ 0	locks=0 ]	(	"centroid"	)
-viewportlod	[ 0	locks=0 ]	(	"full"	)
-addpath	[ 0	locks=0 ]	(	"on"	)
-enable1	[ 0	locks=0 ]	(	"on"	)
-objpath1	[ 0	locks=0 ]	(	`chsop(\"../ring_towers\")`	)
-group1	[ 0	locks=0 ]	(	""	)
-expand1	[ 0	locks=0 ]	(	"off"	)
-}
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_towers_in.netbox"
-Content-Type: text/plain
-
-nb_ring
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_towers_in.userdata"
-Content-Type: text/plain
-
-{
-	"___Version___":{
-		"type":"string",
-		"value":"___EXTERNAL___"
-	}
-}
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
 Content-Disposition: attachment; filename="hdaroot/OUT_RING_TOWERS.init"
 Content-Type: text/plain
 
@@ -727,11 +559,11 @@ outputsNamed3
 }
 inputsNamed3
 {
-0 	ring_towers_in 0 1 "input1"
+0 	ring 1 1 "input1"
 }
 inputs
 {
-0 	ring_towers_in 0 1
+0 	ring 1 1
 }
 stat
 {
@@ -773,91 +605,6 @@ Content-Type: text/plain
 }
 
 --HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_gates_in.init"
-Content-Type: text/plain
-
-type = object_merge
-matchesdef = 1
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_gates_in.def"
-Content-Type: text/plain
-
-sopflags sopflags = 
-comment ""
-position 6.8 0
-connectornextid 1
-flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
-outputsNamed3
-{
-0 "output1"
-}
-inputsNamed3
-{
-}
-inputs
-{
-}
-stat
-{
-  create -1
-  modify -1
-  author quynh@DESKTOP-HD490U8
-  access 0777
-}
-color UT_Color RGB 0.8 0.8 0.8 
-delscript ""
-exprlanguage hscript
-end
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_gates_in.parm"
-Content-Type: text/plain
-
-{
-version 0.8
-numobj	[ 0	locks=0 ]	(	1	)
-_separator	[ 0	locks=0 ]	(	)
-xformtype	[ 0	locks=0 ]	(	"none"	)
-xformpath	[ 0	locks=0 ]	(	""	)
-invertxform	[ 0	locks=0 ]	(	"off"	)
-createptgroups	[ 0	locks=0 ]	(	"off"	)
-ptgroupprefix	[ 0	locks=0 ]	(	_ptgrp_	)
-createprimgroups	[ 0	locks=0 ]	(	"off"	)
-primgroupprefix	[ 0	locks=0 ]	(	_primgrp_	)
-verbosegroups	[ 0	locks=0 ]	(	"off"	)
-suffixfirstgroup	[ 0	locks=0 ]	(	"on"	)
-createptstring	[ 0	locks=0 ]	(	"off"	)
-createprimstring	[ 0	locks=0 ]	(	"off"	)
-pathattrib	[ 0	locks=0 ]	(	objname	)
-pack	[ 0	locks=0 ]	(	"off"	)
-pivot	[ 0	locks=0 ]	(	"centroid"	)
-viewportlod	[ 0	locks=0 ]	(	"full"	)
-addpath	[ 0	locks=0 ]	(	"on"	)
-enable1	[ 0	locks=0 ]	(	"on"	)
-objpath1	[ 0	locks=0 ]	(	`chsop(\"../ring_gates\")`	)
-group1	[ 0	locks=0 ]	(	""	)
-expand1	[ 0	locks=0 ]	(	"off"	)
-}
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_gates_in.netbox"
-Content-Type: text/plain
-
-nb_ring
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
-Content-Disposition: attachment; filename="hdaroot/ring_gates_in.userdata"
-Content-Type: text/plain
-
-{
-	"___Version___":{
-		"type":"string",
-		"value":"___EXTERNAL___"
-	}
-}
-
---HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
 Content-Disposition: attachment; filename="hdaroot/OUT_RING_GATES.init"
 Content-Type: text/plain
 
@@ -879,11 +626,11 @@ outputsNamed3
 }
 inputsNamed3
 {
-0 	ring_gates_in 0 1 "input1"
+0 	ring 2 1 "input1"
 }
 inputs
 {
-0 	ring_gates_in 0 1
+0 	ring 2 1
 }
 stat
 {
@@ -3081,16 +2828,109 @@ Content-Type: text/plain
 }
 
 --HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/ring.init"
+Content-Type: text/plain
+
+type = kt::fort_ring::1.0
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/ring.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 0 0
+connectornextid 3
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
+outputsNamed3
+{
+0 "output1"
+1 "output2"
+2 "output3"
+}
+inputsNamed3
+{
+}
+inputs
+{
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/ring.chn"
+Content-Type: text/plain
+
+{
+    channel data_root {
+      lefttype = extend
+      righttype = extend
+      defaultString = \"\"
+      flags = 0
+      segment { options = {	 autoslope  ai ao }
+
+	 length = 0 accel = 0.33333333333333331 0.33333333333333331 expr = chs(\"../data_root\") }
+    }
+    channel ring_layout {
+      lefttype = extend
+      righttype = extend
+      defaultString = \"\"
+      flags = 0
+      segment { options = {	 autoslope  ai ao }
+
+	 length = 0 accel = 0.33333333333333331 0.33333333333333331 expr = chs(\"../ring_layout\") }
+    }
+  }
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/ring.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+label1	[ 0	locks=0 ]	(	"Sub-Network Input #1"	)
+label2	[ 0	locks=0 ]	(	"Sub-Network Input #2"	)
+label3	[ 0	locks=0 ]	(	"Sub-Network Input #3"	)
+label4	[ 0	locks=0 ]	(	"Sub-Network Input #4"	)
+data_root	[ 0	locks=0 ]	(	[ data_root	"" ] 	)
+ring_layout	[ 0	locks=0 ]	(	[ ring_layout	"" ] 	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/ring.netbox"
+Content-Type: text/plain
+
+nb_ring
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/ring.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
 Content-Disposition: attachment; filename="hdaroot.order"
 Content-Type: text/plain
 
-19
-ring_wall_in
+17
 ring_orient
 OUT_RING
-ring_towers_in
 OUT_RING_TOWERS
-ring_gates_in
 OUT_RING_GATES
 asm_merge
 OUT
@@ -3104,6 +2944,7 @@ parapet
 top
 gate
 blocks
+ring
 
 --HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
 Content-Disposition: attachment; filename="hdaroot.net"
