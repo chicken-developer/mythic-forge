@@ -124,7 +124,7 @@ Content-Type: text/plain
 	autofit := 0;
 	color := "UT_Color RGB 0.7 0.6 0.72 ";
 	comment := "PUBLISH output 0 of the generator";
-	height := 0.68240000596046;
+	height := 12.482400005960464;
 	minimized := 0;
 	width := 8.529600005960464;
 	x_position := 0.7999999970197678;
@@ -188,6 +188,7 @@ PARAMETERS Data Root (<fortification>/data), Piece (a preset file of Data Root/p
           Ring Wall / Towers / Gates (object paths), Ring Gate Kinds from the layout.
 1.2       2026-12-15, step 5: the kits (data/kit/kit_manifest.json) on sockets: corbel, finial, strap, door leaf,
           slit frame. Export Mode, output 1 (instance points).
+          Step 6: unreal_attrs gives every face s@unreal_material in Export Mode 1 (standards.fortification.unreal.material).
 
 FORTIFICATION GENERATOR
 
@@ -211,7 +212,7 @@ flags = minimize off
 stat
 {
   create 1795973266
-  modify 1797347896
+  modify 1797349585
   author quynh@DESKTOP-HD490U8
   access 0777
 }
@@ -796,11 +797,11 @@ outputsNamed3
 }
 inputsNamed3
 {
-0 	finish 0 1 "input1"
+0 	unreal_attrs 1 1 "input1"
 }
 inputs
 {
-0 	finish 0 1
+0 	unreal_attrs 0 1
 }
 stat
 {
@@ -3340,10 +3341,91 @@ Content-Type: text/plain
 }
 
 --HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/unreal_attrs.init"
+Content-Type: text/plain
+
+type = python
+matchesdef = 1
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/unreal_attrs.def"
+Content-Type: text/plain
+
+sopflags sopflags = 
+comment ""
+position 5 -59
+connectornextid 2
+flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
+outputsNamed3
+{
+1 "output1"
+}
+inputsNamed3
+{
+0 	finish 0 1 "input1"
+}
+inputs
+{
+0 	finish 0 1
+}
+stat
+{
+  create -1
+  modify -1
+  author quynh@DESKTOP-HD490U8
+  access 0777
+}
+color UT_Color RGB 0.8 0.8 0.8 
+delscript ""
+exprlanguage hscript
+end
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/unreal_attrs.parm"
+Content-Type: text/plain
+
+{
+version 0.8
+python	[ 0	locks=0 ]	(	"# DELIVER / unreal_attrs (Export Mode 1 only): s@unreal_material of every face from its mat_id, the pattern of
+# _shared/standards fortification.unreal.material. Export Mode 0 passes the geometry on unchanged.
+node = hou.pwd()
+geo = node.geometry()
+a = node.parent()
+if a.evalParm(\"export_mode\") == 1 and geo.findPrimAttrib(\"mat_id\"):
+    pattern = a.hm().std(a, \"fortification\", \"unreal\", \"material\")
+    att = geo.addAttrib(hou.attribType.Prim, \"unreal_material\", \"\")
+    names = {}
+    for pr in geo.prims():
+        m = pr.attribValue(\"mat_id\")
+        if m not in names:
+            names[m] = pattern.format(mat_id=m, piece_id=a.evalParm(\"piece\"))
+        pr.setAttribValue(att, names[m])
+"	)
+maintainstate	[ 0	locks=0 ]	(	"off"	)
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/unreal_attrs.netbox"
+Content-Type: text/plain
+
+nb_publish
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
+Content-Disposition: attachment; filename="hdaroot/unreal_attrs.userdata"
+Content-Type: text/plain
+
+{
+	"___Version___":{
+		"type":"string",
+		"value":"___EXTERNAL___"
+	}
+}
+
+--HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
 Content-Disposition: attachment; filename="hdaroot.order"
 Content-Type: text/plain
 
-22
+23
 ring_orient
 OUT_RING
 OUT_RING_TOWERS
@@ -3366,6 +3448,7 @@ kit_place
 kit_block_pts
 kit_filter_in
 output_instances
+unreal_attrs
 
 --HOUDINIMIMEBOUNDARY0xD3ADD339-0x00000F49-0x56B122C9-0x00000001HOUDINIMIMEBOUNDARY
 Content-Disposition: attachment; filename="hdaroot.net"

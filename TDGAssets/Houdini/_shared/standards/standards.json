@@ -103,7 +103,7 @@
   "ridge_seat_m": 0.07
  },
  "fortification": {
-  "_doc": "Numbers of the walls, towers and gates that the buildings do not have. The rest is shared: UV tiling = uv.tiling_m_per_uv (stone, trim, paving, roof), uv.grain_m_per_uv (timber, doors); the bevel takes the edges sharper than kit.soft_angle_deg (the hip's Bevel Min Angle), softer edges are shaded smooth. bevel_m: width of the bevel of the masonry solids (a kit may say otherwise in the manifest). dirt_h_m: height of the dirt mask above the ground. unreal: where a piece lands; {piece_id} is the preset's name. slit_frame_border_m / slit_frame_proud_m: the stone frame round an arrow slit (kit fort_slit_frame): how far it reaches past the slit on every side, how far it stands out of the wall face.",
+  "_doc": "Numbers of the walls, towers and gates that the buildings do not have. The rest is shared: UV tiling = uv.tiling_m_per_uv (stone, trim, paving, roof), uv.grain_m_per_uv (timber, doors); the bevel takes the edges sharper than kit.soft_angle_deg (the hip's Bevel Min Angle), softer edges are shaded smooth. bevel_m: width of the bevel of the masonry solids (a kit may say otherwise in the manifest). dirt_h_m: height of the dirt mask above the ground. unreal: where a piece lands; {piece_id} is the preset's name. slit_frame_border_m / slit_frame_proud_m: the stone frame round an arrow slit (kit fort_slit_frame): how far it reaches past the slit on every side, how far it stands out of the wall face. unreal.material: the material instance of a face (s@unreal_material, Export Mode 1); unreal.baked / blueprint: where Houdini Engine bakes a piece and its Blueprint; unreal.hda: the archetype's Houdini asset.",
   "bevel_m": 0.06,
   "dirt_h_m": 1.5,
   "slit_frame_border_m": 0.12,
@@ -113,7 +113,12 @@
    "piece": "/Game/Fortification/{piece_id}",
    "shared": "/Game/Fortification/_Shared",
    "review_map": "/Game/Fortification/Maps/L_Fortification_Review",
-   "source_fbx": "TDGAssets/UnrealEngine_Render/SourceAssets/Fortification/{piece_id}/SM_{piece_id}.fbx"
+   "source_fbx": "TDGAssets/UnrealEngine_Render/SourceAssets/Fortification/{piece_id}/SM_{piece_id}.fbx",
+   "material": "/Game/Fortification/Materials/MI_Fort_{mat_id}",
+   "kit": "/Game/Fortification/Kit",
+   "hda": "/Game/Fortification/HDA/kt_fort_piece",
+   "baked": "/Game/Fortification/Baked/{piece_id}",
+   "blueprint": "/Game/Fortification/Pieces/BP_KT_{piece_id}"
   }
  }
 }

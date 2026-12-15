@@ -200,6 +200,20 @@ Triangles with the kits (Export Mode 0, 2026-12-15; the four wall pieces have no
 Every `qa_*` = 0, every bounding box unchanged. The HDAs must all be listed in the hip's libraries
 (`.OPlibraries`, they are since 2026-12-15): hython and Houdini Engine do not scan `$HIP/otls` the way the GUI does.
 
+## Houdini Engine (step 6)
+
+- `fortification_master.hip` holds one object per preset, `/obj/<piece_id>/piece` (a `kt::fort_piece::1.2` node set to
+  its preset), in a row from x = 40 m, the ring at z = 500 m, like `medieval_building_master.hip`.
+- Export Mode 1: output 0 is the body, every face with `s@unreal_material` = `standards.fortification.unreal.material`
+  (`/Game/Fortification/Materials/MI_Fort_<mat_id>`); output 1 one point per kit (`unreal_instance`
+  `/Game/Fortification/Kit/SM_KT_Fort_<Name>_01`, orient, scale).
+- For Unreal the 12 HDAs are collapsed into one library: `hotl -l` each `otls/kt_fort_*.hda` folder, `hotl -M` them into
+  `TDGAssets/UnrealEngine_Render/SourceAssets/Fortification/hda/kt_fort_piece.hda` (git-ignored, made again from the folders).
+  In Unreal set Data Root to `<repo>/TDGAssets/Houdini/fortification/data` (the asset is loaded from elsewhere).
+- Numbers to meet in Unreal (Houdini, Export Mode 1): body triangles gate_main 6242, gate_side 2262, ring 93532,
+  tower_high / low / round 1616 / 1344 / 3420, the four walls as in Export Mode 0, wall_tower_high 1840, watchtower
+  2600; kit instances as in the section Kits.
+
 ## The ring
 
 Since step 4 (kt::fort_piece 1.1) the ring is a layout file, the standard's L4:
