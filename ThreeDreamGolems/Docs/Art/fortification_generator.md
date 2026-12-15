@@ -213,6 +213,18 @@ Every `qa_*` = 0, every bounding box unchanged. The HDAs must all be listed in t
 - Numbers to meet in Unreal (Houdini, Export Mode 1): body triangles gate_main 6242, gate_side 2262, ring 93532,
   tower_high / low / round 1616 / 1344 / 3420, the four walls as in Export Mode 0, wall_tower_high 1840, watchtower
   2600; kit instances as in the section Kits.
+- Unreal (2026-12-15, done in the editor through its Python console): `/Game/Fortification/Materials/MI_Fort_<mat_id>`
+  (8, copies of the review pieces' instances), `/Game/Fortification/Kit/SM_KT_Fort_<Name>_01` (the 5 blockout FBX,
+  sizes checked in cm), `/Game/Fortification/HDA/kt_fort_piece` (the archetype alone: a library with all 12 types makes
+  Houdini Engine ask which one to make), the baked bodies in `/Game/Fortification/Baked/<piece>/`, one Blueprint per
+  piece `/Game/Fortification/Pieces/BP_KT_<piece>` (the body a StaticMeshComponent, each kit an
+  InstancedStaticMeshComponent: Houdini Engine's Blueprint bake made one Blueprint per output, so the Blueprint is built
+  from the actor bake), placed in a row in `/Game/Fortification/Maps/L_Fortification_Pieces` (the ring at y = 600 m).
+  All 12 match Houdini: body triangles, instances per kit mesh, materials. Captures:
+  `TDGAssets/UnrealEngine_Render/RenderTests/Fortification/unreal_hda/` (far, mid, near) and its `bake_report.json`.
+- To cook again in Unreal: start the editor with `HOUDINI_OTLSCAN_PATH=<repo>/TDGAssets/Houdini/fortification/otls;&`
+  (the components), set Data Root on the asset, Export Mode 1. The old FBX meshes of `/Game/Fortification/<piece>` and
+  `L_Fortification_Review` are untouched (delete them only with the owner's OK).
 
 ## The ring
 

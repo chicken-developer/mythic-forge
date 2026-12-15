@@ -59,7 +59,10 @@ Blueprints `/Game/KinhThanh/Buildings/BP_KT_<id>` and is edited by hand (`TDGAss
 
 **Fortification** (`ThreeDreamGolems/Docs/Art/fortification_generator.md`):
 `TDGAssets/Houdini/fortification/fortification_master.hip`, a piece is a file `data/presets/<piece>.json` chosen in the
-tab "Fortification", which also exports its FBX; import it into `/Game/Fortification/<piece>` by hand.
+tab "Fortification", which also exports its FBX; import it into `/Game/Fortification/<piece>` by hand. Since
+2026-12-15 the pieces also reach Unreal through Houdini Engine like the buildings: `kt::fort_piece::1.2` and its
+components in `TDGAssets/Houdini/fortification/otls/`, baked to `/Game/Fortification/Pieces/BP_KT_<piece>`
+(map `/Game/Fortification/Maps/L_Fortification_Pieces`); start Unreal with `HOUDINI_OTLSCAN_PATH` on that `otls/`.
 
 Open items (the full list: `ThreeDreamGolems/Docs/Art/todo.md`): the five `KD_*` lights of the Kingdom map need the DreamDemo tags back
 (`TDGAssets/UnrealEngine_Render/Tools/DreamDemo/README.md`).

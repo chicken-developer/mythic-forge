@@ -1,5 +1,5 @@
 {
- "_doc": "The kit modules of the fortification (standard, 3.4), placed by kt::fort_kit_place on the sockets kt::fort_piece makes. Paths are relative to TDGAssets/Houdini/fortification/. A kit is made in steps like the buildings' (TDGAssets/Houdini/medieval_building/data/kit/kit_manifest.json): 'blockout' = the solids Houdini writes from 'source'; 'maya' / 'base' = the modelled mesh (by hand); 'fbx' = the mesh Unreal imports, 'preview' = 'fbx' for Houdini, 'proxy' = its box. Until the Maya step a kit's 'fbx' and 'preview' are its blockout (status 'blockout'). Every kit here fits a box: x = width, y = height, z = length, the pivot is the centre of that box, its mesh fills it; kt::fort_kit_place stretches it to the socket's box (scale = socket box / kit box) and Unreal's instances do the same with 'unreal_path'.",
+ "_doc": "The kit modules of the fortification (standard, 3.4), placed by kt::fort_kit_place on the sockets kt::fort_piece makes. Paths are relative to TDGAssets/Houdini/fortification/. A kit is made in steps like the buildings' (TDGAssets/Houdini/medieval_building/data/kit/kit_manifest.json): 'blockout' = the solids Houdini writes from 'source'; 'maya' / 'base' = the modelled mesh (by hand); 'fbx' = the mesh Unreal imports, 'preview' = 'fbx' for Houdini, 'proxy' = its box. Until the Maya step a kit's 'fbx' and 'preview' are its blockout (status 'blockout'). Every kit here fits a box: x = width, y = height, z = length, the pivot is the centre of that box, its mesh fills it; kt::fort_kit_place stretches it to the socket's box (scale = socket box / kit box) and Unreal's instances do the same with 'unreal_path'. 'unreal_path' is the object path (package.object): Houdini Engine's instancer resolves it as it is.",
  "manifest_version": 1,
  "kits": [
   {
@@ -14,7 +14,7 @@
    "size_classes": [
     "M"
    ],
-   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_Corbel_{v:02d}",
+   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_Corbel_{v:02d}.SM_KT_Fort_Corbel_{v:02d}",
    "source": "kit/source/fort_kit/fort_kit_blockout.hip",
    "blockout": "kit/source/fort_corbel/blockout_{v:02d}.fbx",
    "maya": "kit/source/fort_corbel/fort_corbel_{v:02d}.ma",
@@ -45,7 +45,7 @@
    "size_classes": [
     "M"
    ],
-   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_Finial_{v:02d}",
+   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_Finial_{v:02d}.SM_KT_Fort_Finial_{v:02d}",
    "source": "kit/source/fort_kit/fort_kit_blockout.hip",
    "blockout": "kit/source/fort_finial/blockout_{v:02d}.fbx",
    "maya": "kit/source/fort_finial/fort_finial_{v:02d}.ma",
@@ -76,7 +76,7 @@
    "size_classes": [
     "M"
    ],
-   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_Strap_{v:02d}",
+   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_Strap_{v:02d}.SM_KT_Fort_Strap_{v:02d}",
    "source": "kit/source/fort_kit/fort_kit_blockout.hip",
    "blockout": "kit/source/fort_strap/blockout_{v:02d}.fbx",
    "maya": "kit/source/fort_strap/fort_strap_{v:02d}.ma",
@@ -107,7 +107,7 @@
    "size_classes": [
     "M"
    ],
-   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_DoorLeaf_{v:02d}",
+   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_DoorLeaf_{v:02d}.SM_KT_Fort_DoorLeaf_{v:02d}",
    "source": "kit/source/fort_kit/fort_kit_blockout.hip",
    "blockout": "kit/source/fort_door_leaf/blockout_{v:02d}.fbx",
    "maya": "kit/source/fort_door_leaf/fort_door_leaf_{v:02d}.ma",
@@ -139,7 +139,7 @@
    "size_classes": [
     "M"
    ],
-   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_SlitFrame_{v:02d}",
+   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_SlitFrame_{v:02d}.SM_KT_Fort_SlitFrame_{v:02d}",
    "source": "kit/source/fort_kit/fort_kit_blockout.hip",
    "blockout": "kit/source/fort_slit_frame/blockout_{v:02d}.fbx",
    "maya": "kit/source/fort_slit_frame/fort_slit_frame_{v:02d}.ma",

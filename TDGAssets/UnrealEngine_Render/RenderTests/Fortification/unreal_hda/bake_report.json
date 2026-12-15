@@ -1,0 +1,465 @@
+{
+ "fort_gate_main": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_3_10_0_main_geo_BC017DBC",
+   "SM_KT_Fort_Strap_01_instancer_0",
+   "SM_KT_Fort_SlitFrame_01_instancer_1"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_gate_main",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_gate_main/kt_fort_piece_3_10_0_main_geo_BC017DBC"
+   ],
+   "kits": {
+    "SM_KT_Fort_Strap_01": 6,
+    "SM_KT_Fort_SlitFrame_01": 4
+   }
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_gate_main/kt_fort_piece_3_10_0_main_geo_BC017DBC": {
+    "instances": 1,
+    "tris": 6242,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_dark",
+     "/Game/Fortification/Materials/MI_Fort_metal",
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_timber",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_Strap_01": {
+    "instances": 6,
+    "tris": 12,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_metal"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_SlitFrame_01": {
+    "instances": 4,
+    "tris": 48,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   }
+  }
+ },
+ "fort_gate_side": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_488_252_0_main_geo_A87CE102",
+   "SM_KT_Fort_Strap_01_instancer_0"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_gate_side",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_gate_side/kt_fort_piece_488_252_0_main_geo_A87CE102"
+   ],
+   "kits": {
+    "SM_KT_Fort_Strap_01": 6
+   }
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_gate_side/kt_fort_piece_488_252_0_main_geo_A87CE102": {
+    "instances": 1,
+    "tris": 2262,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_timber",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_Strap_01": {
+    "instances": 6,
+    "tris": 12,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_metal"
+    ]
+   }
+  }
+ },
+ "fort_ring_kingdom": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_0_10_0_main_geo_A7CFC36A",
+   "SM_KT_Fort_Strap_01_instancer_0",
+   "SM_KT_Fort_SlitFrame_01_instancer_1"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_ring_kingdom",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_ring_kingdom/kt_fort_piece_0_10_0_main_geo_A7CFC36A"
+   ],
+   "kits": {
+    "SM_KT_Fort_Strap_01": 24,
+    "SM_KT_Fort_SlitFrame_01": 120
+   }
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_ring_kingdom/kt_fort_piece_0_10_0_main_geo_A7CFC36A": {
+    "instances": 1,
+    "tris": 93532,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_dark",
+     "/Game/Fortification/Materials/MI_Fort_metal",
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_timber",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_Strap_01": {
+    "instances": 24,
+    "tris": 12,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_metal"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_SlitFrame_01": {
+    "instances": 120,
+    "tris": 48,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   }
+  }
+ },
+ "fort_tower_high": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_487_252_0_main_geo_DE5C30A1",
+   "SM_KT_Fort_SlitFrame_01_instancer_0"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_tower_high",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_tower_high/kt_fort_piece_487_252_0_main_geo_DE5C30A1"
+   ],
+   "kits": {
+    "SM_KT_Fort_SlitFrame_01": 8
+   }
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_tower_high/kt_fort_piece_487_252_0_main_geo_DE5C30A1": {
+    "instances": 1,
+    "tris": 1616,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_dark",
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_SlitFrame_01": {
+    "instances": 8,
+    "tris": 48,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   }
+  }
+ },
+ "fort_tower_low": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_246_10_0_main_geo_D417A268",
+   "SM_KT_Fort_SlitFrame_01_instancer_0"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_tower_low",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_tower_low/kt_fort_piece_246_10_0_main_geo_D417A268"
+   ],
+   "kits": {
+    "SM_KT_Fort_SlitFrame_01": 4
+   }
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_tower_low/kt_fort_piece_246_10_0_main_geo_D417A268": {
+    "instances": 1,
+    "tris": 1344,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_dark",
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_SlitFrame_01": {
+    "instances": 4,
+    "tris": 48,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   }
+  }
+ },
+ "fort_tower_round": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_3_252_0_main_geo_0F55B8F6",
+   "SM_KT_Fort_SlitFrame_01_instancer_0"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_tower_round",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_tower_round/kt_fort_piece_3_252_0_main_geo_0F55B8F6"
+   ],
+   "kits": {
+    "SM_KT_Fort_SlitFrame_01": 16
+   }
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_tower_round/kt_fort_piece_3_252_0_main_geo_0F55B8F6": {
+    "instances": 1,
+    "tris": 3420,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_dark",
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_SlitFrame_01": {
+    "instances": 16,
+    "tris": 48,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   }
+  }
+ },
+ "fort_wall_corner": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_488_10_0_main_geo_A0C8831A"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_wall_corner",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_wall_corner/kt_fort_piece_488_10_0_main_geo_A0C8831A"
+   ],
+   "kits": {}
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_wall_corner/kt_fort_piece_488_10_0_main_geo_A0C8831A": {
+    "instances": 1,
+    "tris": 1116,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   }
+  }
+ },
+ "fort_wall_crenel": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_0_252_0_main_geo_CBE00B70"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_wall_crenel",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_wall_crenel/kt_fort_piece_0_252_0_main_geo_CBE00B70"
+   ],
+   "kits": {}
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_wall_crenel/kt_fort_piece_0_252_0_main_geo_CBE00B70": {
+    "instances": 1,
+    "tris": 412,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   }
+  }
+ },
+ "fort_wall_ramp": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_487_10_0_main_geo_A55DFD15"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_wall_ramp",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_wall_ramp/kt_fort_piece_487_10_0_main_geo_A55DFD15"
+   ],
+   "kits": {}
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_wall_ramp/kt_fort_piece_487_10_0_main_geo_A55DFD15": {
+    "instances": 1,
+    "tris": 732,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   }
+  }
+ },
+ "fort_wall_straight": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_246_252_0_main_geo_E2A76F52"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_wall_straight",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_wall_straight/kt_fort_piece_246_252_0_main_geo_E2A76F52"
+   ],
+   "kits": {}
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_wall_straight/kt_fort_piece_246_252_0_main_geo_E2A76F52": {
+    "instances": 1,
+    "tris": 796,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   }
+  }
+ },
+ "fort_wall_tower_high": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_3_10_0_main_geo_E2BDF458",
+   "SM_KT_Fort_SlitFrame_01_instancer_0"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_wall_tower_high",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_wall_tower_high/kt_fort_piece_3_10_0_main_geo_E2BDF458"
+   ],
+   "kits": {
+    "SM_KT_Fort_SlitFrame_01": 12
+   }
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_wall_tower_high/kt_fort_piece_3_10_0_main_geo_E2BDF458": {
+    "instances": 1,
+    "tris": 1840,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_dark",
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_SlitFrame_01": {
+    "instances": 12,
+    "tris": 48,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   }
+  }
+ },
+ "fort_watchtower": {
+  "parms_failed": [],
+  "cooked": true,
+  "bake_call": true,
+  "baked": true,
+  "baked_actors": [
+   "kt_fort_piece_488_252_0_main_geo_7B0A54A5",
+   "SM_KT_Fort_Corbel_01_instancer_0",
+   "SM_KT_Fort_Finial_01_instancer_1",
+   "SM_KT_Fort_DoorLeaf_01_instancer_2",
+   "SM_KT_Fort_SlitFrame_01_instancer_3"
+  ],
+  "blueprint": "/Game/Fortification/Pieces/BP_KT_fort_watchtower",
+  "made": {
+   "body": [
+    "/Game/Fortification/Baked/fort_watchtower/kt_fort_piece_488_252_0_main_geo_7B0A54A5"
+   ],
+   "kits": {
+    "SM_KT_Fort_Corbel_01": 32,
+    "SM_KT_Fort_Finial_01": 1,
+    "SM_KT_Fort_DoorLeaf_01": 1,
+    "SM_KT_Fort_SlitFrame_01": 4
+   }
+  },
+  "meshes": {
+   "/Game/Fortification/Baked/fort_watchtower/kt_fort_piece_488_252_0_main_geo_7B0A54A5": {
+    "instances": 1,
+    "tris": 2600,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_dark",
+     "/Game/Fortification/Materials/MI_Fort_paving",
+     "/Game/Fortification/Materials/MI_Fort_roof",
+     "/Game/Fortification/Materials/MI_Fort_stone",
+     "/Game/Fortification/Materials/MI_Fort_timber",
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_Corbel_01": {
+    "instances": 32,
+    "tris": 24,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_Finial_01": {
+    "instances": 1,
+    "tris": 18,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_timber"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_DoorLeaf_01": {
+    "instances": 1,
+    "tris": 104,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_door"
+    ]
+   },
+   "/Game/Fortification/Kit/SM_KT_Fort_SlitFrame_01": {
+    "instances": 4,
+    "tris": 48,
+    "materials": [
+     "/Game/Fortification/Materials/MI_Fort_trim"
+    ]
+   }
+  }
+ }
+}
