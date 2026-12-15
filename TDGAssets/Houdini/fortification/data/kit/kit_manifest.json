@@ -1,0 +1,162 @@
+{
+ "_doc": "The kit modules of the fortification (standard, 3.4), placed by kt::fort_kit_place on the sockets kt::fort_piece makes. Paths are relative to TDGAssets/Houdini/fortification/. A kit is made in steps like the buildings' (TDGAssets/Houdini/medieval_building/data/kit/kit_manifest.json): 'blockout' = the solids Houdini writes from 'source'; 'maya' / 'base' = the modelled mesh (by hand); 'fbx' = the mesh Unreal imports, 'preview' = 'fbx' for Houdini, 'proxy' = its box. Until the Maya step a kit's 'fbx' and 'preview' are its blockout (status 'blockout'). Every kit here fits a box: x = width, y = height, z = length, the pivot is the centre of that box, its mesh fills it; kt::fort_kit_place stretches it to the socket's box (scale = socket box / kit box) and Unreal's instances do the same with 'unreal_path'.",
+ "manifest_version": 1,
+ "kits": [
+  {
+   "kit_id": "fort_corbel",
+   "category": "fortification",
+   "socket": "corbel",
+   "fit": "box",
+   "width": 0.45,
+   "height": 0.41,
+   "length": 1.15,
+   "variants": 1,
+   "size_classes": [
+    "M"
+   ],
+   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_Corbel_{v:02d}",
+   "source": "kit/source/fort_kit/fort_kit_blockout.hip",
+   "blockout": "kit/source/fort_corbel/blockout_{v:02d}.fbx",
+   "maya": "kit/source/fort_corbel/fort_corbel_{v:02d}.ma",
+   "base": "kit/source/fort_corbel/base_{v:02d}.fbx",
+   "fbx": "kit/export/fort_corbel/SM_KT_Fort_Corbel_{v:02d}.fbx",
+   "preview": "kit/export/fort_corbel/preview_{v:02d}.bgeo.sc",
+   "proxy": "kit/export/fort_corbel/proxy_{v:02d}.bgeo.sc",
+   "nanite": false,
+   "tri_budget": 400,
+   "bevel_m": 0.012,
+   "mat_ids": [
+    "trim"
+   ],
+   "status": "blockout",
+   "owner": "env_art",
+   "since_manifest": 1,
+   "notes": "A stone bracket under the parapet of a platform. Fit: its box is stretched to the socket's box (centre, orient, scale of the old block point). Symmetric along z, so it reads right whichever way it points."
+  },
+  {
+   "kit_id": "fort_finial",
+   "category": "fortification",
+   "socket": "finial",
+   "fit": "box",
+   "width": 0.32,
+   "height": 0.9,
+   "length": 0.32,
+   "variants": 1,
+   "size_classes": [
+    "M"
+   ],
+   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_Finial_{v:02d}",
+   "source": "kit/source/fort_kit/fort_kit_blockout.hip",
+   "blockout": "kit/source/fort_finial/blockout_{v:02d}.fbx",
+   "maya": "kit/source/fort_finial/fort_finial_{v:02d}.ma",
+   "base": "kit/source/fort_finial/base_{v:02d}.fbx",
+   "fbx": "kit/export/fort_finial/SM_KT_Fort_Finial_{v:02d}.fbx",
+   "preview": "kit/export/fort_finial/preview_{v:02d}.bgeo.sc",
+   "proxy": "kit/export/fort_finial/proxy_{v:02d}.bgeo.sc",
+   "nanite": false,
+   "tri_budget": 300,
+   "bevel_m": 0.012,
+   "mat_ids": [
+    "timber"
+   ],
+   "status": "blockout",
+   "owner": "env_art",
+   "since_manifest": 1,
+   "notes": "The spike on the top of the watchtower's roof: a square base and a pyramid. Fit: box."
+  },
+  {
+   "kit_id": "fort_strap",
+   "category": "fortification",
+   "socket": "gate_strap",
+   "fit": "box",
+   "width": 0.9,
+   "height": 0.22,
+   "length": 0.7,
+   "variants": 1,
+   "size_classes": [
+    "M"
+   ],
+   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_Strap_{v:02d}",
+   "source": "kit/source/fort_kit/fort_kit_blockout.hip",
+   "blockout": "kit/source/fort_strap/blockout_{v:02d}.fbx",
+   "maya": "kit/source/fort_strap/fort_strap_{v:02d}.ma",
+   "base": "kit/source/fort_strap/base_{v:02d}.fbx",
+   "fbx": "kit/export/fort_strap/SM_KT_Fort_Strap_{v:02d}.fbx",
+   "preview": "kit/export/fort_strap/preview_{v:02d}.bgeo.sc",
+   "proxy": "kit/export/fort_strap/proxy_{v:02d}.bgeo.sc",
+   "nanite": false,
+   "tri_budget": 200,
+   "bevel_m": 0.012,
+   "mat_ids": [
+    "metal"
+   ],
+   "status": "blockout",
+   "owner": "env_art",
+   "since_manifest": 1,
+   "notes": "An iron strap on a gate's timber posts. Fit: box. The blockout is a plain bar; rivets and the bend are the Maya step."
+  },
+  {
+   "kit_id": "fort_door_leaf",
+   "category": "fortification",
+   "socket": "door",
+   "fit": "box",
+   "width": 1.8,
+   "height": 3.0,
+   "length": 0.24,
+   "variants": 1,
+   "size_classes": [
+    "M"
+   ],
+   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_DoorLeaf_{v:02d}",
+   "source": "kit/source/fort_kit/fort_kit_blockout.hip",
+   "blockout": "kit/source/fort_door_leaf/blockout_{v:02d}.fbx",
+   "maya": "kit/source/fort_door_leaf/fort_door_leaf_{v:02d}.ma",
+   "base": "kit/source/fort_door_leaf/base_{v:02d}.fbx",
+   "fbx": "kit/export/fort_door_leaf/SM_KT_Fort_DoorLeaf_{v:02d}.fbx",
+   "preview": "kit/export/fort_door_leaf/preview_{v:02d}.bgeo.sc",
+   "proxy": "kit/export/fort_door_leaf/proxy_{v:02d}.bgeo.sc",
+   "nanite": false,
+   "tri_budget": 1200,
+   "bevel_m": 0.012,
+   "mat_ids": [
+    "door",
+    "metal"
+   ],
+   "status": "blockout",
+   "owner": "env_art",
+   "since_manifest": 1,
+   "notes": "A door leaf with a round top (the arch springs at height - width / 2) and two iron battens on its back. Pivot box: x = width, y = height (foot at y = -height / 2), +z = the outside face. Fit: box; the socket is the box of the door the gate module would have extruded."
+  },
+  {
+   "kit_id": "fort_slit_frame",
+   "category": "fortification",
+   "socket": "slit_frame",
+   "fit": "box",
+   "width": 0.74,
+   "height": 1.64,
+   "length": 0.06,
+   "variants": 1,
+   "size_classes": [
+    "M"
+   ],
+   "unreal_path": "/Game/Fortification/Kit/SM_KT_Fort_SlitFrame_{v:02d}",
+   "source": "kit/source/fort_kit/fort_kit_blockout.hip",
+   "blockout": "kit/source/fort_slit_frame/blockout_{v:02d}.fbx",
+   "maya": "kit/source/fort_slit_frame/fort_slit_frame_{v:02d}.ma",
+   "base": "kit/source/fort_slit_frame/base_{v:02d}.fbx",
+   "fbx": "kit/export/fort_slit_frame/SM_KT_Fort_SlitFrame_{v:02d}.fbx",
+   "preview": "kit/export/fort_slit_frame/preview_{v:02d}.bgeo.sc",
+   "proxy": "kit/export/fort_slit_frame/proxy_{v:02d}.bgeo.sc",
+   "nanite": false,
+   "tri_budget": 300,
+   "bevel_m": 0.012,
+   "mat_ids": [
+    "trim"
+   ],
+   "status": "blockout",
+   "owner": "env_art",
+   "since_manifest": 1,
+   "notes": "The stone frame round an arrow slit, on the outside face of the wall: a ring of four blocks round a hole of (width - 2 b) x (height - 2 b), b = standards.fortification.slit_frame_border_m for the nominal slit 0.5 x 1.4. Fit: box (the hole scales with it); the socket stands on the face the ray met, tilted with the batter, +z outwards."
+  }
+ ]
+}

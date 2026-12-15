@@ -1,0 +1,987 @@
+# Dialog script for kt::fort_piece::1.2 automatically generated
+
+{
+    name	kt::fort_piece::1.2
+    script	kt::fort_piece::1.0
+    label	"KT Fort Piece"
+
+    help {
+	""
+    }
+
+    inputlabel	1	"Sub-Network Input #1"
+    inputlabel	2	"Sub-Network Input #2"
+    inputlabel	3	"Sub-Network Input #3"
+    inputlabel	4	"Sub-Network Input #4"
+
+    parm {
+        name    "label1"
+        label   "Input #1 Label"
+        type    string
+        invisible
+        default { "Sub-Network Input #1" }
+        export  all
+    }
+    parm {
+        name    "label2"
+        label   "Input #2 Label"
+        type    string
+        invisible
+        default { "Sub-Network Input #2" }
+        export  all
+    }
+    parm {
+        name    "label3"
+        label   "Input #3 Label"
+        type    string
+        invisible
+        default { "Sub-Network Input #3" }
+        export  all
+    }
+    parm {
+        name    "label4"
+        label   "Input #4 Label"
+        type    string
+        invisible
+        default { "Sub-Network Input #4" }
+        export  all
+    }
+    group {
+        name    "fld_0"
+        label   "Fortification"
+
+        parm {
+            name    "data_root"
+            label   "Data Root"
+            type    directory
+            default { [ "hou.pwd().hm().data_root(hou.pwd())" python ] }
+            help    "<repo>/TDGAssets/Houdini/fortification/data (presets/). Found from where the HDA is installed; set it when the HDA is loaded from elsewhere (Unreal). The shared numbers are two folders above: _shared/standards."
+        }
+        parm {
+            name    "export_mode"
+            label   "Export Mode"
+            type    ordinal
+            default { "0" }
+            help    "0: the kits stand in output 0 as meshes (the viewport, the game FBX). 1: output 0 is the piece without its kits and output 1 holds one point per kit for Houdini Engine's instancer (s@unreal_instance, p@orient, v@scale). Not a value of the presets."
+            menu {
+                "0" "Preview: kits as meshes in output 0"
+                "1" "Unreal: kits as instance points in output 1"
+            }
+        }
+        parm {
+            name    "piece"
+            label   "Piece"
+            type    string
+            default { "" }
+            help    "A file of <Data Root>/presets (the standard's preset, 3.5). Choosing one sets every parameter to its default, then Seed and the values of the file."
+            menu {
+                [ "kwargs['node'].hm().fort_menu(kwargs['node'])" ]
+                language python
+            }
+            parmtag { "script_callback" "kwargs['node'].hm().fort_apply(kwargs['node'])" }
+            parmtag { "script_callback_language" "python" }
+        }
+        parm {
+            name    "fort_reload"
+            label   "Reload From Preset File"
+            type    button
+            default { "0" }
+            parmtag { "script_callback" "kwargs['node'].hm().fort_apply(kwargs['node'])" }
+            parmtag { "script_callback_language" "python" }
+        }
+        parm {
+            name    "fort_save"
+            label   "Save Values To Preset File"
+            type    button
+            default { "0" }
+            parmtag { "script_callback" "kwargs['node'].hm().fort_save(kwargs['node'])" }
+            parmtag { "script_callback_language" "python" }
+        }
+        parm {
+            name    "fort_sep"
+            label   ""
+            type    separator
+            default { "" }
+        }
+        parm {
+            name    "fort_export"
+            label   "Export Game FBX (this piece)"
+            type    button
+            default { "0" }
+            parmtag { "script_callback" "kwargs['node'].hm().fort_export(kwargs['node'])" }
+            parmtag { "script_callback_language" "python" }
+        }
+        parm {
+            name    "fort_export_all"
+            label   "Export Game FBX (all pieces)"
+            type    button
+            default { "0" }
+            parmtag { "script_callback" "kwargs['node'].hm().fort_export_all(kwargs['node'])" }
+            parmtag { "script_callback_language" "python" }
+        }
+    }
+
+    group {
+        name    "fld_0_1"
+        label   "Piece"
+
+        parm {
+            name    "kind"
+            label   "Kind"
+            type    ordinal
+            default { "0" }
+            help    "What this piece is. Ring: the walls, towers and gates along the curves of the tab Ring."
+            menu {
+                "0" "Wall"
+                "1" "Tower"
+                "2" "Gate"
+                "3" "Watchtower"
+                "4" "Ring (curve)"
+            }
+        }
+        parm {
+            name    "stub_len"
+            label   "Wall Stub"
+            type    float
+            default { "0" }
+            help    "Tower / Gate: length of the piece of wall shown on both sides. 0 = none."
+            range   { 0 20 }
+        }
+        parm {
+            name    "found_d"
+            label   "Foundation Depth"
+            type    float
+            default { "0" }
+            help    "How far walls and towers go below the ground (uneven terrain)."
+            range   { 0 8 }
+        }
+    }
+
+    group {
+        name    "fld_0_2"
+        label   "Wall"
+
+        parm {
+            name    "wall_len"
+            label   "Length"
+            type    float
+            default { "24" }
+            help    "Length of the wall (with Corner: of the first leg)."
+            range   { 2 80 }
+        }
+        parm {
+            name    "wall_h"
+            label   "Wall Walk Height"
+            type    float
+            default { "9" }
+            help    "Ground to the wall walk."
+            range   { 2 20 }
+        }
+        parm {
+            name    "wall_t"
+            label   "Thickness"
+            type    float
+            default { "4" }
+            range   { 0.6 8 }
+        }
+        parm {
+            name    "wall_drop"
+            label   "Ramp Drop"
+            type    float
+            default { "0" }
+            help    "The wall walk is this much lower at the end of the wall than at its start (ramp / connector). It never goes below plinth + band."
+            range   { 0 12 }
+        }
+        parm {
+            name    "corner"
+            label   "Corner"
+            type    toggle
+            default { "0" }
+            help    "Second leg, turning to the inside."
+        }
+        parm {
+            name    "corner_angle"
+            label   "Corner Angle"
+            type    float
+            default { "90" }
+            help    "Angle between the two legs, measured inside."
+            range   { 30 170 }
+        }
+        parm {
+            name    "corner_len"
+            label   "Corner Leg Length"
+            type    float
+            default { "12" }
+            range   { 2 80 }
+        }
+        parm {
+            name    "plinth_h"
+            label   "Plinth Height"
+            type    float
+            default { "1.2" }
+            range   { 0 4 }
+        }
+        parm {
+            name    "plinth_out"
+            label   "Plinth Out"
+            type    float
+            default { "0.25" }
+            range   { 0 1 }
+        }
+        parm {
+            name    "plinth_ch"
+            label   "Plinth Chamfer"
+            type    float
+            default { "0.2" }
+            help    "Height of the sloped top of the plinth."
+            range   { 0.02 1 }
+        }
+        parm {
+            name    "band_h"
+            label   "Band Height"
+            type    float
+            default { "0.5" }
+            help    "The projecting course under the battlements."
+            range   { 0.05 2 }
+        }
+        parm {
+            name    "band_out"
+            label   "Band Out"
+            type    float
+            default { "0.3" }
+            range   { 0 1.5 }
+        }
+        parm {
+            name    "flare_h"
+            label   "Band Flare"
+            type    float
+            default { "0.3" }
+            help    "Height of the slope from the wall face out to the band."
+            range   { 0.02 2 }
+        }
+        parm {
+            name    "rail"
+            label   "Inner Rail"
+            type    toggle
+            default { "1" }
+            help    "Low wall on the city side of the wall walk."
+        }
+        parm {
+            name    "rail_h"
+            label   "Inner Rail Height"
+            type    float
+            default { "1" }
+            range   { 0.2 2 }
+        }
+    }
+
+    group {
+        name    "fld_0_3"
+        label   "Parapet"
+
+        parm {
+            name    "par_h"
+            label   "Parapet Height"
+            type    float
+            default { "1" }
+            help    "Wall walk to the sill of the gaps."
+            range   { 0.2 2 }
+        }
+        parm {
+            name    "par_t"
+            label   "Parapet Thickness"
+            type    float
+            default { "0.6" }
+            range   { 0.15 1.5 }
+        }
+        parm {
+            name    "par_lip"
+            label   "Set Back"
+            type    float
+            default { "0.06" }
+            help    "The parapet stands this far in from the edge under it."
+            range   { 0 0.5 }
+        }
+        parm {
+            name    "par_sink"
+            label   "Sunk Into Wall"
+            type    float
+            default { "0.15" }
+            help    "Overlap with the masonry under it."
+            range   { 0.02 0.5 }
+        }
+        parm {
+            name    "merlons"
+            label   "Merlons"
+            type    toggle
+            default { "1" }
+        }
+        parm {
+            name    "merlon_w"
+            label   "Merlon Width"
+            type    float
+            default { "1.4" }
+            help    "Target: merlons and gaps are stretched to fit between corners."
+            range   { 0.2 4 }
+        }
+        parm {
+            name    "merlon_h"
+            label   "Merlon Height"
+            type    float
+            default { "0.9" }
+            range   { 0.05 3 }
+        }
+        parm {
+            name    "crenel_w"
+            label   "Gap Width"
+            type    float
+            default { "1" }
+            range   { 0.2 4 }
+        }
+        parm {
+            name    "corner_min"
+            label   "Corner Angle"
+            type    float
+            default { "30" }
+            help    "A turn sharper than this gets a corner block. A round tower (many small turns) gets an even rhythm instead."
+            range   { 5 80 }
+        }
+    }
+
+    group {
+        name    "fld_0_4"
+        label   "Tower"
+
+        parm {
+            name    "tower_shape"
+            label   "Shape"
+            type    ordinal
+            default { "0" }
+            menu {
+                "0" "Square"
+                "1" "Round"
+            }
+        }
+        parm {
+            name    "tower_w"
+            label   "Width / Diameter"
+            type    float
+            default { "7" }
+            help    "Along the wall. Round: diameter."
+            range   { 2 24 }
+        }
+        parm {
+            name    "tower_d"
+            label   "Depth"
+            type    float
+            default { "7" }
+            help    "Across the wall (square)."
+            range   { 2 24 }
+        }
+        parm {
+            name    "tower_sides"
+            label   "Sides (round)"
+            type    integer
+            default { "24" }
+            range   { 8 48 }
+        }
+        parm {
+            name    "tower_h"
+            label   "Platform Height"
+            type    float
+            default { "15" }
+            range   { 3 40 }
+        }
+        parm {
+            name    "tower_batter"
+            label   "Batter"
+            type    float
+            default { "0" }
+            help    "The shaft is this much narrower at the top, on every side."
+            range   { 0 2 }
+        }
+        parm {
+            name    "tower_top_out"
+            label   "Top Overhang"
+            type    float
+            default { "0.5" }
+            range   { 0 2 }
+        }
+        parm {
+            name    "tower_plinth_h"
+            label   "Plinth Height"
+            type    float
+            default { "1.6" }
+            range   { 0.05 5 }
+        }
+        parm {
+            name    "tower_plinth_out"
+            label   "Plinth Out"
+            type    float
+            default { "0.35" }
+            range   { 0 1.5 }
+        }
+        parm {
+            name    "slit_n"
+            label   "Slits Per Face"
+            type    integer
+            default { "1" }
+            help    "Round: a quarter of the slits round the tower."
+            range   { 0 4 }
+        }
+        parm {
+            name    "slit_rows"
+            label   "Slit Rows"
+            type    integer
+            default { "2" }
+            range   { 0 5 }
+        }
+        parm {
+            name    "slit_w"
+            label   "Slit Width"
+            type    float
+            default { "0.45" }
+            range   { 0.1 2 }
+        }
+        parm {
+            name    "slit_h"
+            label   "Slit Height"
+            type    float
+            default { "1.6" }
+            range   { 0.3 4 }
+        }
+        parm {
+            name    "slit_d"
+            label   "Slit Depth"
+            type    float
+            default { "0.5" }
+            range   { 0.1 1.5 }
+        }
+        parm {
+            name    "walk_door"
+            label   "Corridor At The Wall Walk"
+            type    toggle
+            default { "1" }
+            help    "Where a wall ends at a tower, a corridor goes through the tower at the height of the wall walk."
+        }
+        parm {
+            name    "walk_door_w"
+            label   "Corridor Width"
+            type    float
+            default { "1.6" }
+            range   { 0.8 4 }
+        }
+        parm {
+            name    "walk_door_h"
+            label   "Corridor Height"
+            type    float
+            default { "2.6" }
+            range   { 1.8 5 }
+        }
+    }
+
+    group {
+        name    "fld_0_5"
+        label   "Gate"
+
+        parm {
+            name    "gate_w"
+            label   "Passage Width"
+            type    float
+            default { "10" }
+            range   { 1 20 }
+        }
+        parm {
+            name    "gate_h"
+            label   "Passage Height"
+            type    float
+            default { "7" }
+            help    "Ground to the top of the arch."
+            range   { 2 16 }
+        }
+        parm {
+            name    "arch_seg"
+            label   "Arch Segments"
+            type    integer
+            default { "12" }
+            range   { 2 32 }
+        }
+        parm {
+            name    "gate_jamb"
+            label   "Jamb"
+            type    float
+            default { "2" }
+            help    "Wall left on each side of the passage."
+            range   { 0.5 8 }
+        }
+        parm {
+            name    "gate_block_d"
+            label   "Gatehouse Depth"
+            type    float
+            default { "6" }
+            range   { 1 16 }
+        }
+        parm {
+            name    "gate_block_h"
+            label   "Gatehouse Height"
+            type    float
+            default { "12" }
+            help    "Ground to its platform."
+            range   { 3 30 }
+        }
+        parm {
+            name    "gate_tower"
+            label   "Flank Towers"
+            type    toggle
+            default { "1" }
+        }
+        parm {
+            name    "gate_tower_w"
+            label   "Flank Tower Width"
+            type    float
+            default { "6.5" }
+            range   { 2 16 }
+        }
+        parm {
+            name    "gate_tower_d"
+            label   "Flank Tower Depth"
+            type    float
+            default { "7.5" }
+            range   { 2 16 }
+        }
+        parm {
+            name    "gate_tower_h"
+            label   "Flank Tower Height"
+            type    float
+            default { "15" }
+            range   { 3 40 }
+        }
+        parm {
+            name    "gate_tower_fwd"
+            label   "Flank Tower Forward"
+            type    float
+            default { "1" }
+            help    "How far the flank towers stand in front."
+            range   { -4 6 }
+        }
+        parm {
+            name    "ring_w"
+            label   "Arch Ring Width"
+            type    float
+            default { "0.7" }
+            range   { 0.1 2 }
+        }
+        parm {
+            name    "ring_d"
+            label   "Arch Ring Depth"
+            type    float
+            default { "0.6" }
+            range   { 0.1 2 }
+        }
+        parm {
+            name    "ring_in"
+            label   "Arch Ring Into Opening"
+            type    float
+            default { "0.08" }
+            range   { 0.02 0.5 }
+        }
+        parm {
+            name    "portcullis"
+            label   "Portcullis"
+            type    toggle
+            default { "1" }
+        }
+        parm {
+            name    "port_open"
+            label   "Portcullis Raised"
+            type    float
+            default { "0.35" }
+            help    "Share of the passage height left open under it."
+            range   { 0 0.9 }
+        }
+        parm {
+            name    "port_z"
+            label   "Portcullis Position"
+            type    float
+            default { "0" }
+            help    "-1 back, 0 middle, 1 front of the passage."
+            range   { -1 1 }
+        }
+        parm {
+            name    "bar_w"
+            label   "Bar Width"
+            type    float
+            default { "0.14" }
+            range   { 0.04 0.5 }
+        }
+        parm {
+            name    "bar_gap"
+            label   "Bar Spacing"
+            type    float
+            default { "0.75" }
+            range   { 0.2 2 }
+        }
+        parm {
+            name    "gate_frame"
+            label   "Timber Posts"
+            type    toggle
+            default { "1" }
+        }
+        parm {
+            name    "frame_w"
+            label   "Post Width"
+            type    float
+            default { "0.8" }
+            range   { 0.1 1.5 }
+        }
+        parm {
+            name    "frame_d"
+            label   "Post Depth"
+            type    float
+            default { "0.6" }
+            range   { 0.1 1.5 }
+        }
+        parm {
+            name    "strap_n"
+            label   "Iron Straps Per Post"
+            type    integer
+            default { "3" }
+            range   { 0 6 }
+        }
+    }
+
+    group {
+        name    "fld_0_6"
+        label   "Watchtower"
+
+        parm {
+            name    "watch_w"
+            label   "Base Width"
+            type    float
+            default { "6.9" }
+            range   { 2 16 }
+        }
+        parm {
+            name    "watch_h"
+            label   "Platform Height"
+            type    float
+            default { "11.5" }
+            range   { 3 30 }
+        }
+        parm {
+            name    "watch_batter"
+            label   "Batter"
+            type    float
+            default { "0.85" }
+            help    "The shaft is this much narrower at the top, on every side."
+            range   { 0 2.5 }
+        }
+        parm {
+            name    "watch_top_out"
+            label   "Platform Overhang"
+            type    float
+            default { "0.9" }
+            range   { 0 2 }
+        }
+        parm {
+            name    "watch_plinth_h"
+            label   "Plinth Height"
+            type    float
+            default { "1" }
+            range   { 0.05 4 }
+        }
+        parm {
+            name    "watch_plinth_out"
+            label   "Plinth Out"
+            type    float
+            default { "0.4" }
+            range   { 0 1.5 }
+        }
+        parm {
+            name    "watch_door_w"
+            label   "Door Width"
+            type    float
+            default { "1.5" }
+            range   { 0.6 4 }
+        }
+        parm {
+            name    "watch_door_h"
+            label   "Door Height"
+            type    float
+            default { "2.8" }
+            range   { 1.6 6 }
+        }
+        parm {
+            name    "watch_door_d"
+            label   "Door Niche Depth"
+            type    float
+            default { "0.5" }
+            range   { 0.1 1.5 }
+        }
+        parm {
+            name    "corbel"
+            label   "Corbels"
+            type    toggle
+            default { "1" }
+        }
+        parm {
+            name    "corbel_w"
+            label   "Corbel Width"
+            type    float
+            default { "0.45" }
+            range   { 0.1 1.5 }
+        }
+        parm {
+            name    "corbel_h"
+            label   "Corbel Height"
+            type    float
+            default { "0.7" }
+            range   { 0.2 2 }
+        }
+        parm {
+            name    "corbel_gap"
+            label   "Corbel Spacing"
+            type    float
+            default { "1.2" }
+            range   { 0.3 4 }
+        }
+        parm {
+            name    "belfry"
+            label   "Belfry"
+            type    toggle
+            default { "1" }
+            help    "Timber posts and roof on the platform."
+        }
+        parm {
+            name    "bel_inset"
+            label   "Post Inset"
+            type    float
+            default { "0.35" }
+            help    "Posts stand this far in from the edge of the platform."
+            range   { 0 2 }
+        }
+        parm {
+            name    "bel_post_w"
+            label   "Post Width"
+            type    float
+            default { "0.32" }
+            range   { 0.1 1 }
+        }
+        parm {
+            name    "bel_post_h"
+            label   "Post Height"
+            type    float
+            default { "3" }
+            range   { 1 8 }
+        }
+        parm {
+            name    "bel_mid"
+            label   "Posts At Mid Side"
+            type    toggle
+            default { "1" }
+        }
+        parm {
+            name    "bel_beam"
+            label   "Beam Size"
+            type    float
+            default { "0.3" }
+            range   { 0.1 1 }
+        }
+        parm {
+            name    "bel_roof_h"
+            label   "Roof Height"
+            type    float
+            default { "2.4" }
+            range   { 0.3 8 }
+        }
+        parm {
+            name    "bel_roof_over"
+            label   "Roof Overhang"
+            type    float
+            default { "0.9" }
+            range   { 0 3 }
+        }
+        parm {
+            name    "bel_eave"
+            label   "Eave Thickness"
+            type    float
+            default { "0.18" }
+            range   { 0.03 0.6 }
+        }
+    }
+
+    group {
+        name    "fld_0_7"
+        label   "Ring"
+
+        parm {
+            name    "ring_layout"
+            label   "Ring Layout"
+            type    file
+            default { "" }
+            help    "Kind Ring: a layout file of <Data Root>/layout (the standard's L4), e.g. fort_ring.json: the wall line, the towers, the gates and their kinds. Read by kt::fort_ring."
+        }
+        parm {
+            name    "ring_gate_kinds"
+            label   "Gate Kinds"
+            type    string
+            default { [ "hou.pwd().hm().ring_gate_kinds(hou.pwd())" python ] }
+            help    "One word per gate point, in order: main (tab Gate) or side (no towers, no portcullis, size below). The last word repeats. Default: the kinds of the gates of the Ring Layout, in their order."
+        }
+        parm {
+            name    "ring_embed"
+            label   "Wall Into Tower"
+            type    float
+            default { "0.6" }
+            help    "How far a wall runs into the tower or gate it ends at."
+            range   { 0.1 2 }
+        }
+        parm {
+            name    "side_gate_w"
+            label   "Side Gate Width"
+            type    float
+            default { "6" }
+            range   { 1 12 }
+        }
+        parm {
+            name    "side_gate_h"
+            label   "Side Gate Height"
+            type    float
+            default { "5" }
+            range   { 2 10 }
+        }
+    }
+
+    group {
+        name    "fld_0_8"
+        label   "Look"
+
+        parm {
+            name    "bevel"
+            label   "Bevel"
+            type    toggle
+            default { "1" }
+            help    "One chamfer on every hard edge. Off = the unbevelled mesh."
+        }
+        parm {
+            name    "bevel_w"
+            label   "Bevel Width"
+            type    float
+            default { [ "hou.pwd().hm().std(hou.pwd(), \"fortification\", \"bevel_m\")" python ] }
+            help    "Default: _shared/standards/standards.json fortification.bevel_m."
+            range   { 0.005 0.3 }
+        }
+        parm {
+            name    "bevel_angle"
+            label   "Bevel Min Angle"
+            type    float
+            default { [ "hou.pwd().hm().std(hou.pwd(), \"kit\", \"soft_angle_deg\")" python ] }
+            help    "Edges flatter than this stay as they are. Default: _shared/standards/standards.json kit.soft_angle_deg."
+            range   { 5 90 }
+        }
+        parm {
+            name    "uv_tile"
+            label   "UV Tile (m)"
+            type    float
+            default { [ "hou.pwd().hm().std(hou.pwd(), \"uv\", \"tiling_m_per_uv\")" python ] }
+            help    "Metres per UV unit (stone, roof). Default: _shared/standards/standards.json uv.tiling_m_per_uv."
+            range   { 0.25 8 }
+        }
+        parm {
+            name    "uv_tile_wood"
+            label   "UV Tile Wood (m)"
+            type    float
+            default { [ "hou.pwd().hm().std(hou.pwd(), \"uv\", \"grain_m_per_uv\")" python ] }
+            help    "Metres per UV unit (timber, iron), along the member. Default: _shared/standards/standards.json uv.grain_m_per_uv."
+            range   { 0.25 8 }
+        }
+        parm {
+            name    "dirt_h"
+            label   "Dirt Height"
+            type    float
+            default { [ "hou.pwd().hm().std(hou.pwd(), \"fortification\", \"dirt_h_m\")" python ] }
+            help    "Height at which the ground dirt mask of the export fades out. Default: _shared/standards/standards.json fortification.dirt_h_m."
+            range   { 0.1 6 }
+        }
+        parm {
+            name    "seed"
+            label   "Seed"
+            type    integer
+            default { "0" }
+            range   { 0 100 }
+        }
+        parm {
+            name    "col_stone"
+            label   "Stone"
+            type    color
+            size    3
+            default { [ "hou.pwd().hm().look(hou.pwd(), \"stone\", 0)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"stone\", 1)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"stone\", 2)" python ] }
+            help    "Default: the preview colour of stone in the palette fortification of _shared/standards/palettes.json."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_trim"
+            label   "Trim Stone"
+            type    color
+            size    3
+            default { [ "hou.pwd().hm().look(hou.pwd(), \"trim\", 0)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"trim\", 1)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"trim\", 2)" python ] }
+            help    "Default: the preview colour of trim in the palette fortification of _shared/standards/palettes.json."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_paving"
+            label   "Paving"
+            type    color
+            size    3
+            default { [ "hou.pwd().hm().look(hou.pwd(), \"paving\", 0)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"paving\", 1)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"paving\", 2)" python ] }
+            help    "Default: the preview colour of paving in the palette fortification of _shared/standards/palettes.json."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_timber"
+            label   "Timber"
+            type    color
+            size    3
+            default { [ "hou.pwd().hm().look(hou.pwd(), \"timber\", 0)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"timber\", 1)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"timber\", 2)" python ] }
+            help    "Default: the preview colour of timber in the palette fortification of _shared/standards/palettes.json."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_metal"
+            label   "Iron"
+            type    color
+            size    3
+            default { [ "hou.pwd().hm().look(hou.pwd(), \"metal\", 0)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"metal\", 1)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"metal\", 2)" python ] }
+            help    "Default: the preview colour of metal in the palette fortification of _shared/standards/palettes.json."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_roof"
+            label   "Roof"
+            type    color
+            size    3
+            default { [ "hou.pwd().hm().look(hou.pwd(), \"roof\", 0)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"roof\", 1)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"roof\", 2)" python ] }
+            help    "Default: the preview colour of roof in the palette fortification of _shared/standards/palettes.json."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_door"
+            label   "Door"
+            type    color
+            size    3
+            default { [ "hou.pwd().hm().look(hou.pwd(), \"door\", 0)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"door\", 1)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"door\", 2)" python ] }
+            help    "Default: the preview colour of door in the palette fortification of _shared/standards/palettes.json."
+            range   { 0 1 }
+        }
+        parm {
+            name    "col_dark"
+            label   "Slit"
+            type    color
+            size    3
+            default { [ "hou.pwd().hm().look(hou.pwd(), \"dark\", 0)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"dark\", 1)" python ] [ "hou.pwd().hm().look(hou.pwd(), \"dark\", 2)" python ] }
+            help    "Default: the preview colour of dark in the palette fortification of _shared/standards/palettes.json."
+            range   { 0 1 }
+        }
+    }
+
+}

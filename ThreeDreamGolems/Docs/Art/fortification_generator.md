@@ -172,6 +172,34 @@ Every parameter has a help text in the hip. Summary:
 | Ring | `ring_layout` (a file of `data/layout`, since 1.1), `ring_gate_kinds` ("main" or "side" per gate point; default: the kinds of the layout's gates), `ring_embed`, `side_gate_w/h` |
 | Look | `bevel`, `bevel_w`, `bevel_angle`, `uv_tile`, `uv_tile_wood`, `dirt_h`, `seed`, colours `col_stone/trim/paving/timber/metal/roof/door/dark` (linear albedo: the game material multiplies its tint map by them) |
 
+## Kits (step 5, kt::fort_piece 1.2)
+
+Five kit modules, `TDGAssets/Houdini/fortification/data/kit/kit_manifest.json` (status `blockout`): `fort_corbel`,
+`fort_finial`, `fort_strap` (the iron straps of a gate), `fort_door_leaf` (round top, two battens), `fort_slit_frame`
+(a stone frame on the outside face round every arrow slit). Every kit fits a box: pivot = its centre, x = width,
+y = height, z = length, +z outwards; it is stretched to its socket's box.
+
+| What | Where |
+|---|---|
+| blockouts | `kit/source/fort_kit/fort_kit_blockout.hip` (native SOPs, sizes = expressions on the manifest and on `_shared/standards`; its ROPs write `kit/source/<kit_id>/blockout_01.fbx`, `kit/export/<kit_id>/SM_KT_Fort_<Name>_01.fbx` (the blockout until the Maya step), `preview_01.bgeo.sc`, `proxy_01.bgeo.sc`) |
+| sockets | `kt::fort_sockets`: corbel, finial, gate_strap from the block points of PLAN / TOP (same box as the old block); the door from the gate's `door` faces (their box: x along, y up, +z outwards); a slit frame over every slit, on the outside face a ray just over the slit meets (tilted with the batter; `standards.fortification.slit_frame_border_m` 0.12, `slit_frame_proud_m` 0.06). Its output 1 is the gate and the blocks without the parts the kits stand for |
+| placing | `kt::fort_kit_place`: Export Mode 0 = each kit's preview stretched to its socket (into ASSEMBLE, so FINISH bevels and maps it like any part; the slit frame is `trim`); Export Mode 1 = no kit in output 0, one point per kit in output 1 (`s@unreal_instance` from `unreal_path`, `p@orient`, `v@scale` = socket box / kit box) for Houdini Engine |
+| before / after | `TDGAssets/UnrealEngine_Render/RenderTests/Fortification/houdini_kit/` (`<piece>_before.png`, `_after.png`, `_after_close.png`, `_after_viewport.jpg`) |
+
+Triangles with the kits (Export Mode 0, 2026-12-15; the four wall pieces have no kit and did not change):
+
+| Preset | Before | With kits | Kits |
+|---|---|---|---|
+| `fort_gate_main` | 6506 | 6890 | 6 straps, 4 slit frames |
+| `fort_gate_side` | 2526 | 2526 | 6 straps (the same boxes) |
+| `fort_tower_high` / `_low` / `_round` | 1616 / 1344 / 3420 | 2384 / 1728 / 4956 | 8 / 4 / 16 slit frames |
+| `fort_wall_tower_high` | 1840 | 2992 | 12 slit frames |
+| `fort_watchtower` | 4176 | 6178 | 32 corbels, finial, door leaf, 4 slit frames |
+| `fort_ring_kingdom` | 94588 | 106108 | 24 straps, 120 slit frames |
+
+Every `qa_*` = 0, every bounding box unchanged. The HDAs must all be listed in the hip's libraries
+(`.OPlibraries`, they are since 2026-12-15): hython and Houdini Engine do not scan `$HIP/otls` the way the GUI does.
+
 ## The ring
 
 Since step 4 (kt::fort_piece 1.1) the ring is a layout file, the standard's L4:

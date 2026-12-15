@@ -1,0 +1,9 @@
+kt::fort_sockets 1.0: the sockets of the kit modules of a fortification piece (component L1 of kt::fort_piece).
+Docs ThreeDreamGolems/Docs/Art/fortification_generator.md, changelog ThreeDreamGolems/Docs/Art/changelog/kt_fort_sockets.md.
+
+INPUT     0 block points   1 the gate and the blocks as geometry   2 slit points   3 the masses
+OUTPUT    0 one point per kit (P = box centre, orient, scale = box size, kit_id, part)   1 input 1 without the parts
+          a kit stands for (data/kit/kit_manifest.json: a kit serves the socket named like the part)
+PARAMETERS Data Root (linked). Numbers: _shared/standards fortification.slit_frame_border_m, slit_frame_proud_m
+1.0       2026-12-15, step 5: corbel, finial, gate_strap from the block points, door from the gate, slit frames on the
+          outside face over every slit (a ray just over the slit), tilted with the face.

@@ -1,6 +1,6 @@
 {
  "_doc": "The one place for project-wide numbers of the art pipeline (standard: ThreeDreamGolems/Docs/Art/QUY_CHUAN_PIPELINE_BUILDING.md, 0.1), shared by the medieval buildings (TDGAssets/Houdini/medieval_building) and the fortification (TDGAssets/Houdini/fortification). Read by the HDAs and the kit scenes; nobody copies a number out of it.",
- "standards_version": 5,
+ "standards_version": 6,
  "status": "proposed",
  "units": {
   "houdini_m_per_unit": 1.0,
@@ -103,9 +103,11 @@
   "ridge_seat_m": 0.07
  },
  "fortification": {
-  "_doc": "Numbers of the walls, towers and gates that the buildings do not have. The rest is shared: UV tiling = uv.tiling_m_per_uv (stone, trim, paving, roof), uv.grain_m_per_uv (timber, doors); the bevel takes the edges sharper than kit.soft_angle_deg (the hip's Bevel Min Angle), softer edges are shaded smooth. bevel_m: width of the bevel of the masonry solids (a kit may say otherwise in the manifest). dirt_h_m: height of the dirt mask above the ground. unreal: where a piece lands; {piece_id} is the preset's name.",
+  "_doc": "Numbers of the walls, towers and gates that the buildings do not have. The rest is shared: UV tiling = uv.tiling_m_per_uv (stone, trim, paving, roof), uv.grain_m_per_uv (timber, doors); the bevel takes the edges sharper than kit.soft_angle_deg (the hip's Bevel Min Angle), softer edges are shaded smooth. bevel_m: width of the bevel of the masonry solids (a kit may say otherwise in the manifest). dirt_h_m: height of the dirt mask above the ground. unreal: where a piece lands; {piece_id} is the preset's name. slit_frame_border_m / slit_frame_proud_m: the stone frame round an arrow slit (kit fort_slit_frame): how far it reaches past the slit on every side, how far it stands out of the wall face.",
   "bevel_m": 0.06,
   "dirt_h_m": 1.5,
+  "slit_frame_border_m": 0.12,
+  "slit_frame_proud_m": 0.06,
   "unreal": {
    "content_root": "/Game/Fortification",
    "piece": "/Game/Fortification/{piece_id}",

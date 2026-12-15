@@ -32,7 +32,7 @@ Content-Type: text/plain
 
 sopflags sopflags = 
 comment ""
-position 11.2 -62.6875
+position 5 -57.8
 connectornextid 3
 flags =  lock off model off template off footprint off xray off bypass off display off render off highlight off unload off savedata off compress on colordefault on exposed on
 outputsNamed3
@@ -1398,7 +1398,7 @@ vex_threadjobsize	[ 0	locks=0 ]	(	1024	)
 snippet	[ 0	locks=0 ]	(	"// material and colour of a face from its part. bevel_faces = the strips PolyBevel made (edge mask of the export)
 string mat = \"stone\";
 string p = s@part;
-if (p == \"band\" || p == \"arch_ring\" || p == \"corbel\") mat = \"trim\";
+if (p == \"band\" || p == \"arch_ring\" || p == \"corbel\" || p == \"slit_frame\") mat = \"trim\";
 if (p == \"walkway\") mat = \"paving\";
 if (p == \"gate_post\" || p == \"bel_post\" || p == \"bel_plate\" || p == \"finial\") mat = \"timber\";
 if (p == \"bars\" || p == \"gate_strap\") mat = \"metal\";

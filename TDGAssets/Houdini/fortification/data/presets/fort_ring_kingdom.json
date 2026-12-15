@@ -1,6 +1,6 @@
 {
  "piece_id": "fort_ring_kingdom",
- "archetype": "kt::fort_piece::1.1",
+ "archetype": "kt::fort_piece::1.2",
  "seed": 0,
  "label": "Vong thanh Kingdom",
  "concept": [

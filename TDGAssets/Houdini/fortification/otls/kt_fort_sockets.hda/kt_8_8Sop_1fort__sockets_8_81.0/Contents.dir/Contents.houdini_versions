@@ -1,0 +1,13 @@
+{
+	"values":["1.0","22.0.368"
+	],
+	"indexes":{
+		"hdaroot/OUT_SOCKETS.userdata":1,
+		"hdaroot/no_kit_parts.userdata":1,
+		"hdaroot/OUT_PARTS.userdata":1,
+		"hdaroot.userdata":0,
+		"hdaroot/sockets.userdata":1,
+		"hdaroot/output_out_sockets.userdata":1,
+		"hdaroot/output_out_parts.userdata":1
+	}
+}

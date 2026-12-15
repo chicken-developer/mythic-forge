@@ -1,0 +1,3 @@
+# Changelog: fort_kit_blockout
+
+- 2026-12-15 | TDGAssets/Houdini/fortification/kit/source/fort_kit/fort_kit_blockout.hip | new hip: one object per kit of data/kit/kit_manifest.json (native SOPs, sizes = expressions through hou.session on the manifest and on _shared/standards), README stickies, ROPs blockout_ / fbx_ / preview_ / proxy_ per kit; all written | step 5 of the fortification plan | two fixes before the commit: the half disc of the door leaf faced down (angles 180..360 now) and its extrusion was negative (faces inside out, 3 inverted pieces on the watchtower); checked: door volume positive, finial apex up |

@@ -147,18 +147,24 @@ Kết quả bước 3 (2026-12-15, Houdini GUI, Python Shell):
 
 ## Bước 4: vòng thành là layout (L4)
 
-- [ ] `/obj/fortification_ring` → `fortification/data/layout/fort_ring.json` (tường 21 đỉnh, 12 tháp, 4 cổng, kiểu cổng).
-- [ ] Component `kt::fort_ring` đọc file đó. Preset `fort_ring_kingdom` trỏ tới layout.
-- [ ] Regress: vòng thành 94.588 tam giác, giống hệt. Commit, dừng chờ duyệt.
+- [x] `/obj/fortification_ring` → `fortification/data/layout/fort_ring.json` (tường 21 đỉnh, 12 tháp, 4 cổng, kiểu cổng).
+- [x] Component `kt::fort_ring` đọc file đó. Preset `fort_ring_kingdom` trỏ tới layout.
+- [x] Regress: vòng thành 94.588 tam giác, giống hệt. Commit, dừng chờ duyệt.
 
 ## Bước 5: kit
 
-- [ ] `fortification/data/kit/kit_manifest.json` (hoặc gộp vào manifest chung, quyết định khi làm):
+- [x] `fortification/data/kit/kit_manifest.json` (hoặc gộp vào manifest chung, quyết định khi làm):
       `fort_corbel`, `fort_finial`, `fort_door_leaf`, `fort_strap`, `fort_slit_frame`, trạng thái `blockout`.
-- [ ] Houdini xuất khối thô vào `fortification/kit/source/<kit_id>/`. Maya/Blender làm tay (chủ dự án).
+- [x] Houdini xuất khối thô vào `fortification/kit/source/<kit_id>/`. Maya/Blender làm tay (chủ dự án).
       Export vào `fortification/kit/export/<kit_id>/`.
-- [ ] Đặt kit bằng socket (`kt::kit_place` hoặc component riêng). Tăng phiên bản minor. Ảnh so sánh trước/sau.
-- [ ] Commit, dừng chờ duyệt.
+- [x] Đặt kit bằng socket (`kt::kit_place` hoặc component riêng). Tăng phiên bản minor. Ảnh so sánh trước/sau.
+- [x] Commit, dừng chờ duyệt.
+
+Kết quả bước 4 và 5 (2026-12-15, Houdini GUI): xem `fortification_generator.md` (The ring, Kits) và changelog
+`kt_fort_piece.md`, `kt_fort_ring.md`, `kt_fort_sockets.md`, `kt_fort_kit_place.md`, `fort_kit_blockout.md`. Kit dùng
+component riêng `kt::fort_kit_place` (kit của tường thành khớp hộp socket, `kt::kit_place` của nhà chỉ kéo theo X); manifest
+riêng `fortification/data/kit/kit_manifest.json`. Maya / Blender cho 5 kit: chưa làm (việc của chủ dự án); FBX export hiện
+là blockout.
 
 ## Bước 6: Unreal (Houdini Engine)
 

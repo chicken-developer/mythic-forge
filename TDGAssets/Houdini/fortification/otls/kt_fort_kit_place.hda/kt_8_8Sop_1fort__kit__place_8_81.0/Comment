@@ -1,0 +1,9 @@
+kt::fort_kit_place 1.0: the kit modules on their sockets (component L1 of kt::fort_piece).
+Docs ThreeDreamGolems/Docs/Art/fortification_generator.md, changelog ThreeDreamGolems/Docs/Art/changelog/kt_fort_kit_place.md.
+
+INPUT     0 sockets (kt::fort_sockets)
+OUTPUT    0 Export Mode 0: every kit's preview (data/kit/kit_manifest.json 'preview') stretched to its socket's box,
+          faces keep their part   1 Export Mode 1: one point per kit for Houdini Engine (unreal_instance, orient,
+          scale = socket box / kit box, kit_id, variant, part)
+PARAMETERS Data Root, Export Mode (linked)
+1.0       2026-12-15, step 5.
