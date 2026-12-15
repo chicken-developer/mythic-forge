@@ -41,7 +41,7 @@ Inside the hip:
 |---|---|
 | `/obj/fortification/generator` | a `kt::fort_piece::1.0` node (the HDA, found in `$HIP/otls`); its parameters are the interface (9 tabs, 122 parameters: those of the old subnet and Data Root). The tab Look's defaults are expressions on `_shared/standards` (`uv`, `kit.soft_angle_deg`, `fortification`, the palette `fortification`) |
 | `/obj/fortification/OUT`, `game_*`, `OUT_GAME_FBX` | display; the export chain (triangles, masks, material slots) |
-| `/obj/fortification_ring` | the curves the ring layout was taken from on 2026-12-15 (`wall`, `towers`, `gates` and their `OUT_` nulls); no longer read by the HDA (step 4), kept until the owner decides |
+| (`/obj/fortification_ring`) | the curves the ring layout was taken from on 2026-12-15; deleted on 2026-12-16 at the owner's word (git history keeps the hip) |
 | `/obj/fortification_game_fbx`, `/out/export_fortification_game` | what the FBX ROP reads (cm) and the ROP |
 | `/mat/M_<mat_id>` | one flat material per material id: stone, trim, paving, timber, metal, roof, door, dark |
 | the HDA's PythonModule | the Python behind the tab (Type Properties > Scripts): `fort_names(node)`, `fort_menu(node)`, `fort_apply(node, name)`, `fort_save(node)`, `fort_export(node, names)`, `fort_export_all(node)`, `data_root`, `std`, `look`. The hip's session module only points there |
@@ -223,8 +223,9 @@ Every `qa_*` = 0, every bounding box unchanged. The HDAs must all be listed in t
   All 12 match Houdini: body triangles, instances per kit mesh, materials. Captures:
   `TDGAssets/UnrealEngine_Render/RenderTests/Fortification/unreal_hda/` (far, mid, near) and its `bake_report.json`.
 - To cook again in Unreal: start the editor with `HOUDINI_OTLSCAN_PATH=<repo>/TDGAssets/Houdini/fortification/otls;&`
-  (the components), set Data Root on the asset, Export Mode 1. The old FBX meshes of `/Game/Fortification/<piece>` and
-  `L_Fortification_Review` are untouched (delete them only with the owner's OK).
+  (the components), set Data Root on the asset, Export Mode 1. The old FBX meshes `/Game/Fortification/<piece>/SM_<piece>`
+  were deleted on 2026-12-16 at the owner's word, with the 12 actors that showed them in `L_Fortification_Review`; their
+  material instances `MI_<piece>_*` and the rest of that map stay.
 
 ## The ring
 
@@ -290,7 +291,8 @@ reads as the chunky stone of the sheet.
 
 ## Unreal review (TDKProps, 2026-11-30)
 
-By hand since 2026-12-14: export the piece in Houdini, import its FBX into `/Game/Fortification/<piece>/` in Unreal and
+Since 2026-12-16 the meshes this section made are deleted (the pieces are the Blueprints `BP_KT_<piece>`, section
+Houdini Engine); it stays as the way a game FBX of the tab Fortification goes into Unreal by hand. By hand since 2026-12-14: export the piece in Houdini, import its FBX into `/Game/Fortification/<piece>/` in Unreal and
 give its slots the existing `MI_<piece>_<mat_id>` instances. What the import tool of 2026-11-30 did (removed, in git
 history; it read the request keys: `source`, `out`, `materials`, `folder`, `ground_m`, `shots`,
 `render`). Result: `/Game/Fortification/<piece>/SM_<piece>` with one instance

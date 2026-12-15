@@ -169,7 +169,8 @@ là blockout.
 ## Bước 6: Unreal (Houdini Engine)
 
 - [x] HDA vào `/Game/Fortification/HDA/`, cook từng mảnh, bake, Blueprint `BP_KT_<piece>` (giống `BP_KT_<id>` của nhà).
-- [ ] (chờ chủ dự án) Chỉ xoá các mesh FBX cũ trong `/Game/Fortification/<piece>` khi chủ dự án đồng ý.
+- [x] Chỉ xoá các mesh FBX cũ trong `/Game/Fortification/<piece>` khi chủ dự án đồng ý (xoá 2026-12-16, cùng 12 actor của
+      `L_Fortification_Review`; `MI_<piece>_*` giữ lại).
 - [x] `fortification_master.hip` làm lại theo mẫu `medieval_building_master.hip` (mỗi mảnh một object).
 - [x] Kiểm tra trong Unreal: số tam giác khớp, nhìn ở ba khoảng cách. Cập nhật tài liệu. Commit.
 
@@ -179,8 +180,8 @@ cook lại: `fortification_generator.md`, mục Houdini Engine. Unreal crash m�
 chạy, không mất asset. Hip `fortification_master.hip`: mỗi mảnh một object (giữ `/obj/fortification` để sửa preset và xuất
 FBX).
 
-Còn chờ chủ dự án: xem / duyệt bước 4-6; Maya cho 5 kit (FBX hiện là blockout); xoá hay giữ `/obj/fortification_ring`,
-các mesh FBX cũ trong `/Game/Fortification/<piece>` và map `L_Fortification_Review`; các mảnh trong
+Chủ dự án quyết 2026-12-16: xoá `/obj/fortification_ring` và các mesh FBX cũ (đã làm). Còn chờ: xem / duyệt bước 4-6; Maya
+cho 5 kit (FBX hiện là blockout); giữ hay xoá `MI_<piece>_*` và phần còn lại của `L_Fortification_Review`; các mảnh trong
 `L_Fortification_Pieces` đang lơ lửng (map mẫu chỉ có một mảng sàn nhỏ).
 
 ## Việc còn tồn từ 2026-12-14
