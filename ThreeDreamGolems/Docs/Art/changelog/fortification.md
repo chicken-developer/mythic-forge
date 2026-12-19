@@ -1,0 +1,3 @@
+| date | what | old -> new | why |
+| --- | --- | --- | --- |
+| 2026-12-20 | `TDGAssets/Houdini/fortification.hip` rebuilt by `Tools/houdini_build/build_fortification.py` | subnet with 11 unlocked components, 8 Python SOPs, data in user data, `hou.session` code, kit previews in Stash -> `tdg::fortification::1.0` + 12 embedded `tdg::fort_*` HDAs, ring / sockets / kits / unreal_attrs in VEX, procedural kits, presets in the HDA; Export Mode 1 identical to the old hip on the 12 pieces; HDA for Unreal `SourceAssets/TestBuilding/tdg_fortification.hda` | owner 2026-12-20: one hip per building type (details in `TDGAssets/Houdini/fortification_README.md`) |
