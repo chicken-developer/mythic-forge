@@ -1,6 +1,6 @@
 # medieval_building.hip: README
 
-> **Trạng thái: GĐ 1 xong (2026-12-20).** Hip đang được dựng bằng script
+> **Trạng thái: GĐ 3 xong (2026-12-20)**, đã có trong Unreal. Hip đang được dựng bằng script
 > `Tools/houdini_build/build_medieval.py`. Khi chủ dự án chốt là ổn định, hip trở thành nguồn và được sửa tay; script
 > được bỏ (GĐ 5). Từ lúc đó, đọc mục "Bảo trì bằng tay".
 
@@ -32,10 +32,12 @@
      Towers, Tiles, Look, Output, Unreal. Mỗi tham số có help text.
 3. **Output:**
    - output 0: ngôi nhà;
-   - output 1: điểm instance ngói (khi **Export Mode = Unreal**);
-   - output 2: mẫu viên ngói (kit).
+   - output 1: điểm instance ngói, có màu mái ở custom data 0..2 (khi **Export Mode = 1 Unreal**);
+   - output 2: mẫu viên ngói (kit), chỉ có ở Export Mode 0.
 
-   Export Mode *Preview* gộp ngói vào mesh, dùng để xem trong viewport.
+   Export Mode:
+   - **0 Preview**: gộp ngói vào mesh, dùng để xem trong viewport.
+   - **2 Kits**: output 0 là mesh viên ngói `SM_Med_RoofTile`, để Houdini Engine bake.
 4. `/out/export_kit_tile`: xuất mẫu ngói ra FBX cho Unreal (`SM_Med_RoofTile`, GĐ 3).
 
 ## Cấu trúc network
@@ -108,6 +110,67 @@ Quy ước:
 | Đổi hình của nhà có sẵn (có chủ ý) | Sửa tại chỗ, ghi vào "Lịch sử", chụp lại ảnh so sánh |
 | Đổi tên hoặc xoá tham số, đổi output | Version mới: Type Properties → Save As `tdg::medieval_building::2.0` (hoặc module `::1.1`), giữ bản cũ đến khi Unreal đã chuyển. Unreal lưu giá trị tham số theo tên, nên đổi tên sẽ làm mất giá trị trong level |
 | Loại nhà mới (vd. tháp tròn mái vòm) | Archetype mới dùng lại các module có sẵn; chỉ thêm module khi có loại bộ phận thật sự mới |
+
+### Dùng trong Unreal (GĐ 3, 2026-12-20)
+
+Project `TDGAssets/UnrealEngine_Render/TDKProps.uproject`, thư mục `/Game/TestBuilding/`:
+
+| Thư mục | Nội dung |
+|---|---|
+| `Maps/TestBuilding` | 26 công trình (Blueprint) xếp theo hàng, có nhãn tên. Vòng thành đặt cách 700 m. Folder Outliner `GD` có 2 actor HDA **sống**, để thử tham số: `GD_Medieval`, `GD_Fortification` |
+| `HDA/` | `tdg_medieval_building`, `tdg_fortification`, import từ `SourceAssets/TestBuilding/*.hda` |
+| `Buildings/BP_TB_<preset>` | Một Blueprint cho mỗi preset: mesh thân và các kit (Instanced Static Mesh, giữ custom data) |
+| `Baked/<preset>/` | Mesh thân do Houdini Engine bake |
+| `Kit/` | `SM_Med_RoofTile`, `SM_Fort_Corbel`, `SM_Fort_Finial`, `SM_Fort_Strap`, `SM_Fort_DoorLeaf`, `SM_Fort_SlitFrame`: Export Mode 2 của HDA, do Houdini Engine bake, nên cùng hệ trục với instancer |
+| `Materials/` | `M_TB_Building`: texture × vertex color (Cd của tab Look, đổi từ sRGB về linear), hoặc × custom data 0..2 của instance (ngói dùng chung: mỗi nhà một màu mái). `MI_Med_<Mat>` (11), `MI_Med_RoofTile`, `MI_Fort_<Mat>` (8) |
+| `Textures/` | `T_castle_{stone,trim,paving}_{BC,N,ORM}`, import từ `SourceAssets/Fortification/Materials` |
+
+**GD thử tham số:**
+1. Mở map `TestBuilding`.
+2. Chọn actor `GD_Medieval` hoặc `GD_Fortification`.
+3. Trong Details, chọn nhà ở tab Building (hoặc mảnh ở tab Fortification), rồi chỉnh các tab khác.
+
+Lưu ý:
+- Máy cần cài Houdini và có **license Houdini Engine** (Indie hoặc Commercial). Không có license thì chỉ xem được các Blueprint đã bake.
+- Muốn kit và ngói là instance như các Blueprint, đặt Export Mode = 1.
+- Các Blueprint `BP_TB_*` là kết quả bake: **không sửa tay**. Muốn đổi thì chạy lại script.
+
+**Dựng lại phía Unreal.** Đóng Unreal trước, rồi chạy:
+```
+python Tools/houdini_build/run_unreal.py [--only med_tavern,fort_gate_main] [--no-shots]
+```
+(dùng `python313` của Houdini). Script sẽ:
+1. dùng hython đọc giá trị preset từ hai file `.hda` (`dump_presets.py`);
+2. mở Unreal với `unreal_testbuilding.py`, dựng lại texture, material, HDA, kit, 26 Blueprint, map và ảnh chụp.
+
+Báo cáo nằm ở `TDGAssets/UnrealEngine_Render/Saved/TestBuilding/report.json`. Ảnh nằm ở `RenderTests/TestBuilding/unreal/`.
+
+File `.hda` cho Unreal được `build_*.py --hda` ghi với **một định nghĩa duy nhất**: các module HDA bên trong được chuyển
+thành subnet giữ nguyên interface (`hbuild.export_flat_hda`). Nếu file có nhiều định nghĩa, Houdini Engine sẽ hỏi
+nên dựng HDA nào.
+
+**Kết quả bake (2026-12-20).** Houdini ở Export Mode 1 so với mesh thân và instance trong Unreal. Kích thước là bbox của mesh thân trong Unreal, X x Y x Z(cao), đổi về mét.
+
+| Công trình | Tam giác thân, Houdini | Tam giác thân, Unreal | Ngói, Houdini | Ngói, Unreal | Kích thước mesh thân (m) | So sánh |
+|---|---|---|---|---|---|---|
+| `med_artisan_house` | 9188 | 9188 | 1088 | 1088 | 10.43 x 9.26 x 9.44 | khớp |
+| `med_craft_guild_hall` | 5904 | 5904 | 1750 | 1750 | 12.88 x 11.18 x 8.88 | khớp |
+| `med_food_shop` | 4416 | 4416 | 598 | 598 | 6.86 x 7.08 x 6.63 | khớp |
+| `med_forgehouse` | 8406 | 8406 | 2254 | 2254 | 13.65 x 10.22 x 10.80 | khớp |
+| `med_general_store` | 5024 | 5024 | 840 | 840 | 8.66 x 7.87 x 6.83 | khớp |
+| `med_herbal_store` | 4288 | 4288 | 600 | 600 | 7.26 x 7.26 x 6.58 | khớp |
+| `med_material_storage` | 3488 | 3488 | 960 | 960 | 8.79 x 9.26 x 6.85 | khớp |
+| `med_merchant_house` | 11008 | 11008 | 810 | 810 | 7.96 x 7.19 x 9.10 | khớp |
+| `med_mixed_shop` | 10380 | 10376 | 1190 | 1190 | 10.16 x 9.90 x 9.55 | thân -4 tam giác |
+| `med_normal_house_b` | 10640 | 10640 | 728 | 728 | 8.16 x 7.45 x 9.08 | khớp |
+| `med_normal_house_c` | 8020 | 8020 | 720 | 720 | 8.52 x 7.79 x 9.93 | khớp |
+| `med_tavern` | 13496 | 13492 | 1796 | 1796 | 13.50 x 9.96 x 9.78 | thân -4 tam giác |
+| `med_toolmaker_workshop` | 10780 | 10780 | 1490 | 1490 | 11.25 x 10.55 x 10.18 | khớp |
+| `med_weapon_guild` | 11892 | 11892 | 1588 | 1588 | 10.66 x 10.15 x 9.23 | khớp |
+
+Ở `med_tavern` và `med_mixed_shop`, mesh trong Unreal ít hơn 4 tam giác: Unreal bỏ 4 tam giác suy biến khi dựng mesh. Bbox của mesh thân trùng Houdini.
+
+Đã xem bằng ảnh chụp: `RenderTests/TestBuilding/unreal/*.png`. **Chưa kiểm:** Play in Editor, collision, Nanite và LOD. Hai actor `GD_*` chỉ được kiểm qua report (đã cook), chưa ai bấm thử trong Details.
 
 ## Checklist requirement
 
@@ -226,3 +289,4 @@ và `medieval_back.png`.
 | 2026-12-20 | GĐ 0 | baseline và checklist | kế hoạch một hip, chủ dự án duyệt |
 | 2026-12-20 | GĐ 1: hip dựng bằng `build_medieval.py` | subnet `/obj/medieval/generator` (277 node, preset trong user data, xuất FBX) → `tdg::medieval_building::1.0` và 13 module `tdg::med_*` nhúng trong hip, preset trong HDA, ngói là instance, QA trong hip | một hip cho mỗi loại công trình, một HDA cho Unreal |
 | 2026-12-20 | Sửa theo checklist | kính và cửa: mặt đơn → tấm kín; mặt diện tích 0 → bỏ, verge và bờ nóc chỉ dựng khi bề rộng > 0; ống khói: hộp + nắp chồng nhau → một khối kín có cap loe và lỗ khói; đỉnh mái chóp được hàn; mái tháp cắm 5 cm vào thân (hết mặt trùng nhau); gỗ, quoin, cornice dưới mái hiên được hạ xuống; thêm quoin, band, ban công, giàn gable, vòm nhọn, `roof_axis` Auto, cột mái che theo `post_gap`, bevel | checklist B, C, D |
+| 2026-12-20 | GĐ 3: Unreal | → Export Mode 2 (Kits) cho Houdini Engine bake mesh kit; Cd đổi sang vertex; output 2 chỉ có ở Export Mode 0; màu mái theo instance (custom data 0..2); file `.hda` cho Unreal chỉ còn một định nghĩa; map `/Game/TestBuilding/Maps/TestBuilding`, `BP_TB_<preset>`, kit, material | GĐ 3 của kế hoạch |

@@ -1,6 +1,6 @@
 # fortification.hip: README
 
-> **Trạng thái: GĐ 2 xong (2026-12-20).** Hip đang được dựng bằng script
+> **Trạng thái: GĐ 3 xong (2026-12-20)**, đã có trong Unreal. Hip đang được dựng bằng script
 > `Tools/houdini_build/build_fortification.py`. Khi chủ dự án chốt là ổn định, hip trở thành nguồn và được sửa tay,
 > script được bỏ (GĐ 5). Từ lúc đó, đọc mục "Bảo trì bằng tay".
 
@@ -29,7 +29,7 @@
      - **Piece**: chọn 1 trong 12 mảnh.
      - **Reload Piece**: đặt lại giá trị đã lưu của mảnh.
      - **Save Piece**: ghi vào HDA, chỉ dùng trong Houdini; sau đó lưu hip.
-     - **Export Mode**: 0 = kit nằm trong mesh, 1 = kit là instance ở output 1, mỗi mặt có `unreal_material`.
+     - **Export Mode**: 0 = kit nằm trong mesh; 1 = kit là instance ở output 1, mỗi mặt có `unreal_material`; 2 = output 0 là mesh kit (tab Kits → Kit Select chọn một kit), để Houdini Engine bake.
    - **Các tab còn lại:**
      - Piece, Wall, Parapet, Tower, Gate, Watchtower, Ring, Look: như trước.
      - Kits (mới): viền và độ nhô của khung lỗ châu mai.
@@ -37,7 +37,7 @@
 3. **Output:**
    - output 0: mảnh tường thành;
    - output 1: điểm instance kit (Export Mode 1);
-   - output 2: thư viện kit (5 kit đặt ở gốc toạ độ, đúng kích thước manifest). `/out/export_kits` xuất thư viện này ra FBX cho Unreal (GĐ 3).
+   - output 2: thư viện kit (5 kit đặt ở gốc toạ độ, đúng kích thước manifest), chỉ có ở Export Mode 0. Trong Unreal, kit được bake qua Export Mode 2 chứ không qua FBX.
 
 ## Cấu trúc network
 
@@ -114,6 +114,65 @@ Như `medieval_building_README.md`:
 - Thêm tham số mà giữ nguyên kết quả cũ: sửa tại chỗ.
 - Đổi tên hoặc xoá tham số, hay đổi output: phải lên version mới (`tdg::fortification::2.0`). Unreal lưu giá trị theo tên tham số.
 
+### Dùng trong Unreal (GĐ 3, 2026-12-20)
+
+Project `TDGAssets/UnrealEngine_Render/TDKProps.uproject`, thư mục `/Game/TestBuilding/`:
+
+| Thư mục | Nội dung |
+|---|---|
+| `Maps/TestBuilding` | 26 công trình (Blueprint) xếp theo hàng, có nhãn tên. Vòng thành đặt cách 700 m. Folder Outliner `GD` có 2 actor HDA **sống**, để thử tham số: `GD_Medieval`, `GD_Fortification` |
+| `HDA/` | `tdg_medieval_building`, `tdg_fortification`, import từ `SourceAssets/TestBuilding/*.hda` |
+| `Buildings/BP_TB_<preset>` | Một Blueprint cho mỗi preset: mesh thân và các kit (Instanced Static Mesh, giữ custom data) |
+| `Baked/<preset>/` | Mesh thân do Houdini Engine bake |
+| `Kit/` | `SM_Med_RoofTile`, `SM_Fort_Corbel`, `SM_Fort_Finial`, `SM_Fort_Strap`, `SM_Fort_DoorLeaf`, `SM_Fort_SlitFrame`: Export Mode 2 của HDA, do Houdini Engine bake, nên cùng hệ trục với instancer |
+| `Materials/` | `M_TB_Building`: texture × vertex color (Cd của tab Look, đổi từ sRGB về linear), hoặc × custom data 0..2 của instance (ngói dùng chung: mỗi nhà một màu mái). `MI_Med_<Mat>` (11), `MI_Med_RoofTile`, `MI_Fort_<Mat>` (8) |
+| `Textures/` | `T_castle_{stone,trim,paving}_{BC,N,ORM}`, import từ `SourceAssets/Fortification/Materials` |
+
+**GD thử tham số:**
+1. Mở map `TestBuilding`.
+2. Chọn actor `GD_Medieval` hoặc `GD_Fortification`.
+3. Trong Details, chọn nhà ở tab Building (hoặc mảnh ở tab Fortification), rồi chỉnh các tab khác.
+
+Lưu ý:
+- Máy cần cài Houdini và có **license Houdini Engine** (Indie hoặc Commercial). Không có license thì chỉ xem được các Blueprint đã bake.
+- Muốn kit và ngói là instance như các Blueprint, đặt Export Mode = 1.
+- Các Blueprint `BP_TB_*` là kết quả bake: **không sửa tay**. Muốn đổi thì chạy lại script.
+
+**Dựng lại phía Unreal.** Đóng Unreal trước, rồi chạy:
+```
+python Tools/houdini_build/run_unreal.py [--only med_tavern,fort_gate_main] [--no-shots]
+```
+(dùng `python313` của Houdini). Script sẽ:
+1. dùng hython đọc giá trị preset từ hai file `.hda` (`dump_presets.py`);
+2. mở Unreal với `unreal_testbuilding.py`, dựng lại texture, material, HDA, kit, 26 Blueprint, map và ảnh chụp.
+
+Báo cáo nằm ở `TDGAssets/UnrealEngine_Render/Saved/TestBuilding/report.json`. Ảnh nằm ở `RenderTests/TestBuilding/unreal/`.
+
+File `.hda` cho Unreal được `build_*.py --hda` ghi với **một định nghĩa duy nhất**: các module HDA bên trong được chuyển
+thành subnet giữ nguyên interface (`hbuild.export_flat_hda`). Nếu file có nhiều định nghĩa, Houdini Engine sẽ hỏi
+nên dựng HDA nào.
+
+**Kết quả bake (2026-12-20).** Houdini ở Export Mode 1 so với mesh thân và instance trong Unreal. Kích thước là bbox của mesh thân trong Unreal, X x Y x Z(cao), đổi về mét.
+
+| Công trình | Tam giác thân, Houdini | Tam giác thân, Unreal | Kit, Houdini | Kit, Unreal | Kích thước mesh thân (m) | So sánh |
+|---|---|---|---|---|---|---|
+| `fort_gate_main` | 6242 | 6242 | 10 | 10 | 27.20 x 8.61 x 17.00 | khớp |
+| `fort_gate_side` | 2262 | 2262 | 6 | 6 | 11.60 x 6.78 x 13.50 | khớp |
+| `fort_ring_kingdom` | 93532 | 93532 | 144 | 144 | 490.96 x 433.50 x 25.50 | khớp |
+| `fort_tower_high` | 1616 | 1616 | 8 | 8 | 8.00 x 8.00 x 18.90 | khớp |
+| `fort_tower_low` | 1344 | 1344 | 4 | 4 | 8.00 x 8.00 x 13.40 | khớp |
+| `fort_tower_round` | 3420 | 3420 | 16 | 16 | 17.00 x 17.00 x 16.90 | khớp |
+| `fort_wall_corner` | 1116 | 1116 | 0 | 0 | 16.30 x 16.30 x 10.90 | khớp |
+| `fort_wall_crenel` | 412 | 412 | 0 | 0 | 12.00 x 4.55 x 11.20 | khớp |
+| `fort_wall_ramp` | 732 | 732 | 0 | 0 | 20.00 x 4.55 x 10.89 | khớp |
+| `fort_wall_straight` | 796 | 796 | 0 | 0 | 24.00 x 4.55 x 10.90 | khớp |
+| `fort_wall_tower_high` | 1840 | 1840 | 12 | 12 | 8.50 x 8.50 x 20.90 | khớp |
+| `fort_watchtower` | 2600 | 2600 | 38 | 38 | 8.80 x 8.80 x 17.37 | khớp |
+
+Bbox của mesh thân trùng Houdini (ví dụ `fort_wall_straight` 24.00 x 4.55 x 10.90 m). Nếu đo bằng bounds của cả actor thì sẽ cao hơn khoảng 1.2 m, vì có cả bounds riêng của editor.
+
+Đã xem bằng ảnh chụp: `RenderTests/TestBuilding/unreal/*.png`. **Chưa kiểm:** Play in Editor, collision, Nanite và LOD. Hai actor `GD_*` chỉ được kiểm qua report (đã cook), chưa ai bấm thử trong Details.
+
 ## Checklist requirement
 
 ### A. Các mảnh: xem bảng "Kết quả"
@@ -180,3 +239,4 @@ cổng chính, cổng phụ, tháp canh, tháp tròn, tháp cao, tháp tường 
 |---|---|---|---|
 | 2026-12-20 | GĐ 0 | baseline và checklist | kế hoạch một hip |
 | 2026-12-20 | GĐ 2: hip dựng bằng `build_fortification.py` | subnet có 11 component đã mở khoá, 8 Python SOP, data trong user data, code trong `hou.session`, kit trong Stash → `tdg::fortification::1.0` và 12 HDA `tdg::fort_*` nhúng trong hip, ring/sockets/kits/unreal_attrs bằng VEX, kit procedural, preset trong HDA; Mode 1 giống hệt hip cũ | một hip cho mỗi loại công trình, một HDA cho Unreal |
+| 2026-12-20 | GĐ 3: Unreal | → Export Mode 2 (Kits) cho Houdini Engine bake mesh kit; Cd đổi sang vertex; output 2 chỉ có ở Export Mode 0; tham số `kit_select` (bake từng kit một); file `.hda` cho Unreal chỉ còn một định nghĩa; map `/Game/TestBuilding/Maps/TestBuilding`, `BP_TB_<preset>`, kit, material | GĐ 3 của kế hoạch |
