@@ -1,31 +1,119 @@
 # medieval_building.hip: README
 
-> **Trạng thái: GĐ 0 (2026-12-20).** File này mới có checklist requirement và baseline. Các mục "Cấu trúc network",
-> "Bảo trì" và "Nâng cấp" sẽ được viết ở GĐ 1 và GĐ 5, sau khi hip được dựng lại bằng script Python.
+> **Trạng thái: GĐ 1 xong (2026-12-20).** Hip đang được dựng bằng script
+> `Tools/houdini_build/build_medieval.py`. Khi chủ dự án chốt là ổn định, hip trở thành nguồn và được sửa tay; script
+> được bỏ (GĐ 5). Từ lúc đó, đọc mục "Bảo trì bằng tay".
 
 ## Mục tiêu (chủ dự án duyệt 2026-12-20)
 
 - **Một hip duy nhất** cho 14 nhà medieval: `TDGAssets/Houdini/medieval_building.hip`. Hip không đọc file nào bên
-  ngoài. Preset, standards, palette và kit đều nằm trong hip. Các HDA con được nhúng (embedded) trong hip.
+  ngoài:
+  - preset nằm trong HDA (section `presets.json`);
+  - standards và palette là giá trị mặc định của tham số;
+  - ngói là kit dựng ngay trong hip;
+  - mọi HDA được nhúng trong hip.
 - **Style như các project Houdini làm tay** (tham khảo khoá học `AllHipFIles`):
-  - VEX chỉ dùng cho dữ liệu và quyết định (điểm, attribute, group).
-  - Hình được dựng bằng SOP: PolyExtrude, Copy to Points, For-Each, PolyBevel, Sweep, Boolean.
-  - Mỗi bộ phận là một HDA con có input.
-  - Topology liền ngay từ đầu, không dùng chuỗi weld bằng Boolean union.
-- **Một HDA** `tdg::medieval_building` xuất từ hip cho Unreal (Houdini Engine). Có menu preset để GD chỉnh tham số.
-- Ban đầu hip được dựng bằng script hython trong `Tools/houdini_build/`. Khi đã ổn định thì sửa tay và bỏ script.
+  - VEX ngắn chỉ dùng cho dữ liệu và quyết định (điểm, attribute);
+  - hình được dựng bằng SOP (Box, PolyExtrude, Boolean, Copy to Points, For-Each, PolyBevel);
+  - mỗi bộ phận là một HDA con có input;
+  - mỗi bộ phận là một khối kín; các khối cắm vào nhau, không hàn thành một vỏ.
+- **Một file HDA cho Unreal:** `TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_medieval_building.hda`.
+  GD mở Unreal, kéo HDA ra, chọn nhà trong tab Building và chỉnh tham số.
+
+## Mở và dùng
+
+1. Mở `TDGAssets/Houdini/medieval_building.hip`. Không cần cài thêm gì: các HDA nằm trong hip (Asset Manager:
+   *Embedded*).
+2. Chọn node `/obj/medieval/building` (`tdg::medieval_building::1.0`).
+   - **Tab Building:** chọn một trong 14 nhà. Mọi tham số về mặc định rồi nhận giá trị của nhà đó. **Reload
+     Building** đặt lại giá trị, bỏ các chỉnh tay. **Save Building** ghi các giá trị khác mặc định vào HDA, chỉ dùng
+     trong Houdini; sau đó lưu hip.
+   - **Các tab còn lại:** Footprint, Floors, Facade, Modules, Trims, Timber, Roof, Dormers, Wings, Canopies, Balcony,
+     Towers, Tiles, Look, Output, Unreal. Mỗi tham số có help text.
+3. **Output:**
+   - output 0: ngôi nhà;
+   - output 1: điểm instance ngói (khi **Export Mode = Unreal**);
+   - output 2: mẫu viên ngói (kit).
+
+   Export Mode *Preview* gộp ngói vào mesh, dùng để xem trong viewport.
+4. `/out/export_kit_tile`: xuất mẫu ngói ra FBX cho Unreal (`SM_Med_RoofTile`, GĐ 3).
+
+## Cấu trúc network
+
+Bên trong `tdg::medieval_building`, mỗi hàng là một network box:
+
+| Box | Node | Làm gì |
+|---|---|---|
+| PLAN | `plan_blocks`, `plan_canopies`, `plan_towers`, `plan_balcony` (VEX detail) | Một điểm cho mỗi khối (thân chính, wing a b), mái che (a b c), tháp (a b), ban công, kèm mọi kích thước dưới dạng attribute. **Chỉ ở đây có quyết định.** |
+| MODULES | `mod_W`, `mod_WA`, `mod_D`, `mod_DA`, `mod_S` (`tdg::med_opening`) | Một module mặt tiền cho mỗi token. Outline bằng VEX (chữ nhật, vòm tròn, vòm nhọn), rồi SOP dựng cutter, khung, kính hoặc cánh cửa (tấm kín), song cửa, bậu, lanh tô, quầy hàng |
+| BLOCKS | vòng `blk`: `facade` (`tdg::med_facade`), `timber` (`tdg::med_timber`), `walls` (`tdg::med_walls`), `roof` (`tdg::med_roof`), `chimney` (`tdg::med_chimney`), `dormers` (`tdg::med_dormer`) | Mỗi khối: các ô (bay) và module dán lên ô; khung gỗ và giàn gable; tường đục lỗ, chân tường, quoin hoặc pilaster, band, cornice; mái; ống khói; dormer. Sau đó xoay theo trục nóc (`rax`) và đặt vào điểm của khối |
+| TILES | vòng `tbk`: `tiles` (`tdg::med_tiles`) | Một điểm cho mỗi viên ngói (`N`, `up`, `scale`), xoay và đặt như khối |
+| CANOPIES / TOWERS / BALCONY | `tdg::med_canopy`, `tdg::med_tower`, `tdg::med_balcony` | Đặt mỗi bộ phận lên điểm của nó |
+| FINISH | `finish` (`tdg::med_finish`) | Ngói vào mesh hoặc thành instance; bỏ mặt diện tích 0; bevel các part trong danh sách; normal; UV theo mét; `Cd` và `unreal_material`; QA (`finish/OUT_QA`) |
+
+Quy ước:
+- Module đọc input qua các null `IN0`, `IN1`…, và đọc tham số của chính nó bằng `ch("../x")`.
+- Mỗi tham số của module được nối về tham số cùng tên của `tdg::medieval_building`.
+- Mỗi module kết thúc bằng `keep_*` (chỉ giữ `P`, `mat_id`), để không Merge nào báo attribute lệch.
+- Hệ toạ độ:
+  - **Khung khối:** mặt trước +Z, mặt k = 0..3 lần lượt là +Z, +X, −Z, −X.
+  - **Khung mái:** nóc chạy theo X, mái hiên trước ở +Z.
+  - **Khung bộ phận gắn tường:** tường ở z = 0, hướng ra ngoài là +Z.
+
+## Bảo trì
+
+### Trong lúc còn dùng script (đến GĐ 5)
+
+- Sửa trong `Tools/houdini_build/build_medieval.py`:
+  - VEX nằm trong các hằng chuỗi `PLAN_*`, `BAYS`, `TIMBER`…;
+  - mỗi module là một hàm `mod_*`;
+  - interface lấy từ `data/medieval_parms_legacy.json`, có các bổ sung trong `specs()`;
+  - 14 nhà lấy từ `data/medieval_presets.json`.
+- Build lại:
+  ```
+  hython Tools/houdini_build/build_medieval.py --hda TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_medieval_building.hda
+  ```
+  Lệnh này ghi đè hip, nên không sửa tay hip trong giai đoạn này.
+- Kiểm tra sau mỗi lần build:
+  - cook 14 nhà: 0 lỗi, 0 warning, mọi `qa_*` = 0;
+  - kích thước so với bảng "Kết quả";
+  - ảnh hai góc nhìn, so với `RenderTests/TestBuilding/houdini/medieval_*.png`.
+
+### Bảo trì bằng tay (sau GĐ 5)
+
+1. Mở hip. Allow Editing of Contents trên HDA cần sửa (module `tdg::med_*` hoặc `tdg::medieval_building`).
+2. Sửa tại chỗ: một tham số, một wrangle, hoặc một node trong box của nó.
+   - Node mới đặt vào box của module, chuỗi chạy từ trên xuống.
+   - Module chỉ đọc `IN*` và `OUT*`.
+   - Không có dấu chấm phẩy trong comment của network box.
+3. Save Node Type. Nếu module cần tham số mới: Type Properties → Parameters, thêm tham số vào cả module lẫn
+   `tdg::medieval_building`, rồi nối module về bằng `ch("../ten")`.
+4. Lưu hip. Cook lại 14 nhà theo phần kiểm tra ở trên.
+5. Xuất lại file cho Unreal: Asset Manager → chọn các type `tdg::med*` → Save to library file, hoặc dùng
+   `hou.HDADefinition.copyToHDAFile` cho từng type, vào `SourceAssets/TestBuilding/tdg_medieval_building.hda`.
+   Sau đó Reimport trong Unreal (GĐ 3).
+6. Ghi một dòng vào mục "Lịch sử" bên dưới: ngày, cái gì, cũ → mới, vì sao.
+
+### Thêm hoặc sửa một nhà
+
+- Chọn nhà gần giống nhất, chỉnh tham số, đổi tên ở ô Building (gõ tên mới), rồi **Save Building**. Nhà mới được
+  thêm vào section `presets.json` của HDA. Lưu hip và xuất lại HDA.
+- Một preset chỉ chứa giá trị khác mặc định. Không có logic trong preset.
+
+### Nâng cấp (version)
+
+| Thay đổi | Cách làm |
+|---|---|
+| Thêm tham số có mặc định giữ nguyên kết quả cũ; sửa bên trong một module mà hình 14 nhà không đổi | Sửa tại chỗ, cùng version |
+| Đổi hình của nhà có sẵn (có chủ ý) | Sửa tại chỗ, ghi vào "Lịch sử", chụp lại ảnh so sánh |
+| Đổi tên hoặc xoá tham số, đổi output | Version mới: Type Properties → Save As `tdg::medieval_building::2.0` (hoặc module `::1.1`), giữ bản cũ đến khi Unreal đã chuyển. Unreal lưu giá trị tham số theo tên, nên đổi tên sẽ làm mất giá trị trong level |
+| Loại nhà mới (vd. tháp tròn mái vòm) | Archetype mới dùng lại các module có sẵn; chỉ thêm module khi có loại bộ phận thật sự mới |
 
 ## Checklist requirement
 
-Nguồn:
-- 14 spec `AIAssistent/specs/med_*.md` và `AIAssistent/docs/building_generator.md`, lấy ở commit `31f4150d^`;
-- các skill `houdini-gameready-building` và `houdini-procedural-builder` cùng commit;
-- `ThreeDreamGolems/Docs/Art/topology_rules.md`;
-- `ThreeDreamGolems/Docs/Art/kt_pipeline.md` (các lỗi chủ dự án review 2026-12-13);
-- `ThreeDreamGolems/Docs/Art/todo_master_hip.md` (các quyết định chốt 2026-12-16);
-- sticky README của hip hiện tại.
-
-Cột "Hip hiện tại" là `medieval_building.hip` ngày 2026-12-17. ✅ có, ❌ thiếu, ⚠️ có nhưng lỗi hoặc chưa kiểm.
+Nguồn: 14 spec `AIAssistent/specs/med_*.md` và `AIAssistent/docs/building_generator.md` (git `31f4150d^`), skill
+game-ready, `ThreeDreamGolems/Docs/Art/topology_rules.md`, review 2026-12-13 (`kt_pipeline.md`), các quyết định
+2026-12-16 (`todo_master_hip.md`). ✅ đạt, ⚠️ một phần hoặc chưa kiểm, ❌ chưa làm.
 
 ### A. 14 nhà theo spec
 
@@ -41,86 +129,100 @@ Cột "Hip hiện tại" là `medieval_building.hip` ngày 2026-12-17. ✅ có, 
 | `med_merchant_house` | 6.7 x 5.8 | 2.94 + 2.79 | gable 39.1° | `W D W` / `W` | dormer, quoin đá, mái nhỏ trên cửa |
 | `med_mixed_shop` | 8.4 x 7.3 | 3.36 + 2.62, jetty 0.25 | gable 31.1° | `W D S S` / `W` | dormer, 2 ống khói, mái che đỏ |
 | `med_normal_house_b` | 6.9 x 5.7 | 3.87 + 2.75 | gable 28.5° | `W D W` / `W` | quoin đá, tầng trệt đá, mái vải trên cửa |
-| `med_normal_house_c` | 6.0 x 5.6 | 4.06 + 2.86 | gable 35.5°, trục ngang, overhang 0.6 | `D WA` / `W W` | **ban công**, pergola trên cửa, mái vải trên cột |
+| `med_normal_house_c` | 6.0 x 5.6 | 4.06 + 2.86 | gable 35.5°, trục ngang, overhang 0.6 | `D WA` / `W W` | ban công, pergola trên cửa, mái vải trên cột |
 | `med_tavern` | 10.4 x 7.0 | 3.86 + 2.4 | gable 32.1° | `W W D W W` / `W` | cross gable nông (wing A), chái mái đơn (wing B), ống khói đá lớn, hiên |
 | `med_toolmaker_workshop` | 8.8 x 7.6 | 3.2 đá + 2.9 gỗ | gable 31.1° | `W W S S`, wing A `D` | cross gable có biểu tượng bánh răng, mái vải trên cột, chái trái |
 | `med_weapon_guild` | 9.4 x 7.8 | 2.96 đá + 2.4 gỗ | gable 28.7° | `DA W S S` / `W` | cửa vòm nhọn, cross gable có cờ, mái che kem |
 
-Token mặt tiền: `W` cửa sổ, `W0` tường trống, `WA` cửa sổ vòm, `D` cửa, `DA` cửa vòm, `S` quầy hàng.
-Kiểm kích thước: sai lệch không quá 5% so với spec.
-
 ### B. Bộ phận
 
-| # | Requirement | Hip hiện tại |
+| # | Requirement | GĐ 1 |
 |---|---|---|
-| B1 | Thân theo tầng, jetty tầng trên, wing (cross gable, chái mái đơn), chái nằm dưới tầng trên (`wing_shed_under`) | ✅ khối thân, wing; ⚠️ chái chưa kiểm |
-| B2 | Module mặt tiền W W0 WA D DA S. Ô cửa nằm giữa hai cột. Kích thước theo lớp S/M/L (cửa sổ S 0.95 x 1.20, M 1.10 x 1.45, L 1.25 x 1.80, khung 0.10) | ✅ có module; ⚠️ kích thước chưa kiểm |
-| B3 | Khung gỗ: cột, xà, thanh chéo, đà đầu tường. Cột góc không chồng lên nhau | ✅ |
-| B4 | Chân tường, quoin, band / cornice | ⚠️ chân tường có; ❌ quoin, band |
-| B5 | Mái gable trục dọc hoặc ngang, overhang, verge board, ngói, bờ nóc | ✅ |
+| B1 | Thân theo tầng, jetty, wing (cross gable, chái mái đơn) | ✅ |
+| B2 | Module W W0 WA D DA S; cửa và quầy chỉ ở tầng trệt; vòm tròn hoặc vòm nhọn | ✅ (lầu: D, DA, S thành W) |
+| B3 | Khung gỗ: cột, xà, đà, thanh chéo, rail dưới bậu (`timber_rail`) | ✅ |
+| B4 | Chân tường, quoin (`quoin_h`) hoặc pilaster, band (`band_h`), cornice | ✅ |
+| B5 | Mái gable, hip, mái đơn, mái bằng; overhang, verge board, bờ nóc, ngói | ✅ |
 | B6 | Dormer | ✅ |
-| B7 | Ống khói có lỗ khói thật (sâu 0.24–0.5 m) | ⚠️ chưa kiểm |
-| B8 | Mái che, mái vải, pergola treo trên đà áp tường. Cột nằm dưới dầm, trong mép mái. Không có cột thì dùng thanh chống hoặc thanh treo | ⚠️ chưa kiểm; ❌ mái che trên wing |
-| B9 | Ban công (`med_normal_house_c`) | ❌ |
-| B10 | Tháp: tháp khói tròn, tháp nhỏ trên nóc, tháp góc mái chóp | ✅ (cần kiểm so với spec) |
-| B11 | Giàn gable (king post, collar), khung mái (kèo, lati) như kt 1.3 | ❌ |
-| B12 | Nội thất: sàn, trần, cầu thang, lỗ cầu thang; vào được (chốt 2026-12-16) | ❌ |
-| B13 | Cửa chính và cửa sổ đóng mở được trong game: cánh cửa là điểm có bản lề, xuất thành actor riêng (chốt 2026-12-16) | ❌ |
+| B7 | Ống khói có lỗ khói thật (`chimney_flue`, `chimney_flue_d`), cap loe ra, cả ống là một khối kín | ✅ |
+| B8 | Mái che: tấm mái, mái vải có diềm, pergola; cột dưới mép ngoài, cách nhau tối đa `post_gap` | ✅ ⚠️ đà áp tường (ledger) và thanh chống khi không có cột: chưa làm |
+| B9 | Ban công (`med_normal_house_c`): sàn, cột, tay vịn, con tiện, công-xon | ✅ |
+| B10 | Tháp: vuông hoặc đa giác, mái chóp hoặc bằng có lỗ khói, cửa sổ theo tầng | ✅ |
+| B11 | Giàn gable (king post, collar) | ✅ ⚠️ khung mái đầy đủ (kèo, lati) như kt 1.3: chưa làm |
+| B12 | Nội thất vào được | ❌ đợt sau (đã thống nhất 2026-12-20) |
+| B13 | Cửa đóng mở được trong game (actor riêng) | ❌ đợt sau |
 
-### C. Luật hình học (các lỗi review 2026-12-13 không được lặp lại)
+### C. Luật hình học (review 2026-12-13)
 
-| # | Requirement | Hip hiện tại |
+| # | Requirement | GĐ 1 |
 |---|---|---|
-| C1 | Không có gỗ nào nằm trong tấm mái (đà, collar, verge, thanh chéo, cột) | ⚠️ chưa kiểm |
-| C2 | Cửa chớp / bậu cửa không chồng lên cột, thanh chéo, thanh chống, xà | ⚠️ chưa kiểm |
-| C3 | Cột của mái che nằm trong mép mái | ⚠️ chưa kiểm |
-| C4 | Ngói không bị răng cưa ở verge và valley | ⚠️ kt 1.3 vẫn còn lỗi này |
-| C5 | Không có phần nào của mái thò ra trước tường | ⚠️ chưa kiểm |
+| C1 | Không có gỗ nằm trong tấm mái | ✅ Dưới mái hiên, cột và đà đầu tường dừng thấp hơn `td·tan(pitch)` + 1 cm. Quoin, pilaster và cornice cũng vậy. Giàn gable nằm trong tam giác, cách mép một bản gỗ |
+| C2 | Bậu và lanh tô không chồng lên cột | ⚠️ Đúng với 14 nhà ở ảnh kiểm tra, nhưng chưa đo tự động |
+| C3 | Cột mái che nằm trong mép mái | ✅ |
+| C4 | Ngói không răng cưa ở verge | ✅ Lưới ngói chia đều theo chiều dài mái. ⚠️ Ở valley, ngói của wing chạy vào mái chính (bị che một phần) |
+| C5 | Không phần mái nào thò ra trước tường | ✅ |
 
-### D. Game-ready và topology (`topology_rules.md`, skill game-ready)
+### D. Game-ready và topology
 
-| # | Requirement | Hip hiện tại (baseline) |
+| # | Requirement | GĐ 1 |
 |---|---|---|
-| D1 | Mỗi bộ phận là một khối kín, manifold, normal hướng ra ngoài. Không có mặt đồng phẳng trùng nhau | ❌ open edge 4–132 mỗi nhà; non-manifold 3 (mixed_shop, tavern) |
-| D2 | Không có mặt diện tích 0, không có điểm NaN | ⚠️ mặt diện tích 0: forgehouse 294, craft_guild_hall 24, mixed_shop và tavern 4 |
-| D3 | Bevel là hình học thật trên các part được liệt kê (khung, gỗ, trim, cột, ống khói). Không bevel tường, mặt mái, kính, vải. Tắt được (bản LOW) | ❌ không có chuỗi bevel |
-| D4 | Không scale lệch trục sau khi bevel | ⚠️ |
-| D5 | UV theo mét: 2 m mỗi UV (gỗ 1 m theo thớ), normal do Houdini tính | ⚠️ chưa kiểm |
-| D6 | `mat_id`, `unreal_material` trên prim. Vật liệu: wall, stone, timber, roof, frame, glass, door, trim, fabric, fabric2 | ✅ 10 vật liệu |
-| D7 | Ngói và kit là **instance** trong Unreal (output điểm có `unreal_instance`), không gộp vào mesh thân | ❌ ngói đang là hình học trong FBX |
-| D8 | QA đếm trong `OUT_QA`, cổng QA = 0 (open, non-manifold, zero area, NaN, z-fight) | ❌ chưa có `OUT_QA` |
-| D9 | `eid` và seed ổn định (không dùng `@ptnum` làm seed) | ⚠️ chưa kiểm |
+| D1 | Mỗi bộ phận là khối kín, manifold (kính và cánh cửa là tấm kín 2 và 5 cm) | ✅ `qa_open` = `qa_nonmanifold` = 0 cho cả 14 nhà |
+| D2 | Không có mặt diện tích 0, không có điểm NaN | ✅ `qa_zero_area` = `qa_nonfinite` = 0 |
+| D3 | Bevel thật trên các part `bevel_parts` (mặc định timber, frame, trim), tắt được | ✅ |
+| D4 | Không scale sau bevel | ✅ (bevel ở FINISH, sau mọi Copy to Points) |
+| D5 | UV theo mét: `uv_tile` 2 m, gỗ `uv_tile_wood` 1 m; normal cusp 30° | ✅ |
+| D6 | `mat_id`, `unreal_material` trên prim | ✅ |
+| D7 | Ngói là instance trong Unreal | ✅ Export Mode Unreal: output 1, `unreal_instance` = Tile Mesh |
+| D8 | QA trong `finish/OUT_QA`, cổng = 0 | ✅ |
+| D9 | `eid` và seed ổn định | ⚠️ Không có ngẫu nhiên nào trong generator. `eid` chưa có (chỉ cần khi có override theo phần tử) |
 
 ### E. Network và HDA
 
-| # | Requirement | Hip hiện tại |
+| # | Requirement | GĐ 1 |
 |---|---|---|
-| E1 | Mỗi module một network box, kết thúc bằng null `OUT_<MODULE>`. Module chỉ đọc `OUT_*` của module khác | ⚠️ |
-| E2 | Không có `;` trong comment của network box. Switch ghi tham số điều khiển nó. Có sticky README | ✅ có sticky |
-| E3 | Không có số "ma thuật": mọi số là tham số; standards là giá trị mặc định của tham số | ⚠️ |
-| E4 | Không còn warning ở node (hiện có 3 warning mỗi nhà: attribute `name` không khớp ở `block_parts` và `building`; `keep_attribs/attribute1` có pattern rỗng) | ❌ |
-| E5 | Một HDA cho Unreal. Tên tham số ổn định. Preset chọn trong HDA (chạy được cả trong Houdini Engine) | ❌ hiện xuất FBX |
+| E1 | Mỗi module một network box, đọc qua `IN*`, xuất qua `OUT*` | ✅ |
+| E2 | Không có `;` trong comment của box (script kiểm), có sticky README | ✅ |
+| E3 | Không có số ma thuật | ⚠️ Mọi kích thước bộ phận là tham số. Vài hằng nhỏ còn trong node: dày kính 2 cm, cánh cửa 5 cm, header 0.2 x 0.1, dày mái dormer 0.08 |
+| E4 | Không còn warning ở node | ✅ 0 warning khi cook 14 nhà |
+| E5 | Một HDA cho Unreal, tên tham số ổn định, chọn preset trong HDA, chạy được không cần hip | ✅ Đã thử nạp riêng file `.hda` (như Houdini Engine): OnCreated áp `med_tavern`, menu có 14 nhà, không lỗi |
 
-## Baseline (hython, bản copy của hip, 2026-12-20)
+## Kết quả (2026-12-20, cook bằng hython)
 
-Cook từng preset, đo output `OUT_GAME_FBX`. Không có lỗi node nào. Mỗi nhà có 3 warning (E4).
+| Nhà | Tam giác thân | Ngói (instance) | Tam giác Preview | Kích thước X x Y(cao) x Z (m) | QA |
+|---|---|---|---|---|---|
+| artisan_house | 9 188 | 1 088 | 57 060 | 10.43 x 9.44 x 9.26 | 0 |
+| craft_guild_hall | 5 904 | 1 750 | 82 904 | 12.88 x 8.88 x 11.18 | 0 |
+| food_shop | 4 416 | 598 | 30 728 | 6.86 x 6.63 x 7.08 | 0 |
+| forgehouse | 8 406 | 2 254 | 107 582 | 13.65 x 10.80 x 10.22 | 0 |
+| general_store | 5 024 | 840 | 41 984 | 8.66 x 6.83 x 7.87 | 0 |
+| herbal_store | 4 288 | 600 | 30 688 | 7.26 x 6.58 x 7.26 | 0 |
+| material_storage | 3 488 | 960 | 45 728 | 8.79 x 6.85 x 9.26 | 0 |
+| merchant_house | 11 008 | 810 | 46 648 | 7.96 x 9.10 x 7.19 | 0 |
+| mixed_shop | 10 380 | 1 190 | 62 740 | 10.16 x 9.55 x 9.91 | 0 |
+| normal_house_b | 10 640 | 728 | 42 672 | 8.16 x 9.08 x 7.45 | 0 |
+| normal_house_c | 8 020 | 720 | 39 700 | 8.52 x 9.93 x 7.79 | 0 |
+| tavern | 13 496 | 1 796 | 92 520 | 13.50 x 9.78 x 9.96 | 0 |
+| toolmaker_workshop | 10 780 | 1 490 | 76 340 | 11.25 x 10.18 x 10.56 | 0 |
+| weapon_guild | 11 892 | 1 588 | 81 764 | 10.66 x 9.23 x 10.15 | 0 |
 
-| Nhà | Tam giác | Kích thước X x Y(cao) x Z (m) | Open edge | Non-manifold | Mặt diện tích 0 | Cook (s) |
-|---|---|---|---|---|---|---|
-| artisan_house | 16 071 | 10.43 x 9.51 x 9.26 | 87 | 0 | 0 | 6.2 |
-| craft_guild_hall | 23 734 | 12.88 x 9.07 x 11.18 | 110 | 0 | 24 | 8.7 |
-| food_shop | 8 588 | 6.86 x 6.60 x 7.09 | 24 | 0 | 0 | 2.7 |
-| forgehouse | 30 693 | 13.65 x 10.80 x 10.22 | 69 | 0 | 294 | 11.5 |
-| general_store | 11 686 | 8.66 x 6.80 x 7.88 | 28 | 0 | 0 | 4.4 |
-| herbal_store | 9 083 | 7.26 x 6.55 x 7.28 | 31 | 0 | 0 | 2.8 |
-| material_storage | 12 474 | 8.80 x 6.94 x 9.26 | 4 | 0 | 0 | 3.9 |
-| merchant_house | 13 400 | 7.96 x 9.07 x 7.19 | 96 | 0 | 0 | 4.5 |
-| mixed_shop | 17 888 | 10.16 x 9.52 x 9.92 | 104 | 3 | 4 | 6.4 |
-| normal_house_b | 12 432 | 8.16 x 9.05 x 7.46 | 112 | 0 | 0 | 5.4 |
-| normal_house_c | 10 729 | 8.53 x 9.90 x 7.79 | 59 | 0 | 0 | 4.3 |
-| tavern | 26 230 | 13.50 x 9.75 x 9.97 | 132 | 3 | 4 | 10.3 |
-| toolmaker_workshop | 21 552 | 11.25 x 10.15 x 10.57 | 104 | 0 | 0 | 8.7 |
-| weapon_guild | 22 961 | 10.66 x 9.20 x 10.16 | 127 | 0 | 0 | 9.0 |
+So với baseline GĐ 0 (hip 2026-12-17):
+- X và Z giữ nguyên (lệch tối đa 1 cm).
+- Y lệch không quá 3 cm, trừ `craft_guild_hall`: 9.07 → 8.88 m. Bản cũ để hàng ngói cuối nhô quá nóc; bây giờ ngói dừng ở nóc. Spec ghi đỉnh gable 8.5 m, tháp góc 7.8 m.
+- Open edge 4–132 → 0. Mặt diện tích 0 (tối đa 294) → 0. Warning 3 → 0 mỗi nhà.
+- Tam giác thân giảm vì ngói tách ra thành instance: mỗi viên 44 tam giác (đã bevel). Ở Export Mode Preview, ngói gộp vào mesh.
 
-Network của hip hiện tại: subnet `/obj/medieval/generator` có 277 node, 7 wrangle (223 dòng VEX), 310 tham số trên
-19 tab. 14 preset lưu trong user data `preset/<building>`.
+Ảnh kiểm tra (viewport OpenGL, `Cd` của tab Look): `TDGAssets/UnrealEngine_Render/RenderTests/TestBuilding/houdini/medieval_front.png`
+và `medieval_back.png`.
+
+**Chưa kiểm:**
+- chưa mở bằng Houdini GUI;
+- chưa so với concept từng nhà ở góc chính diện;
+- chưa vào Unreal (GĐ 3).
+
+## Lịch sử
+
+| Ngày | Cái gì | Cũ → mới | Vì sao |
+|---|---|---|---|
+| 2026-12-20 | GĐ 0 | baseline và checklist | kế hoạch một hip, chủ dự án duyệt |
+| 2026-12-20 | GĐ 1: hip dựng bằng `build_medieval.py` | subnet `/obj/medieval/generator` (277 node, preset trong user data, xuất FBX) → `tdg::medieval_building::1.0` và 13 module `tdg::med_*` nhúng trong hip, preset trong HDA, ngói là instance, QA trong hip | một hip cho mỗi loại công trình, một HDA cho Unreal |
+| 2026-12-20 | Sửa theo checklist | kính và cửa: mặt đơn → tấm kín; mặt diện tích 0 → bỏ, verge và bờ nóc chỉ dựng khi bề rộng > 0; ống khói: hộp + nắp chồng nhau → một khối kín có cap loe và lỗ khói; đỉnh mái chóp được hàn; mái tháp cắm 5 cm vào thân (hết mặt trùng nhau); gỗ, quoin, cornice dưới mái hiên được hạ xuống; thêm quoin, band, ban công, giàn gable, vòm nhọn, `roof_axis` Auto, cột mái che theo `post_gap`, bevel | checklist B, C, D |

@@ -83,3 +83,7 @@ Session.vim
 # The Kingdom map's layout and terrain sources (the map is edited by hand since 2026-12-14).
 !/SourceAssets/Kingdom/**
 /Tools/**/__pycache__/
+
+# One-hip pipeline (2026-12-20): the HDA library the GD opens in Unreal, and the review captures.
+!/SourceAssets/TestBuilding/**
+!/RenderTests/TestBuilding/**
