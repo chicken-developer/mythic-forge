@@ -1,4 +1,0 @@
-| date | what | old -> new | why |
-| --- | --- | --- | --- |
-| 2026-12-14 | new hip `TDGAssets/Houdini/medieval_building/medieval_building_master.hip` | none -> 14 objects `/obj/med_<id>`, each a `kt::med_house::1.3` node `house` with Preset File `med_<id>.json`, laid out in two rows 6 m apart, a README sticky | the owner asked for one hip of the buildings, apart from the fortification (built once in hython with the owner's OK, all 14 cook without errors; Houdini's "Save Operator Definitions to Hip File" is on, so the hip also carries copies of the 9 HDAs, the `otls/` files win while they are newer) |
-| 2026-12-15 | embedded definitions | 379 embedded copies (the 9 `kt` HDAs and SideFX definitions) dropped, "Save Operator Definitions to Hip File" off, re-saved: 18.4 MB -> 0.5 MB | the owner chose to stop embedding: `otls/` is the only source of the HDAs; the 14 buildings cook the same (prims, points, no errors) |

@@ -123,7 +123,7 @@ Project `TDGAssets/UnrealEngine_Render/TDKProps.uproject`, thư mục `/Game/Tes
 | `Baked/<preset>/` | Mesh thân do Houdini Engine bake |
 | `Kit/` | `SM_Med_RoofTile`, `SM_Fort_Corbel`, `SM_Fort_Finial`, `SM_Fort_Strap`, `SM_Fort_DoorLeaf`, `SM_Fort_SlitFrame`: Export Mode 2 của HDA, do Houdini Engine bake, nên cùng hệ trục với instancer |
 | `Materials/` | `M_TB_Building`: texture × vertex color (Cd của tab Look, đổi từ sRGB về linear), hoặc × custom data 0..2 của instance (ngói dùng chung: mỗi nhà một màu mái). `MI_Med_<Mat>` (11), `MI_Med_RoofTile`, `MI_Fort_<Mat>` (8) |
-| `Textures/` | `T_castle_{stone,trim,paving}_{BC,N,ORM}`, import từ `SourceAssets/Fortification/Materials` |
+| `Textures/` | `T_castle_{stone,trim,paving}_{BC,N,ORM}`, import từ `SourceAssets/TestBuilding/Textures` (nguồn PNG của `TDGAssets/SubstanceDesigner/castle_*.sbs`) |
 
 **GD thử tham số:**
 1. Mở map `TestBuilding`.

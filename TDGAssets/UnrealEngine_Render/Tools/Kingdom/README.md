@@ -6,15 +6,16 @@ of `Map.jpg` (walls about 480 m across), Unreal X = north, Y = east, origin = th
 
 **Edited by hand since 2026-12-14.** The map was built by scripts (terrain from a generator, buildings and props placed
 by `build_kingdom_map.py`); the owner removed them so that hand work on the level is never overwritten. They are in git
-history. The last scripted build (2026-12-14) placed the 14 buildings of the kt pipeline as Blueprints.
+history. The last scripted build (2026-12-14) placed the 14 buildings of the kt pipeline as Blueprints; on 2026-12-20
+they were swapped for the one-hip pipeline's Blueprints (`Tools/houdini_build/unreal_kingdom_swap.py`, same transforms).
 
 ## What is in the level
 
 | Part | What it is |
 | --- | --- |
 | Terrain (tiers, roads, district plots, cliffs, sea bed) | one mesh `SM_KD_Terrain` (source `SourceAssets/Kingdom/SM_KD_Terrain.glb`, 1 m grid), materials `M_KD_T_*` from the environment packs |
-| Buildings | 195 Blueprints `/Game/KinhThanh/Buildings/BP_KT_<building_id>` (body + instanced kits, each building's palette), in the Outliner folder `Kingdom/Buildings/Plot_<nn>_<zone>`, facade to the street |
-| Walls, towers, gates, fountain, lighthouse, piers, sea | scaled `/Engine/BasicShapes` actors (the fortification pieces of `/Game/Fortification` are not placed yet) |
+| Buildings | 195 Blueprints `/Game/TestBuilding/Buildings/BP_TB_<building_id>` (body + instanced kits, baked from `TDGAssets/Houdini/medieval_building.hip`), in the Outliner folder `Kingdom/Buildings/Plot_<nn>_<zone>`, facade to the street |
+| Walls, towers, gates, fountain, lighthouse, piers, sea | scaled `/Engine/BasicShapes` actors (the fortification Blueprints `/Game/TestBuilding/Buildings/BP_TB_fort_*` are not placed yet) |
 | Trees | meshes of `/Game/Stylized_Forest` |
 | Light, sky, cameras | `KD_*` actors; six cameras `KD_CAM_*`; a PlayerStart inside the north gate |
 | Labels | hidden `KD_Label_*` text actors on the plots |

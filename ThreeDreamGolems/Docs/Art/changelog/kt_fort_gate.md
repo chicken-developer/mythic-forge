@@ -1,3 +1,0 @@
-# Changelog: kt_fort_gate
-
-- 2026-12-15 | kt_fort_gate | new component L1 kt::fort_gate::1.0, split from kt::fort_piece 1.0 (step 3 of the fortification plan, Houdini GUI, Python Shell, owner's OK): its modules copied unchanged with their boxes, the wires across the border made inputs / outputs, the parameters the nodes read through ch("../x") made parameters of the same name linked to kt::fort_piece; README sticky; expanded folder otls/kt_fort_gate.hda (hotl -t) | the standard's L1 components | regress: the 12 pieces identical to the first baseline (points, prims, triangles, bbox, position hash, qa_*), also in a fresh hython session from disk |

@@ -1,6 +1,0 @@
-{
-	"PythonModule/IsPython":{
-		"type":"bool",
-		"value":true
-	}
-}
