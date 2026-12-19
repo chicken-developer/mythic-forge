@@ -1,8 +1,8 @@
 # fortification.hip: README
 
-> **Trạng thái: GĐ 3 xong (2026-12-20)**, đã có trong Unreal. Hip đang được dựng bằng script
-> `Tools/houdini_build/build_fortification.py`. Khi chủ dự án chốt là ổn định, hip trở thành nguồn và được sửa tay,
-> script được bỏ (GĐ 5). Từ lúc đó, đọc mục "Bảo trì bằng tay".
+> **Trạng thái (2026-12-20): kế hoạch một hip xong (GĐ 0–5).** Hip đang được sinh bằng script `Tools/houdini_build/build_fortification.py`.
+> Khi chủ dự án mở hip, duyệt và chốt là ổn định, hip trở thành nguồn và được sửa tay; script build được xoá. Từ lúc
+> đó, đọc mục "Bảo trì bằng tay".
 
 ## Mục tiêu (chủ dự án duyệt 2026-12-20)
 
@@ -71,7 +71,7 @@ Kit (`tdg::fort_kits`), mỗi kit nằm ở tâm, x = rộng, y = cao, z = dài,
 
 ## Bảo trì
 
-### Trong lúc còn dùng script (đến GĐ 5)
+### Trong lúc còn dùng script (đến khi chủ dự án chốt ổn định)
 
 - `build_fortification.py` dựng lại network từ `Tools/houdini_build/data/fortification_network.json`. File JSON này
   là snapshot của network ngày 2026-12-17, ghi bằng `snapshot_network.py`.
@@ -87,7 +87,7 @@ Kit (`tdg::fort_kits`), mỗi kit nằm ở tâm, x = rộng, y = cao, z = dài,
   - Mode 1 phải giữ nguyên hash vị trí, trừ khi có thay đổi chủ ý;
   - so với bảng "Kết quả".
 
-### Bảo trì bằng tay (sau GĐ 5)
+### Bảo trì bằng tay (sau khi chốt ổn định)
 
 1. Mở hip. Allow Editing of Contents trên HDA cần sửa.
 2. Sửa tại chỗ: node mới đặt vào box của module; không có dấu chấm phẩy trong comment của box.
@@ -240,3 +240,4 @@ cổng chính, cổng phụ, tháp canh, tháp tròn, tháp cao, tháp tường 
 | 2026-12-20 | GĐ 0 | baseline và checklist | kế hoạch một hip |
 | 2026-12-20 | GĐ 2: hip dựng bằng `build_fortification.py` | subnet có 11 component đã mở khoá, 8 Python SOP, data trong user data, code trong `hou.session`, kit trong Stash → `tdg::fortification::1.0` và 12 HDA `tdg::fort_*` nhúng trong hip, ring/sockets/kits/unreal_attrs bằng VEX, kit procedural, preset trong HDA; Mode 1 giống hệt hip cũ | một hip cho mỗi loại công trình, một HDA cho Unreal |
 | 2026-12-20 | GĐ 3: Unreal | → Export Mode 2 (Kits) cho Houdini Engine bake mesh kit; Cd đổi sang vertex; output 2 chỉ có ở Export Mode 0; tham số `kit_select` (bake từng kit một); file `.hda` cho Unreal chỉ còn một định nghĩa; map `/Game/TestBuilding/Maps/TestBuilding`, `BP_TB_<preset>`, kit, material | GĐ 3 của kế hoạch |
+| 2026-12-20 | GĐ 4–5 | data của pipeline cũ đã xoá (Kingdom dùng `BP_TB_*`); AGENTS.md, quy chuẩn (bản sửa đổi 2026-12-20), ART_MILESTONES cập nhật | kế hoạch một hip xong |

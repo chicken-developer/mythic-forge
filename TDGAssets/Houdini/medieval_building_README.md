@@ -1,8 +1,8 @@
 # medieval_building.hip: README
 
-> **Trạng thái: GĐ 3 xong (2026-12-20)**, đã có trong Unreal. Hip đang được dựng bằng script
-> `Tools/houdini_build/build_medieval.py`. Khi chủ dự án chốt là ổn định, hip trở thành nguồn và được sửa tay; script
-> được bỏ (GĐ 5). Từ lúc đó, đọc mục "Bảo trì bằng tay".
+> **Trạng thái (2026-12-20): kế hoạch một hip xong (GĐ 0–5).** Hip đang được sinh bằng script `Tools/houdini_build/build_medieval.py`.
+> Khi chủ dự án mở hip, duyệt và chốt là ổn định, hip trở thành nguồn và được sửa tay; script build được xoá. Từ lúc
+> đó, đọc mục "Bảo trì bằng tay".
 
 ## Mục tiêu (chủ dự án duyệt 2026-12-20)
 
@@ -64,7 +64,7 @@ Quy ước:
 
 ## Bảo trì
 
-### Trong lúc còn dùng script (đến GĐ 5)
+### Trong lúc còn dùng script (đến khi chủ dự án chốt ổn định)
 
 - Sửa trong `Tools/houdini_build/build_medieval.py`:
   - VEX nằm trong các hằng chuỗi `PLAN_*`, `BAYS`, `TIMBER`…;
@@ -81,7 +81,7 @@ Quy ước:
   - kích thước so với bảng "Kết quả";
   - ảnh hai góc nhìn, so với `RenderTests/TestBuilding/houdini/medieval_*.png`.
 
-### Bảo trì bằng tay (sau GĐ 5)
+### Bảo trì bằng tay (sau khi chốt ổn định)
 
 1. Mở hip. Allow Editing of Contents trên HDA cần sửa (module `tdg::med_*` hoặc `tdg::medieval_building`).
 2. Sửa tại chỗ: một tham số, một wrangle, hoặc một node trong box của nó.
@@ -290,3 +290,4 @@ và `medieval_back.png`.
 | 2026-12-20 | GĐ 1: hip dựng bằng `build_medieval.py` | subnet `/obj/medieval/generator` (277 node, preset trong user data, xuất FBX) → `tdg::medieval_building::1.0` và 13 module `tdg::med_*` nhúng trong hip, preset trong HDA, ngói là instance, QA trong hip | một hip cho mỗi loại công trình, một HDA cho Unreal |
 | 2026-12-20 | Sửa theo checklist | kính và cửa: mặt đơn → tấm kín; mặt diện tích 0 → bỏ, verge và bờ nóc chỉ dựng khi bề rộng > 0; ống khói: hộp + nắp chồng nhau → một khối kín có cap loe và lỗ khói; đỉnh mái chóp được hàn; mái tháp cắm 5 cm vào thân (hết mặt trùng nhau); gỗ, quoin, cornice dưới mái hiên được hạ xuống; thêm quoin, band, ban công, giàn gable, vòm nhọn, `roof_axis` Auto, cột mái che theo `post_gap`, bevel | checklist B, C, D |
 | 2026-12-20 | GĐ 3: Unreal | → Export Mode 2 (Kits) cho Houdini Engine bake mesh kit; Cd đổi sang vertex; output 2 chỉ có ở Export Mode 0; màu mái theo instance (custom data 0..2); file `.hda` cho Unreal chỉ còn một định nghĩa; map `/Game/TestBuilding/Maps/TestBuilding`, `BP_TB_<preset>`, kit, material | GĐ 3 của kế hoạch |
+| 2026-12-20 | GĐ 4–5 | data của pipeline cũ đã xoá (Kingdom dùng `BP_TB_*`); AGENTS.md, quy chuẩn (bản sửa đổi 2026-12-20), ART_MILESTONES cập nhật | kế hoạch một hip xong |

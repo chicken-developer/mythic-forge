@@ -5,6 +5,35 @@
 > Prop rời (đồ đạc, đèn lồng, cây, xe…) đi theo pipeline prop riêng (Maya/ZBrush/Substance Painter). Tài liệu này chỉ quy định cách chúng gắn vào công trình.
 > Các con số trong tài liệu là **giá trị đề xuất**. Chốt lại một lần cho dự án rồi ghi vào `standards.json`.
 
+## Sửa đổi 2026-12-20: pipeline một hip (chủ dự án duyệt)
+
+Từ 2026-12-20, mỗi loại công trình là **một hip duy nhất**: `TDGAssets/Houdini/medieval_building.hip` và
+`fortification.hip`. Cách dùng, cấu trúc và kết quả nằm trong `<hip>_README.md` đặt cạnh từng hip. Hip không đọc
+file nào bên ngoài.
+
+**Giữ nguyên:**
+- nguyên tắc mục 0, trừ những điểm đổi ở bảng dưới;
+- các lớp L0–L3 theo nghĩa logic (standards → component → archetype → preset);
+- hợp đồng attribute (3.1) và socket (3.2);
+- quy tắc HDA mục 6, trừ 6.5;
+- QA gate mục 10 (đếm trong `OUT_QA`, cổng = 0);
+- version và thay đổi (mục 8);
+- các anti-pattern (mục 11).
+
+**Thay đổi:**
+
+| Mục | Trước | Từ 2026-12-20 |
+|---|---|---|
+| 0.1 nguồn sự thật | file JSON riêng (`standards.json`, `kit_manifest.json`, `presets/*.json`, `layout`), logic trong `tools/hbuild/` | Tất cả nằm trong hip: preset ở section `presets.json` của HDA, standards và palette là giá trị mặc định của tham số, layout vòng thành bằng VEX, kit dựng procedural trong hip. Đến khi hip ổn định, hip được sinh bằng `Tools/houdini_build/build_*.py`; sau đó **hip là nguồn** và được sửa tay |
+| 1.1, 3.3, 7 kit | Hình kit làm ở Maya/ZBrush, Houdini chỉ đặt | Kit cơ bản (cửa sổ, cửa, ngói, corbel…) là HDA hoặc SOP procedural trong hip. Kit cần sculpt riêng vẫn theo mục 7 khi chủ dự án yêu cầu |
+| 2 L1 / L2 | mỗi component là một file `.hda` trong `otls/` | Mỗi component là một HDA **nhúng trong hip** (`tdg::med_*`, `tdg::fort_*`). Archetype là `tdg::medieval_building`, `tdg::fortification` |
+| 2 L5 / L6 | staging `/Game/KinhThanh`, Packed Level Actor | `/Game/TestBuilding`: HDA (file `.hda` **một định nghĩa**, các module chuyển thành subnet), kit bake qua Houdini Engine (Export Mode 2), `BP_TB_<preset>` (thân + kit dạng ISM), map `TestBuilding`. Map thành phố đặt các `BP_TB_*` |
+| 4 cấu trúc thư mục | `data/`, `tools/`, `houdini/otls`, `kit/` riêng | Chỉ còn `TDGAssets/Houdini/<loại>.hip` + README; script ở `Tools/houdini_build/` (bỏ khi chuyển sang sửa tay); Unreal `/Game/TestBuilding/{HDA,Kit,Materials,Textures,Baked,Buildings,Maps}` |
+| 5 tên | `kt::`, `SM_KT_*`, `MI_KT_<mat_id>_<palette>`, `PLA_KT_*` | `tdg::`, `SM_Med_*` / `SM_Fort_*`, `MI_Med_<Mat>` / `MI_Fort_<Mat>` (màu riêng từng nhà là vertex color của tab Look, ngói dùng chung lấy màu mái từ custom data của instance), `BP_TB_<preset>` |
+| 6.5 | nguồn sự thật là `tools/hbuild/`, sửa tay phải port ngược | Trước khi ổn định: nguồn là script build. Sau khi ổn định: nguồn là hip, sửa tay tại chỗ |
+
+Các phần bên dưới vẫn giữ nguyên văn bản v1.0 để tham khảo. Khi một mục mâu thuẫn với bảng trên thì theo bảng trên.
+
 ---
 
 ## 0. Nguyên tắc cốt lõi
