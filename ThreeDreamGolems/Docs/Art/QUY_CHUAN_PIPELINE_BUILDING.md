@@ -24,11 +24,11 @@ file nào bên ngoài.
 
 | Mục | Trước | Từ 2026-12-20 |
 |---|---|---|
-| 0.1 nguồn sự thật | file JSON riêng (`standards.json`, `kit_manifest.json`, `presets/*.json`, `layout`), logic trong `tools/hbuild/` | Tất cả nằm trong hip: preset ở section `presets.json` của HDA, standards và palette là giá trị mặc định của tham số, layout vòng thành bằng VEX, kit dựng procedural trong hip. Đến khi hip ổn định, hip được sinh bằng `Tools/houdini_build/build_*.py`; sau đó **hip là nguồn** và được sửa tay |
+| 0.1 nguồn sự thật | file JSON riêng (`standards.json`, `kit_manifest.json`, `presets/*.json`, `layout`), logic trong `tools/hbuild/` | Tất cả nằm trong hip: preset ở section `presets.json` của HDA, standards và palette là giá trị mặc định của tham số, layout vòng thành bằng VEX, kit dựng procedural trong hip. Đến khi hip ổn định, hip được sinh bằng `AIWorkspace/houdini_build/build_*.py`; sau đó **hip là nguồn** và được sửa tay |
 | 1.1, 3.3, 7 kit | Hình kit làm ở Maya/ZBrush, Houdini chỉ đặt | Kit cơ bản (cửa sổ, cửa, ngói, corbel…) là HDA hoặc SOP procedural trong hip. Kit cần sculpt riêng vẫn theo mục 7 khi chủ dự án yêu cầu |
 | 2 L1 / L2 | mỗi component là một file `.hda` trong `otls/` | Mỗi component là một HDA **nhúng trong hip** (`tdg::med_*`, `tdg::fort_*`). Archetype là `tdg::medieval_building`, `tdg::fortification` |
 | 2 L5 / L6 | staging `/Game/KinhThanh`, Packed Level Actor | `/Game/TestBuilding`: HDA (file `.hda` **một định nghĩa**, các module chuyển thành subnet), kit bake qua Houdini Engine (Export Mode 2), `BP_TB_<preset>` (thân + kit dạng ISM), map `TestBuilding`. Map thành phố đặt các `BP_TB_*` |
-| 4 cấu trúc thư mục | `data/`, `tools/`, `houdini/otls`, `kit/` riêng | Chỉ còn `TDGAssets/Houdini/<loại>.hip` + README; script ở `Tools/houdini_build/` (bỏ khi chuyển sang sửa tay); Unreal `/Game/TestBuilding/{HDA,Kit,Materials,Textures,Baked,Buildings,Maps}` |
+| 4 cấu trúc thư mục | `data/`, `tools/`, `houdini/otls`, `kit/` riêng | Chỉ còn `TDGAssets/Houdini/<loại>.hip` + README; script ở `AIWorkspace/houdini_build/` (bỏ khi chuyển sang sửa tay); Unreal `/Game/TestBuilding/{HDA,Kit,Materials,Textures,Baked,Buildings,Maps}` |
 | 5 tên | `kt::`, `SM_KT_*`, `MI_KT_<mat_id>_<palette>`, `PLA_KT_*` | `tdg::`, `SM_Med_*` / `SM_Fort_*`, `MI_Med_<Mat>` / `MI_Fort_<Mat>` (màu riêng từng nhà là vertex color của tab Look, ngói dùng chung lấy màu mái từ custom data của instance), `BP_TB_<preset>` |
 | 6.5 | nguồn sự thật là `tools/hbuild/`, sửa tay phải port ngược | Trước khi ổn định: nguồn là script build. Sau khi ổn định: nguồn là hip, sửa tay tại chỗ |
 

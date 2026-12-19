@@ -1,6 +1,6 @@
 # fortification.hip: README
 
-> **Trạng thái (2026-12-20): kế hoạch một hip xong (GĐ 0–5).** Hip đang được sinh bằng script `Tools/houdini_build/build_fortification.py`.
+> **Trạng thái (2026-12-20): kế hoạch một hip xong (GĐ 0–5).** Hip đang được sinh bằng script `AIWorkspace/houdini_build/build_fortification.py`.
 > Khi chủ dự án mở hip, duyệt và chốt là ổn định, hip trở thành nguồn và được sửa tay; script build được xoá. Từ lúc
 > đó, đọc mục "Bảo trì bằng tay".
 
@@ -73,14 +73,18 @@ Kit (`tdg::fort_kits`), mỗi kit nằm ở tâm, x = rộng, y = cao, z = dài,
 
 ### Trong lúc còn dùng script (đến khi chủ dự án chốt ổn định)
 
-- `build_fortification.py` dựng lại network từ `Tools/houdini_build/data/fortification_network.json`. File JSON này
+> Script nằm trong `AIWorkspace/houdini_build/`. Đây là thư mục làm việc của AI trên máy này: không commit, nên không có
+> trong bản clone mới của repo (quyết định 2026-12-20).
+
+
+- `build_fortification.py` dựng lại network từ `AIWorkspace/houdini_build/data/fortification_network.json`. File JSON này
   là snapshot của network ngày 2026-12-17, ghi bằng `snapshot_network.py`.
 - Những gì script thay hoặc thêm đều nằm trong code của script: VEX ring, sockets, kit, `unreal_attrs`, interface.
 - Sửa một node của network cũ: sửa bản ghi của node đó trong JSON (tham số, biểu thức, code VEX). Một cách khác là
   sửa hip bằng tay rồi chụp lại snapshot từ hip đó. Không nên trộn hai cách.
 - Build lại:
   ```
-  hython Tools/houdini_build/build_fortification.py --hda TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_fortification.hda
+  hython AIWorkspace/houdini_build/build_fortification.py --hda TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_fortification.hda
   ```
 - Kiểm tra sau mỗi lần build:
   - cook 12 mảnh ở cả 2 Export Mode: 0 lỗi, 0 warning, `qa_*` = 0;
@@ -140,7 +144,7 @@ Lưu ý:
 
 **Dựng lại phía Unreal.** Đóng Unreal trước, rồi chạy:
 ```
-python Tools/houdini_build/run_unreal.py [--only med_tavern,fort_gate_main] [--no-shots]
+python AIWorkspace/houdini_build/run_unreal.py [--only med_tavern,fort_gate_main] [--no-shots]
 ```
 (dùng `python313` của Houdini). Script sẽ:
 1. dùng hython đọc giá trị preset từ hai file `.hda` (`dump_presets.py`);
@@ -241,3 +245,4 @@ cổng chính, cổng phụ, tháp canh, tháp tròn, tháp cao, tháp tường 
 | 2026-12-20 | GĐ 2: hip dựng bằng `build_fortification.py` | subnet có 11 component đã mở khoá, 8 Python SOP, data trong user data, code trong `hou.session`, kit trong Stash → `tdg::fortification::1.0` và 12 HDA `tdg::fort_*` nhúng trong hip, ring/sockets/kits/unreal_attrs bằng VEX, kit procedural, preset trong HDA; Mode 1 giống hệt hip cũ | một hip cho mỗi loại công trình, một HDA cho Unreal |
 | 2026-12-20 | GĐ 3: Unreal | → Export Mode 2 (Kits) cho Houdini Engine bake mesh kit; Cd đổi sang vertex; output 2 chỉ có ở Export Mode 0; tham số `kit_select` (bake từng kit một); file `.hda` cho Unreal chỉ còn một định nghĩa; map `/Game/TestBuilding/Maps/TestBuilding`, `BP_TB_<preset>`, kit, material | GĐ 3 của kế hoạch |
 | 2026-12-20 | GĐ 4–5 | data của pipeline cũ đã xoá (Kingdom dùng `BP_TB_*`); AGENTS.md, quy chuẩn (bản sửa đổi 2026-12-20), ART_MILESTONES cập nhật | kế hoạch một hip xong |
+| 2026-12-20 | Script build chuyển chỗ | `Tools/houdini_build/` (trong git) → `AIWorkspace/houdini_build/` (local, git-ignore), rule AI vào `AIWorkspace/AGENTS.md` | chủ dự án: không commit phần của AI |

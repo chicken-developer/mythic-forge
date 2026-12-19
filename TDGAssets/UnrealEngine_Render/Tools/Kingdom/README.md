@@ -7,7 +7,7 @@ of `Map.jpg` (walls about 480 m across), Unreal X = north, Y = east, origin = th
 **Edited by hand since 2026-12-14.** The map was built by scripts (terrain from a generator, buildings and props placed
 by `build_kingdom_map.py`); the owner removed them so that hand work on the level is never overwritten. They are in git
 history. The last scripted build (2026-12-14) placed the 14 buildings of the kt pipeline as Blueprints; on 2026-12-20
-they were swapped for the one-hip pipeline's Blueprints (`Tools/houdini_build/unreal_kingdom_swap.py`, same transforms).
+they were swapped for the one-hip pipeline's Blueprints (`AIWorkspace/houdini_build/unreal_kingdom_swap.py`, same transforms).
 
 ## What is in the level
 

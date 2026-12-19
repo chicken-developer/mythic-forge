@@ -1,6 +1,6 @@
 # medieval_building.hip: README
 
-> **Trạng thái (2026-12-20): kế hoạch một hip xong (GĐ 0–5).** Hip đang được sinh bằng script `Tools/houdini_build/build_medieval.py`.
+> **Trạng thái (2026-12-20): kế hoạch một hip xong (GĐ 0–5).** Hip đang được sinh bằng script `AIWorkspace/houdini_build/build_medieval.py`.
 > Khi chủ dự án mở hip, duyệt và chốt là ổn định, hip trở thành nguồn và được sửa tay; script build được xoá. Từ lúc
 > đó, đọc mục "Bảo trì bằng tay".
 
@@ -66,14 +66,18 @@ Quy ước:
 
 ### Trong lúc còn dùng script (đến khi chủ dự án chốt ổn định)
 
-- Sửa trong `Tools/houdini_build/build_medieval.py`:
+> Script nằm trong `AIWorkspace/houdini_build/`. Đây là thư mục làm việc của AI trên máy này: không commit, nên không có
+> trong bản clone mới của repo (quyết định 2026-12-20).
+
+
+- Sửa trong `AIWorkspace/houdini_build/build_medieval.py`:
   - VEX nằm trong các hằng chuỗi `PLAN_*`, `BAYS`, `TIMBER`…;
   - mỗi module là một hàm `mod_*`;
   - interface lấy từ `data/medieval_parms_legacy.json`, có các bổ sung trong `specs()`;
   - 14 nhà lấy từ `data/medieval_presets.json`.
 - Build lại:
   ```
-  hython Tools/houdini_build/build_medieval.py --hda TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_medieval_building.hda
+  hython AIWorkspace/houdini_build/build_medieval.py --hda TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_medieval_building.hda
   ```
   Lệnh này ghi đè hip, nên không sửa tay hip trong giai đoạn này.
 - Kiểm tra sau mỗi lần build:
@@ -137,7 +141,7 @@ Lưu ý:
 
 **Dựng lại phía Unreal.** Đóng Unreal trước, rồi chạy:
 ```
-python Tools/houdini_build/run_unreal.py [--only med_tavern,fort_gate_main] [--no-shots]
+python AIWorkspace/houdini_build/run_unreal.py [--only med_tavern,fort_gate_main] [--no-shots]
 ```
 (dùng `python313` của Houdini). Script sẽ:
 1. dùng hython đọc giá trị preset từ hai file `.hda` (`dump_presets.py`);
@@ -291,3 +295,4 @@ và `medieval_back.png`.
 | 2026-12-20 | Sửa theo checklist | kính và cửa: mặt đơn → tấm kín; mặt diện tích 0 → bỏ, verge và bờ nóc chỉ dựng khi bề rộng > 0; ống khói: hộp + nắp chồng nhau → một khối kín có cap loe và lỗ khói; đỉnh mái chóp được hàn; mái tháp cắm 5 cm vào thân (hết mặt trùng nhau); gỗ, quoin, cornice dưới mái hiên được hạ xuống; thêm quoin, band, ban công, giàn gable, vòm nhọn, `roof_axis` Auto, cột mái che theo `post_gap`, bevel | checklist B, C, D |
 | 2026-12-20 | GĐ 3: Unreal | → Export Mode 2 (Kits) cho Houdini Engine bake mesh kit; Cd đổi sang vertex; output 2 chỉ có ở Export Mode 0; màu mái theo instance (custom data 0..2); file `.hda` cho Unreal chỉ còn một định nghĩa; map `/Game/TestBuilding/Maps/TestBuilding`, `BP_TB_<preset>`, kit, material | GĐ 3 của kế hoạch |
 | 2026-12-20 | GĐ 4–5 | data của pipeline cũ đã xoá (Kingdom dùng `BP_TB_*`); AGENTS.md, quy chuẩn (bản sửa đổi 2026-12-20), ART_MILESTONES cập nhật | kế hoạch một hip xong |
+| 2026-12-20 | Script build chuyển chỗ | `Tools/houdini_build/` (trong git) → `AIWorkspace/houdini_build/` (local, git-ignore), rule AI vào `AIWorkspace/AGENTS.md` | chủ dự án: không commit phần của AI |
