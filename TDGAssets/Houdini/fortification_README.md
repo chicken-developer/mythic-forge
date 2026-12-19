@@ -130,7 +130,7 @@ Project `TDGAssets/UnrealEngine_Render/TDKProps.uproject`, thư mục `/Game/Tes
 | `Baked/<preset>/` | Mesh thân do Houdini Engine bake |
 | `Kit/` | `SM_Med_RoofTile`, `SM_Fort_Corbel`, `SM_Fort_Finial`, `SM_Fort_Strap`, `SM_Fort_DoorLeaf`, `SM_Fort_SlitFrame`: Export Mode 2 của HDA, do Houdini Engine bake, nên cùng hệ trục với instancer |
 | `Materials/` | `M_TB_Building`: texture × vertex color (Cd của tab Look, đổi từ sRGB về linear), hoặc × custom data 0..2 của instance (ngói dùng chung: mỗi nhà một màu mái). `MI_Med_<Mat>` (11), `MI_Med_RoofTile`, `MI_Fort_<Mat>` (8) |
-| `Textures/` | `T_castle_{stone,trim,paving}_{BC,N,ORM}`, import từ `SourceAssets/TestBuilding/Textures` (nguồn PNG của `TDGAssets/SubstanceDesigner/castle_*.sbs`) |
+| `Textures/` | `T_stylized_{brick,stone,plaster,paving}_{BC,N,ORM}` (2026-12-20), import từ `SourceAssets/TestBuilding/Textures`. Sinh procedural bằng `AIWorkspace/textures/make_stylized.py` (hython). Mặc định: tường gạch của nhà = brick, tường vữa và trim của nhà = plaster (nhuộm theo màu nhà), đá và trim của tường thành = stone, mặt lát = paving |
 
 **GD thử tham số:**
 1. Mở map `TestBuilding`.
@@ -246,3 +246,4 @@ cổng chính, cổng phụ, tháp canh, tháp tròn, tháp cao, tháp tường 
 | 2026-12-20 | GĐ 3: Unreal | → Export Mode 2 (Kits) cho Houdini Engine bake mesh kit; Cd đổi sang vertex; output 2 chỉ có ở Export Mode 0; tham số `kit_select` (bake từng kit một); file `.hda` cho Unreal chỉ còn một định nghĩa; map `/Game/TestBuilding/Maps/TestBuilding`, `BP_TB_<preset>`, kit, material | GĐ 3 của kế hoạch |
 | 2026-12-20 | GĐ 4–5 | data của pipeline cũ đã xoá (Kingdom dùng `BP_TB_*`); AGENTS.md, quy chuẩn (bản sửa đổi 2026-12-20), ART_MILESTONES cập nhật | kế hoạch một hip xong |
 | 2026-12-20 | Script build chuyển chỗ | `Tools/houdini_build/` (trong git) → `AIWorkspace/houdini_build/` (local, git-ignore), rule AI vào `AIWorkspace/AGENTS.md` | chủ dự án: không commit phần của AI |
+| 2026-12-20 | Sửa theo review ảnh Unreal | vòng đá vòm: UV theo quy tắc chung (bị kéo giãn theo cung) → box UV; texture: đá khối và đá lát stylized (thay `castle_*`) | review của chủ dự án |

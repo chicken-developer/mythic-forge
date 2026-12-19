@@ -127,7 +127,7 @@ Project `TDGAssets/UnrealEngine_Render/TDKProps.uproject`, thư mục `/Game/Tes
 | `Baked/<preset>/` | Mesh thân do Houdini Engine bake |
 | `Kit/` | `SM_Med_RoofTile`, `SM_Fort_Corbel`, `SM_Fort_Finial`, `SM_Fort_Strap`, `SM_Fort_DoorLeaf`, `SM_Fort_SlitFrame`: Export Mode 2 của HDA, do Houdini Engine bake, nên cùng hệ trục với instancer |
 | `Materials/` | `M_TB_Building`: texture × vertex color (Cd của tab Look, đổi từ sRGB về linear), hoặc × custom data 0..2 của instance (ngói dùng chung: mỗi nhà một màu mái). `MI_Med_<Mat>` (11), `MI_Med_RoofTile`, `MI_Fort_<Mat>` (8) |
-| `Textures/` | `T_castle_{stone,trim,paving}_{BC,N,ORM}`, import từ `SourceAssets/TestBuilding/Textures` (nguồn PNG của `TDGAssets/SubstanceDesigner/castle_*.sbs`) |
+| `Textures/` | `T_stylized_{brick,stone,plaster,paving}_{BC,N,ORM}` (2026-12-20), import từ `SourceAssets/TestBuilding/Textures`. Sinh procedural bằng `AIWorkspace/textures/make_stylized.py` (hython). Mặc định: tường gạch của nhà = brick, tường vữa và trim của nhà = plaster (nhuộm theo màu nhà), đá và trim của tường thành = stone, mặt lát = paving |
 
 **GD thử tham số:**
 1. Mở map `TestBuilding`.
@@ -212,7 +212,7 @@ game-ready, `ThreeDreamGolems/Docs/Art/topology_rules.md`, review 2026-12-13 (`k
 | B5 | Mái gable, hip, mái đơn, mái bằng; overhang, verge board, bờ nóc, ngói | ✅ |
 | B6 | Dormer | ✅ |
 | B7 | Ống khói có lỗ khói thật (`chimney_flue`, `chimney_flue_d`), cap loe ra, cả ống là một khối kín | ✅ |
-| B8 | Mái che: tấm mái, mái vải có diềm, pergola; cột dưới mép ngoài, cách nhau tối đa `post_gap` | ✅ ⚠️ đà áp tường (ledger) và thanh chống khi không có cột: chưa làm |
+| B8 | Mái che: tấm mái, mái vải có diềm, pergola; cột dưới mép ngoài, cách nhau tối đa `post_gap`; cắt quanh wing cùng mặt; pergola có dầm đầu cột và đà áp tường | ✅ ⚠️ đà áp tường cho tấm mái, mái vải và thanh chống khi không có cột: chưa làm |
 | B9 | Ban công (`med_normal_house_c`): sàn, cột, tay vịn, con tiện, công-xon | ✅ |
 | B10 | Tháp: vuông hoặc đa giác, mái chóp hoặc bằng có lỗ khói, cửa sổ theo tầng | ✅ |
 | B11 | Giàn gable (king post, collar) | ✅ ⚠️ khung mái đầy đủ (kèo, lati) như kt 1.3: chưa làm |
@@ -296,3 +296,4 @@ và `medieval_back.png`.
 | 2026-12-20 | GĐ 3: Unreal | → Export Mode 2 (Kits) cho Houdini Engine bake mesh kit; Cd đổi sang vertex; output 2 chỉ có ở Export Mode 0; màu mái theo instance (custom data 0..2); file `.hda` cho Unreal chỉ còn một định nghĩa; map `/Game/TestBuilding/Maps/TestBuilding`, `BP_TB_<preset>`, kit, material | GĐ 3 của kế hoạch |
 | 2026-12-20 | GĐ 4–5 | data của pipeline cũ đã xoá (Kingdom dùng `BP_TB_*`); AGENTS.md, quy chuẩn (bản sửa đổi 2026-12-20), ART_MILESTONES cập nhật | kế hoạch một hip xong |
 | 2026-12-20 | Script build chuyển chỗ | `Tools/houdini_build/` (trong git) → `AIWorkspace/houdini_build/` (local, git-ignore), rule AI vào `AIWorkspace/AGENTS.md` | chủ dự án: không commit phần của AI |
+| 2026-12-20 | Sửa theo review ảnh Unreal | đỉnh hồi hở → verge board kéo tới đỉnh và cắt tại mặt phẳng giữa, hàng ngói cuối dừng ở nóc, bờ nóc = viên úp 45° vật liệu ngói; verge ở đầu sau cross gable (nằm trong mái chính) → bỏ; khoảng hở với wing tính theo bề rộng thật của module (biển hiệu quầy hàng lộ cạnh wing); mái che rộng hơn wing → cắt quanh wing (phần trước treo trên wing, mép ngoài thẳng hàng); pergola → dầm đầu cột + đà áp tường; dormer → nóc thấp hơn nóc chính ≥ 0.3 m, không vượt nóc. Texture: gạch/vữa stylized | review của chủ dự án |
