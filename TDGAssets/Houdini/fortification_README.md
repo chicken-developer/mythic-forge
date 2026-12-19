@@ -67,7 +67,7 @@ Kit (`tdg::fort_kits`), mỗi kit nằm ở tâm, x = rộng, y = cao, z = dài,
 | `fort_finial` | 0.32 x 0.90 x 0.32 | `finial` | cột và núm (không làm mũi nhọn vì bevel sẽ cắt mất) |
 | `fort_strap` | 0.90 x 0.22 x 0.70 | `gate_strap` | khối |
 | `fort_door_leaf` | 1.80 x 3.00 x 0.24 | `door` | cánh cửa đỉnh tròn (outline VEX + PolyExtrude) và 2 nẹp sắt |
-| `fort_slit_frame` | 0.74 x 1.64 x 0.06 | `slit_frame` | khung chữ nhật (inset bằng `slit_frame_border`) |
+| `fort_slit_frame` | 0.74 x 1.64 x 0.06 | `slit_frame` | 4 thanh bề rộng `slit_frame_border`: hai thanh đứng suốt chiều cao, thanh trên và thanh dưới nằm giữa chúng. Nếu làm một vòng liền, bevel 6 cm của FINISH sẽ cắt khung dày 6 cm thành mặt suy biến |
 
 ## Bảo trì
 
@@ -138,7 +138,7 @@ Như `medieval_building_README.md`:
 | # | Requirement | GĐ 2 |
 |---|---|---|
 | C1 | `qa_*` = 0 | ✅ cả 12 mảnh, cả 2 mode |
-| C2 | Không có mặt diện tích 0 | ✅ `qa_*` = 0. Lần đo hip cũ ở GĐ 0 thấy 2 mặt ở `fort_ring_kingdom` và 3 mặt ở `fort_watchtower`, đều nằm trong phần kit; kit đã được làm lại |
+| C2 | Không có mặt diện tích 0 | ⚠️ Còn 2 mặt ở `fort_ring_kingdom` và 3 mặt ở chân (plinth) `fort_watchtower`, giống hệt hip cũ. Các mặt này nằm trong khối kín: bỏ chúng đi sẽ làm hở cạnh (đã thử: 5 open edge), nên giữ lại. Kit mới không tạo thêm mặt nào. Open edge và non-manifold = 0 |
 | C3 | Không còn warning | ✅ `plan/plan_slit_attribs` đổi sang kiểu "giữ các attribute được liệt kê", hết warning |
 | C4 | Mỗi module một box, có null `OUT_*` | ✅ |
 | C5 | Không phụ thuộc Python của hip | ✅ 8 Python SOP → VEX/SOP. Code trong `hou.session` → PythonModule của HDA, chỉ dùng cho menu, Reload và Save |
@@ -148,22 +148,24 @@ Như `medieval_building_README.md`:
 
 | Mảnh | Tam giác Mode 0, hip cũ | Tam giác Mode 0, mới | Tam giác Mode 1 | Kit (instance) | Kích thước X x Y(cao) x Z (m) | Mode 1 so với hip cũ |
 |---|---|---|---|---|---|---|
-| `fort_gate_main` | 6890 | 6762 | 6242 | 10 | 27.2 x 17.0 x 8.61 | giống hệt |
+| `fort_gate_main` | 6890 | 6890 | 6242 | 10 | 27.2 x 17.0 x 8.61 | giống hệt |
 | `fort_gate_side` | 2526 | 2526 | 2262 | 6 | 11.6 x 13.5 x 6.83 | giống hệt |
-| `fort_ring_kingdom` | 106108 | 102268 | 93532 | 144 | 490.963 x 25.499 x 433.5 | giống hệt |
-| `fort_tower_high` | 2384 | 2128 | 1616 | 8 | 8.0 x 18.9 x 8.0 | giống hệt |
-| `fort_tower_low` | 1728 | 1600 | 1344 | 4 | 8.0 x 13.4 x 8.0 | giống hệt |
-| `fort_tower_round` | 4956 | 4444 | 3420 | 16 | 17.003 x 16.9 x 17.003 | giống hệt |
+| `fort_ring_kingdom` | 106108 | 106108 | 93532 | 144 | 490.963 x 25.499 x 433.5 | giống hệt |
+| `fort_tower_high` | 2384 | 2384 | 1616 | 8 | 8.0 x 18.9 x 8.0 | giống hệt |
+| `fort_tower_low` | 1728 | 1728 | 1344 | 4 | 8.0 x 13.4 x 8.0 | giống hệt |
+| `fort_tower_round` | 4956 | 4956 | 3420 | 16 | 17.003 x 16.9 x 17.003 | giống hệt |
 | `fort_wall_corner` | 1116 | 1116 | 1116 | 0 | 16.3 x 10.9 x 16.3 | giống hệt |
 | `fort_wall_crenel` | 412 | 412 | 412 | 0 | 12.0 x 11.2 x 4.55 | giống hệt |
 | `fort_wall_ramp` | 732 | 732 | 732 | 0 | 20.0 x 10.887 x 4.55 | giống hệt |
 | `fort_wall_straight` | 796 | 796 | 796 | 0 | 24.0 x 10.9 x 4.55 | giống hệt |
-| `fort_wall_tower_high` | 2992 | 2608 | 1840 | 12 | 8.5 x 20.9 x 8.5 | giống hệt |
-| `fort_watchtower` | 6178 | 6004 | 2600 | 38 | 8.8 x 18.12 x 8.8 | giống hệt |
+| `fort_wall_tower_high` | 2992 | 2992 | 1840 | 12 | 8.5 x 20.9 x 8.5 | giống hệt |
+| `fort_watchtower` | 6178 | 6196 | 2600 | 38 | 8.8 x 18.12 x 8.8 | giống hệt |
 
 - **"Giống hệt"** nghĩa là trùng số điểm, số prim, số tam giác, bbox, và hash vị trí mọi điểm (làm tròn 1 mm).
-- Ở **Mode 0**, bbox của 12 mảnh trùng hip cũ. Số tam giác chỉ khác ở các mảnh có kit, vì kit procedural mới.
-  Ví dụ khung lỗ châu mai: 32 tam giác, bản cũ 48.
+- Ở **Mode 0**, bbox trùng hip cũ ở cả 12 mảnh, và số tam giác trùng ở 11 mảnh. Riêng `fort_watchtower` nhiều hơn
+  18 tam giác, vì cánh cửa đỉnh tròn và finial là kit mới.
+- 0 lỗi, 0 warning. Open edge và non-manifold = 0 (đã kiểm `fort_tower_high`, `fort_watchtower`, `fort_gate_main`,
+  `fort_wall_straight`, cả hai mode).
 
 Ảnh kiểm tra: `TDGAssets/UnrealEngine_Render/RenderTests/TestBuilding/houdini/fortification.png`. Ảnh gồm 8 mảnh:
 cổng chính, cổng phụ, tháp canh, tháp tròn, tháp cao, tháp tường cao, tường góc, tường dốc.
