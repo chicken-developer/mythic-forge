@@ -87,6 +87,15 @@ Kit (`tdg::fort_kits`), mỗi kit nằm ở tâm, x = rộng, y = cao, z = dài,
   hython AIWorkspace/houdini_build/build_fortification.py --hda TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_fortification.hda
   ```
 - Kiểm tra sau mỗi lần build:
+  - chạy bộ test (local, chỉ đọc hip, xem `AIWorkspace/tests/README.md`):
+    ```
+    hython AIWorkspace/tests/hip_tests.py --hip fortification
+    ```
+    Cả 12 mảnh phải `pass`. Bộ test kiểm:
+    - lỗi và warning khi cook, mọi `qa_*`;
+    - UV bằng 0, z-fight;
+    - mảnh lơ lửng, cửa bị che;
+    - Export Mode 1 và 2.
   - cook 12 mảnh ở cả 2 Export Mode: 0 lỗi, 0 warning, `qa_*` = 0;
   - Mode 1 phải giữ nguyên hash vị trí, trừ khi có thay đổi chủ ý;
   - so với bảng "Kết quả".
@@ -202,6 +211,7 @@ Bbox của mesh thân trùng Houdini (ví dụ `fort_wall_straight` 24.00 x 4.55
 |---|---|---|
 | C1 | `qa_*` = 0 | ✅ cả 12 mảnh, cả 2 mode |
 | C2 | Không có mặt diện tích 0 | ⚠️ Còn 2 mặt ở `fort_ring_kingdom` và 3 mặt ở chân (plinth) `fort_watchtower`, giống hệt hip cũ. Các mặt này nằm trong khối kín: bỏ chúng đi sẽ làm hở cạnh (đã thử: 5 open edge), nên giữ lại. Kit mới không tạo thêm mặt nào. Open edge và non-manifold = 0 |
+| C6 | UV của khối tròn không bị kéo giãn | ✅ `hip_tests`: `zero_uv` = 0. Còn 5 mặt giãn trên 3x ở `fort_ring_kingdom` (chỉ liệt kê, trước đó 1018 mặt). U = góc x khoảng cách của chính mặt tới trục. Mặt nằm gần trục hơn nửa bán kính (vách hành lang, khe bắn) được map như tường phẳng |
 | C3 | Không còn warning | ✅ `plan/plan_slit_attribs` đổi sang kiểu "giữ các attribute được liệt kê", hết warning |
 | C4 | Mỗi module một box, có null `OUT_*` | ✅ |
 | C5 | Không phụ thuộc Python của hip | ✅ 8 Python SOP → VEX/SOP. Code trong `hou.session` → PythonModule của HDA, chỉ dùng cho menu, Reload và Save |
@@ -247,3 +257,4 @@ cổng chính, cổng phụ, tháp canh, tháp tròn, tháp cao, tháp tường 
 | 2026-12-20 | GĐ 4–5 | data của pipeline cũ đã xoá (Kingdom dùng `BP_TB_*`); AGENTS.md, quy chuẩn (bản sửa đổi 2026-12-20), ART_MILESTONES cập nhật | kế hoạch một hip xong |
 | 2026-12-20 | Script build chuyển chỗ | `Tools/houdini_build/` (trong git) → `AIWorkspace/houdini_build/` (local, git-ignore), rule AI vào `AIWorkspace/AGENTS.md` | chủ dự án: không commit phần của AI |
 | 2026-12-20 | Sửa theo review ảnh Unreal | vòng đá vòm: UV theo quy tắc chung (bị kéo giãn theo cung) → box UV; texture: đá khối và đá lát stylized (thay `castle_*`) | review của chủ dự án |
+| 2026-12-20 | Bộ test khôi phục từ lịch sử git (`AIWorkspace/tests`, local) | UV khối tròn: U = góc x bán kính khối (vách hành lang và khe bắn gần trục bị giãn 16–2800 lần, 1018 mặt ở `fort_ring_kingdom`) → U = góc x khoảng cách của chính mặt, mặt gần trục map như tường phẳng (còn 5 mặt). Vị trí điểm không đổi. 12/12 `pass` | chủ dự án: khôi phục test, sửa lỗi còn sót |

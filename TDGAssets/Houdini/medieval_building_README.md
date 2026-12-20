@@ -81,7 +81,16 @@ Quy ước:
   ```
   Lệnh này ghi đè hip, nên không sửa tay hip trong giai đoạn này.
 - Kiểm tra sau mỗi lần build:
-  - cook 14 nhà: 0 lỗi, 0 warning, mọi `qa_*` = 0;
+  - chạy bộ test (local, chỉ đọc hip, xem `AIWorkspace/tests/README.md`):
+    ```
+    hython AIWorkspace/tests/hip_tests.py --hip medieval
+    ```
+    Cả 14 nhà phải `pass`. Bộ test kiểm:
+    - lỗi và warning khi cook, mọi `qa_*`;
+    - n-gon lõm, UV bằng 0;
+    - z-fight nhìn thấy được;
+    - mảnh lơ lửng, mái cắt qua cửa, cửa bị che hoặc chôn;
+    - Export Mode 1 và 2.
   - kích thước so với bảng "Kết quả";
   - ảnh hai góc nhìn, so với `RenderTests/TestBuilding/houdini/medieval_*.png`.
 
@@ -224,10 +233,14 @@ game-ready, `ThreeDreamGolems/Docs/Art/topology_rules.md`, review 2026-12-13 (`k
 | # | Requirement | GĐ 1 |
 |---|---|---|
 | C1 | Không có gỗ nằm trong tấm mái | ✅ Dưới mái hiên, cột và đà đầu tường dừng thấp hơn `td·tan(pitch)` + 1 cm. Quoin, pilaster và cornice cũng vậy. Giàn gable nằm trong tam giác, cách mép một bản gỗ |
-| C2 | Bậu và lanh tô không chồng lên cột | ⚠️ Đúng với 14 nhà ở ảnh kiểm tra, nhưng chưa đo tự động |
+| C2 | Bậu và lanh tô không chồng lên cột | ✅ `hip_tests`: z-fight nhìn thấy được = 0. Lanh tô dày hơn gỗ 1.5 cm |
 | C3 | Cột mái che nằm trong mép mái | ✅ |
 | C4 | Ngói không răng cưa ở verge | ✅ Lưới ngói chia đều theo chiều dài mái. ⚠️ Ở valley, ngói của wing chạy vào mái chính (bị che một phần) |
 | C5 | Không phần mái nào thò ra trước tường | ✅ |
+| C6 | Không mảnh nào lơ lửng | ✅ `hip_tests` `floating` = 0. ⚠️ Không bắt được bộ phận chỉ chạm nhà ở một đầu (như dầm pergola cũ): cần xem ảnh |
+| C7 | Mái không cắt qua cửa sổ, cửa, khung, trim | ✅ `roof_cuts_opening` = 0. Mái lean-to giảm độ dốc để mép cao nằm dưới bậu tầng trên (tối thiểu 3°). Cửa sổ dormer cao hơn mặt ngói 4 cm. Biển hiệu quầy hàng nằm dưới mái hiên |
+| C8 | Không cửa nào bị chôn trong wing hay bị che | ✅ `blocked_openings` = 0 |
+| C9 | Không z-fight nhìn thấy được giữa hai bộ phận | ✅ `zfight` = 0. Cột mái che lùi 2 cm vào trong diềm vải và dầm. Ống khói rộng thêm 6 mm, tháp thêm 3 mm (để đầu viên ngói không trùng mặt) |
 
 ### D. Game-ready và topology
 
@@ -241,6 +254,8 @@ game-ready, `ThreeDreamGolems/Docs/Art/topology_rules.md`, review 2026-12-13 (`k
 | D6 | `mat_id`, `unreal_material` trên prim | ✅ |
 | D7 | Ngói là instance trong Unreal | ✅ Export Mode Unreal: output 1, `unreal_instance` = Tile Mesh |
 | D8 | QA trong `finish/OUT_QA`, cổng = 0 | ✅ |
+| D10 | Không có n-gon lõm | ✅ `qa_concave` = 0. FINISH chia n-gon lõm (Divide, convex) rồi bỏ mặt diện tích 0 |
+| D11 | UV không bằng 0, không bị kéo giãn | ✅ `hip_tests`: `zero_uv` = 0, `uv_stretch` = 0 |
 | D9 | `eid` và seed ổn định | ⚠️ Không có ngẫu nhiên nào trong generator. `eid` chưa có (chỉ cần khi có override theo phần tử) |
 
 ### E. Network và HDA
@@ -257,20 +272,23 @@ game-ready, `ThreeDreamGolems/Docs/Art/topology_rules.md`, review 2026-12-13 (`k
 
 | Nhà | Tam giác thân | Ngói (instance) | Tam giác Preview | Kích thước X x Y(cao) x Z (m) | QA |
 |---|---|---|---|---|---|
-| artisan_house | 9 188 | 1 088 | 57 060 | 10.43 x 9.44 x 9.26 | 0 |
-| craft_guild_hall | 5 904 | 1 750 | 82 904 | 12.88 x 8.88 x 11.18 | 0 |
-| food_shop | 4 416 | 598 | 30 728 | 6.86 x 6.63 x 7.08 | 0 |
-| forgehouse | 8 406 | 2 254 | 107 582 | 13.65 x 10.80 x 10.22 | 0 |
-| general_store | 5 024 | 840 | 41 984 | 8.66 x 6.83 x 7.87 | 0 |
-| herbal_store | 4 288 | 600 | 30 688 | 7.26 x 6.58 x 7.26 | 0 |
-| material_storage | 3 488 | 960 | 45 728 | 8.79 x 6.85 x 9.26 | 0 |
-| merchant_house | 11 008 | 810 | 46 648 | 7.96 x 9.10 x 7.19 | 0 |
-| mixed_shop | 10 380 | 1 190 | 62 740 | 10.16 x 9.55 x 9.91 | 0 |
-| normal_house_b | 10 640 | 728 | 42 672 | 8.16 x 9.08 x 7.45 | 0 |
-| normal_house_c | 8 020 | 720 | 39 700 | 8.52 x 9.93 x 7.79 | 0 |
-| tavern | 13 496 | 1 796 | 92 520 | 13.50 x 9.78 x 9.96 | 0 |
-| toolmaker_workshop | 10 780 | 1 490 | 76 340 | 11.25 x 10.18 x 10.56 | 0 |
-| weapon_guild | 11 892 | 1 588 | 81 764 | 10.66 x 9.23 x 10.15 | 0 |
+| artisan_house | 9 156 | 1 024 | 54 212 | 10.43 x 9.46 x 9.26 | 0 |
+| craft_guild_hall | 5 872 | 1 680 | 79 792 | 12.88 x 9.02 x 11.18 | 0 |
+| food_shop | 4 384 | 598 | 30 696 | 6.86 x 6.63 x 7.11 | 0 |
+| forgehouse | 8 254 | 2 136 | 102 238 | 13.65 x 10.80 x 10.25 | 0 |
+| general_store | 4 992 | 780 | 39 312 | 8.66 x 6.83 x 7.90 | 0 |
+| herbal_store | 4 256 | 600 | 30 656 | 7.26 x 6.58 x 7.29 | 0 |
+| material_storage | 3 456 | 960 | 45 696 | 8.83 x 7.00 x 9.26 | 0 |
+| merchant_house | 10 976 | 756 | 44 240 | 7.96 x 9.10 x 7.22 | 0 |
+| mixed_shop | 10 344 | 1 190 | 62 704 | 10.16 x 9.55 x 9.93 | 0 |
+| normal_house_b | 10 608 | 672 | 40 176 | 8.16 x 9.08 x 7.47 | 0 |
+| normal_house_c | 8 120 | 720 | 39 800 | 8.55 x 9.93 x 7.79 | 0 |
+| tavern | 13 220 | 1 716 | 88 724 | 13.49 x 9.78 x 9.99 | 0 |
+| toolmaker_workshop | 10 628 | 1 420 | 73 108 | 11.25 x 10.18 x 10.58 | 0 |
+| weapon_guild | 11 740 | 1 484 | 77 036 | 10.66 x 9.23 x 10.17 | 0 |
+
+Bảng đo sau lần sửa theo bộ test (2026-12-20). `hip_tests`: 14/14 `pass`. Z dài thêm 3 cm ở 9 nhà vì pergola và mái che
+có thêm dầm, hoặc vì cột lùi vào.
 
 So với baseline GĐ 0 (hip 2026-12-17):
 - X và Z giữ nguyên (lệch tối đa 1 cm).
@@ -297,3 +315,4 @@ và `medieval_back.png`.
 | 2026-12-20 | GĐ 4–5 | data của pipeline cũ đã xoá (Kingdom dùng `BP_TB_*`); AGENTS.md, quy chuẩn (bản sửa đổi 2026-12-20), ART_MILESTONES cập nhật | kế hoạch một hip xong |
 | 2026-12-20 | Script build chuyển chỗ | `Tools/houdini_build/` (trong git) → `AIWorkspace/houdini_build/` (local, git-ignore), rule AI vào `AIWorkspace/AGENTS.md` | chủ dự án: không commit phần của AI |
 | 2026-12-20 | Sửa theo review ảnh Unreal | đỉnh hồi hở → verge board kéo tới đỉnh và cắt tại mặt phẳng giữa, hàng ngói cuối dừng ở nóc, bờ nóc = viên úp 45° vật liệu ngói; verge ở đầu sau cross gable (nằm trong mái chính) → bỏ; khoảng hở với wing tính theo bề rộng thật của module (biển hiệu quầy hàng lộ cạnh wing); mái che rộng hơn wing → cắt quanh wing (phần trước treo trên wing, mép ngoài thẳng hàng); pergola → dầm đầu cột + đà áp tường; dormer → nóc thấp hơn nóc chính ≥ 0.3 m, không vượt nóc. Texture: gạch/vữa stylized | review của chủ dự án |
+| 2026-12-20 | Bộ test khôi phục từ lịch sử git (`AIWorkspace/tests`, local) | QA cũ (qa_gate, meshqa, topoqa, check_roof_poke, check_timber) viết lại cho pipeline một hip. Lỗi tìm thấy và đã sửa: mái lean-to cắt bậu cửa tầng trên → giảm độ dốc; cửa sổ dormer lún vào ngói → nâng lên trên mặt ngói 4 cm; biển hiệu quầy hàng chìm vào mái hiên → thấp xuống; diềm vải và dầm trùng mặt với cột mái che → cột lùi 2 cm; lanh tô trùng mặt với gỗ → dày hơn gỗ; đầu ngói trùng mặt ống khói, tháp → rộng thêm 6 mm, 3 mm; n-gon lõm (tường quanh lỗ cửa) → chia convex, có thêm `qa_concave` trong OUT_QA | chủ dự án: khôi phục test và rule, sửa lỗi còn sót |
