@@ -7,8 +7,8 @@
 
 ## Sửa đổi 2026-12-20: pipeline một hip (chủ dự án duyệt)
 
-Từ 2026-12-20, mỗi loại công trình là **một hip duy nhất**: `TDGAssets/Houdini/medieval_building.hip` và
-`fortification.hip`. Cách dùng, cấu trúc và kết quả nằm trong `<hip>_README.md` đặt cạnh từng hip. Hip không đọc
+Từ 2026-12-20, mỗi loại công trình là **một hip duy nhất**: `TDGAssets/Houdini/medieval_building.hip`,
+`medieval_shelter.hip` (chòi hở, từ 2026-12-27) và `fortification.hip`. Cách dùng, cấu trúc và kết quả nằm trong `<hip>_README.md` đặt cạnh từng hip. Hip không đọc
 file nào bên ngoài.
 
 **Giữ nguyên:**

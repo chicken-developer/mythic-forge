@@ -130,7 +130,7 @@ Project `TDGAssets/UnrealEngine_Render/TDKProps.uproject`, thư mục `/Game/Tes
 
 | Thư mục | Nội dung |
 |---|---|
-| `Maps/TestBuilding` | 26 công trình (Blueprint) xếp theo hàng, có nhãn tên. Vòng thành đặt cách 700 m. Folder Outliner `GD` có 2 actor HDA **sống**, để thử tham số: `GD_Medieval`, `GD_Fortification` |
+| `Maps/TestBuilding` | 26 công trình (Blueprint) xếp theo hàng, có nhãn tên, và từ 2026-12-27 thêm 7 chòi hở (`medieval_shelter_README.md`). Vòng thành đặt cách 700 m. Folder Outliner `GD` có 3 actor HDA **sống**, để thử tham số: `GD_Medieval`, `GD_Fortification`, `GD_Shelter` |
 | `HDA/` | `tdg_medieval_building`, `tdg_fortification`, import từ `SourceAssets/TestBuilding/*.hda` |
 | `Buildings/BP_TB_<preset>` | Một Blueprint cho mỗi preset: mesh thân và các kit (Instanced Static Mesh, giữ custom data) |
 | `Baked/<preset>/` | Mesh thân do Houdini Engine bake |
