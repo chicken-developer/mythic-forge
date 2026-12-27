@@ -81,7 +81,7 @@ Script là local, không commit. Sửa `build_shelter.py` (mỗi module là mộ
 `data/shelter_presets.json`, rồi build; lệnh này **ghi đè hip**, nên không sửa tay hip trong giai đoạn này:
 
 ```
-hython AIWorkspace/houdini_build/build_shelter.py --hda TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_medieval_shelter.hda
+hython AIWorkspace/houdini_build/build_shelter.py --hda ThreeDreamGolems/RawContent/TestBuilding/tdg_medieval_shelter.hda
 hython AIWorkspace/tests/hip_tests.py --hip shelter
 ```
 

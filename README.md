@@ -4,7 +4,9 @@ Game development and asset workspace of Three Dream Golems.
 
 - [ThreeDreamGolems](ThreeDreamGolems/README.md): the Unreal game project. Its documents are in `ThreeDreamGolems/Docs/`:
   game design, dev spec, the dev and art milestones, and `Docs/Art/` (the building pipeline standard, topology rules,
-  art define, dream visuals, the changelog of asset changes).
+  art define, dream visuals, the city map, the dream demo, the changelog of asset changes). It is the only Unreal project
+  since 2026-12-28 and also holds the art: Houdini Engine, `/Game/TestBuilding` (the three HDAs, every building baked as
+  `BP_TB_<preset>`), the city map `/Game/Kingdom/Maps/L_Kingdom_Main`, DreamDemo; imported sources are in `RawContent/`.
 - `TDGAssets/`: the 3D workspace, worked on by hand.
   - `Houdini/medieval_building.hip`: the 14 medieval buildings, one hip (HDAs, presets, kit inside);
     `Houdini/medieval_building_README.md` says how to use, maintain and upgrade it.
@@ -13,8 +15,6 @@ Game development and asset workspace of Three Dream Golems.
     `Houdini/fortification_README.md`.
   - `Refs/`: the city map (`Map.jpg`, `Map_Overview.png`), `concepts/<area>/` (concept sheets per city area, 00 to 12)
     and `moodboards/`; `SubstanceDesigner/`, `Zbrush_Maya/`.
-  - `UnrealEngine_Render/`: the Unreal asset project (`TDKProps.uproject`): `/Game/TestBuilding` (the three HDAs,
-    every building and piece baked as `BP_TB_<preset>`, map `TestBuilding`), the Kingdom city map, DreamDemo.
 - `AIWorkspace/` (local, git-ignored, never committed): the AI assistant's workspace: its rules (`AIWorkspace/AGENTS.md`)
   and the scripts that build the three hips and their Unreal side until the hips are declared stable.
 

@@ -17,7 +17,7 @@
   - hình được dựng bằng SOP (Box, PolyExtrude, Boolean, Copy to Points, For-Each, PolyBevel);
   - mỗi bộ phận là một HDA con có input;
   - mỗi bộ phận là một khối kín; các khối cắm vào nhau, không hàn thành một vỏ.
-- **Một file HDA cho Unreal:** `TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_medieval_building.hda`.
+- **Một file HDA cho Unreal:** `ThreeDreamGolems/RawContent/TestBuilding/tdg_medieval_building.hda`.
   GD mở Unreal, kéo HDA ra, chọn nhà trong tab Building và chỉnh tham số.
 
 ## Mở và dùng
@@ -77,7 +77,7 @@ Quy ước:
   - 14 nhà lấy từ `data/medieval_presets.json`.
 - Build lại:
   ```
-  hython AIWorkspace/houdini_build/build_medieval.py --hda TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_medieval_building.hda
+  hython AIWorkspace/houdini_build/build_medieval.py --hda ThreeDreamGolems/RawContent/TestBuilding/tdg_medieval_building.hda
   ```
   Lệnh này ghi đè hip, nên không sửa tay hip trong giai đoạn này.
 - Kiểm tra sau mỗi lần build:
@@ -92,7 +92,7 @@ Quy ước:
     - mảnh lơ lửng, mái cắt qua cửa, cửa bị che hoặc chôn;
     - Export Mode 1 và 2.
   - kích thước so với bảng "Kết quả";
-  - ảnh hai góc nhìn, so với `RenderTests/TestBuilding/houdini/medieval_*.png`.
+  - ảnh hai góc nhìn, so với `RawContent/RenderTests/TestBuilding/houdini/medieval_*.png`.
 
 ### Bảo trì bằng tay (sau khi chốt ổn định)
 
@@ -105,7 +105,7 @@ Quy ước:
    `tdg::medieval_building`, rồi nối module về bằng `ch("../ten")`.
 4. Lưu hip. Cook lại 14 nhà theo phần kiểm tra ở trên.
 5. Xuất lại file cho Unreal: Asset Manager → chọn các type `tdg::med*` → Save to library file, hoặc dùng
-   `hou.HDADefinition.copyToHDAFile` cho từng type, vào `SourceAssets/TestBuilding/tdg_medieval_building.hda`.
+   `hou.HDADefinition.copyToHDAFile` cho từng type, vào `RawContent/TestBuilding/tdg_medieval_building.hda`.
    Sau đó Reimport trong Unreal (GĐ 3).
 6. Ghi một dòng vào mục "Lịch sử" bên dưới: ngày, cái gì, cũ → mới, vì sao.
 
@@ -126,17 +126,17 @@ Quy ước:
 
 ### Dùng trong Unreal (GĐ 3, 2026-12-20)
 
-Project `TDGAssets/UnrealEngine_Render/TDKProps.uproject`, thư mục `/Game/TestBuilding/`:
+Project `ThreeDreamGolems/ThreeDreamGolems.uproject`, thư mục `/Game/TestBuilding/`:
 
 | Thư mục | Nội dung |
 |---|---|
 | `Maps/TestBuilding` | 26 công trình (Blueprint) xếp theo hàng, có nhãn tên, và từ 2026-12-27 thêm 7 chòi hở (`medieval_shelter_README.md`). Vòng thành đặt cách 700 m. Folder Outliner `GD` có 3 actor HDA **sống**, để thử tham số: `GD_Medieval`, `GD_Fortification`, `GD_Shelter` |
-| `HDA/` | `tdg_medieval_building`, `tdg_fortification`, import từ `SourceAssets/TestBuilding/*.hda` |
+| `HDA/` | `tdg_medieval_building`, `tdg_fortification`, import từ `RawContent/TestBuilding/*.hda` |
 | `Buildings/BP_TB_<preset>` | Một Blueprint cho mỗi preset: mesh thân và các kit (Instanced Static Mesh, giữ custom data) |
 | `Baked/<preset>/` | Mesh thân do Houdini Engine bake |
 | `Kit/` | `SM_Med_RoofTile`, `SM_Fort_Corbel`, `SM_Fort_Finial`, `SM_Fort_Strap`, `SM_Fort_DoorLeaf`, `SM_Fort_SlitFrame`: Export Mode 2 của HDA, do Houdini Engine bake, nên cùng hệ trục với instancer |
 | `Materials/` | `M_TB_Building`: texture × vertex color (Cd của tab Look, đổi từ sRGB về linear), hoặc × custom data 0..2 của instance (ngói dùng chung: mỗi nhà một màu mái). `MI_Med_<Mat>` (11), `MI_Med_RoofTile`, `MI_Fort_<Mat>` (8) |
-| `Textures/` | `T_stylized_{brick,stone,plaster,paving}_{BC,N,ORM}` (2026-12-20), import từ `SourceAssets/TestBuilding/Textures`. Sinh procedural bằng `AIWorkspace/textures/make_stylized.py` (hython). Mặc định: tường gạch của nhà = brick, tường vữa và trim của nhà = plaster (nhuộm theo màu nhà), đá và trim của tường thành = stone, mặt lát = paving |
+| `Textures/` | `T_stylized_{brick,stone,plaster,paving}_{BC,N,ORM}` (2026-12-20), import từ `RawContent/TestBuilding/Textures`. Sinh procedural bằng `AIWorkspace/textures/make_stylized.py` (hython). Mặc định: tường gạch của nhà = brick, tường vữa và trim của nhà = plaster (nhuộm theo màu nhà), đá và trim của tường thành = stone, mặt lát = paving |
 
 **GD thử tham số:**
 1. Mở map `TestBuilding`.
@@ -156,7 +156,7 @@ python AIWorkspace/houdini_build/run_unreal.py [--only med_tavern,fort_gate_main
 1. dùng hython đọc giá trị preset từ hai file `.hda` (`dump_presets.py`);
 2. mở Unreal với `unreal_testbuilding.py`, dựng lại texture, material, HDA, kit, 26 Blueprint, map và ảnh chụp.
 
-Báo cáo nằm ở `TDGAssets/UnrealEngine_Render/Saved/TestBuilding/report.json`. Ảnh nằm ở `RenderTests/TestBuilding/unreal/`.
+Báo cáo nằm ở `ThreeDreamGolems/Saved/TestBuilding/report.json`. Ảnh nằm ở `RawContent/RenderTests/TestBuilding/unreal/`.
 
 File `.hda` cho Unreal được `build_*.py --hda` ghi với **một định nghĩa duy nhất**: các module HDA bên trong được chuyển
 thành subnet giữ nguyên interface (`hbuild.export_flat_hda`). Nếu file có nhiều định nghĩa, Houdini Engine sẽ hỏi
@@ -183,7 +183,7 @@ nên dựng HDA nào.
 
 Ở `med_tavern` và `med_mixed_shop`, mesh trong Unreal ít hơn 4 tam giác: Unreal bỏ 4 tam giác suy biến khi dựng mesh. Bbox của mesh thân trùng Houdini.
 
-Đã xem bằng ảnh chụp: `RenderTests/TestBuilding/unreal/*.png`. **Chưa kiểm:** Play in Editor, collision, Nanite và LOD. Hai actor `GD_*` chỉ được kiểm qua report (đã cook), chưa ai bấm thử trong Details.
+Đã xem bằng ảnh chụp: `RawContent/RenderTests/TestBuilding/unreal/*.png`. **Chưa kiểm:** Play in Editor, collision, Nanite và LOD. Hai actor `GD_*` chỉ được kiểm qua report (đã cook), chưa ai bấm thử trong Details.
 
 ## Checklist requirement
 
@@ -296,7 +296,7 @@ So với baseline GĐ 0 (hip 2026-12-17):
 - Open edge 4–132 → 0. Mặt diện tích 0 (tối đa 294) → 0. Warning 3 → 0 mỗi nhà.
 - Tam giác thân giảm vì ngói tách ra thành instance: mỗi viên 44 tam giác (đã bevel). Ở Export Mode Preview, ngói gộp vào mesh.
 
-Ảnh kiểm tra (viewport OpenGL, `Cd` của tab Look): `TDGAssets/UnrealEngine_Render/RenderTests/TestBuilding/houdini/medieval_front.png`
+Ảnh kiểm tra (viewport OpenGL, `Cd` của tab Look): `ThreeDreamGolems/RawContent/RenderTests/TestBuilding/houdini/medieval_front.png`
 và `medieval_back.png`.
 
 **Chưa kiểm:**

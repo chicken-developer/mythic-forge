@@ -4,3 +4,4 @@
 | 2026-12-20 | GĐ 3: Unreal `/Game/TestBuilding` (12 `BP_TB_fort_*`, 5 kit `SM_Fort_*`, `MI_Fort_*`) dựng bằng `Tools/houdini_build/run_unreal.py`; HDA: Export Mode 2 Kits + `kit_select`, Cd sang vertex, `.hda` một định nghĩa | thêm mới | kế hoạch một hip, GĐ 3 |
 | 2026-12-20 | review ảnh Unreal: box UV cho vòng đá vòm; texture đá khối và đá lát stylized | xem `TDGAssets/Houdini/fortification_README.md` | review của chủ dự án |
 | 2026-12-20 | bộ test khôi phục từ lịch sử git (`AIWorkspace/tests`, local): UV khối tròn theo khoảng cách của chính mặt | xem `TDGAssets/Houdini/fortification_README.md` | chủ dự án: khôi phục test, sửa lỗi còn sót |
+| 2026-12-28 | phía Unreal chuyển project: 12 mảnh; `fort_ring_kingdom` thay tường, tháp, cổng khối tạm của bản đồ thành | `TDGAssets/UnrealEngine_Render` (TDKProps) -> `ThreeDreamGolems`, cùng đường dẫn `/Game/TestBuilding`; HDA và texture nguồn ở `RawContent/TestBuilding` | chủ dự án: chỉ còn một project Unreal |

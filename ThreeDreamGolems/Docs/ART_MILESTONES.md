@@ -8,7 +8,7 @@ Cập nhật 2026-12-20 (bảng chia mốc được duyệt ngày 2026-12-04). �
 
 **Cách làm việc (từ 2026-12-20).** Hai hip công trình được sinh bằng script `AIWorkspace/houdini_build/` cho tới khi chủ dự án chốt là ổn định; sau đó hip là nguồn và được sửa tay. Phần art còn lại làm tay trong Houdini, Maya, Blender, ZBrush, Substance và Unreal; AI hỗ trợ bằng cách điều khiển desktop (nhìn màn hình, bấm, gõ) khi chủ dự án cho phép từng phần mềm. Mỗi thay đổi ghi một dòng vào mục Lịch sử của README hip hoặc `ThreeDreamGolems/Docs/Art/changelog/<asset>.md`.
 
-**Luồng art không chờ code của game.** Asset được làm trong `TDGAssets/` (Houdini, Refs, Substance), xuất và duyệt trong project Unreal `TDGAssets/UnrealEngine_Render` (`TDKProps.uproject`) bằng map duyệt của nó. Không mốc nào dưới đây cần build game `ThreeDreamGolems`. Kích thước, tên socket và thời lượng animation mà asset phải theo nằm trong hợp đồng ghép ở [MILESTONES.md](MILESTONES.md).
+**Luồng art không chờ code của game.** Asset được làm trong `TDGAssets/` (Houdini, Refs, Substance), xuất và duyệt trong project Unreal `ThreeDreamGolems` bằng map duyệt riêng (`TestBuilding`, `L_Kingdom_Main`). Từ 2026-12-28 đây là project Unreal duy nhất; project asset cũ `TDKProps` đã gộp vào. Kích thước, tên socket và thời lượng animation mà asset phải theo nằm trong hợp đồng ghép ở [MILESTONES.md](MILESTONES.md).
 
 ## Bảng tổng
 
@@ -64,7 +64,7 @@ Khu để học luật: gần Cổng Bắc, nhiều sạp hàng và vật cản 
 | Bố cục khu theo kích thước sân của hợp đồng ghép: 5 sân đấu, chỗ kẻ canh giữ, điểm thức dậy, cổng mơ, sảnh mơ, điểm nghỉ | `L_Kingdom_Main`: địa hình có texture, 195 nhà mới, tường, tháp, cổng và cung điện còn là khối cơ bản | Bố cục riêng của khu chợ với các khoảng trống đúng kích thước |
 | Mặt đất và địa hình | Vật liệu `castle_paving` | Địa hình và mặt đường của khu |
 | Sạp hàng, vật cản, đồ trang trí | Không có | Toàn bộ |
-| Bản đời thực (ban ngày) và bản giấc mơ dùng chung hình khối | Demo ba trạng thái trên quảng trường của `L_Kingdom_Main` | Áp cho khu chợ. Năm đèn `KD_*` của bản đồ mất tag `DreamState` / `State_Day` khi bản đồ được dựng lại ngày 2026-12-14: gắn lại bằng tay (xem `TDGAssets/UnrealEngine_Render/Tools/DreamDemo/README.md`) |
+| Bản đời thực (ban ngày) và bản giấc mơ dùng chung hình khối | Demo ba trạng thái trên quảng trường của `L_Kingdom_Main` | Áp cho khu chợ. Năm đèn `KD_*` của bản đồ đã có lại tag `DreamState` / `State_Day` (2026-12-28). Cách xem: [Art/dream_demo.md](Art/dream_demo.md) |
 | Bốn mức màu của khu (trạng thái khu) | Nhà mang màu theo bảng màu từng nhà (tab Look của `tdg::medieval_building`, thành vertex color trong Unreal) | Thử khu ở 4 mức bão hoà |
 
 **Đạt khi:** có một map duyệt của khu chợ trong `TDGAssets`, đi lại được bằng Mannequin, xem được ở cả bản đời thực và bản giấc mơ; nhà và tường qua bước kiểm tra của chúng; chi phí thêm của giấc mơ nằm trong ngân sách của `TECH_DREAM_VISUALS.md` mục 9; chủ dự án duyệt.

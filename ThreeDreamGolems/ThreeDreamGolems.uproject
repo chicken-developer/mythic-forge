@@ -126,6 +126,14 @@
 			]
 		},
 		{
+			"Name": "HoudiniEngine",
+			"Enabled": true,
+			"Optional": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		},
+		{
 			"Name": "PythonScriptPlugin",
 			"Enabled": true,
 			"TargetAllowList": [

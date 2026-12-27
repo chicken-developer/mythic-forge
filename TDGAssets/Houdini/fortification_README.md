@@ -19,7 +19,7 @@
 
 - **Style như các project Houdini làm tay:** VEX cho luật và attribute, SOP cho hình (Sweep, PolyExtrude, Boolean,
   Copy to Points, PolyBevel). **Không còn Python SOP nào.**
-- **Một file HDA cho Unreal:** `TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_fortification.hda`.
+- **Một file HDA cho Unreal:** `ThreeDreamGolems/RawContent/TestBuilding/tdg_fortification.hda`.
 
 ## Mở và dùng
 
@@ -84,7 +84,7 @@ Kit (`tdg::fort_kits`), mỗi kit nằm ở tâm, x = rộng, y = cao, z = dài,
   sửa hip bằng tay rồi chụp lại snapshot từ hip đó. Không nên trộn hai cách.
 - Build lại:
   ```
-  hython AIWorkspace/houdini_build/build_fortification.py --hda TDGAssets/UnrealEngine_Render/SourceAssets/TestBuilding/tdg_fortification.hda
+  hython AIWorkspace/houdini_build/build_fortification.py --hda ThreeDreamGolems/RawContent/TestBuilding/tdg_fortification.hda
   ```
 - Kiểm tra sau mỗi lần build:
   - chạy bộ test (local, chỉ đọc hip, xem `AIWorkspace/tests/README.md`):
@@ -129,17 +129,17 @@ Như `medieval_building_README.md`:
 
 ### Dùng trong Unreal (GĐ 3, 2026-12-20)
 
-Project `TDGAssets/UnrealEngine_Render/TDKProps.uproject`, thư mục `/Game/TestBuilding/`:
+Project `ThreeDreamGolems/ThreeDreamGolems.uproject`, thư mục `/Game/TestBuilding/`:
 
 | Thư mục | Nội dung |
 |---|---|
 | `Maps/TestBuilding` | 26 công trình (Blueprint) xếp theo hàng, có nhãn tên. Vòng thành đặt cách 700 m. Folder Outliner `GD` có 2 actor HDA **sống**, để thử tham số: `GD_Medieval`, `GD_Fortification` |
-| `HDA/` | `tdg_medieval_building`, `tdg_fortification`, import từ `SourceAssets/TestBuilding/*.hda` |
+| `HDA/` | `tdg_medieval_building`, `tdg_fortification`, import từ `RawContent/TestBuilding/*.hda` |
 | `Buildings/BP_TB_<preset>` | Một Blueprint cho mỗi preset: mesh thân và các kit (Instanced Static Mesh, giữ custom data) |
 | `Baked/<preset>/` | Mesh thân do Houdini Engine bake |
 | `Kit/` | `SM_Med_RoofTile`, `SM_Fort_Corbel`, `SM_Fort_Finial`, `SM_Fort_Strap`, `SM_Fort_DoorLeaf`, `SM_Fort_SlitFrame`: Export Mode 2 của HDA, do Houdini Engine bake, nên cùng hệ trục với instancer |
 | `Materials/` | `M_TB_Building`: texture × vertex color (Cd của tab Look, đổi từ sRGB về linear), hoặc × custom data 0..2 của instance (ngói dùng chung: mỗi nhà một màu mái). `MI_Med_<Mat>` (11), `MI_Med_RoofTile`, `MI_Fort_<Mat>` (8) |
-| `Textures/` | `T_stylized_{brick,stone,plaster,paving}_{BC,N,ORM}` (2026-12-20), import từ `SourceAssets/TestBuilding/Textures`. Sinh procedural bằng `AIWorkspace/textures/make_stylized.py` (hython). Mặc định: tường gạch của nhà = brick, tường vữa và trim của nhà = plaster (nhuộm theo màu nhà), đá và trim của tường thành = stone, mặt lát = paving |
+| `Textures/` | `T_stylized_{brick,stone,plaster,paving}_{BC,N,ORM}` (2026-12-20), import từ `RawContent/TestBuilding/Textures`. Sinh procedural bằng `AIWorkspace/textures/make_stylized.py` (hython). Mặc định: tường gạch của nhà = brick, tường vữa và trim của nhà = plaster (nhuộm theo màu nhà), đá và trim của tường thành = stone, mặt lát = paving |
 
 **GD thử tham số:**
 1. Mở map `TestBuilding`.
@@ -159,7 +159,7 @@ python AIWorkspace/houdini_build/run_unreal.py [--only med_tavern,fort_gate_main
 1. dùng hython đọc giá trị preset từ hai file `.hda` (`dump_presets.py`);
 2. mở Unreal với `unreal_testbuilding.py`, dựng lại texture, material, HDA, kit, 26 Blueprint, map và ảnh chụp.
 
-Báo cáo nằm ở `TDGAssets/UnrealEngine_Render/Saved/TestBuilding/report.json`. Ảnh nằm ở `RenderTests/TestBuilding/unreal/`.
+Báo cáo nằm ở `ThreeDreamGolems/Saved/TestBuilding/report.json`. Ảnh nằm ở `RawContent/RenderTests/TestBuilding/unreal/`.
 
 File `.hda` cho Unreal được `build_*.py --hda` ghi với **một định nghĩa duy nhất**: các module HDA bên trong được chuyển
 thành subnet giữ nguyên interface (`hbuild.export_flat_hda`). Nếu file có nhiều định nghĩa, Houdini Engine sẽ hỏi
@@ -184,7 +184,7 @@ nên dựng HDA nào.
 
 Bbox của mesh thân trùng Houdini (ví dụ `fort_wall_straight` 24.00 x 4.55 x 10.90 m). Nếu đo bằng bounds của cả actor thì sẽ cao hơn khoảng 1.2 m, vì có cả bounds riêng của editor.
 
-Đã xem bằng ảnh chụp: `RenderTests/TestBuilding/unreal/*.png`. **Chưa kiểm:** Play in Editor, collision, Nanite và LOD. Hai actor `GD_*` chỉ được kiểm qua report (đã cook), chưa ai bấm thử trong Details.
+Đã xem bằng ảnh chụp: `RawContent/RenderTests/TestBuilding/unreal/*.png`. **Chưa kiểm:** Play in Editor, collision, Nanite và LOD. Hai actor `GD_*` chỉ được kiểm qua report (đã cook), chưa ai bấm thử trong Details.
 
 ## Checklist requirement
 
@@ -240,7 +240,7 @@ Bbox của mesh thân trùng Houdini (ví dụ `fort_wall_straight` 24.00 x 4.55
 - 0 lỗi, 0 warning. Open edge và non-manifold = 0 (đã kiểm `fort_tower_high`, `fort_watchtower`, `fort_gate_main`,
   `fort_wall_straight`, cả hai mode).
 
-Ảnh kiểm tra: `TDGAssets/UnrealEngine_Render/RenderTests/TestBuilding/houdini/fortification.png`. Ảnh gồm 8 mảnh:
+Ảnh kiểm tra: `ThreeDreamGolems/RawContent/RenderTests/TestBuilding/houdini/fortification.png`. Ảnh gồm 8 mảnh:
 cổng chính, cổng phụ, tháp canh, tháp tròn, tháp cao, tháp tường cao, tường góc, tường dốc.
 
 **Chưa kiểm:**

@@ -54,6 +54,8 @@ Module runtime không phụ thuộc vòng; `Scripts/AuditModules.ps1` kiểm tra
 |---|---|
 | Bản đồ mặc định | `/Game/Golem/Maps/Playables/L_Frontend` (màn phòng chơi); tạo phòng thì sang `L_M1_Market` (khu chợ khối xám, vòng ngày-đêm) |
 | Các map khác | `L_M0_ColorArena` (sân M0), `L_M00_Boot`, `L_M01_TrainingYard`, `L_M02_AbilityYard`, `L_M04_PartyArena` |
+| Map art (từ 2026-12-28) | `/Game/Kingdom/Maps/L_Kingdom_Main` (thành phố), `/Game/TestBuilding/Maps/TestBuilding` (mọi công trình, HDA thử tham số; cần Houdini Engine). Không nằm trong `MapsToCook` |
+| Đi thử environment | `AGolemEnvironmentGameMode`, `AGolemEnvironmentPlayerController`, `AGolemEnvironmentCharacter` (`ThreeDreamGolems/Environment`), tách khỏi đội, pha và file lưu. Test `Golem.Environment.CityWalk` |
 | Dựng lại nội dung | `Scripts\ContinuousRun.ps1 -Action Bootstrap -Milestone 0`, rồi `1`, `2`, `4`, `10` (sân M0 và Xenon), `11` (dữ liệu khu chợ, mở đầu, thoại và map), `12` (`L_Frontend`) |
 | Build, test | `Scripts\ContinuousRun.ps1 -Action BuildEditor`, `-Action Test -TestFilter 'Golem.'`; nhiều nhóm một lượt: `-TestFilter 'Golem.Dream+Golem.Phase'` |
 | File lưu | `Saved/SaveGames/<hồ sơ>_PlayerSave.sav`, `<hồ sơ>_WorldSave.sav`; hồ sơ mặc định là `Golem`, đổi bằng `-GolemProfile=` hoặc biến console `golem.SaveSlot`. `golem.WorldSeed` đặt seed khi tạo thế giới mới; `golem.SkipOnboarding 1` cho thế giới mới bỏ qua ba mốc mở đầu |
